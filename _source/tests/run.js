@@ -1016,6 +1016,35 @@ const TESTS = {
     check('v147: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v159: sheets close only when pulled from the top; dragging inside a sheet never moves it.
+  async sheetdrag(b){
+    const s = serve(NEW); const p = await page(b, s.url, {wait: 2500});
+    await p.evaluate(()=>{ document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} });
+      trSave(TR_RT, [{id: 'd1', name: 'Push', ex: ['Bench Press (Barbell)', 'Incline Bench Press (Dumbbell)', 'Lateral Raise (Dumbbell)', 'Triceps Rope Pushdown', 'Chest Fly (Machine)'].map(n => ({n, sets: 3, rest: 120}))}]);
+      setMode('train'); trShow('workout'); trEditRoutine('d1'); });
+    await p.waitForTimeout(600);
+    const sheetY = () => p.evaluate(()=>{ const sh = document.querySelector('#rx-list').closest('.sheet'); return {open: sh.closest('.sheet-backdrop').classList.contains('open'), tf: sh.style.transform}; });
+    // 1. Drag an exercise down by its grip: it moves, the sheet doesn't.
+    const gb = await (await p.$('#rx-list [data-grip="0"]')).boundingBox();
+    await p.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await p.mouse.down();
+    await p.mouse.move(gb.x + gb.width / 2, gb.y + 80, {steps: 6});
+    const mid = await sheetY();
+    await p.mouse.move(gb.x + gb.width / 2, gb.y + 200, {steps: 8}); await p.mouse.up(); await p.waitForTimeout(300);
+    const after = await sheetY();
+    const order = await p.evaluate(()=>[...document.querySelectorAll('#rx-list > *')].map(el => el.textContent.slice(0, 14)));
+    check('v159 drag: moving an exercise down never pulls the sheet with it', mid.open && !mid.tf && after.open && !/^.{0,4}Bench Press/.test(order[0]), JSON.stringify({mid, after, order}));
+    // 2. A plain pull from the middle of the sheet doesn't close it either.
+    const lb = await (await p.$('#rx-list')).boundingBox();
+    await p.mouse.move(lb.x + lb.width / 2, lb.y + lb.height - 10); await p.mouse.down(); await p.mouse.move(lb.x + lb.width / 2, Math.min(830, lb.y + lb.height + 180), {steps: 10}); await p.mouse.up(); await p.waitForTimeout(400);
+    const body = await sheetY(); body.stuck = await p.evaluate(()=>!!document.querySelector('.lift'));
+    // 3. Pulling from the top does close it.
+    const hb = await p.evaluate(()=>{ const r = document.querySelector('#rx-list').closest('.sheet').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + 12}; });
+    await p.mouse.move(hb.x, hb.y); await p.mouse.down(); await p.mouse.move(hb.x, hb.y + 300, {steps: 10}); await p.mouse.up(); await p.waitForTimeout(500);
+    const top = await sheetY();
+    check('v159 drag: pulling from the middle keeps the sheet open; pulling from the top closes it', body.open && !body.stuck && !top.open, JSON.stringify({body, top}));
+    check('v159: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v156: routines scored by area (chest, back, legs, shoulders, arms), weighted by sets.
   async areas(b){
     const s = serve(NEW); const p = await page(b, s.url, {wait: 2500});

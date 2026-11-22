@@ -1,6 +1,5 @@
 // ---- Drag sheets down to dismiss ----
-// Drag from the handle anywhere, or from the sheet body when it is scrolled to
-// the top — same behaviour as a native iOS sheet.
+// Drag down from the top of the sheet (handle or title area) to close it.
 document.querySelectorAll('.sheet-backdrop').forEach(bd=>{
   const sheet = bd.querySelector('.sheet');
   if(!sheet) return;
@@ -19,6 +18,10 @@ document.querySelectorAll('.sheet-backdrop').forEach(bd=>{
     // Never hijack a drag that starts on something you are trying to use.
     if(!onHandle && e.target.closest('input, select, textarea, button, #search-results, .recents-row')) return;
     if(!onHandle && sheet.scrollTop > 0) return;
+    // v159: only from the top of the sheet (handle and title area), so holding and dragging
+    // something inside a sheet (like reordering a routine) never pulls the sheet down.
+    if(!onHandle && e.clientY - sheet.getBoundingClientRect().top > 64) return;
+    if(e.target.closest('[data-grip], .lift')) return;
     startY = lastY = e.clientY; lastT = performance.now(); vel = 0;
     armed = true; dragging = false;
   });

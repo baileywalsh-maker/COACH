@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v158**.
+Current version: **v159**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,14 @@ Current version: **v158**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **193 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **196 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v159: drag fixes
+- Bailey: holding and dragging an exercise in a routine pulled the whole sheet down. Sheets now only close when pulled from the top (handle or the top 64 px), on every sheet (`12-sheets-drag.js`). A grip drag stops there and the sheet holds still while a card is lifted (`nodrag`). Long-press pick-up rewritten: any move in the first 350 ms (scroll or pull) cancels it, so it can't get stuck.
+- Tests: `sheetdrag` suite (3 checks).
 
 ## v158: routine score without Progress
 - Bailey: the score should judge the routine, not his effort (shoulders lost points only because a gym change dropped his weights). Progress removed. Now Volume 45, Time 20, Reps 20, Rest 15. "Going down" tips gone from the routine page; the finish screen still shows up/same/down and targets still go lighter when a lift trends down.
@@ -195,6 +199,10 @@ Current version: **v158**.
 6. Small, left alone: the streak counts logged days, not confirmed days.
 7. Open Food Facts' bulk data is only as good as its contributors, so a few packets may carry odd names.
 8. Muse sync: Bailey says it was checked earlier and works. Muse credits ran out (21 Nov), so no new Muse runs for now.
+9. **Chain menus left** (see v155): Subway, Five Guys, Domino's, Papa John's, Pizza Hut (refresh); Popeyes, Wingstop, Krispy Kreme, Wendy's, Leon, Itsu, Pizza Express, Wagamama UK, Toby, Harvester (new). Burger King's sheet is a picture: offered to read it by eye. Wetherspoon only publishes kcal, so skipped.
+10. **Tidy ideas offered, not picked yet** (22 Nov): Data screen (empty gap in "Days on target", stats wrapping), Week target check as 3 short lines, Water page reading folded into sections, weekly review tightened, Weigh-in in the big-number style. Mock first, he picks.
+11. Training ideas offered, not picked: supersets, sessions-per-week tracker, leg-day check. He moved gyms: tap Change on each lift to set bests at the new gym.
+12. Laptop `Downloads/coachx` holds the chain files and `grab.sh`; Bailey may delete it (re-create grab.sh from v155 notes if so).
 
 ## How to get data the cloud can't reach
 v143 method that worked: open the site in the built-in browser, fetch the file in the page, save it to Downloads, then copy it into a subfolder with `cat a > b` (the bridge refuses freshly saved downloads as "hardlinked" for a few seconds) and stage it.

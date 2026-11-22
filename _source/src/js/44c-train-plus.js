@@ -357,6 +357,7 @@ function trDragWire(list, done){
   const GAP = 8;
   const begin = (row, ev) => {
     let y0 = ev.clientY;
+    const sh = list.closest('.sheet'); if(sh) sh.classList.add('nodrag');   // the sheet holds still while you drag
     row.classList.add('lift'); try{ buzz(); }catch(e){}
     const move = e => {
       e.preventDefault();
@@ -368,7 +369,7 @@ function trDragWire(list, done){
     };
     const end = () => {
       document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
-      row.classList.remove('lift'); row.style.transform = '';
+      row.classList.remove('lift'); row.style.transform = ''; if(sh) sh.classList.remove('nodrag');
       const order = [...list.children].map(el => +el.dataset.i);
       if(order.some((v, i) => v !== i)) done(order);
     };
@@ -376,12 +377,14 @@ function trDragWire(list, done){
   };
   [...list.children].forEach(row => {
     const grip = row.querySelector('[data-grip]');
-    if(grip) grip.addEventListener('pointerdown', ev => { ev.preventDefault(); begin(row, ev); });
-    let t = null, sx = 0, sy = 0;
-    row.addEventListener('pointerdown', ev => { if(ev.target.closest('button,[data-grip]')) return; sx = ev.clientX; sy = ev.clientY;
-      t = setTimeout(() => { t = null; begin(row, ev); }, 420); });
-    const cancel = ev => { if(t && (!ev || Math.abs(ev.clientX - sx) > 8 || Math.abs(ev.clientY - sy) > 8 || ev.type !== 'pointermove')){ clearTimeout(t); t = null; } };
-    row.addEventListener('pointermove', cancel); row.addEventListener('pointerup', cancel); row.addEventListener('pointercancel', cancel);
+    if(grip) grip.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); begin(row, ev); });
+    // Hold still on a card for a moment to pick it up. Any move first (a scroll or a pull) cancels the hold.
+    row.addEventListener('pointerdown', ev => { if(ev.target.closest('button,[data-grip]')) return;
+      const sx = ev.clientX, sy = ev.clientY;
+      const stop = () => { clearTimeout(t); document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', stop); document.removeEventListener('pointercancel', stop); };
+      const mv = e => { if(Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) stop(); };
+      const t = setTimeout(() => { stop(); begin(row, ev); }, 350);
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop); });
   });
 }
 
