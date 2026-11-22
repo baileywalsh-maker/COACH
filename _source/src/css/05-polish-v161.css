@@ -240,3 +240,31 @@
   .dt-hbar{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden; margin:2px 0 8px;}
   .dt-hbar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#3f8fd0,#7cc8f0);}
   #view-data .datarow{border-radius:18px; background:var(--card); border:0.5px solid var(--glass-bd);}
+
+  /* ---- v164: Day body = glass + liquid + nerve network ---- */
+  .bc-nv .nv-p{stroke-width:2; stroke-dasharray:2.5 60; stroke-dashoffset:62; animation:bcPulse 2.6s linear infinite; opacity:.95;}
+  .bc-nv .nv-p.sp{stroke-width:2.4; stroke-dasharray:3 150; stroke-dashoffset:-153; animation:bcSpine 2.6s linear infinite;}
+  @keyframes bcPulse{to{stroke-dashoffset:0;}}
+  @keyframes bcSpine{to{stroke-dashoffset:0;}}
+  .bc-fig .node .halo{animation:bcBreathe 2.8s ease-in-out infinite;}
+  .bc-fig .node.sel .halo{animation-duration:1.4s;}
+  @keyframes bcBreathe{50%{opacity:.35; transform-box:fill-box; transform-origin:center; transform:scale(1.25);}}
+  @media (prefers-reduced-motion: reduce){ .bc-nv .nv-p, .bc-fig .node .halo{animation:none;} }
+  .bc-fig .node > circle:last-child{filter:drop-shadow(0 0 3px rgba(255,255,255,.45));}
+  .bc-fig .node.sel > circle:last-child{filter:drop-shadow(0 0 6px rgba(255,255,255,.8));}
+
+  /* ---- v164: reviews, summarised and in the new look ---- */
+  #review-body .rv-fold{padding:0 14px;} #review-body .nrev-sec{margin:0; padding:0;} #review-body .nrev-wrap > details, #review-body .nrev-sec > details{margin:10px 0;}
+  #review-body .rv-fold > summary{flex-wrap:wrap; gap:2px 10px; padding:13px 0;}
+  #review-body .rv-fold > summary::after{order:2; margin-left:auto;}
+  #review-body .rvf-t{order:1; font:700 15px var(--display); color:var(--t1);}
+  #review-body .rvf-l{order:3; flex:0 0 100%; font-size:12.5px; font-weight:500; color:var(--t3); line-height:1.4;}
+  #review-body .rv-fold[open] .rvf-l{display:none;}
+  #review-body .rv-fold > .rvx-p:first-of-type{margin-top:0;}
+  #review-body .rvx-close{background:radial-gradient(120% 90% at 0% 0%, rgba(127,224,176,.14), transparent 60%), var(--card); border:0.5px solid rgba(127,224,176,.25); border-radius:22px;}
+  #review-body .rvx-head{font-weight:600;}
+  #review-backdrop .sheet h3, #review-title{background:linear-gradient(100deg,#fff 30%,#a9f0cf 75%,#8fb4ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  #review-body > *{animation:v161Rise .45s var(--e) both;}
+  #review-body > *:nth-child(2){animation-delay:40ms} #review-body > *:nth-child(3){animation-delay:80ms} #review-body > *:nth-child(4){animation-delay:120ms}
+  #review-body > *:nth-child(n+5){animation-delay:160ms}
+  @media (prefers-reduced-motion: reduce){ #review-body > *{animation:none;} }

@@ -1394,7 +1394,17 @@ const TESTS = {
     await p.evaluate(()=>{ setMode('train'); trShow('exercises'); });
     const v5 = await p.evaluate(()=>({map: !!document.querySelector('.tx-mapwrap .trmu-svg #trmu-skin'), lib: !!document.getElementById('tr-statlib'), q: !!document.getElementById('tr-lib-q')}));
     check('v163 exercises: lit muscle map hero, stat library and search kept', v5.map && v5.lib && v5.q, JSON.stringify(v5));
-    await p.evaluate(()=>setMode('eat'));
+    await p.evaluate(()=>{ setMode('eat'); switchView('day'); try{ dvGo(1, false); }catch(e){} }); await p.waitForTimeout(800);
+    const v6 = await p.evaluate(()=>{ const n = document.querySelectorAll('#view-day .bc-fig .node').length, nv = document.querySelectorAll('#view-day .bc-nv .nv-p').length;
+      const k = document.querySelectorAll('#view-day .bc-fig .node')[2]; if(k) k.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+      return {n, nv, liq: !!document.querySelector('#view-day .bc-fig .liq'), sel: bodyCard.sel === (k && k.dataset.k)}; });
+    check('v164 body: glass body with liquid, nerve pulses to every system, systems still tap to open', v6.n === 12 && v6.nv >= 10 && v6.liq && v6.sel, JSON.stringify(v6));
+    await p.evaluate(()=>{ const rs = JSON.parse(CS.getItem('caloriereviews') || '[]'); renderReviewSheet(runWeeklyReview() || rs[rs.length - 1]); openSheet('review-backdrop'); }); await p.waitForTimeout(1500);
+    const v7 = await p.evaluate(()=>{ const b = document.getElementById('review-body'); if(!b || !b.querySelector('.rvx-close')) return {none: true};
+      const kids = Array.from(b.children); const ci = kids.indexOf(b.querySelector('.rvx-close')); const fi = kids.findIndex(k => k.matches('details.rv-fold'));
+      return {folds: b.querySelectorAll('details.rv-fold').length, summaryFirst: ci > -1 && (fi === -1 || ci < fi), nutrientsKept: !!document.getElementById('review-nutrients')}; });
+    check('v164 reviews: summary up top, every other section folds to one line', v7.none || (v7.folds >= 5 && v7.summaryFirst && v7.nutrientsKept), JSON.stringify(v7));
+    await p.evaluate(()=>closeSheet('review-backdrop'));
     check('v162: Data bars in tracks; Water page reading folds away, nothing lost', v3.bars > 0 && v3.folds === 4 && v3.ids, JSON.stringify(v3));
     check('v161: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();

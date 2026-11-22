@@ -2995,6 +2995,34 @@
   .dt-hbar{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden; margin:2px 0 8px;}
   .dt-hbar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#3f8fd0,#7cc8f0);}
   #view-data .datarow{border-radius:18px; background:var(--card); border:0.5px solid var(--glass-bd);}
+
+  /* ---- v164: Day body = glass + liquid + nerve network ---- */
+  .bc-nv .nv-p{stroke-width:2; stroke-dasharray:2.5 60; stroke-dashoffset:62; animation:bcPulse 2.6s linear infinite; opacity:.95;}
+  .bc-nv .nv-p.sp{stroke-width:2.4; stroke-dasharray:3 150; stroke-dashoffset:-153; animation:bcSpine 2.6s linear infinite;}
+  @keyframes bcPulse{to{stroke-dashoffset:0;}}
+  @keyframes bcSpine{to{stroke-dashoffset:0;}}
+  .bc-fig .node .halo{animation:bcBreathe 2.8s ease-in-out infinite;}
+  .bc-fig .node.sel .halo{animation-duration:1.4s;}
+  @keyframes bcBreathe{50%{opacity:.35; transform-box:fill-box; transform-origin:center; transform:scale(1.25);}}
+  @media (prefers-reduced-motion: reduce){ .bc-nv .nv-p, .bc-fig .node .halo{animation:none;} }
+  .bc-fig .node > circle:last-child{filter:drop-shadow(0 0 3px rgba(255,255,255,.45));}
+  .bc-fig .node.sel > circle:last-child{filter:drop-shadow(0 0 6px rgba(255,255,255,.8));}
+
+  /* ---- v164: reviews, summarised and in the new look ---- */
+  #review-body .rv-fold{padding:0 14px;} #review-body .nrev-sec{margin:0; padding:0;} #review-body .nrev-wrap > details, #review-body .nrev-sec > details{margin:10px 0;}
+  #review-body .rv-fold > summary{flex-wrap:wrap; gap:2px 10px; padding:13px 0;}
+  #review-body .rv-fold > summary::after{order:2; margin-left:auto;}
+  #review-body .rvf-t{order:1; font:700 15px var(--display); color:var(--t1);}
+  #review-body .rvf-l{order:3; flex:0 0 100%; font-size:12.5px; font-weight:500; color:var(--t3); line-height:1.4;}
+  #review-body .rv-fold[open] .rvf-l{display:none;}
+  #review-body .rv-fold > .rvx-p:first-of-type{margin-top:0;}
+  #review-body .rvx-close{background:radial-gradient(120% 90% at 0% 0%, rgba(127,224,176,.14), transparent 60%), var(--card); border:0.5px solid rgba(127,224,176,.25); border-radius:22px;}
+  #review-body .rvx-head{font-weight:600;}
+  #review-backdrop .sheet h3, #review-title{background:linear-gradient(100deg,#fff 30%,#a9f0cf 75%,#8fb4ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  #review-body > *{animation:v161Rise .45s var(--e) both;}
+  #review-body > *:nth-child(2){animation-delay:40ms} #review-body > *:nth-child(3){animation-delay:80ms} #review-body > *:nth-child(4){animation-delay:120ms}
+  #review-body > *:nth-child(n+5){animation-delay:160ms}
+  @media (prefers-reduced-motion: reduce){ #review-body > *{animation:none;} }
 </style>
 </head>
 <body>
@@ -4231,7 +4259,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "163";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "164";</script>
 <script src="foods.b372acc119.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -24472,7 +24500,7 @@ function rvTips(shown){
   if(!(reviewStats(shown) || {}).daysLogged) return '';
   let ph = '';
   const n = shown && shown.month ? 30 : 7;
-  try{ ph = tipsHTML(patternTips(n)); }catch(e){ ph = ''; }
+  try{ ph = tipsHTML(patternTips(n), true); }catch(e){ ph = ''; }   // v164: short version
   // v141: these look back from today, not over the reviewed week, so say so.
   return ph ? '<div class="section-title">What to change</div><p class="rvx-p" style="color:var(--text3)">From your last ' + n + ' days.</p>' + ph : '';
 }
@@ -24510,6 +24538,48 @@ function wireReviewUpdate(shown){
   };
 }
 
+/* v164: reviews summarised. Each section folds to its heading and one line; tap to open.
+   The closing remarks (Done well / Focus next week) move up under the calendar as the summary.
+   Nothing is removed: the same markup sits inside each fold. */
+function rvFoldify(root, top){
+  if(!root) return;
+  const kids = Array.from(root.children);
+  if(top){
+    const close = kids.find(k => k.classList && k.classList.contains('rvx-close'));
+    const cal = root.querySelector('.rvc') || kids.find(k => k.classList && k.classList.contains('rvx-tiles'));
+    if(close){
+      const head = close.previousElementSibling;
+      const anchor = cal ? (cal.closest('#review-body > *') || cal) : null;
+      if(anchor && anchor.parentNode === root){
+        const frag = document.createDocumentFragment();
+        if(head && head.classList.contains('section-title')){ head.textContent = 'The summary'; frag.appendChild(head); }
+        frag.appendChild(close);
+        anchor.after(frag);
+      }
+    }
+  }
+  const keepOpen = /^(The summary|Target|Closing remarks)$/;
+  const isHead = el => el && el.classList && (el.classList.contains('section-title') || el.classList.contains('nrev-sh'));
+  // The nutrient part nests its sections one level down, so fold inside each parent that holds a heading.
+  const parents = new Set([root]); root.querySelectorAll('.section-title, .nrev-sh').forEach(h => { if(h.parentNode) parents.add(h.parentNode); });
+  parents.forEach(par => Array.from(par.children).forEach(h => {
+    if(!isHead(h) || !h.parentNode) return;
+    const title = h.textContent.trim();
+    if(keepOpen.test(title)) return;
+    const group = []; let n = h.nextElementSibling;
+    while(n && !isHead(n) && !n.id && !(n.classList && (n.classList.contains('rvx-close') || n.classList.contains('nrev-sec'))) && n.tagName !== 'DETAILS'){ group.push(n); n = n.nextElementSibling; }
+    if(!group.length) return;
+    const first = group.find(g => g.classList && (g.classList.contains('rvx-p') || g.classList.contains('rv-sub') || g.classList.contains('nrev-sub') || g.classList.contains('nrev-note')));
+    let line = first ? first.textContent.replace(/\s+/g, ' ').trim() : '';
+    if(line.length > 90) line = line.slice(0, 87).replace(/\s+\S*$/, '') + '…';
+    const d = document.createElement('details'); d.className = 'v-fold rv-fold';
+    const sm = document.createElement('summary');
+    sm.innerHTML = '<span class="rvf-t">' + esc(title) + '</span>' + (line ? '<span class="rvf-l">' + esc(line) + '</span>' : '');
+    d.appendChild(sm);
+    h.replaceWith(d);
+    group.forEach(g => d.appendChild(g));
+  }));
+}
 function renderReviewSheet(current){
   const body = document.getElementById('review-body');
   const hist = document.getElementById('review-history');
@@ -24544,10 +24614,12 @@ function renderReviewSheet(current){
     }
     /* Only on the newest review. Flicking back to March is reading history,
        not doing a review, and a backup prompt there is just noise. */
+    // v164: the closing remarks are the summary, so they now sit near the top (see rvFoldify).
     html += reviewClosingHTML(shown);
     const newest = (monthly ? currentMonthReview() : currentWeekReview()) || reviews[0];
     if(newest && String(newest.week) === String(shown.week)) html += reviewBackupHTML();
     body.innerHTML = html;
+    try{ rvFoldify(body, true); }catch(e){}
     // Filled in after the markup lands, because the block is interactive.
     // v131: the sheet opens straight away; the nutrient detail and the tips
     // (the slow parts) fill in a moment later instead of holding it up.
@@ -24557,10 +24629,11 @@ function renderReviewSheet(current){
     afterPaint(()=>{
       if(token !== renderReviewSheet._tok) return;
       try{ drawReviewNutrients(shown); }catch(e){}
+      try{ rvFoldify(document.getElementById('review-nutrients'), false); }catch(e){}
       afterPaint(()=>{
         if(token !== renderReviewSheet._tok) return;
         const slot = document.getElementById('rv-tips-slot');
-        if(slot){ try{ slot.innerHTML = rvTips(shown); }catch(e){} }
+        if(slot){ try{ slot.innerHTML = rvTips(shown); rvFoldify(slot, false); }catch(e){} }
       });
     });
     wireReviewBackup();
@@ -25655,8 +25728,15 @@ function bcBuild(){
     '<svg class="bc-fig" viewBox="0 0 150 336" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
       '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#3fae7d"/></linearGradient></defs>' +
-      '<g fill="#1c2027" stroke="#1c2027" stroke-width="1.2" stroke-linejoin="round">' + bcFigure() + '</g>' +
-      '<g mask="url(#bcm)"><path class="liq" fill="url(#bcg)"/><path class="liq2" fill="#fff" fill-opacity=".10"/></g>' +
+      '<linearGradient id="bcglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c37"/><stop offset="1" stop-color="#13161c"/></linearGradient>' +
+      '<linearGradient id="bcrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(182,245,255,.6)"/><stop offset=".5" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(127,224,176,.5)"/></linearGradient></defs>' +
+      // v164: a glass body. The day's food fills it from the feet up; a nerve network carries the
+      // body systems, each branch lit in its system's colour, with pulses running out from the spine.
+      '<g fill="url(#bcglass)" stroke="#1c2027" stroke-width="1.2" stroke-linejoin="round">' + bcFigure() + '</g>' +
+      '<g mask="url(#bcm)"><path class="liq" fill="url(#bcg)" fill-opacity=".82"/><path class="liq2" fill="#fff" fill-opacity=".10"/>' +
+        '<rect class="bc-shine" x="38" y="-20" width="9" height="380" fill="#fff" fill-opacity=".06" transform="skewX(-12)"/></g>' +
+      '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round">' + bcFigure() + '</g>' +
+      bcNerves(m, bc.sel) +
       '<line class="tl" x1="4" x2="146" y1="62" y2="62" stroke="var(--t1)" stroke-opacity=".55" stroke-dasharray="3 4"/>' + nodes +
     '</svg>' +
     '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score</span></div>' +
@@ -25672,6 +25752,22 @@ function bcBuild(){
       var old = document.querySelector('#view-day .ring-card ' + (k === 'kcal' ? '.ring[data-bdmacro="kcal"]' : '[data-bdmacro="' + k + '"]'));
       if(old) old.click();
     }catch(e){} }; });
+}
+// v164: the nerve network. A spine from the head down, and a branch from the spine to each system.
+function bcNerves(m, sel){
+  var N = bcNodes(), spine = [[75, 34], [75, 50], [75, 70], [75, 108], [75, 150], [75, 184]];
+  var base = '', glow = '', pulse = '';
+  base += '<path d="M' + spine.map(function(p){ return p.join(' '); }).join(' L') + '"/>';
+  m.sys.forEach(function(s, i){ var p = N[s.k]; if(!p) return;
+    var near = spine.reduce(function(a, b){ return Math.abs(b[1] - p[1]) < Math.abs(a[1] - p[1]) ? b : a; });
+    if(Math.abs(near[0] - p[0]) < 2 && Math.abs(near[1] - p[1]) < 2) return;
+    var d = 'M' + near[0] + ' ' + near[1] + ' Q ' + ((near[0] + p[0]) / 2).toFixed(1) + ' ' + (near[1] + (p[1] - near[1]) * .2 + 5).toFixed(1) + ' ' + p[0] + ' ' + p[1];
+    var c = bcTone(s.pct), on = s.k === sel;
+    glow += '<path d="' + d + '" stroke="' + c + '" stroke-opacity="' + (on ? '1' : '.7') + '" stroke-width="' + (on ? 2.2 : 1.4) + '"/>';
+    pulse += '<path class="nv-p" d="' + d + '" stroke="' + c + '" style="animation-delay:' + (i * .23).toFixed(2) + 's"/>';
+  });
+  return '<g class="bc-nv" fill="none" stroke-linecap="round"><g stroke="rgba(182,220,255,.45)" stroke-width="1.6">' + base + '</g>' + glow +
+    '<path class="nv-p sp" d="M' + spine.map(function(p){ return p.join(' '); }).join(' L') + '" stroke="#b6f5ff"/>' + pulse + '</g>';
 }
 // Feet at y=328; the target sits at the shoulders (y=62) so going over still shows.
 function bcDraw(ts){

@@ -1710,7 +1710,7 @@ function rvTips(shown){
   if(!(reviewStats(shown) || {}).daysLogged) return '';
   let ph = '';
   const n = shown && shown.month ? 30 : 7;
-  try{ ph = tipsHTML(patternTips(n)); }catch(e){ ph = ''; }
+  try{ ph = tipsHTML(patternTips(n), true); }catch(e){ ph = ''; }   // v164: short version
   // v141: these look back from today, not over the reviewed week, so say so.
   return ph ? '<div class="section-title">What to change</div><p class="rvx-p" style="color:var(--text3)">From your last ' + n + ' days.</p>' + ph : '';
 }
@@ -1748,6 +1748,48 @@ function wireReviewUpdate(shown){
   };
 }
 
+/* v164: reviews summarised. Each section folds to its heading and one line; tap to open.
+   The closing remarks (Done well / Focus next week) move up under the calendar as the summary.
+   Nothing is removed: the same markup sits inside each fold. */
+function rvFoldify(root, top){
+  if(!root) return;
+  const kids = Array.from(root.children);
+  if(top){
+    const close = kids.find(k => k.classList && k.classList.contains('rvx-close'));
+    const cal = root.querySelector('.rvc') || kids.find(k => k.classList && k.classList.contains('rvx-tiles'));
+    if(close){
+      const head = close.previousElementSibling;
+      const anchor = cal ? (cal.closest('#review-body > *') || cal) : null;
+      if(anchor && anchor.parentNode === root){
+        const frag = document.createDocumentFragment();
+        if(head && head.classList.contains('section-title')){ head.textContent = 'The summary'; frag.appendChild(head); }
+        frag.appendChild(close);
+        anchor.after(frag);
+      }
+    }
+  }
+  const keepOpen = /^(The summary|Target|Closing remarks)$/;
+  const isHead = el => el && el.classList && (el.classList.contains('section-title') || el.classList.contains('nrev-sh'));
+  // The nutrient part nests its sections one level down, so fold inside each parent that holds a heading.
+  const parents = new Set([root]); root.querySelectorAll('.section-title, .nrev-sh').forEach(h => { if(h.parentNode) parents.add(h.parentNode); });
+  parents.forEach(par => Array.from(par.children).forEach(h => {
+    if(!isHead(h) || !h.parentNode) return;
+    const title = h.textContent.trim();
+    if(keepOpen.test(title)) return;
+    const group = []; let n = h.nextElementSibling;
+    while(n && !isHead(n) && !n.id && !(n.classList && (n.classList.contains('rvx-close') || n.classList.contains('nrev-sec'))) && n.tagName !== 'DETAILS'){ group.push(n); n = n.nextElementSibling; }
+    if(!group.length) return;
+    const first = group.find(g => g.classList && (g.classList.contains('rvx-p') || g.classList.contains('rv-sub') || g.classList.contains('nrev-sub') || g.classList.contains('nrev-note')));
+    let line = first ? first.textContent.replace(/\s+/g, ' ').trim() : '';
+    if(line.length > 90) line = line.slice(0, 87).replace(/\s+\S*$/, '') + '…';
+    const d = document.createElement('details'); d.className = 'v-fold rv-fold';
+    const sm = document.createElement('summary');
+    sm.innerHTML = '<span class="rvf-t">' + esc(title) + '</span>' + (line ? '<span class="rvf-l">' + esc(line) + '</span>' : '');
+    d.appendChild(sm);
+    h.replaceWith(d);
+    group.forEach(g => d.appendChild(g));
+  }));
+}
 function renderReviewSheet(current){
   const body = document.getElementById('review-body');
   const hist = document.getElementById('review-history');
@@ -1782,10 +1824,12 @@ function renderReviewSheet(current){
     }
     /* Only on the newest review. Flicking back to March is reading history,
        not doing a review, and a backup prompt there is just noise. */
+    // v164: the closing remarks are the summary, so they now sit near the top (see rvFoldify).
     html += reviewClosingHTML(shown);
     const newest = (monthly ? currentMonthReview() : currentWeekReview()) || reviews[0];
     if(newest && String(newest.week) === String(shown.week)) html += reviewBackupHTML();
     body.innerHTML = html;
+    try{ rvFoldify(body, true); }catch(e){}
     // Filled in after the markup lands, because the block is interactive.
     // v131: the sheet opens straight away; the nutrient detail and the tips
     // (the slow parts) fill in a moment later instead of holding it up.
@@ -1795,10 +1839,11 @@ function renderReviewSheet(current){
     afterPaint(()=>{
       if(token !== renderReviewSheet._tok) return;
       try{ drawReviewNutrients(shown); }catch(e){}
+      try{ rvFoldify(document.getElementById('review-nutrients'), false); }catch(e){}
       afterPaint(()=>{
         if(token !== renderReviewSheet._tok) return;
         const slot = document.getElementById('rv-tips-slot');
-        if(slot){ try{ slot.innerHTML = rvTips(shown); }catch(e){} }
+        if(slot){ try{ slot.innerHTML = rvTips(shown); rvFoldify(slot, false); }catch(e){} }
       });
     });
     wireReviewBackup();

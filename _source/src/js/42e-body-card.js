@@ -126,8 +126,15 @@ function bcBuild(){
     '<svg class="bc-fig" viewBox="0 0 150 336" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
       '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#3fae7d"/></linearGradient></defs>' +
-      '<g fill="#1c2027" stroke="#1c2027" stroke-width="1.2" stroke-linejoin="round">' + bcFigure() + '</g>' +
-      '<g mask="url(#bcm)"><path class="liq" fill="url(#bcg)"/><path class="liq2" fill="#fff" fill-opacity=".10"/></g>' +
+      '<linearGradient id="bcglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c37"/><stop offset="1" stop-color="#13161c"/></linearGradient>' +
+      '<linearGradient id="bcrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(182,245,255,.6)"/><stop offset=".5" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(127,224,176,.5)"/></linearGradient></defs>' +
+      // v164: a glass body. The day's food fills it from the feet up; a nerve network carries the
+      // body systems, each branch lit in its system's colour, with pulses running out from the spine.
+      '<g fill="url(#bcglass)" stroke="#1c2027" stroke-width="1.2" stroke-linejoin="round">' + bcFigure() + '</g>' +
+      '<g mask="url(#bcm)"><path class="liq" fill="url(#bcg)" fill-opacity=".82"/><path class="liq2" fill="#fff" fill-opacity=".10"/>' +
+        '<rect class="bc-shine" x="38" y="-20" width="9" height="380" fill="#fff" fill-opacity=".06" transform="skewX(-12)"/></g>' +
+      '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round">' + bcFigure() + '</g>' +
+      bcNerves(m, bc.sel) +
       '<line class="tl" x1="4" x2="146" y1="62" y2="62" stroke="var(--t1)" stroke-opacity=".55" stroke-dasharray="3 4"/>' + nodes +
     '</svg>' +
     '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score</span></div>' +
@@ -143,6 +150,22 @@ function bcBuild(){
       var old = document.querySelector('#view-day .ring-card ' + (k === 'kcal' ? '.ring[data-bdmacro="kcal"]' : '[data-bdmacro="' + k + '"]'));
       if(old) old.click();
     }catch(e){} }; });
+}
+// v164: the nerve network. A spine from the head down, and a branch from the spine to each system.
+function bcNerves(m, sel){
+  var N = bcNodes(), spine = [[75, 34], [75, 50], [75, 70], [75, 108], [75, 150], [75, 184]];
+  var base = '', glow = '', pulse = '';
+  base += '<path d="M' + spine.map(function(p){ return p.join(' '); }).join(' L') + '"/>';
+  m.sys.forEach(function(s, i){ var p = N[s.k]; if(!p) return;
+    var near = spine.reduce(function(a, b){ return Math.abs(b[1] - p[1]) < Math.abs(a[1] - p[1]) ? b : a; });
+    if(Math.abs(near[0] - p[0]) < 2 && Math.abs(near[1] - p[1]) < 2) return;
+    var d = 'M' + near[0] + ' ' + near[1] + ' Q ' + ((near[0] + p[0]) / 2).toFixed(1) + ' ' + (near[1] + (p[1] - near[1]) * .2 + 5).toFixed(1) + ' ' + p[0] + ' ' + p[1];
+    var c = bcTone(s.pct), on = s.k === sel;
+    glow += '<path d="' + d + '" stroke="' + c + '" stroke-opacity="' + (on ? '1' : '.7') + '" stroke-width="' + (on ? 2.2 : 1.4) + '"/>';
+    pulse += '<path class="nv-p" d="' + d + '" stroke="' + c + '" style="animation-delay:' + (i * .23).toFixed(2) + 's"/>';
+  });
+  return '<g class="bc-nv" fill="none" stroke-linecap="round"><g stroke="rgba(182,220,255,.45)" stroke-width="1.6">' + base + '</g>' + glow +
+    '<path class="nv-p sp" d="M' + spine.map(function(p){ return p.join(' '); }).join(' L') + '" stroke="#b6f5ff"/>' + pulse + '</g>';
 }
 // Feet at y=328; the target sits at the shoulders (y=62) so going over still shows.
 function bcDraw(ts){

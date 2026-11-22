@@ -1,4 +1,4 @@
-// "Try v163" buttons for the demo. Edit per version.
+// "Try v164" buttons for the demo. Edit per version.
 (function(){
   const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
@@ -28,6 +28,8 @@
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
+    ['Day body', () => { closeAll(); setMode('eat'); switchView('day'); try{ dvGo(1, true); }catch(e){} scrollTo({top: 200, behavior: 'smooth'}); }],
+    ['Weekly review', () => { closeAll(); setMode('eat'); const rs = JSON.parse(CS.getItem('caloriereviews') || '[]'); renderReviewSheet(runWeeklyReview() || rs[rs.length - 1]); openSheet('review-backdrop'); }],
     ['Body ideas', go(() => { setMode('eat'); BODY_IDEAS(); })],
     ['Exercise demos', () => { closeAll(); EX_ANIM(); }],
     ['Train: Up next', go(() => { setMode('train'); trShow('workout'); scrollTo(0, 0); })],
