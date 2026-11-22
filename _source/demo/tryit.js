@@ -28,6 +28,8 @@
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
+    ['Body ideas', go(() => { setMode('eat'); BODY_IDEAS(); })],
+    ['Exercise demos', () => { closeAll(); EX_ANIM(); }],
     ['Train: Up next', go(() => { setMode('train'); trShow('workout'); scrollTo(0, 0); })],
     ['Train: history', go(() => { setMode('train'); trShow('history'); })],
     ['Live workout', go(() => { setMode('train'); const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); if(!trActive()) trStart('r2'); })],

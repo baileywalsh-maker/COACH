@@ -7,6 +7,7 @@ app = open(os.path.join(R, 'index.preview.html'), encoding='utf-8').read()
 V = open(os.path.join(R, 'VERSION')).read().strip()
 seed = open(os.path.join(H, 'seed_body.js'), encoding='utf-8').read()
 tryit = open(os.path.join(H, 'tryit.js'), encoding='utf-8').read()
+tryit += '\n' + open(os.path.join(H, 'body_ideas.js'), encoding='utf-8').read() + '\n' + open(os.path.join(H, 'ex_anim.js'), encoding='utf-8').read()   # v163 mock-ups
 inject = '''<script>
 ''' + seed + '''
 ''' + tryit + '''
