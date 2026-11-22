@@ -902,7 +902,10 @@ function openFoodDetail(idx){
     fmt0(e.kcal || 0) + ' kcal \u00b7 ' + (e.meal || 'Snack');
   // v147: the Day rows no longer show protein, carbs and fat, so the food's page does.
   const fdMac = document.getElementById('fd-macros');
-  if(fdMac) fdMac.textContent = 'Protein ' + fmt0(e.protein || 0) + 'g \u00b7 Carbs ' + fmt0(e.carbs || 0) + 'g \u00b7 Fat ' + fmt0(e.fat || 0) + 'g';
+  // v154: the same protein / carbs / fat tiles as "How much?". Text kept for the tests and screen readers.
+  if(fdMac){ const t = (lab, col, v)=>'<div><s style="color:'+col+'">'+lab+'</s><b>'+fmt0(v || 0)+'g</b></div>';
+    fdMac.innerHTML = '<div class="pm-tiles" aria-label="Protein ' + fmt0(e.protein || 0) + 'g, Carbs ' + fmt0(e.carbs || 0) + 'g, Fat ' + fmt0(e.fat || 0) + 'g">' +
+      t('PROTEIN', 'var(--prot)', e.protein) + t('CARBS', 'var(--carb)', e.carbs) + t('FAT', 'var(--fat)', e.fat) + '</div>'; }
 
   renderFoodSystems(food, 'fd-sys');
   try{ renderHydDetail(e); }catch(err){}
@@ -914,7 +917,7 @@ function openFoodDetail(idx){
       '<div class="fd-nut"><div class="fd-none">This was entered without a weight, so there is nothing '+
       'to score it against. Delete it and add it again with an amount if you want it scored.</div></div>';
   } else {
-    scoreTab = 'overall';
+    scoreTab = 'overall'; scoreFoldOpen = false;
     renderScorePanel(food, {box:'fd-score', grams: grams});
   }
 

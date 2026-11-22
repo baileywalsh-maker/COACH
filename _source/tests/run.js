@@ -36,8 +36,8 @@ const SEED = ()=>{
   const plan = [['Porridge, made with water',300,'Breakfast'],['Whole milk',250,'Breakfast'],['Black coffee',250,'Breakfast'],
                 ['Chicken breast, cooked',200,'Lunch'],['White rice, cooked',300,'Lunch'],['Banana',120,'Snack'],
                 ['Orange juice',250,'Snack'],['Chicken breast, cooked',180,'Dinner'],['Basmati rice, cooked',250,'Dinner']];
-  targets = {kcal: 2900, protein: 170, carbs: 330, fat: 85}; saveTargets();
-  const p = loadProfile(); Object.assign(p, {sex:'male', age:22, height:180, weight:80, goal:'build', pace:'moderate', activity:'moderate'}); saveProfile(p);
+  targets = {kcal: 2900, protein: 170, carbs: 330, fat: 85}; saveTargets(); if(!loadAdjustLog().length) CS.setItem(ADJUSTLOG_KEY, JSON.stringify([{date: ymd(new Date(Date.now() - 60*864e5)), from: 2700, to: 2900, source: 'manual', why: 'Set by hand'}]));
+  const p = loadProfile(); Object.assign(p, {sex:'male', age:22, height:180, weight:80, goal:'build', pace:'moderate', activity:1.55}); saveProfile(p);
   for(let i = 0; i < 90; i++){
     const d = addDays(new Date(), -i);
     if(i === 12) continue;                                  // a gap
@@ -729,6 +729,7 @@ const TESTS = {
       out.learned = maintenanceReadout().est;
       const sg = adaptSuggestion();
       out.sgTdee = Math.round(sg.tdee || 0);
+      out.dbg = JSON.stringify(sg).slice(0,200) + ' :: ' + document.getElementById('adaptive-body').textContent.slice(0,200);
       out.weekCardSame = !sg.to || document.getElementById('adaptive-body').textContent.indexOf(fmtK(sg.to)) >= 0;
       out.hydVsWater = hydTarget(new Date()) >= waterSettings(new Date()).targetMl;
       // budget: per-day from days BEFORE today
@@ -740,7 +741,7 @@ const TESTS = {
     });
     check('consistency: week tiles use the same week as the budget', r.spent === r.eatenTile && r.eatenTile === r.weekSum, r.spent + ' / ' + r.eatenTile + ' / ' + r.weekSum);
     check('consistency: one "what you burn" figure everywhere', Math.abs(r.burnWeek - r.burnNow) <= 1 && r.learned === r.burnNow && Math.abs(r.sgTdee - r.burnNow) <= 1, [r.burnWeek, r.burnNow, r.learned, r.sgTdee].join(' / '));
-    check('consistency: Week card shows the same suggestion as the Day card', r.weekCardSame);
+    check('consistency: Week card shows the same suggestion as the Day card', r.weekCardSame, r.dbg);
     check('consistency: hydration target never below water target', r.hydVsWater);
     check('consistency: budget splits today from the days after (v141 wording)', r.perDayIncludesToday);
     check('consistency: today not counted as a missed day', r.hitDen === '1', r.hitDen);
@@ -1006,9 +1007,9 @@ const TESTS = {
         brand: fage && fage.querySelector('.brand-mini') ? fage.querySelector('.brand-mini').textContent : null}; });
     check('v147 food rows: one line each, no macros on the row, brand still shown', r.n > 5 && r.tall < 46 && !r.macros && r.brand === 'Fage', JSON.stringify(r));
     await p.evaluate(()=>document.querySelector('#view-day .meal-card .entry').click()); await p.waitForTimeout(800);
-    const mac = await p.evaluate(()=>{ const e = document.getElementById('fd-macros'); return {t: e ? e.textContent : '', open: document.getElementById('fooddet-backdrop').classList.contains('open')}; });
+    const mac = await p.evaluate(()=>{ const e = document.getElementById('fd-macros'); return {t: e ? (e.querySelector('[aria-label]') || e).getAttribute('aria-label') || e.textContent : '', open: document.getElementById('fooddet-backdrop').classList.contains('open')}; });
     await p.evaluate(()=>{ try{ closeSheet('fooddet-backdrop'); }catch(e){} }); await p.waitForTimeout(300);
-    check('v147 food rows: tapping a food shows its protein, carbs and fat', mac.open && /Protein \d+g . Carbs \d+g . Fat \d+g/.test(mac.t), JSON.stringify(mac));
+    check('v147 food rows: tapping a food shows its protein, carbs and fat', mac.open && /Protein \d+g. Carbs \d+g. Fat \d+g/.test(mac.t), JSON.stringify(mac));
     const g = await p.evaluate(()=>{ const c = [...document.querySelectorAll('#view-day .sysgrid .sysc')]; return {n: c.length, cols: new Set(c.map(x => Math.round(x.getBoundingClientRect().left))).size,
       ss: c.some(x => x.querySelector('.ss') && getComputedStyle(x.querySelector('.ss')).display !== 'none'), fits: document.documentElement.scrollWidth <= innerWidth}; });
     check('v147 body systems: 3 columns, no "nutrients visible" line, nothing spills sideways', g.n >= 12 && g.cols === 3 && !g.ss && g.fits, JSON.stringify(g));
@@ -1189,6 +1190,24 @@ const TESTS = {
     const ms = await p.evaluate(()=>{ const b = document.getElementById('ms-set'); return b ? b.textContent.trim() : ''; });
     check('v153 how much: "Set as my serving" link', /Set as my serving/.test(ms), ms);
     check('v153: no errors', !p.errs.length, p.errs.join(' | '));
+    // v154: the food's own page gets the same tidy.
+    await p.evaluate(()=>document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} })); await p.waitForTimeout(400);
+    await p.evaluate(()=>{ const d = new Date(); const es = loadEntries(d); if(!es.length){ es.push({name: 'Porridge, made with water', grams: 300, kcal: 204, protein: 7, carbs: 36, fat: 4, meal: 'Breakfast'}); saveEntries(d, es); renderDay(); } });
+    await p.evaluate(()=>openFoodDetail(0)); await p.waitForTimeout(800);
+    const fd = await p.evaluate(()=>{ const sp = document.getElementById('fd-score'), l = sp.querySelector('.sc-fold-line'), sys = document.getElementById('fd-sys');
+      const bs = [...document.querySelectorAll('#fooddet-backdrop .fd-acts .fd-btn')].map(b => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const c = g.getBoundingClientRect(); return Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2) + Math.abs((c.top + c.bottom) / 2 - (r.top + r.bottom) / 2); });
+      return {tiles: document.querySelectorAll('#fd-macros .pm-tiles > div').length, fold: !!l && sp.classList.contains('sc-folded'), oneLine: getComputedStyle(sys).flexWrap === 'nowrap', centred: bs.length === 2 && bs.every(x => x <= 3)}; });
+    check('v154 food page: macro tiles, score folded to one line, tags on one line, buttons centred', fd.tiles === 3 && fd.fold && fd.oneLine && fd.centred, JSON.stringify(fd));
+    await p.evaluate(()=>closeSheet('fooddet-backdrop')); await p.waitForTimeout(400);
+    await p.evaluate(()=>openSuppSheet()); await p.waitForTimeout(400);
+    const sp = await p.evaluate(()=>{ const b = [...document.querySelectorAll('#supp-body [data-spick]')]; const t = n => { const x = b.find(y => y.querySelector('b').textContent === n); return x ? (x.querySelector('span') || {}).textContent || '' : null; };
+      return {iron: t('Iron'), d3: t('Vitamin D3'), fish: t('Omega-3 fish oil')}; });
+    check('v154 supplements: no repeated names under each one; useful ones kept', sp.iron === '' && sp.d3 === '' && /EPA/.test(sp.fish), JSON.stringify(sp));
+    await p.evaluate(()=>closeSheet('supp-backdrop')); await p.waitForTimeout(400);
+    const act = await p.evaluate(()=>{ const pr = loadProfile ? loadProfile() : null; const keep = JSON.stringify(pr); const q = Object.assign({}, pr || {}, {sex: 'male', age: 22, height: 180, weight: 80, activity: 'moderate', goal: 'build', pace: 'moderate'}); saveProfile(q);
+      document.getElementById('profile-btn').click(); const t = document.getElementById('r-tdee').textContent, k = document.getElementById('r-kcal').textContent; closeSheet('profile-backdrop'); return {t, k, f: activityFactor('moderate'), n: activityFactor('1.725'), blank: activityFactor('')}; });
+    check('v154 profile: a saved word or blank activity no longer gives a 0 kcal formula', !/^0 /.test(act.t) && act.f === 1.55 && act.n === 1.725 && act.blank === 1.55 && act.k !== '1,500', JSON.stringify(act));
+    check('v154: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   }
 };

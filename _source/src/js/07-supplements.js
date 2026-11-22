@@ -103,7 +103,8 @@ function renderSuppSheet(){
   if(!suppPick){
     body.innerHTML = '<p class="sp-intro">Pick what you took. It counts towards your nutrients, body systems and day score.</p>' +
       '<div class="sp-grid">' + SUPP_LIST.map(s =>
-        '<button type="button" data-spick="' + s.id + '"><b>' + esc(s.n) + '</b><span>' + (s.label || suppMicroDef(s.k).n) + '</span></button>').join('') +
+        (()=>{ const sub = s.label || suppMicroDef(s.k).n; const same = s.n.toLowerCase().indexOf(String(sub).toLowerCase()) === 0;
+          return '<button type="button" data-spick="' + s.id + '"><b>' + esc(s.n) + '</b>' + (same ? '' : '<span>' + sub + '</span>') + '</button>'; })()).join('') +
       '<button type="button" data-spick="custom"><b>Multivitamin or other</b><span>Type it in off the label</span></button></div>';
     body.querySelectorAll('[data-spick]').forEach(b => { b.onclick = ()=>{ suppPick = b.dataset.spick; renderSuppSheet(); }; });
     return;

@@ -236,7 +236,7 @@ function formulaTarget(){
   const p = loadProfile();
   if(!p.age || !p.height || !p.weight) return null;
   const bmr = bmrFor(p);
-  const tdee = bmr * (p.activity || 1.55);
+  const tdee = bmr * activityFactor(p.activity);
   const adj = {
     lose:    { conservative:-0.10, moderate:-0.20, aggressive:-0.25 },
     build:   { conservative: 0.10, moderate: 0.15, aggressive: 0.20 },

@@ -650,3 +650,16 @@
   #portion-backdrop .meal-pick i{display:none;}
   #portion-backdrop .measure-flip{margin:6px auto 8px; font-size:12.5px;}
   #add-backdrop .scorehint:empty{display:none;}
+
+  /* ===== v154: the food's own page, same tidy as "How much?" ===== */
+  #fooddet-backdrop #fd-macros{margin:10px 0 4px;}
+  #fooddet-backdrop .fd-sys{display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; margin:10px 0; scrollbar-width:none;}
+  #fooddet-backdrop .fd-sys::-webkit-scrollbar{display:none;}
+  #fooddet-backdrop .fd-sys button{flex:0 0 auto; white-space:nowrap; padding:6px 10px; font-size:12.5px; border-radius:999px; margin:0;}
+  #fd-score.sc-folded > *:not(.sc-fold-line){display:none !important;}
+  #fd-score:not(.sc-folded) .sc-fold-line .ch{transform:rotate(90deg);}
+  #fooddet-backdrop .fd-acts{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  #fooddet-backdrop .fd-btn{display:flex; align-items:center; justify-content:center; height:44px; padding:0; border-radius:999px; text-align:center; line-height:1;}
+  #fooddet-backdrop #fd-close{display:flex; align-items:center; justify-content:center; height:46px; padding:0; border-radius:999px; text-align:center;}
+  /* supplements: shorter tiles now the repeated name is gone */
+  #supp-backdrop .sp-grid button{display:flex; flex-direction:column; justify-content:center; min-height:52px;}

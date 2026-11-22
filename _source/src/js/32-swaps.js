@@ -497,7 +497,7 @@ function renderScorePanel(food, opts){
 // v153: on "How much?" the score folds into one line; tap it for the full breakdown.
 let scoreFoldOpen = false;
 function foldScore(box){
-  if(!box || box.id !== 'score-panel') return;
+  if(!box || (box.id !== 'score-panel' && box.id !== 'fd-score')) return;
   const mn = box.querySelector('.sc-meter .mn');
   const v = mn ? mn.textContent.trim() : '';
   if(!v) return;

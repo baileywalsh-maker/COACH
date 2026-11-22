@@ -2526,6 +2526,19 @@
   #portion-backdrop .meal-pick i{display:none;}
   #portion-backdrop .measure-flip{margin:6px auto 8px; font-size:12.5px;}
   #add-backdrop .scorehint:empty{display:none;}
+
+  /* ===== v154: the food's own page, same tidy as "How much?" ===== */
+  #fooddet-backdrop #fd-macros{margin:10px 0 4px;}
+  #fooddet-backdrop .fd-sys{display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; margin:10px 0; scrollbar-width:none;}
+  #fooddet-backdrop .fd-sys::-webkit-scrollbar{display:none;}
+  #fooddet-backdrop .fd-sys button{flex:0 0 auto; white-space:nowrap; padding:6px 10px; font-size:12.5px; border-radius:999px; margin:0;}
+  #fd-score.sc-folded > *:not(.sc-fold-line){display:none !important;}
+  #fd-score:not(.sc-folded) .sc-fold-line .ch{transform:rotate(90deg);}
+  #fooddet-backdrop .fd-acts{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  #fooddet-backdrop .fd-btn{display:flex; align-items:center; justify-content:center; height:44px; padding:0; border-radius:999px; text-align:center; line-height:1;}
+  #fooddet-backdrop #fd-close{display:flex; align-items:center; justify-content:center; height:46px; padding:0; border-radius:999px; text-align:center;}
+  /* supplements: shorter tiles now the repeated name is gone */
+  #supp-backdrop .sp-grid button{display:flex; flex-direction:column; justify-content:center; min-height:52px;}
 </style>
 </head>
 <body>
@@ -3760,7 +3773,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "153";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "154";</script>
 <script src="foods.b9a7754327.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -7148,7 +7161,8 @@ function renderSuppSheet(){
   if(!suppPick){
     body.innerHTML = '<p class="sp-intro">Pick what you took. It counts towards your nutrients, body systems and day score.</p>' +
       '<div class="sp-grid">' + SUPP_LIST.map(s =>
-        '<button type="button" data-spick="' + s.id + '"><b>' + esc(s.n) + '</b><span>' + (s.label || suppMicroDef(s.k).n) + '</span></button>').join('') +
+        (()=>{ const sub = s.label || suppMicroDef(s.k).n; const same = s.n.toLowerCase().indexOf(String(sub).toLowerCase()) === 0;
+          return '<button type="button" data-spick="' + s.id + '"><b>' + esc(s.n) + '</b>' + (same ? '' : '<span>' + sub + '</span>') + '</button>'; })()).join('') +
       '<button type="button" data-spick="custom"><b>Multivitamin or other</b><span>Type it in off the label</span></button></div>';
     body.querySelectorAll('[data-spick]').forEach(b => { b.onclick = ()=>{ suppPick = b.dataset.spick; renderSuppSheet(); }; });
     return;
@@ -14742,7 +14756,7 @@ document.getElementById('profile-btn').onclick = ()=>{
   document.getElementById('p-health-floor').value = healthFloor();
   document.getElementById('p-protein-floor').value = String(proteinFloorPct());
   renderGoalNotes();
-  if(p.activity) document.getElementById('p-activity').value = p.activity;
+  document.getElementById('p-activity').value = String(activityFactor(p.activity));
   if(p.goal) document.getElementById('p-goal').value = p.goal;
   if(p.pace) document.getElementById('p-pace').value = p.pace;
   document.getElementById('p-target-weight').value = p.targetWeight||'';
@@ -14803,11 +14817,19 @@ document.querySelectorAll('[data-sex]').forEach(b=>{ b.onclick = ()=>selectSex(b
 
 /* v133: the profile's numbers, worked out live as you change anything.
    Nothing is saved here - Save profile does that. */
+// v154: how active you are, as a number. A profile that saved a word ('moderate')
+// or nothing used to give a 0 kcal formula and a 1,500 kcal suggestion.
+function activityFactor(v){
+  const n = Number(v);
+  if([1.2, 1.375, 1.55, 1.725, 1.9].indexOf(n) >= 0) return n;
+  const w = String(v || '').toLowerCase().replace(/[^a-z]/g, '');
+  return {sedentary:1.2, sitting:1.2, mostlysitting:1.2, light:1.375, moderate:1.55, active:1.725, veryactive:1.9}[w] || 1.55;
+}
 function pfRender(loud){
   const age = Number(document.getElementById('p-age').value);
   const height = Number(document.getElementById('p-height').value);
   const weight = Number(document.getElementById('p-weight').value);
-  const activity = Number(document.getElementById('p-activity').value);
+  const activity = activityFactor(document.getElementById('p-activity').value);
   const goal = document.getElementById('p-goal').value;
   const pace = document.getElementById('p-pace').value;
 
@@ -18131,7 +18153,7 @@ function renderScorePanel(food, opts){
 // v153: on "How much?" the score folds into one line; tap it for the full breakdown.
 let scoreFoldOpen = false;
 function foldScore(box){
-  if(!box || box.id !== 'score-panel') return;
+  if(!box || (box.id !== 'score-panel' && box.id !== 'fd-score')) return;
   const mn = box.querySelector('.sc-meter .mn');
   const v = mn ? mn.textContent.trim() : '';
   if(!v) return;
@@ -20234,7 +20256,7 @@ function formulaTarget(){
   const p = loadProfile();
   if(!p.age || !p.height || !p.weight) return null;
   const bmr = bmrFor(p);
-  const tdee = bmr * (p.activity || 1.55);
+  const tdee = bmr * activityFactor(p.activity);
   const adj = {
     lose:    { conservative:-0.10, moderate:-0.20, aggressive:-0.25 },
     build:   { conservative: 0.10, moderate: 0.15, aggressive: 0.20 },
@@ -21537,7 +21559,10 @@ function openFoodDetail(idx){
     fmt0(e.kcal || 0) + ' kcal \u00b7 ' + (e.meal || 'Snack');
   // v147: the Day rows no longer show protein, carbs and fat, so the food's page does.
   const fdMac = document.getElementById('fd-macros');
-  if(fdMac) fdMac.textContent = 'Protein ' + fmt0(e.protein || 0) + 'g \u00b7 Carbs ' + fmt0(e.carbs || 0) + 'g \u00b7 Fat ' + fmt0(e.fat || 0) + 'g';
+  // v154: the same protein / carbs / fat tiles as "How much?". Text kept for the tests and screen readers.
+  if(fdMac){ const t = (lab, col, v)=>'<div><s style="color:'+col+'">'+lab+'</s><b>'+fmt0(v || 0)+'g</b></div>';
+    fdMac.innerHTML = '<div class="pm-tiles" aria-label="Protein ' + fmt0(e.protein || 0) + 'g, Carbs ' + fmt0(e.carbs || 0) + 'g, Fat ' + fmt0(e.fat || 0) + 'g">' +
+      t('PROTEIN', 'var(--prot)', e.protein) + t('CARBS', 'var(--carb)', e.carbs) + t('FAT', 'var(--fat)', e.fat) + '</div>'; }
 
   renderFoodSystems(food, 'fd-sys');
   try{ renderHydDetail(e); }catch(err){}
@@ -21549,7 +21574,7 @@ function openFoodDetail(idx){
       '<div class="fd-nut"><div class="fd-none">This was entered without a weight, so there is nothing '+
       'to score it against. Delete it and add it again with an amount if you want it scored.</div></div>';
   } else {
-    scoreTab = 'overall';
+    scoreTab = 'overall'; scoreFoldOpen = false;
     renderScorePanel(food, {box:'fd-score', grams: grams});
   }
 

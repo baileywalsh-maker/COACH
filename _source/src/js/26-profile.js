@@ -64,7 +64,7 @@ document.getElementById('profile-btn').onclick = ()=>{
   document.getElementById('p-health-floor').value = healthFloor();
   document.getElementById('p-protein-floor').value = String(proteinFloorPct());
   renderGoalNotes();
-  if(p.activity) document.getElementById('p-activity').value = p.activity;
+  document.getElementById('p-activity').value = String(activityFactor(p.activity));
   if(p.goal) document.getElementById('p-goal').value = p.goal;
   if(p.pace) document.getElementById('p-pace').value = p.pace;
   document.getElementById('p-target-weight').value = p.targetWeight||'';
@@ -125,11 +125,19 @@ document.querySelectorAll('[data-sex]').forEach(b=>{ b.onclick = ()=>selectSex(b
 
 /* v133: the profile's numbers, worked out live as you change anything.
    Nothing is saved here - Save profile does that. */
+// v154: how active you are, as a number. A profile that saved a word ('moderate')
+// or nothing used to give a 0 kcal formula and a 1,500 kcal suggestion.
+function activityFactor(v){
+  const n = Number(v);
+  if([1.2, 1.375, 1.55, 1.725, 1.9].indexOf(n) >= 0) return n;
+  const w = String(v || '').toLowerCase().replace(/[^a-z]/g, '');
+  return {sedentary:1.2, sitting:1.2, mostlysitting:1.2, light:1.375, moderate:1.55, active:1.725, veryactive:1.9}[w] || 1.55;
+}
 function pfRender(loud){
   const age = Number(document.getElementById('p-age').value);
   const height = Number(document.getElementById('p-height').value);
   const weight = Number(document.getElementById('p-weight').value);
-  const activity = Number(document.getElementById('p-activity').value);
+  const activity = activityFactor(document.getElementById('p-activity').value);
   const goal = document.getElementById('p-goal').value;
   const pace = document.getElementById('p-pace').value;
 
