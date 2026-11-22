@@ -2915,6 +2915,37 @@
   #view-train .tr-ex-r button{color:#aebfee;}
   .app-amb{z-index:0; opacity:.62;}
   .wrap{position:relative; z-index:1;}
+
+  /* ---- v162 ---- */
+  /* Data: bars sit in a track (no empty gap above short bars); figures never wrap */
+  .dt-bars{height:46px; gap:3px;}
+  .dt-bar{flex:1; min-width:0; height:100%; display:flex; align-items:flex-end; border-radius:4px; background:rgba(255,255,255,.04); overflow:hidden;}
+  .dt-bar i{display:block; width:100%; border-radius:4px;}
+  .dt-stats b{white-space:nowrap; font-family:var(--display);}
+  .dt-stats b span{display:inline !important;}
+  .dt-card{border:0.5px solid var(--glass-bd) !important; background:var(--card) !important;}
+  /* Water page: the reading folds away */
+  .v-fold{border:0.5px solid var(--glass-bd); background:rgba(20,23,29,.6); border-radius:18px; padding:0 14px; margin:10px 0;}
+  .v-fold > summary{list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:14px 0; margin:0 !important;}
+  .v-fold > summary::-webkit-details-marker{display:none;}
+  .v-fold > summary::after{content:'›'; font-size:20px; color:var(--t3); transition:transform .25s var(--e);}
+  .v-fold[open] > summary::after{transform:rotate(90deg);}
+  .v-fold[open]{padding-bottom:12px;}
+  /* Weekly review: four figures in one row, slimmer calendar */
+  #review-body .rvx-tiles{grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px;}
+  #review-body .rvx-tile{padding:10px 8px; border-radius:16px; background:var(--card); border:0.5px solid var(--glass-bd);}
+  #review-body .rvx-tile b{font-size:18px; white-space:nowrap;}
+  #review-body .rvx-tile b i{font-size:11px;}
+  #review-body .rvx-tile span{font-size:10.5px;}
+  #review-body .rvc-d{aspect-ratio:auto; height:44px;}
+  #review-body .rv-card{border:0.5px solid var(--glass-bd); background:var(--card);}
+  /* Train: weekly aim dots and the legs nudge */
+  .tx-aim{display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:13px; font-weight:700; color:#c4d4ff;}
+  .tx-aim-dots{display:flex; gap:5px;}
+  .tx-aim-dots i{width:18px; height:8px; border-radius:4px; background:rgba(255,255,255,.08);}
+  .tx-aim-dots i.x{background:rgba(255,255,255,.04); outline:1px dashed rgba(140,170,255,.25);}
+  .tx-aim-dots i.on{background:linear-gradient(90deg,#6f96ff,#9db8ff); outline:0; box-shadow:0 0 10px -2px rgba(110,150,255,.8);}
+  .tx-legs{margin:0 0 12px; padding:9px 12px; border-radius:14px; font-size:13px; font-weight:700; color:var(--caution); background:rgba(224,185,95,.08); border:0.5px solid rgba(224,185,95,.3);}
 </style>
 </head>
 <body>
@@ -3433,11 +3464,11 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
     <div class="dp-h">Your last seven days</div>
     <div class="wp-bars" id="wp-bars"></div>
 
-    <div class="dp-h">What it is actually doing</div>
-    <p class="dp-p" id="wp-what"></p>
+    <details class="v-fold"><summary class="dp-h">What it is actually doing</summary>
+    <p class="dp-p" id="wp-what"></p></details>
 
-    <div class="dp-h">What running short looks like</div>
-    <div id="wp-signs"></div>
+    <details class="v-fold"><summary class="dp-h">What running short looks like</summary>
+    <div id="wp-signs"></div></details>
 
     <div class="dp-h">The colour test</div>
     <p class="dp-p">Tap where yours was this morning.</p>
@@ -3445,11 +3476,11 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
     <div class="wp-slegend"><span>pale</span><span>dark</span></div>
     <div class="wp-verdict" id="wp-verdict">Use your first wee of the day.</div>
 
-    <div class="dp-h">Training</div>
-    <p class="dp-p" id="wp-train"></p>
+    <details class="v-fold"><summary class="dp-h">Training</summary>
+    <p class="dp-p" id="wp-train"></p></details>
 
-    <div class="dp-h">What to do about it</div>
-    <div id="wp-tips"></div>
+    <details class="v-fold"><summary class="dp-h">What to do about it</summary>
+    <div id="wp-tips"></div></details>
 
     <p class="dp-foot">Spread big amounts out over the day.</p>
 
@@ -4151,7 +4182,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "161";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "162";</script>
 <script src="foods.b372acc119.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -15761,7 +15792,7 @@ function renderAdaptive(){
   if(a.state === 'suggest'){
     const up = a.to > a.from;
     body.innerHTML = '<div style="font-size:19px; font-weight:700; color:var(--text); margin:2px 0 6px;">' + fmtK(a.from) + ' \u2192 ' + fmtK(a.to) +
-      ' kcal <span style="font-size:13px; font-weight:500; color:var(--text3);">(' + (up ? '+' : '\u2212') + fmtK(Math.abs(a.to - a.from)) + ')</span></div>' + esc(adaptWhy(a));
+      ' kcal <span style="font-size:13px; font-weight:500; color:var(--text3);">(' + (up ? '+' : '\u2212') + fmtK(Math.abs(a.to - a.from)) + ')</span></div>' + adaptWhyShort(a);   // v162: three short lines, like the Day card
     actions.style.display = 'block';
     document.getElementById('apply-adaptive-btn').dataset.kcal = a.to;
     return;
@@ -17260,8 +17291,8 @@ const DAY_BARS_MAX = 45;
 function dayToneBars(series){
   if(series.length <= DAY_BARS_MAX){
     return '<div class="dt-bars">'+ series.map(x=>
-      '<div style="height:'+(x.logged ? Math.max(18, x.verdict.met/3*100) : 8)+'%; background:'+
-      VERDICT_COLOUR[x.verdict.tone]+'"></div>').join('') +'</div>'+
+      '<div class="dt-bar"><i style="height:'+(x.logged ? Math.max(18, x.verdict.met/3*100) : 8)+'%; background:'+
+      VERDICT_COLOUR[x.verdict.tone]+'"></i></div>').join('') +'</div>'+
       '<div class="dt-ax"><span>'+prettyDate(series[0].ds)+'</span>'+
       '<span>'+prettyDate(series[series.length-1].ds)+'</span></div>';
   }
@@ -17279,9 +17310,9 @@ function dayToneBars(series){
     });
   }
   return '<div class="dt-bars">'+ weeks.map(wk=>
-      '<div style="height:'+(wk.logged ? Math.max(18, wk.frac*100) : 8)+'%; background:'+
-      VERDICT_COLOUR[wk.tone]+'" title="'+esc(prettyDate(wk.from))+' \u2013 '+esc(prettyDate(wk.to))+
-      ': '+wk.full+' of '+wk.logged+'"></div>').join('') +'</div>'+
+      '<div class="dt-bar" title="'+esc(prettyDate(wk.from))+' \u2013 '+esc(prettyDate(wk.to))+
+      ': '+wk.full+' of '+wk.logged+'"><i style="height:'+(wk.logged ? Math.max(18, wk.frac*100) : 8)+'%; background:'+
+      VERDICT_COLOUR[wk.tone]+'"></i></div>').join('') +'</div>'+
     '<div class="dt-ax"><span>'+prettyDate(weeks[0].from)+'</span>'+
     '<span>by week \u00b7 '+prettyDate(weeks[weeks.length-1].to)+'</span></div>';
 }
@@ -27349,6 +27380,14 @@ function txRing(v, size, col){
   return '<span class="tx-ring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="bg"/><circle cx="20" cy="20" r="16" class="fg" style="stroke:' + col +
     ';stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - f)).toFixed(1) + '"/></svg><b>' + v.toFixed(1) + '</b></span>';
 }
+const TR_WEEK_AIM = [3, 5];
+// Days since a session with a leg lift as its main area. null = no leg lifts in any routine (nothing to nag about).
+function trLegsAgo(idx){
+  const hasLegs = trJSON(TR_RT, []).some(r => r.ex.some(e => trCatOf(e.n) === 'Legs'));
+  const last = idx.filter(w => (w.x || []).some(n => trCatOf(n) === 'Legs')).slice(-1)[0];
+  if(!last) return hasLegs ? 999 : null;
+  return Math.round((parseYMD(todayYMD()) - parseYMD(last.d)) / 864e5);
+}
 function trRenderWorkout(box){
   const a = trActive();
   if(a) return trRenderLive(box, a);
@@ -27396,7 +27435,12 @@ function trRenderWorkout(box){
     wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i>' + (on.length ? TR_I.check : '') + '</i></div>';
   }
   wk += '</div>';
-  h += '<div class="section-title">THIS WEEK</div><div class="tr-card tx-week">' + wk +
+  // v162: sessions against the 3-5 a week aim, and a nudge when legs have gone quiet.
+  const legs = trLegsAgo(idx);
+  const aimTxt = n >= TR_WEEK_AIM[1] ? 'Top of your 3–5 aim' : n >= TR_WEEK_AIM[0] ? 'In your 3–5 aim' : (TR_WEEK_AIM[0] - n) + ' more to reach 3';
+  h += '<div class="section-title">THIS WEEK</div><div class="tr-card tx-week">' +
+    '<div class="tx-aim"><div class="tx-aim-dots">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < n ? 'on' : '') + (i >= TR_WEEK_AIM[0] ? ' x' : '') + '"></i>').join('') + '</div><span>' + aimTxt + '</span></div>' + wk +
+    (legs !== null && legs >= 7 ? '<div class="tx-legs">🦵 Legs last trained ' + (legs >= 999 ? 'never' : legs + ' days ago') + '</div>' : '') +
     '<div class="tr-stats3"><div><b>' + n + '</b><span>workout' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0') + '</b><span>trained</span></div></div></div>';
   h += trWeekCardHTML();
   const last = idx[idx.length - 1];

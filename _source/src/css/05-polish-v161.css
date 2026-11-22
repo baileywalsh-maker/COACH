@@ -160,3 +160,34 @@
   #view-train .tr-ex-r button{color:#aebfee;}
   .app-amb{z-index:0; opacity:.62;}
   .wrap{position:relative; z-index:1;}
+
+  /* ---- v162 ---- */
+  /* Data: bars sit in a track (no empty gap above short bars); figures never wrap */
+  .dt-bars{height:46px; gap:3px;}
+  .dt-bar{flex:1; min-width:0; height:100%; display:flex; align-items:flex-end; border-radius:4px; background:rgba(255,255,255,.04); overflow:hidden;}
+  .dt-bar i{display:block; width:100%; border-radius:4px;}
+  .dt-stats b{white-space:nowrap; font-family:var(--display);}
+  .dt-stats b span{display:inline !important;}
+  .dt-card{border:0.5px solid var(--glass-bd) !important; background:var(--card) !important;}
+  /* Water page: the reading folds away */
+  .v-fold{border:0.5px solid var(--glass-bd); background:rgba(20,23,29,.6); border-radius:18px; padding:0 14px; margin:10px 0;}
+  .v-fold > summary{list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:14px 0; margin:0 !important;}
+  .v-fold > summary::-webkit-details-marker{display:none;}
+  .v-fold > summary::after{content:'›'; font-size:20px; color:var(--t3); transition:transform .25s var(--e);}
+  .v-fold[open] > summary::after{transform:rotate(90deg);}
+  .v-fold[open]{padding-bottom:12px;}
+  /* Weekly review: four figures in one row, slimmer calendar */
+  #review-body .rvx-tiles{grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px;}
+  #review-body .rvx-tile{padding:10px 8px; border-radius:16px; background:var(--card); border:0.5px solid var(--glass-bd);}
+  #review-body .rvx-tile b{font-size:18px; white-space:nowrap;}
+  #review-body .rvx-tile b i{font-size:11px;}
+  #review-body .rvx-tile span{font-size:10.5px;}
+  #review-body .rvc-d{aspect-ratio:auto; height:44px;}
+  #review-body .rv-card{border:0.5px solid var(--glass-bd); background:var(--card);}
+  /* Train: weekly aim dots and the legs nudge */
+  .tx-aim{display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:13px; font-weight:700; color:#c4d4ff;}
+  .tx-aim-dots{display:flex; gap:5px;}
+  .tx-aim-dots i{width:18px; height:8px; border-radius:4px; background:rgba(255,255,255,.08);}
+  .tx-aim-dots i.x{background:rgba(255,255,255,.04); outline:1px dashed rgba(140,170,255,.25);}
+  .tx-aim-dots i.on{background:linear-gradient(90deg,#6f96ff,#9db8ff); outline:0; box-shadow:0 0 10px -2px rgba(110,150,255,.8);}
+  .tx-legs{margin:0 0 12px; padding:9px 12px; border-radius:14px; font-size:13px; font-weight:700; color:var(--caution); background:rgba(224,185,95,.08); border:0.5px solid rgba(224,185,95,.3);}

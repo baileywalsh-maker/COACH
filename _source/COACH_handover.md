@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v161**.
+Current version: **v162**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,16 +41,25 @@ Current version: **v161**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **219 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **221 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v162: tidy items + two training ideas
+- Week tab "Target check" uses the three short lines (`adaptWhyShort`), like the Day card. Full sentence still saved in the history.
+- Data: bars sit in a track (`.dt-bar`), so short bars no longer leave an empty gap; figures don't wrap.
+- Water page: the reading (what it does, running short, training, what to do) folds into tap-to-open sections (`details.v-fold`, same ids inside).
+- Weekly review: four figures in one row, slimmer calendar tiles.
+- Weigh-in sheet: big-number style (v161 CSS).
+- Train: This week shows sessions against the 3–5 aim (`TR_WEEK_AIM`), and a "Legs last trained N days ago" nudge after 7 days (`trLegsAgo`; only when a routine has leg lifts).
+- Supersets: not built; offered to Bailey.
 
 ## v161: the launch look, everywhere; Train rebuilt
 - New last CSS layer `css/05-polish-v161.css` (after the v120 layer; pull it out and v160's look returns): slow ambient glow behind every screen (`.app-amb` in `50-page.html`; mint on Eat, blue on Train via `html.m-train` set in `setMode`), see-through cards with hairline edges, gradient wordmark, glowing Eat/Train switch, screens rise in block by block (`.view-in > *`), main buttons in the launch gradient with a shine, sheets with a soft top glow, weigh-in sheet's number big.
 - **Train, Workout tab** (`trRenderWorkout`): "Up next" hero = the routine done longest ago (`trNextRt`), with score ring (`txRing`), sets, time, last done, exercise pictures, sets per area and a big Start button. Then Empty workout / New routine, the other routines as cards with a round start button, This week (ticked days), Your week, Last workout.
 - **Live workout:** sticky glass header with a progress bar of sets done; bigger inputs and round glowing ticks. **History:** date tiles, stat chips, lift pictures. **Exercises:** your own lifts first, "Browse all 888" for the rest; pictures in every row.
-- Tests: `v161` suite (4 checks).
+- Tests: `v161` suite (6 checks, incl. v162).
 
 ## v160: launch page, Eat or Train, streak medals, PB check
 - **Morning page** (`js/45-launch.js`, `css/03c-launch.css`): first open of each day, full screen. Greeting, streak pill, weigh-in on a swipe tape (0.1 kg ticks, ± buttons, tap the number to type; 4am to midday, same rules as the old popup), last 14 weigh-ins, goal bar, yesterday (score ring, kcal, protein, training, "Tick yesterday complete"), today's targets. "Start the day" saves the weight (`commitWeighIn`, shared with the weigh-in sheet) and sets `coachlaunch:day`.
@@ -214,8 +223,8 @@ Current version: **v161**.
 7. Open Food Facts' bulk data is only as good as its contributors, so a few packets may carry odd names.
 8. Muse sync: works. Muse credits ran out (21 Nov); wait for them to reset before anything that needs Muse.
 9. **Chain menus left** (see v155): Subway, Five Guys, Domino's, Papa John's, Pizza Hut (refresh); Popeyes, Wingstop, Krispy Kreme, Wendy's, Leon, Itsu, Pizza Express, Wagamama UK, Toby, Harvester (new). Burger King's sheet is a picture: offered to read it by eye. Wetherspoon only publishes kcal, so skipped.
-10. **Tidy ideas, Bailey said yes (22 Nov), mock first, he picks**: Data screen (empty gap in "Days on target", stats wrapping), Week target check as 3 short lines, Water page reading folded into sections, weekly review tightened, Weigh-in in the big-number style. Mock first, he picks.
-11. Training ideas being mocked (22 Nov): supersets, sessions-per-week tracker, leg-day check. Mock first, he picks.
+10. **Tidy ideas: done in v161/v162.** Was: Data screen (empty gap in "Days on target", stats wrapping), Week target check as 3 short lines, Water page reading folded into sections, weekly review tightened, Weigh-in in the big-number style. Mock first, he picks.
+11. Training ideas: sessions-per-week and leg-day check built (v162). Supersets: offered, not built.
 12. Laptop `Downloads/coachx` holds the chain files and `grab.sh`; Bailey may delete it (re-create grab.sh from v155 notes if so).
 
 ## How to get data the cloud can't reach

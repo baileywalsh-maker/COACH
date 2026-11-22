@@ -117,8 +117,8 @@ const DAY_BARS_MAX = 45;
 function dayToneBars(series){
   if(series.length <= DAY_BARS_MAX){
     return '<div class="dt-bars">'+ series.map(x=>
-      '<div style="height:'+(x.logged ? Math.max(18, x.verdict.met/3*100) : 8)+'%; background:'+
-      VERDICT_COLOUR[x.verdict.tone]+'"></div>').join('') +'</div>'+
+      '<div class="dt-bar"><i style="height:'+(x.logged ? Math.max(18, x.verdict.met/3*100) : 8)+'%; background:'+
+      VERDICT_COLOUR[x.verdict.tone]+'"></i></div>').join('') +'</div>'+
       '<div class="dt-ax"><span>'+prettyDate(series[0].ds)+'</span>'+
       '<span>'+prettyDate(series[series.length-1].ds)+'</span></div>';
   }
@@ -136,9 +136,9 @@ function dayToneBars(series){
     });
   }
   return '<div class="dt-bars">'+ weeks.map(wk=>
-      '<div style="height:'+(wk.logged ? Math.max(18, wk.frac*100) : 8)+'%; background:'+
-      VERDICT_COLOUR[wk.tone]+'" title="'+esc(prettyDate(wk.from))+' \u2013 '+esc(prettyDate(wk.to))+
-      ': '+wk.full+' of '+wk.logged+'"></div>').join('') +'</div>'+
+      '<div class="dt-bar" title="'+esc(prettyDate(wk.from))+' \u2013 '+esc(prettyDate(wk.to))+
+      ': '+wk.full+' of '+wk.logged+'"><i style="height:'+(wk.logged ? Math.max(18, wk.frac*100) : 8)+'%; background:'+
+      VERDICT_COLOUR[wk.tone]+'"></i></div>').join('') +'</div>'+
     '<div class="dt-ax"><span>'+prettyDate(weeks[0].from)+'</span>'+
     '<span>by week \u00b7 '+prettyDate(weeks[weeks.length-1].to)+'</span></div>';
 }

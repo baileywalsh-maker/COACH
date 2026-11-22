@@ -325,6 +325,14 @@ function txRing(v, size, col){
   return '<span class="tx-ring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="bg"/><circle cx="20" cy="20" r="16" class="fg" style="stroke:' + col +
     ';stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - f)).toFixed(1) + '"/></svg><b>' + v.toFixed(1) + '</b></span>';
 }
+const TR_WEEK_AIM = [3, 5];
+// Days since a session with a leg lift as its main area. null = no leg lifts in any routine (nothing to nag about).
+function trLegsAgo(idx){
+  const hasLegs = trJSON(TR_RT, []).some(r => r.ex.some(e => trCatOf(e.n) === 'Legs'));
+  const last = idx.filter(w => (w.x || []).some(n => trCatOf(n) === 'Legs')).slice(-1)[0];
+  if(!last) return hasLegs ? 999 : null;
+  return Math.round((parseYMD(todayYMD()) - parseYMD(last.d)) / 864e5);
+}
 function trRenderWorkout(box){
   const a = trActive();
   if(a) return trRenderLive(box, a);
@@ -372,7 +380,12 @@ function trRenderWorkout(box){
     wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i>' + (on.length ? TR_I.check : '') + '</i></div>';
   }
   wk += '</div>';
-  h += '<div class="section-title">THIS WEEK</div><div class="tr-card tx-week">' + wk +
+  // v162: sessions against the 3-5 a week aim, and a nudge when legs have gone quiet.
+  const legs = trLegsAgo(idx);
+  const aimTxt = n >= TR_WEEK_AIM[1] ? 'Top of your 3–5 aim' : n >= TR_WEEK_AIM[0] ? 'In your 3–5 aim' : (TR_WEEK_AIM[0] - n) + ' more to reach 3';
+  h += '<div class="section-title">THIS WEEK</div><div class="tr-card tx-week">' +
+    '<div class="tx-aim"><div class="tx-aim-dots">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < n ? 'on' : '') + (i >= TR_WEEK_AIM[0] ? ' x' : '') + '"></i>').join('') + '</div><span>' + aimTxt + '</span></div>' + wk +
+    (legs !== null && legs >= 7 ? '<div class="tx-legs">🦵 Legs last trained ' + (legs >= 999 ? 'never' : legs + ' days ago') + '</div>' : '') +
     '<div class="tr-stats3"><div><b>' + n + '</b><span>workout' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0') + '</b><span>trained</span></div></div></div>';
   h += trWeekCardHTML();
   const last = idx[idx.length - 1];

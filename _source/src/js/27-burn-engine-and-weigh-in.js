@@ -337,7 +337,7 @@ function renderAdaptive(){
   if(a.state === 'suggest'){
     const up = a.to > a.from;
     body.innerHTML = '<div style="font-size:19px; font-weight:700; color:var(--text); margin:2px 0 6px;">' + fmtK(a.from) + ' \u2192 ' + fmtK(a.to) +
-      ' kcal <span style="font-size:13px; font-weight:500; color:var(--text3);">(' + (up ? '+' : '\u2212') + fmtK(Math.abs(a.to - a.from)) + ')</span></div>' + esc(adaptWhy(a));
+      ' kcal <span style="font-size:13px; font-weight:500; color:var(--text3);">(' + (up ? '+' : '\u2212') + fmtK(Math.abs(a.to - a.from)) + ')</span></div>' + adaptWhyShort(a);   // v162: three short lines, like the Day card
     actions.style.display = 'block';
     document.getElementById('apply-adaptive-btn').dataset.kcal = a.to;
     return;

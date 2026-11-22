@@ -1,4 +1,4 @@
-// "Try v161" buttons for the demo. Edit per version.
+// "Try v162" buttons for the demo. Edit per version.
 (function(){
   const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
@@ -32,6 +32,8 @@
     ['Train: history', go(() => { setMode('train'); trShow('history'); })],
     ['Live workout', go(() => { setMode('train'); const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); if(!trActive()) trStart('r2'); })],
     ['Your lifts', go(() => { setMode('train'); trShow('exercises'); })],
+    ['Water page', () => { closeAll(); setMode('eat'); openWaterPage(); }],
+    ['Data', () => { closeAll(); setMode('eat'); switchView('data'); }],
     ['Day', () => { closeAll(); setMode('eat'); switchView('day'); }],
     ['Week', () => { closeAll(); setMode('eat'); switchView('week'); }],
     ['Morning page', morning],
