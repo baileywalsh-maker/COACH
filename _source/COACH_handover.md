@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v157**.
+Current version: **v158**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,13 @@ Current version: **v157**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **192 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **193 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v158: routine score without Progress
+- Bailey: the score should judge the routine, not his effort (shoulders lost points only because a gym change dropped his weights). Progress removed. Now Volume 45, Time 20, Reps 20, Rest 15. "Going down" tips gone from the routine page; the finish screen still shows up/same/down and targets still go lighter when a lift trends down.
 
 ## v156: routine score by area
 - Bailey: traps aren't a main group; judge routines the way they're built: chest, back, legs, shoulders, arms. Adding 3 sets of shrugs had dropped his back day 7.8 → 7.3 (traps counted as their own muscle at 3 of 10 sets).
@@ -76,7 +79,7 @@ Current version: **v157**.
 
 ## v151: routines rebuilt (`src/js/44c-train-plus.js`, styles at the end of `03b-train.css`)
 - **Bailey's training rules:** trains to failure, short sessions (25–50 min), 3–5 sessions a week, lean bulk 75 → 80 kg. He is making a leg day himself.
-- **Routine page** (tap a routine): score out of 10 (Volume 35: weekly sets per main muscle vs 10; Progress 25: last 3 sessions per lift; Time 15: 25–50 min; Reps 15: 5–30; Rest 10: 90 s+ big lifts, 60 s+ small). Under 8 shows tips with one-tap fixes (+1 set, add a suggested exercise from `TR_SUGGEST`, rest 2 min, −1 set when over 55 min). Score pill on each routine card.
+- **Routine page** (tap a routine): score out of 10 (v158 weights: Volume 45 by area, Time 20: 25–50 min; Reps 20: 5–30; Rest 15: 90 s+ big lifts, 60 s+ small). Under 8 shows tips with one-tap fixes (+1 set, add a suggested exercise from `TR_SUGGEST`, rest 2 min, −1 set when over 55 min). Score pill on each routine card.
 - **Targets** (`trTarget`): judged on set 1 because he trains to failure: 12+ reps → add a step (2.5 kg, 2 kg dumbbells); under 6, or the lift trending down → a step lighter; otherwise beat set 1's reps. Shown on the routine page and in the live workout under each exercise name.
 - **Editor:** hold ⋮⋮ (or long-press the card) and drag to reorder (`trDragWire`), sets −/+, rest 60/90/120/180.
 - **Gyms** (`coachtrain:gyms`): gym chip on the Workout tab (switch, rename, add). Machines/cables/smith use only this gym's sets (or the best you set) for bests, previous numbers, trophies and ranks. First time per gym for machines, once ever for free weights: one "Check your bests" sheet (Same / My best here / Find it today). Exercise page has "Change" to redo it. Workouts save `gym`.

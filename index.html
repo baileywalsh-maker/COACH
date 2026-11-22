@@ -3777,7 +3777,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "157";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "158";</script>
 <script src="foods.b372acc119.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -28112,33 +28112,28 @@ function trRtScore(r){
   const mains = Object.keys(own).sort((a, b) => own[b] - own[a]);
   const ownTot = mains.reduce((t, c) => t + own[c], 0);
   const vol = ownTot ? mains.reduce((t, c) => t + own[c] * Math.min(1, week[c] / TR_CAT_AIM[c]), 0) / ownTot : 1;
-  parts.push({n: 'Volume', v: Math.round(vol * 35), max: 35});
+  parts.push({n: 'Volume', v: Math.round(vol * 45), max: 45});
   mains.filter(c => week[c] < TR_CAT_AIM[c]).sort((a, b) => own[b] - own[a]).forEach(c => {
     const pick = lifts.map(e => ({e, i: r.ex.indexOf(e)})).filter(o => trCatOf(o.e.n) === c && (o.e.sets || 3) < 4).sort((a, b) => (a.e.sets || 3) - (b.e.sets || 3))[0];
     const head = '<b>' + c + ' gets ' + fmtKg(week[c]) + ' sets a week</b> (aim ' + TR_CAT_AIM[c] + '+). ';
     if(pick) tips.push({t: head + 'Add a set to ' + esc(pick.e.n) + '.', b: '+1 set', a: {k: 'set', i: pick.i}});
     else { const add = (TR_SUGGEST_CAT[c] || []).find(n => !names.has(n) && TR_BY.has(n)); if(add) tips.push({t: head + 'Add ' + esc(add) + '.', b: 'Add', a: {k: 'add', n: add}}); }
   });
-  // 2. Progress: is each lift going up over its last 3 sessions?
-  const tr = lifts.map(e => ({e, t: trSessionTrend(e.n)}));
-  const known = tr.filter(o => o.t != null);
-  const prog = known.length ? known.reduce((s, o) => s + (o.t > 0 ? 1 : o.t === 0 ? 0.6 : 0.2), 0) / known.length : 0.6;
-  parts.push({n: 'Progress', v: Math.round(prog * 25), max: 25});
-  known.filter(o => o.t < 0).forEach(o => tips.push({t: '<b>' + esc(o.e.n) + ' is going down.</b> Drop ' + fmtKg(trStep(o.e.n)) + ' kg and build back up.'}));
+  // v158: no Progress part. The score judges the routine, not how the lifts are going (that's on the finish screen).
   // 3. Time: short sessions, 25-50 minutes.
   const mins = trRtMins(r);
   const time = mins < 20 ? 0.5 : mins < 25 ? 0.8 : mins <= 50 ? 1 : Math.max(0.3, 1 - (mins - 50) / 30);
-  parts.push({n: 'Time', v: Math.round(time * 15), max: 15});
+  parts.push({n: 'Time', v: Math.round(time * 20), max: 20});
   if(mins > 55){ const big = lifts.slice().sort((a, b) => (b.sets || 3) - (a.sets || 3))[0]; if(big && (big.sets || 3) > 2) tips.push({t: '<b>About ' + mins + ' min.</b> Take a set off ' + esc(big.n) + ' to keep it short.', b: '−1 set', a: {k: 'unset', i: r.ex.indexOf(big)}}); }
   // 4. Reps: 5-30 reps to failure all build muscle.
   const reps = []; lifts.forEach(e => trPreviousGym(e.n).forEach(s => { if(s.t !== 'w' && Number(s.reps) > 0) reps.push(Number(s.reps)); }));
   const okReps = reps.length ? reps.filter(v => v >= 5 && v <= 30).length / reps.length : 1;
-  parts.push({n: 'Reps', v: Math.round(okReps * 15), max: 15});
+  parts.push({n: 'Reps', v: Math.round(okReps * 20), max: 20});
   lifts.forEach(e => { const p = trPreviousGym(e.n).filter(s => s.t !== 'w'); if(p.length && p.every(s => Number(s.reps) > 30)) tips.push({t: '<b>' + esc(e.n) + ' is over 30 reps.</b> Add weight.'}); });
   // 5. Rest: 90 s+ for big lifts, 60 s+ for small ones.
   const pref = trPrefs().rest || 120;
   const restOk = lifts.filter(e => { const rs = e.rest != null ? e.rest : pref; return rs >= (trIsCompound(e.n) ? 90 : 60); }).length / lifts.length;
-  parts.push({n: 'Rest', v: Math.round(restOk * 10), max: 10});
+  parts.push({n: 'Rest', v: Math.round(restOk * 15), max: 15});
   lifts.forEach(e => { const rs = e.rest != null ? e.rest : pref; if(rs < (trIsCompound(e.n) ? 90 : 60)) tips.push({t: '<b>' + esc(e.n) + ' rests ' + fmtDur(rs) + '.</b> 2 min lets you lift more next set.', b: '2 min', a: {k: 'rest', i: r.ex.indexOf(e)}}); });
   const total = parts.reduce((s, p) => s + p.v, 0);
   return {score: Math.round(total) / 10, parts, tips, mins, sets: lifts.reduce((s, e) => s + (e.sets || 3), 0), mains};

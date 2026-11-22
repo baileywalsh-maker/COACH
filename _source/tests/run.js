@@ -1029,6 +1029,12 @@ const TESTS = {
     });
     check('v156 areas: shrugs count as back, calves as legs, abs left out', r.shrugCat === 'Back' && r.calf === 'Legs' && r.abs === null, JSON.stringify(r));
     check('v156 areas: adding shrugs to a back routine no longer lowers its score', r.after >= r.before && r.va >= r.vb && r.mains[0] === 'Back' && r.back === 13 && !r.tips.some(t => /Traps/.test(t)), JSON.stringify(r));
+    const pr = await p.evaluate(()=>{ const r = {id: 'x', name: 'Shoulders', ex: [{n: 'Lateral Raise (Dumbbell)', sets: 3, rest: 90}]};
+      const a = trRtScore(r); const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+      const W = (n, kg) => { const d = day(n), st = asDate(d).getTime() + 15 * 3600e3, id = 'p' + n; trSave(TR_W + id, {id, name: 'T', d, start: st, end: st + 1800e3, ex: [{n: 'Lateral Raise (Dumbbell)', sets: [{t: 'n', kg, reps: 10, done: true}]}]}); return {id, d, s: st, n: 'T', v: 0, k: 0, m: 30, x: ['Lateral Raise (Dumbbell)']}; };
+      trSave(TR_IDX, [W(9, 14), W(5, 12), W(2, 10)]); trUsageCache = null;
+      const b = trRtScore(r); return {names: a.parts.map(x => x.n), max: a.parts.reduce((t, x) => t + x.max, 0), same: a.parts[0].v === b.parts[0].v && a.parts[1].v === b.parts[1].v, down: b.tips.some(t => /going down/.test(t.t))}; });
+    check('v158 score: judges the routine only (volume, time, reps, rest); lifts going down don\'t change it', pr.names.join() === 'Volume,Time,Reps,Rest' && pr.max === 100 && pr.same && !pr.down, JSON.stringify(pr));
     await p.evaluate(()=>{ document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); setMode('train'); trShow('workout'); }); await p.waitForTimeout(300);
     const wk = await p.evaluate(()=>{ const t = document.getElementById('view-train').textContent; return {area: /SETS PER AREA/.test(t), rows: document.querySelectorAll('.rx-wk .rx-wr').length}; });
     check('v156 week card: sets per area, 5 rows with their aims', wk.area && wk.rows === 5, JSON.stringify(wk));
