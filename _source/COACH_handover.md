@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v156**.
+Current version: **v157**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -51,7 +51,7 @@ Current version: **v156**.
 - `TR_CAT` maps each muscle to an area (traps/lower back → back, glutes/calves → legs, forearms → arms; abs not scored). Weekly aims `TR_CAT_AIM`: chest, back, shoulders 10; legs, arms 15. `trCatSets()` counts own area in full, helper area half.
 - Volume (35) is now weighted by the routine's own sets per area, so a small add-on counts a little. Tips name the area. Week card shows sets per area with aims. Finish-screen balance uses areas.
 - The muscle map and ranks still work per muscle (unchanged).
-- Tests: `areas` suite (4 checks).
+- Tests: `areas` suite (4 checks). v157: week card layout fix (numbers no longer wrap; aim line at two thirds).
 
 ## v155: chain menus, current (Christmas included)
 - From each chain's own data, 22 Nov 2026, merged by `_source/import/chains/merge_chain.py` (raw files kept there; see its README). New items added, items already in COACH refreshed, rows whose kcal don't match their macros dropped.

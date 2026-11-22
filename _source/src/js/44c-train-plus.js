@@ -398,7 +398,7 @@ function trWeekCardHTML(){
   const low = TR_CATS.filter(c => w[c] < TR_CAT_AIM[c]);
   return '<div class="section-title">YOUR WEEK · SETS PER AREA</div><div class="rx-wk"><div class="tr-mini" style="margin-bottom:6px;">From your ' + rts.length + ' routine' + (rts.length === 1 ? '' : 's') +
     ', each done once a week. Helper sets count half (bench gives arms and shoulders a little).</div>' +
-    TR_CATS.map(c => { const v = w[c], aim = TR_CAT_AIM[c]; return '<div class="rx-wr"><span>' + c + '</span><i><em style="width:' + Math.min(100, v / (aim * 2) * 100) + '%;background:' + col(v, aim) + '"></em></i><b style="color:' + col(v, aim) + '">' + fmtKg(v) + '<small style="color:#6c7380;font-weight:600;"> / ' + aim + '</small></b></div>'; }).join('') +
+    TR_CATS.map(c => { const v = w[c], aim = TR_CAT_AIM[c]; return '<div class="rx-wr"><span>' + c + '</span><i><em style="width:' + Math.min(100, v / (aim * 1.5) * 100) + '%;background:' + col(v, aim) + '"></em></i><b style="color:' + col(v, aim) + '">' + fmtKg(v) + '<small style="color:#6c7380;font-weight:600;"> / ' + aim + '</small></b></div>'; }).join('') +
     (low.length ? '<div class="tr-mini" style="margin-top:8px;">' + low.join(', ') + ' under the aim. Open a routine for one-tap fixes.</div>' : '') + '</div>';
 }
 
