@@ -963,14 +963,19 @@ function worstQualityFoods(nDays, limit){
 
 // One block of HTML for a set of tips, used by the day, week and month reviews
 // so all three say the same thing in the same shape.
-function tipsHTML(res){
+function tipsHTML(res, fold){
   if(res.thin || !res.tips.length) return '';
   return res.tips.map(t=>{
     // Written down the first time this tip appears, compared every time after.
     // A tip that has been up for three weeks with nothing moving should say so
     // rather than repeat itself in the same confident voice.
     const prog = (t.metric != null) ? (noteTip(t.key, t.metric), tipProgressLine(t.key, t.metric)) : '';
-    let html = '<div class="ptip"><div class="pt-h">'+esc(t.title)+'</div>'+
+    // v163: fold = the Data screen's short version. Title and one line show;
+    // the food ideas open with a tap.
+    let html = fold
+      ? '<details class="ptip pfold"><summary><div class="pt-h">'+esc(t.title)+'</div><div class="pt-b">'+t.body+'</div>'+prog+
+        ((t.rich && t.rich.length) || (t.ideas && t.ideas.length) || (t.worst && t.worst.length) ? '<span class="pf-more">Show what to eat</span>' : '')+'</summary>'
+      : '<div class="ptip"><div class="pt-h">'+esc(t.title)+'</div>'+
                '<div class="pt-b">'+t.body+'</div>' + prog;
     if(t.rich && t.rich.length){
       html += '<div class="pt-lead">'+esc(t.richLead)+'</div>'+
@@ -988,7 +993,7 @@ function tipsHTML(res){
           ' \u2014 scores <b>'+x.score+'</b>, eaten '+x.times+' time'+(x.times===1?'':'s')+
           ' ('+fmt0(x.kcal)+' kcal)</div>').join('')+'</div>';
     }
-    return html + '</div>';
+    return html + (fold ? '</details>' : '</div>');
   }).join('');
 }
 

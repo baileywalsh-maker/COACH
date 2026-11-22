@@ -266,10 +266,10 @@ function renderData(){
 
   // ---- the standing pattern over whatever range is selected ----
   const pat = patternTips(Math.min(90, s.nDays));
-  const patHTML = tipsHTML(pat);
+  const patHTML = tipsHTML(pat, true);
   if(patHTML){
     html += '<div class="dt-card"><div class="dt-h"><span class="t">What to change</span>'+
-      '<span class="s">over '+pat.record.logged+' logged day'+(pat.record.logged===1?'':'s')+'</span></div>'+
+      '<span class="s"><b class="dt-n">'+pat.tips.length+'</b> to work on \u00b7 '+pat.record.logged+' days</span></div>'+
       patHTML+'</div>';
   } else if(pat.thin){
     html += '<div class="dt-card"><div class="dt-h"><span class="t">What to change</span>'+
@@ -296,6 +296,8 @@ function renderData(){
         '<div><b>'+num(s.avgHydTarget,1)+'</b><span>target L</span></div>'+
         '<div><b>'+s.hydHit+'<span style="font-size:11px; color:var(--text3)">/'+s.hydDays+'</span></b><span>days hit</span></div>'+
       '</div>'+
+      // v163: the hit rate as one bar
+      '<div class="dt-hbar"><i style="width:'+Math.round(s.hydHit/Math.max(1,s.hydDays)*100)+'%"></i></div>'+
       (s.avgWater !== null ? '<div class="dt-legend"><span>Plain water: '+num(s.avgWater,1)+' L a day \u00b7 '+s.waterDays+' day'+(s.waterDays===1?'':'s')+' logged</span></div>' : ''))+
   '</div>';
 

@@ -813,26 +813,26 @@ function trOpenWorkout(id){
 function trRenderExercises(box){
   const done = Array.from(trUsage().keys());
   const ranked = done.map(n => ({n, r: trRankOf(n)})).filter(o => o.r && o.r.tier >= 0).sort((a, b) => b.r.pct - a.r.pct);
-  let h = '<div class="section-title" style="margin-top:4px;">MUSCLE MAP</div>' + trMuscleMap();
-  // v144: highlights only - the top three lifts and your best and weakest
-  // muscle groups. Everything else is in the stat library.
-  h += '<div class="section-title">HIGHLIGHTS</div><div class="tr-card">';
+  // v163: the map as a hero, a podium of your top three, strongest / work-on tiles.
+  let h = '<div class="tx-k tx-rise" style="--d:0; margin:4px 0 8px;">Your body, ranked</div><div class="tx-mapwrap tx-rise" style="--d:1">' + trMuscleMap() + '</div>';
+  h += '<div class="section-title">HIGHLIGHTS</div>';
   if(ranked.length){
-    h += '<div class="tr-sub">Top lifts</div>' + ranked.slice(0, 3).map((o, i) => '<button class="tr-row tr-rowb" data-exo="' + esc(o.n) + '"><span><span class="tr-medal">' + ['🥇', '🥈', '🥉'][i] + '</span>' + esc(o.n) +
-      '<span class="tr-mini tr-blk">stronger than ~' + o.r.pct + '% of lifters your size</span></span><span>' + trRankTag(o.r) + '</span></button>').join('');
+    const pod = ranked.slice(0, 3);
+    h += '<div class="tx-pod tx-rise" style="--d:2">' + pod.map((o, i) => '<button class="tx-pod-c p' + i + '" data-exo="' + esc(o.n) + '">' + trThumb(o.n) +
+      '<span class="tx-pod-m">' + ['🥇', '🥈', '🥉'][i] + '</span><b>' + esc(o.n.replace(/ \((Barbell|Dumbbell|Machine|Cable)\)$/, '')) + '</b>' +
+      '<span class="tx-pod-p">top ' + Math.max(1, 100 - o.r.pct) + '%</span>' + trRankTag(o.r) + '</button>').join('') + '</div>';
     const S = trMuscleScores();
     const mus = Object.keys(S).filter(k => S[k].pct != null).sort((a, b) => S[b].pct - S[a].pct);
     if(mus.length){
       const best = mus[0], low = mus[mus.length - 1];
-      h += '<div class="tr-sub" style="margin-top:10px;">Muscle groups</div>' +
-        '<button class="tr-row tr-rowb" data-mug="' + best + '"><span>💪 Strongest: <b>' + best + '</b></span><span class="tr-mini">' + TR_MU_LOOK[S[best].k].n + ' · ~' + S[best].pct + '%</span></button>' +
-        (mus.length > 1 ? '<button class="tr-row tr-rowb" data-mug="' + low + '"><span>🎯 Work on: <b>' + low + '</b></span><span class="tr-mini">' + TR_MU_LOOK[S[low].k].n + ' · ~' + S[low].pct + '%</span></button>' : '');
+      h += '<div class="tx-duo tx-pair tx-rise" style="--d:3"><button data-mug="' + best + '"><small>Strongest</small><b>💪 ' + best + '</b><span>' + TR_MU_LOOK[S[best].k].n + ' · ~' + S[best].pct + '%</span></button>' +
+        (mus.length > 1 ? '<button data-mug="' + low + '" class="lo"><small>Work on</small><b>🎯 ' + low + '</b><span>' + TR_MU_LOOK[S[low].k].n + ' · ~' + S[low].pct + '%</span></button>' : '') + '</div>';
     }
   } else {
-    h += '<div class="tr-rank"><div class="tr-badge">🏆</div><div><div style="font-weight:700;">No ranks yet</div><div class="tr-rank-s">Log the main lifts and each one is ranked against lifters of your sex and weight: Rookie, Apprentice, Contender, Strong, Beast, Champion.</div></div></div>';
+    h += '<div class="tr-card"><div class="tr-rank"><div class="tr-badge">🏆</div><div><div style="font-weight:700;">No ranks yet</div><div class="tr-rank-s">Log the main lifts and each one is ranked against lifters of your sex and weight: Rookie, Apprentice, Contender, Strong, Beast, Champion.</div></div></div></div>';
   }
-  h += '<button class="tr-lib-btn" id="tr-statlib"><span>📚 Stat library</span><span class="tr-mini">every muscle group and lift ›</span></button></div>';
-  h += '<div class="tr-srch" style="margin-top:6px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg><input id="tr-lib-q" type="search" placeholder="Search ' + fmtK(trLib().length) + ' exercises" autocomplete="off" spellcheck="false"></div>';
+  h += '<button class="tr-lib-btn tx-lib tx-rise" style="--d:4" id="tr-statlib"><span>📚 Stat library</span><span class="tr-mini">every muscle group and lift ›</span></button>';
+  h += '<div class="tr-srch" style="margin-top:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg><input id="tr-lib-q" type="search" placeholder="Search ' + fmtK(trLib().length) + ' exercises" autocomplete="off" spellcheck="false"></div>';
   h += '<div id="tr-lib-list" style="margin-top:6px;"></div>';
   box.innerHTML = h;
   box.querySelectorAll('[data-exo]').forEach(b => b.onclick = () => trOpenExercise(b.dataset.exo));
@@ -1080,18 +1080,26 @@ function trMuscleMap(){
   const S = trMuscleScores();
   const fig = (typeof bcFigure === 'function') ? bcFigure() : '';
   const side = (paths, label, dx) => {
-    let g = '<g transform="translate(' + dx + ' 0)"><g fill="#1c2027" stroke="#1c2027" stroke-width="1.2" stroke-linejoin="round">' + fig + '</g>';
+    // v163: a lit figure (rim light, floor shadow), muscles with depth and a glow by tier.
+    let g = '<g transform="translate(' + dx + ' 0)"><ellipse cx="75" cy="338" rx="46" ry="6" fill="url(#trmu-floor)"/>' +
+      '<g fill="url(#trmu-skin)" stroke="url(#trmu-rim)" stroke-width="1.4" stroke-linejoin="round">' + fig + '</g>';
     Object.keys(paths).forEach(reg => {
       const s = S[reg] || {k: 'none'}, L = TR_MU_LOOK[s.k];
       const one = '<path d="' + paths[reg] + '"/>', two = '<path d="' + paths[reg] + '" transform="matrix(-1 0 0 1 150 0)"/>';
-      g += '<g class="trmu ' + s.k + '" data-mu="' + reg + '" fill="' + L.c + '" fill-opacity="' + (s.k === 'none' ? 1 : .9) + '" stroke="#171a20" stroke-width="1.1" stroke-linejoin="round">' + one + two + '</g>';
+      const fill = s.k === 'none' ? 'url(#trmu-g-none)' : s.k === 'champ' ? L.c : 'url(#trmu-g-' + s.k + ')';
+      g += '<g class="trmu ' + s.k + '" data-mu="' + reg + '" fill="' + fill + '" stroke="rgba(8,9,12,.85)" stroke-width="1.1" stroke-linejoin="round">' + one + two + '</g>';
     });
     g += '<text x="75" y="350" text-anchor="middle" class="trmu-l">' + label + '</text></g>';
     return g;
   };
   const anyChamp = Object.values(S).some(s => s.k === 'champ');
   let h = '<svg viewBox="0 0 320 360" width="100%" class="trmu-svg" role="img" aria-label="Your muscles, front and back">' +
-    '<defs><linearGradient id="trmu-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffd25e"><animate attributeName="offset" values=".1;.6;.1" dur="2.6s" repeatCount="indefinite"/></stop>' +
+    '<defs>' + [['weak', '#ff8f86', '#b9433d'], ['avg', '#f3d27e', '#b88a2e'], ['strong', '#a6f5d2', '#3fae7f'], ['none', '#454c58', '#2a2f38']].map(c =>
+      '<linearGradient id="trmu-g-' + c[0] + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>').join('') +
+    '<linearGradient id="trmu-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232833"/><stop offset="1" stop-color="#14171d"/></linearGradient>' +
+    '<linearGradient id="trmu-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(143,180,255,.55)"/><stop offset=".5" stop-color="rgba(143,180,255,.08)"/><stop offset="1" stop-color="rgba(127,224,176,.45)"/></linearGradient>' +
+    '<radialGradient id="trmu-floor"><stop offset="0" stop-color="rgba(110,150,255,.45)"/><stop offset="1" stop-color="rgba(110,150,255,0)"/></radialGradient>' +
+    '<linearGradient id="trmu-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffd25e"><animate attributeName="offset" values=".1;.6;.1" dur="2.6s" repeatCount="indefinite"/></stop>' +
     '<stop offset=".6" stop-color="#ffb52e"/><stop offset="1" stop-color="#c47bff"><animate attributeName="stop-color" values="#c47bff;#ff8a5e;#c47bff" dur="3.4s" repeatCount="indefinite"/></stop></linearGradient></defs>' +
     side(TR_MU_FRONT, 'Front', 2) + side(TR_MU_BACK, 'Back', 168) + '</svg>';
   const legend = ['champ', 'strong', 'avg', 'weak', 'none'].filter(k => k !== 'champ' || anyChamp)

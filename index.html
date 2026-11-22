@@ -2946,6 +2946,55 @@
   .tx-aim-dots i.x{background:rgba(255,255,255,.04); outline:1px dashed rgba(140,170,255,.25);}
   .tx-aim-dots i.on{background:linear-gradient(90deg,#6f96ff,#9db8ff); outline:0; box-shadow:0 0 10px -2px rgba(110,150,255,.8);}
   .tx-legs{margin:0 0 12px; padding:9px 12px; border-radius:14px; font-size:13px; font-weight:700; color:var(--caution); background:rgba(224,185,95,.08); border:0.5px solid rgba(224,185,95,.3);}
+
+  /* ---- v163: Exercises page ---- */
+  .tx-mapwrap .trmu-card{position:relative; overflow:hidden; border-radius:28px; padding:16px 10px 14px;
+    background:radial-gradient(90% 70% at 50% 45%, rgba(110,150,255,.18), transparent 70%), rgba(18,21,27,.8); border:0.5px solid rgba(140,170,255,.2) !important;}
+  .tx-mapwrap .trmu-svg{max-width:380px;}
+  .trmu{filter:drop-shadow(0 1px 0 rgba(255,255,255,.08));}
+  .trmu.strong{filter:drop-shadow(0 0 4px rgba(127,224,176,.45));}
+  .trmu.weak{filter:drop-shadow(0 0 3px rgba(226,102,95,.4));}
+  .trmu.sel{filter:brightness(1.3) drop-shadow(0 0 8px rgba(255,255,255,.55)); animation:trmuPulse 1.6s ease-in-out infinite;}
+  @keyframes trmuPulse{50%{filter:brightness(1.12) drop-shadow(0 0 3px rgba(255,255,255,.3));}}
+  .trmu-l{fill:#8b95ad; letter-spacing:.14em;}
+  .trmu-legend{gap:6px; margin-top:10px;}
+  .trmu-k{background:rgba(255,255,255,.04); border-radius:999px; padding:4px 10px 4px 8px; font-weight:600;}
+  .trmu-k i{border-radius:50%;}
+  .trmu-tip{border-top:0.5px solid var(--glass-bd); color:#aebfee;}
+  .tx-pod{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; align-items:end;}
+  .tx-pod-c{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 8px 12px; border-radius:22px; text-align:center;
+    border:0.5px solid var(--glass-bd); background:var(--card); color:var(--t1); font:inherit; min-width:0;}
+  .tx-pod-c.p0{order:2; padding-top:20px; background:radial-gradient(120% 90% at 50% 0%, rgba(255,210,94,.22), transparent 70%), var(--card); border-color:rgba(255,210,94,.35);}
+  .tx-pod-c.p1{order:1;} .tx-pod-c.p2{order:3;}
+  .tx-pod-c .rx-th{width:52px; height:52px; flex-basis:52px; border-radius:16px;}
+  .tx-pod-c.p0 .rx-th{width:62px; height:62px; flex-basis:62px;}
+  .tx-pod-c .rx-play{display:none;}
+  .tx-pod-m{position:absolute; top:8px; right:8px; font-size:16px;}
+  .tx-pod-c b{font-size:12.5px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .tx-pod-p{font:700 15px var(--display); color:#fff;}
+  .tx-pod-c .tr-tag{font-size:10.5px;}
+  .tx-pair{margin-top:10px;}
+  .tx-pair button{height:auto; flex-direction:column; align-items:flex-start; gap:2px; padding:12px 14px; text-align:left; background:linear-gradient(140deg, rgba(127,224,176,.16), rgba(20,23,29,.75));}
+  .tx-pair button.lo{background:linear-gradient(140deg, rgba(224,185,95,.16), rgba(20,23,29,.75));}
+  .tx-pair small{font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--t3);}
+  .tx-pair b{font:700 17px var(--display);} .tx-pair span{font-size:12px; color:var(--t2); font-weight:600;}
+  .tx-lib{margin-top:10px; width:100%; border-radius:18px !important; border:0.5px solid rgba(140,170,255,.25) !important; background:rgba(110,150,255,.08) !important;}
+
+  /* ---- v163: Data screen, below Food quality ---- */
+  .dt-n{display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:rgba(224,185,95,.16); color:var(--caution); font-weight:800;}
+  .pfold{background:rgba(255,255,255,.03); border:0.5px solid var(--glass-bd); border-radius:18px; padding:12px 14px; margin-top:8px;}
+  .pfold > summary{list-style:none; cursor:pointer;}
+  .pfold > summary::-webkit-details-marker{display:none;}
+  .pfold .pt-h{font-size:15px;}
+  .pfold .pt-b{font-size:13px; color:var(--t2); line-height:1.45;}
+  .pf-more{display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:12.5px; font-weight:700; color:var(--accent);}
+  .pf-more::after{content:'›'; font-size:16px; transition:transform .25s var(--e);}
+  .pfold[open] .pf-more::after{transform:rotate(90deg);}
+  .pfold[open] .pf-more{color:var(--t3);}
+  .pfold .pt-i{border-radius:12px;}
+  .dt-hbar{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden; margin:2px 0 8px;}
+  .dt-hbar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#3f8fd0,#7cc8f0);}
+  #view-data .datarow{border-radius:18px; background:var(--card); border:0.5px solid var(--glass-bd);}
 </style>
 </head>
 <body>
@@ -4182,7 +4231,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "162";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "163";</script>
 <script src="foods.b372acc119.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -17143,14 +17192,19 @@ function worstQualityFoods(nDays, limit){
 
 // One block of HTML for a set of tips, used by the day, week and month reviews
 // so all three say the same thing in the same shape.
-function tipsHTML(res){
+function tipsHTML(res, fold){
   if(res.thin || !res.tips.length) return '';
   return res.tips.map(t=>{
     // Written down the first time this tip appears, compared every time after.
     // A tip that has been up for three weeks with nothing moving should say so
     // rather than repeat itself in the same confident voice.
     const prog = (t.metric != null) ? (noteTip(t.key, t.metric), tipProgressLine(t.key, t.metric)) : '';
-    let html = '<div class="ptip"><div class="pt-h">'+esc(t.title)+'</div>'+
+    // v163: fold = the Data screen's short version. Title and one line show;
+    // the food ideas open with a tap.
+    let html = fold
+      ? '<details class="ptip pfold"><summary><div class="pt-h">'+esc(t.title)+'</div><div class="pt-b">'+t.body+'</div>'+prog+
+        ((t.rich && t.rich.length) || (t.ideas && t.ideas.length) || (t.worst && t.worst.length) ? '<span class="pf-more">Show what to eat</span>' : '')+'</summary>'
+      : '<div class="ptip"><div class="pt-h">'+esc(t.title)+'</div>'+
                '<div class="pt-b">'+t.body+'</div>' + prog;
     if(t.rich && t.rich.length){
       html += '<div class="pt-lead">'+esc(t.richLead)+'</div>'+
@@ -17168,7 +17222,7 @@ function tipsHTML(res){
           ' \u2014 scores <b>'+x.score+'</b>, eaten '+x.times+' time'+(x.times===1?'':'s')+
           ' ('+fmt0(x.kcal)+' kcal)</div>').join('')+'</div>';
     }
-    return html + '</div>';
+    return html + (fold ? '</details>' : '</div>');
   }).join('');
 }
 
@@ -17440,10 +17494,10 @@ function renderData(){
 
   // ---- the standing pattern over whatever range is selected ----
   const pat = patternTips(Math.min(90, s.nDays));
-  const patHTML = tipsHTML(pat);
+  const patHTML = tipsHTML(pat, true);
   if(patHTML){
     html += '<div class="dt-card"><div class="dt-h"><span class="t">What to change</span>'+
-      '<span class="s">over '+pat.record.logged+' logged day'+(pat.record.logged===1?'':'s')+'</span></div>'+
+      '<span class="s"><b class="dt-n">'+pat.tips.length+'</b> to work on \u00b7 '+pat.record.logged+' days</span></div>'+
       patHTML+'</div>';
   } else if(pat.thin){
     html += '<div class="dt-card"><div class="dt-h"><span class="t">What to change</span>'+
@@ -17470,6 +17524,8 @@ function renderData(){
         '<div><b>'+num(s.avgHydTarget,1)+'</b><span>target L</span></div>'+
         '<div><b>'+s.hydHit+'<span style="font-size:11px; color:var(--text3)">/'+s.hydDays+'</span></b><span>days hit</span></div>'+
       '</div>'+
+      // v163: the hit rate as one bar
+      '<div class="dt-hbar"><i style="width:'+Math.round(s.hydHit/Math.max(1,s.hydDays)*100)+'%"></i></div>'+
       (s.avgWater !== null ? '<div class="dt-legend"><span>Plain water: '+num(s.avgWater,1)+' L a day \u00b7 '+s.waterDays+' day'+(s.waterDays===1?'':'s')+' logged</span></div>' : ''))+
   '</div>';
 
@@ -27868,26 +27924,26 @@ function trOpenWorkout(id){
 function trRenderExercises(box){
   const done = Array.from(trUsage().keys());
   const ranked = done.map(n => ({n, r: trRankOf(n)})).filter(o => o.r && o.r.tier >= 0).sort((a, b) => b.r.pct - a.r.pct);
-  let h = '<div class="section-title" style="margin-top:4px;">MUSCLE MAP</div>' + trMuscleMap();
-  // v144: highlights only - the top three lifts and your best and weakest
-  // muscle groups. Everything else is in the stat library.
-  h += '<div class="section-title">HIGHLIGHTS</div><div class="tr-card">';
+  // v163: the map as a hero, a podium of your top three, strongest / work-on tiles.
+  let h = '<div class="tx-k tx-rise" style="--d:0; margin:4px 0 8px;">Your body, ranked</div><div class="tx-mapwrap tx-rise" style="--d:1">' + trMuscleMap() + '</div>';
+  h += '<div class="section-title">HIGHLIGHTS</div>';
   if(ranked.length){
-    h += '<div class="tr-sub">Top lifts</div>' + ranked.slice(0, 3).map((o, i) => '<button class="tr-row tr-rowb" data-exo="' + esc(o.n) + '"><span><span class="tr-medal">' + ['🥇', '🥈', '🥉'][i] + '</span>' + esc(o.n) +
-      '<span class="tr-mini tr-blk">stronger than ~' + o.r.pct + '% of lifters your size</span></span><span>' + trRankTag(o.r) + '</span></button>').join('');
+    const pod = ranked.slice(0, 3);
+    h += '<div class="tx-pod tx-rise" style="--d:2">' + pod.map((o, i) => '<button class="tx-pod-c p' + i + '" data-exo="' + esc(o.n) + '">' + trThumb(o.n) +
+      '<span class="tx-pod-m">' + ['🥇', '🥈', '🥉'][i] + '</span><b>' + esc(o.n.replace(/ \((Barbell|Dumbbell|Machine|Cable)\)$/, '')) + '</b>' +
+      '<span class="tx-pod-p">top ' + Math.max(1, 100 - o.r.pct) + '%</span>' + trRankTag(o.r) + '</button>').join('') + '</div>';
     const S = trMuscleScores();
     const mus = Object.keys(S).filter(k => S[k].pct != null).sort((a, b) => S[b].pct - S[a].pct);
     if(mus.length){
       const best = mus[0], low = mus[mus.length - 1];
-      h += '<div class="tr-sub" style="margin-top:10px;">Muscle groups</div>' +
-        '<button class="tr-row tr-rowb" data-mug="' + best + '"><span>💪 Strongest: <b>' + best + '</b></span><span class="tr-mini">' + TR_MU_LOOK[S[best].k].n + ' · ~' + S[best].pct + '%</span></button>' +
-        (mus.length > 1 ? '<button class="tr-row tr-rowb" data-mug="' + low + '"><span>🎯 Work on: <b>' + low + '</b></span><span class="tr-mini">' + TR_MU_LOOK[S[low].k].n + ' · ~' + S[low].pct + '%</span></button>' : '');
+      h += '<div class="tx-duo tx-pair tx-rise" style="--d:3"><button data-mug="' + best + '"><small>Strongest</small><b>💪 ' + best + '</b><span>' + TR_MU_LOOK[S[best].k].n + ' · ~' + S[best].pct + '%</span></button>' +
+        (mus.length > 1 ? '<button data-mug="' + low + '" class="lo"><small>Work on</small><b>🎯 ' + low + '</b><span>' + TR_MU_LOOK[S[low].k].n + ' · ~' + S[low].pct + '%</span></button>' : '') + '</div>';
     }
   } else {
-    h += '<div class="tr-rank"><div class="tr-badge">🏆</div><div><div style="font-weight:700;">No ranks yet</div><div class="tr-rank-s">Log the main lifts and each one is ranked against lifters of your sex and weight: Rookie, Apprentice, Contender, Strong, Beast, Champion.</div></div></div>';
+    h += '<div class="tr-card"><div class="tr-rank"><div class="tr-badge">🏆</div><div><div style="font-weight:700;">No ranks yet</div><div class="tr-rank-s">Log the main lifts and each one is ranked against lifters of your sex and weight: Rookie, Apprentice, Contender, Strong, Beast, Champion.</div></div></div></div>';
   }
-  h += '<button class="tr-lib-btn" id="tr-statlib"><span>📚 Stat library</span><span class="tr-mini">every muscle group and lift ›</span></button></div>';
-  h += '<div class="tr-srch" style="margin-top:6px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg><input id="tr-lib-q" type="search" placeholder="Search ' + fmtK(trLib().length) + ' exercises" autocomplete="off" spellcheck="false"></div>';
+  h += '<button class="tr-lib-btn tx-lib tx-rise" style="--d:4" id="tr-statlib"><span>📚 Stat library</span><span class="tr-mini">every muscle group and lift ›</span></button>';
+  h += '<div class="tr-srch" style="margin-top:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg><input id="tr-lib-q" type="search" placeholder="Search ' + fmtK(trLib().length) + ' exercises" autocomplete="off" spellcheck="false"></div>';
   h += '<div id="tr-lib-list" style="margin-top:6px;"></div>';
   box.innerHTML = h;
   box.querySelectorAll('[data-exo]').forEach(b => b.onclick = () => trOpenExercise(b.dataset.exo));
@@ -28135,18 +28191,26 @@ function trMuscleMap(){
   const S = trMuscleScores();
   const fig = (typeof bcFigure === 'function') ? bcFigure() : '';
   const side = (paths, label, dx) => {
-    let g = '<g transform="translate(' + dx + ' 0)"><g fill="#1c2027" stroke="#1c2027" stroke-width="1.2" stroke-linejoin="round">' + fig + '</g>';
+    // v163: a lit figure (rim light, floor shadow), muscles with depth and a glow by tier.
+    let g = '<g transform="translate(' + dx + ' 0)"><ellipse cx="75" cy="338" rx="46" ry="6" fill="url(#trmu-floor)"/>' +
+      '<g fill="url(#trmu-skin)" stroke="url(#trmu-rim)" stroke-width="1.4" stroke-linejoin="round">' + fig + '</g>';
     Object.keys(paths).forEach(reg => {
       const s = S[reg] || {k: 'none'}, L = TR_MU_LOOK[s.k];
       const one = '<path d="' + paths[reg] + '"/>', two = '<path d="' + paths[reg] + '" transform="matrix(-1 0 0 1 150 0)"/>';
-      g += '<g class="trmu ' + s.k + '" data-mu="' + reg + '" fill="' + L.c + '" fill-opacity="' + (s.k === 'none' ? 1 : .9) + '" stroke="#171a20" stroke-width="1.1" stroke-linejoin="round">' + one + two + '</g>';
+      const fill = s.k === 'none' ? 'url(#trmu-g-none)' : s.k === 'champ' ? L.c : 'url(#trmu-g-' + s.k + ')';
+      g += '<g class="trmu ' + s.k + '" data-mu="' + reg + '" fill="' + fill + '" stroke="rgba(8,9,12,.85)" stroke-width="1.1" stroke-linejoin="round">' + one + two + '</g>';
     });
     g += '<text x="75" y="350" text-anchor="middle" class="trmu-l">' + label + '</text></g>';
     return g;
   };
   const anyChamp = Object.values(S).some(s => s.k === 'champ');
   let h = '<svg viewBox="0 0 320 360" width="100%" class="trmu-svg" role="img" aria-label="Your muscles, front and back">' +
-    '<defs><linearGradient id="trmu-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffd25e"><animate attributeName="offset" values=".1;.6;.1" dur="2.6s" repeatCount="indefinite"/></stop>' +
+    '<defs>' + [['weak', '#ff8f86', '#b9433d'], ['avg', '#f3d27e', '#b88a2e'], ['strong', '#a6f5d2', '#3fae7f'], ['none', '#454c58', '#2a2f38']].map(c =>
+      '<linearGradient id="trmu-g-' + c[0] + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>').join('') +
+    '<linearGradient id="trmu-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232833"/><stop offset="1" stop-color="#14171d"/></linearGradient>' +
+    '<linearGradient id="trmu-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(143,180,255,.55)"/><stop offset=".5" stop-color="rgba(143,180,255,.08)"/><stop offset="1" stop-color="rgba(127,224,176,.45)"/></linearGradient>' +
+    '<radialGradient id="trmu-floor"><stop offset="0" stop-color="rgba(110,150,255,.45)"/><stop offset="1" stop-color="rgba(110,150,255,0)"/></radialGradient>' +
+    '<linearGradient id="trmu-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffd25e"><animate attributeName="offset" values=".1;.6;.1" dur="2.6s" repeatCount="indefinite"/></stop>' +
     '<stop offset=".6" stop-color="#ffb52e"/><stop offset="1" stop-color="#c47bff"><animate attributeName="stop-color" values="#c47bff;#ff8a5e;#c47bff" dur="3.4s" repeatCount="indefinite"/></stop></linearGradient></defs>' +
     side(TR_MU_FRONT, 'Front', 2) + side(TR_MU_BACK, 'Back', 168) + '</svg>';
   const legend = ['champ', 'strong', 'avg', 'weak', 'none'].filter(k => k !== 'champ' || anyChamp)

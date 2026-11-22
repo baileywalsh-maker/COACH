@@ -1389,6 +1389,12 @@ const TESTS = {
     await p.evaluate(()=>{ setMode('eat'); switchView('data'); }); await p.waitForTimeout(1500);
     const v3 = await p.evaluate(()=>({bars: document.querySelectorAll('.dt-bar i').length, folds: document.querySelectorAll('#waterpage-backdrop details.v-fold').length,
       ids: ['wp-what', 'wp-signs', 'wp-train', 'wp-tips'].every(id => document.getElementById(id))}));
+    const v4 = await p.evaluate(()=>({folds: document.querySelectorAll('#data-body details.pfold').length, tips: document.querySelectorAll('#data-body .ptip').length}));
+    check('v163: Data "What to change" folds to title and one line', v4.folds === v4.tips, JSON.stringify(v4));
+    await p.evaluate(()=>{ setMode('train'); trShow('exercises'); });
+    const v5 = await p.evaluate(()=>({map: !!document.querySelector('.tx-mapwrap .trmu-svg #trmu-skin'), lib: !!document.getElementById('tr-statlib'), q: !!document.getElementById('tr-lib-q')}));
+    check('v163 exercises: lit muscle map hero, stat library and search kept', v5.map && v5.lib && v5.q, JSON.stringify(v5));
+    await p.evaluate(()=>setMode('eat'));
     check('v162: Data bars in tracks; Water page reading folds away, nothing lost', v3.bars > 0 && v3.folds === 4 && v3.ids, JSON.stringify(v3));
     check('v161: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
