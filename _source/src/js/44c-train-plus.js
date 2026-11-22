@@ -33,6 +33,8 @@ const TR_IMG_EXTRA = {'Knee Raise Parallel Bars': 'Knee_Hip_Raise_On_Parallel_Ba
 /* ---------- pictures ---------- */
 function trImgId(name){ const x = trEx(name); return x.img || TR_IMG_EXTRA[name] || ''; }
 function trThumb(name){
+  // v166: a silhouette held mid-rep wherever the movement is known; photos only for the rest.
+  try{ const sx = txThumbSVG(name); if(sx) return '<div class="rx-th sx-th">' + sx + '</div>'; }catch(e){}
   const id = trImgId(name);
   if(!id) return '<div class="rx-th rx-th0">' + esc(TR_EQ_ICON[trEx(name).e] || '•') + '</div>';
   return '<div class="rx-th"><img loading="lazy" alt="" src="' + TR_IMG + id + '/0.jpg" onerror="this.parentNode.classList.add(\'rx-th0\');this.remove();">' +
@@ -46,6 +48,8 @@ function trHowTo(name, box){
   fetch(TR_IMG + id + '.json').then(r => r.ok ? r.json() : null).then(j => { if(j && Array.isArray(j.instructions)){ trHowCache[id] = j.instructions; show(j.instructions); } }).catch(() => {});
 }
 function trClipHTML(name){
+  // v166: a moving silhouette instead of two photos of a person.
+  try{ const a = txAnimHTML(name); if(a){ setTimeout(txAnimate, 60); return a; } }catch(e){}
   const id = trImgId(name); if(!id) return '';
   return '<div class="rx-clip"><img src="' + TR_IMG + id + '/0.jpg" alt=""><img class="b" src="' + TR_IMG + id + '/1.jpg" alt="" onerror="this.remove()"></div>';
 }

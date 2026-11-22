@@ -60,5 +60,6 @@ js/44-muse-sync.js
 js/44-train.js
 js/44b-hevy-import.js
 js/44c-train-plus.js
+js/44d-train-anim.js
 js/45-launch.js
 99-tail.html

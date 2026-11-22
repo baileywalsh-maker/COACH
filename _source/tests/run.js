@@ -1187,7 +1187,7 @@ const TESTS = {
       TR_LIB = null; trUsageCache = null;
     });
     const g = await p.evaluate(()=>({
-      img: trImgId('Bench Press (Barbell)'), thumb: /raw\.githubusercontent\.com/.test(trThumb('Bench Press (Barbell)')),
+      img: trImgId('Bench Press (Barbell)'), thumb: /sx-svg/.test(trThumb('Bench Press (Barbell)')) && /raw\.githubusercontent\.com/.test(trThumb(trLib().find(x => !txPattern(x.n) && trImgId(x.n)).n)),
       ropeNeeds: trGymNeeds('Triceps Rope Pushdown'), ropeBest: trBests('Triceps Rope Pushdown').e1,
       benchNeeds: trGymNeeds('Bench Press (Barbell)'), benchBest: Math.round(trBests('Bench Press (Barbell)').e1),
       preacherNeeds: trGymNeeds('Preacher Curl (Barbell)')}));
@@ -1412,6 +1412,12 @@ const TESTS = {
       return {folds: b.querySelectorAll('details.rv-fold').length, summaryFirst: ci > -1 && (fi === -1 || ci < fi), nutrientsKept: !!document.getElementById('review-nutrients')}; });
     check('v164 reviews: summary up top, every other section folds to one line', v7.none || (v7.folds >= 5 && v7.summaryFirst && v7.nutrientsKept), JSON.stringify(v7));
     await p.evaluate(()=>closeSheet('review-backdrop'));
+    const v9 = await p.evaluate(async ()=>{ const n = trLib().filter(x => txPattern(x.n)).length;
+      const ks = {bench: txPattern('Bench Press (Barbell)'), squat: txPattern('Squat (Barbell)'), curl: txPattern('Bicep Curl (Dumbbell)'), lat: txPattern('Lateral Raise (Dumbbell)'), stretch: txPattern('Calf Stretch Hands Against Wall')};
+      setMode('train'); trOpenExercise('Squat (Barbell)'); await new Promise(r => setTimeout(r, 900));
+      const g = document.querySelector('#tr-ex-backdrop .sx-anim .sx-fig'); const f1 = g ? g.innerHTML : ''; await new Promise(r => setTimeout(r, 700)); const f2 = g ? g.innerHTML : '';
+      closeSheet('tr-ex-backdrop'); setMode('eat'); return {n, ks, anim: !!g, moves: f1 !== f2, photos: !!document.querySelector('#tr-ex-backdrop .rx-clip')}; });
+    check('v166 demos: a moving silhouette for most exercises (no photos of a person); stretches keep photos', v9.n > 600 && v9.ks.bench === 'bench' && v9.ks.squat === 'squat' && v9.ks.curl === 'curl' && v9.ks.lat === 'lateral' && v9.ks.stretch === null && v9.anim && v9.moves && !v9.photos, JSON.stringify(v9));
     check('v162: Data bars in tracks; Water page reading folds away, nothing lost', v3.bars > 0 && v3.folds === 4 && v3.ids, JSON.stringify(v3));
     check('v161: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();

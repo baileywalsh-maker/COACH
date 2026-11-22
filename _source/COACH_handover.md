@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v165**.
+Current version: **v166**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,16 @@ Current version: **v165**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **226 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **227 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v166: exercise demos as a moving silhouette
+- Bailey: no real person, a clean repeating motion. Free sets checked first (Everkinetic/Workout Guide: CC BY-SA but two frames only; Gym visual/ExerciseDB GIFs: copyrighted; WorkoutLabs, MoveKit: paid; DAREBEE: no-derivatives), so option 2: our own.
+- `js/44d-train-anim.js`: one jointed figure (tapered limbs, chest, far-side limbs in shadow) posed by joint angles (`TX_P`, 34 movement types, side view; lateral raise front view) and eased there-and-back on a 2.8 s loop (`txAnimate`, runs only while a demo is on screen). `txPattern(name)` sorts exercises by name rules (`TX_RULES`), then main muscle for gym-kit lifts (`TX_BY_MUSCLE`); 653 of 888 covered. Stretches, foam rolling and odd drills keep their photos.
+- Exercise page: the demo replaces the two-photo loop (`trClipHTML`). Thumbnails everywhere (`trThumb`) show the figure held mid-rep. How-to steps unchanged.
+- Gradients live once in `#sx-defs`. Tests: 1 check in `v161`; the v151 picture check now expects silhouettes.
 
 ## v165: the body lights up as goals land
 - Bailey: no lines, just the fill, plus something cool at 1/3, 2/3 and 3/3 goals (calories, protein, health score = `dayVerdict` cal/protein/quality).
@@ -55,7 +61,7 @@ Current version: **v165**.
 ## v164: glass + nerve body, reviews summarised
 - **Day body (Body view)** = Bailey's pick, ideas 10 + 13 combined (`42e-body-card.js`): glass figure (gradient fill, rim light, shine) that the day's food fills from the feet up (the existing liquid), plus a nerve network (`bcNerves`): a spine and a branch to every body system, each branch in its system's colour (green/amber/red), pulses running out from the spine, the selected system's branch brighter. Nodes, taps and the system sheet work as before.
 - **Reviews** (weekly and monthly), "same love and summarising": closing remarks (Done well / Focus next) moved up under the calendar as "The summary"; every other section folds to its heading plus one line (`rvFoldify`, also inside the nutrient part); What to change uses the short tips; new look (glass cards, gradient title, rise-in). Nothing removed.
-- Exercise demos: Bailey asked for Hevy's own animations. Not possible (Hevy's copyrighted work, and this repo is public). Options offered.
+- Exercise demos: Bailey asked for Hevy's own animations. Not possible (Hevy's copyrighted work, and this repo is public). Built our own in v166.
 - Tests: 2 more checks in the `v161` suite.
 
 ## v163: Exercises page + Data screen bottom
