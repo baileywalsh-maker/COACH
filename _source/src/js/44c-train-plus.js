@@ -88,42 +88,51 @@ function trBestSetEver(name){
   return best;
 }
 // One sheet for every exercise that needs it.
+// v160: a plain yes/no per exercise, the first time it's done in COACH (machines: first
+// time at each gym). "Yes" keeps the best on record as your PB. "No" makes today's
+// session the PB. With nothing on record there's nothing to ask: today sets it.
 let trGymQ = null;
 function trGymAsk(names, done){
   const list = [...new Set(names)].filter(trGymNeeds);
   if(!list.length){ if(done) done(); return; }
-  trGymQ = {rows: list.map(n => { const rec = trBestSetEver(n), mach = trMachineLike(n);
-    return {n, rec, mach, how: rec ? (mach ? 'set' : 'same') : 'today', kg: rec ? rec.kg : '', reps: rec ? rec.reps : ''}; }), done};
+  const rows = list.map(n => { const rec = trBestSetEver(n), mach = trMachineLike(n); return {n, rec, mach, how: rec ? null : 'today'}; });
+  const quiet = rows.filter(r => !r.rec);
+  if(quiet.length) trGymCommit(quiet);
+  const ask = rows.filter(r => r.rec);
+  if(!ask.length){ trRefresh(); if(done) done(); return; }
+  trGymQ = {rows: ask, done};
   trGymRender(); openSheet('tr-gym-backdrop');
+}
+function trGymCommit(rows){
+  const g = trGyms(), now = Date.now();
+  rows.forEach(r => {
+    const key = r.mach ? g.cur : 'all';
+    const o = {how: r.how === 'same' ? 'same' : 'today', at: now, d: todayYMD()};
+    if(o.how === 'same' && r.rec){ o.kg = Number(r.rec.kg) || 0; o.reps = Number(r.rec.reps) || 0; }
+    (g.best[key] = g.best[key] || {})[r.n] = o;
+    if(!r.mach) g.asked[r.n] = 1;
+  });
+  trGymSave(g); trUsageCache = null;
 }
 function trGymRender(){
   const q = trGymQ; if(!q) return;
   const dd = d => d ? asDate(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';
-  let h = '<div class="rx-gym" id="tr-gym-name">📍 ' + esc(trGymName()) + '</div><h3 style="margin:0 0 4px;">' + (q.rows.length === 1 ? 'First time: ' + esc(q.rows[0].n) : 'Check your bests') + '</h3>' +
-    '<p class="tr-mini" style="font-size:13.5px; margin:0 0 12px;">Machines and cables weigh differently at every gym, so COACH asks once per gym for those, and once ever for free weights.</p>';
+  const one = q.rows.length === 1;
+  let h = '<div class="rx-gym" id="tr-gym-name">📍 ' + esc(trGymName()) + '</div><h3 style="margin:0 0 4px;">' + (one ? 'Is this your PB?' : 'Are these your PBs?') + '</h3>' +
+    '<p class="tr-mini" style="font-size:13.5px; margin:0 0 12px;">First time in COACH' + (q.rows.some(r => r.mach) ? ' (machines: first time at this gym)' : '') + '. No = today sets it.</p>';
   q.rows.forEach((r, i) => {
-    h += '<div class="rx-ask"><div class="rx-ask-h">' + trThumb(r.n) + '<div><b>' + esc(r.n) + '</b><div class="tr-mini">' +
-      (r.rec ? 'Best on record: ' + fmtKg(r.rec.kg || 0) + ' kg × ' + r.rec.reps + ' (' + dd(r.rec.d) + (r.mach ? ', maybe another gym' : '') + ')' : 'No best on record yet') + '</div></div></div>' +
-      '<div class="rx-seg">' + (r.rec ? '<button data-gh="' + i + ':same" class="' + (r.how === 'same' ? 'on' : '') + '">Same</button>' : '') +
-      '<button data-gh="' + i + ':set" class="' + (r.how === 'set' ? 'on' : '') + '">My best here</button><button data-gh="' + i + ':today" class="' + (r.how === 'today' ? 'on' : '') + '">Find it today</button></div>' +
-      (r.how === 'set' ? '<div class="rx-in"><label><small>KG</small><input inputmode="decimal" data-gk="' + i + ':kg" value="' + esc(String(r.kg == null ? '' : r.kg)) + '"></label><label><small>REPS</small><input inputmode="numeric" data-gk="' + i + ':reps" value="' + esc(String(r.reps == null ? '' : r.reps)) + '"></label></div>' : '') +
-      '</div>';
+    h += '<div class="rx-ask rx-pb' + (r.how ? ' answered' : '') + '"><div class="rx-ask-h">' + trThumb(r.n) + '<div><b>' + esc(r.n) + '</b><div class="rx-pb-v">' +
+      fmtKg(r.rec.kg || 0) + ' kg × ' + r.rec.reps + '<small>' + dd(r.rec.d) + (r.mach ? ' · maybe another gym' : '') + '</small></div></div></div>' +
+      '<div class="rx-seg rx-yn"><button data-gh="' + i + ':same" class="yes' + (r.how === 'same' ? ' on' : '') + '">Yes, keep it</button>' +
+      '<button data-gh="' + i + ':today" class="no' + (r.how === 'today' ? ' on' : '') + '">No, set it today</button></div></div>';
   });
-  h += '<button class="save-btn" id="tr-gym-ok">Save</button>';
+  const left = q.rows.filter(r => !r.how).length;
+  h += '<button class="save-btn" id="tr-gym-ok"' + (left ? ' disabled style="opacity:.45"' : '') + '>' + (left ? left + ' to answer' : 'Done') + '</button>';
   const body = document.getElementById('tr-gym-body'); body.innerHTML = h;
-  body.querySelectorAll('[data-gh]').forEach(b => b.onclick = () => { const [i, how] = b.dataset.gh.split(':'); q.rows[+i].how = how; trGymRender(); });
-  body.querySelectorAll('[data-gk]').forEach(inp => inp.oninput = () => { const [i, k] = inp.dataset.gk.split(':'); q.rows[+i][k] = inp.value; });
+  body.querySelectorAll('[data-gh]').forEach(b => b.onclick = () => { const [i, how] = b.dataset.gh.split(':'); q.rows[+i].how = how; try{ tick(); }catch(e){} trGymRender(); });
   body.querySelector('#tr-gym-ok').onclick = () => {
-    const g = trGyms(), now = Date.now();
-    q.rows.forEach(r => {
-      const key = r.mach ? g.cur : 'all';
-      const o = {how: r.how, at: now, d: todayYMD()};
-      if(r.how === 'same' && r.rec){ o.kg = Number(r.rec.kg) || 0; o.reps = Number(r.rec.reps) || 0; }
-      if(r.how === 'set'){ const kg = parseFloat(String(r.kg).replace(',', '.')), reps = parseInt(r.reps, 10); if(kg >= 0 && reps > 0){ o.kg = kg; o.reps = reps; } else o.how = 'today'; }
-      (g.best[key] = g.best[key] || {})[r.n] = o;
-      if(!r.mach) g.asked[r.n] = 1;
-    });
-    trGymSave(g); trUsageCache = null;
+    if(q.rows.some(r => !r.how)) return;
+    trGymCommit(q.rows);
     const d = q.done; trGymQ = null; closeSheet('tr-gym-backdrop'); trRefresh(); if(d) setTimeout(d, HANDOFF);
   };
 }

@@ -200,6 +200,16 @@ function dayLabel(d){
   return cmp.toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short'});
 }
 
+// v160: streak medals (celebrated in 45-launch.js) and the flame drawn in the badge.
+const SK_MEDALS = [
+  {m: 1,  n: 'Ember',   c1: '#f0a36b', c2: '#9c5a2e', line: 'A month. This is a habit now.'},
+  {m: 3,  n: 'Flame',   c1: '#e9eef5', c2: '#7d8794', line: 'Three months without a gap.'},
+  {m: 6,  n: 'Blaze',   c1: '#ffd86b', c2: '#b4862a', line: 'Half a year. Most people never get here.'},
+  {m: 12, n: 'Inferno', c1: '#ff8a7e', c2: '#a8322b', line: 'A full year, every single day.'},
+  {m: 18, n: 'Phoenix', c1: '#d6b4ff', c2: '#6a3fa6', line: 'Eighteen months. Unbreakable.'},
+  {m: 24, n: 'Eternal', c1: '#9ff5d0', c2: '#3a8fd8', line: 'Two years. Legendary.'}
+];
+const SK_FLAME = '<svg class="sk-fl" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M12 2c2.6 3.4 6.5 6 6.5 11.3A6.5 6.5 0 0 1 5.5 13.3c0-2.8 1.5-4.8 2.9-6.1.2 2.2 1.3 3.4 2.4 3.7C10.2 7.6 10.9 4.9 12 2z"/><path class="i" d="M12 11c1.3 1.6 3 2.8 3 5a3 3 0 0 1-6 0c0-1.3.6-2.1 1.3-2.8.2 1 .7 1.5 1.1 1.6-.2-1.5.1-2.6.6-3.8z"/></svg>';
 const STREAK_MILESTONES = [3,7,14,21,30,50,75,100,150,200,250,300,365];
 const LASTSTREAK_KEY = 'coachlaststreak';
 
@@ -219,7 +229,11 @@ function renderStreakBadge(){
   const isMilestone = STREAK_MILESTONES.includes(n);
 
   el.className = 'streak' + (tier ? ' '+tier : '');
-  el.innerHTML = '<i class="ti ti-'+(n>=100?'trophy':'flame')+'" aria-hidden="true"></i> '+n;
+  // v160: a living flame, tinted by the biggest streak medal you hold.
+  let medal = null; try{ const sp = skProgress(); medal = sp.earned[sp.earned.length - 1] || null; }catch(e){}
+  el.classList.toggle('medal', !!medal);
+  if(medal){ el.style.setProperty('--mc1', medal.c1); el.style.setProperty('--mc2', medal.c2); }
+  el.innerHTML = SK_FLAME + '<b>' + n + '</b>';
 
   // Celebrate a milestone once, on the day it is reached — not every time the
   // day view re-renders, which would make it flap.
@@ -264,7 +278,7 @@ function computeStreak(){
   while(true){
     const n = dayEntryCount(d);
     if(n>0){ streak++; d = addDays(d,-1); } else break;
-    if(streak>365) break;
+    if(streak>800) break;   // v160: room for the 2-year medal
   }
   return streak;
 }

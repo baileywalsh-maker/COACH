@@ -926,10 +926,16 @@ function trPeriodSummary(fromYmd, toYmd){
 
 /* Start-up: back to the side you were on, and the rest timer if one is running. */
 (function trInit(){
-  try{
-    const m = CS.getItem(TR_MODE);
-    if(m === 'train' || trActive()) setMode(m === 'train' || trActive() ? 'train' : 'eat', true);
-  }catch(e){}
+  // v160: after the whole script has loaded. Run here, it drew Train before the
+  // parts below it existed, hit an error, and left a blank screen on open.
+  // The launch page (45-launch.js) picks the side when it is showing.
+  setTimeout(() => {
+    if(window.COACH_LAUNCH_ON) return;
+    try{
+      const m = CS.getItem(TR_MODE);
+      if(m === 'train' || trActive()) setMode('train', true);
+    }catch(e){}
+  }, 0);
   document.addEventListener('visibilitychange', () => { if(!document.hidden){ trRestRender(); if(trMode === 'train' && trView === 'workout' && trActive()){ /* clock restarts itself */ trRefresh(); } } });
 })();
 

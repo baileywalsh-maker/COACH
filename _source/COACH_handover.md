@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v159**.
+Current version: **v160**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,18 @@ Current version: **v159**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **196 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **215 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v160: launch page, Eat or Train, streak medals, PB check
+- **Morning page** (`js/45-launch.js`, `css/03c-launch.css`): first open of each day, full screen. Greeting, streak pill, weigh-in on a swipe tape (0.1 kg ticks, ± buttons, tap the number to type; 4am to midday, same rules as the old popup), last 14 weigh-ins, goal bar, yesterday (score ring, kcal, protein, training, "Tick yesterday complete"), today's targets. "Start the day" saves the weight (`commitWeighIn`, shared with the weigh-in sheet) and sets `coachlaunch:day`.
+- **Eat or Train** after it, and on every later open: two big cards. Picking one closes the page and opens that side. Reviews (`coachAfterLaunch()` in `42-week-budget-and-gestures.js`) wait until then.
+- **Blank screen fix:** opening on the Train side drew nothing (Train drew before the code below it had loaded, hit an error). `trInit` now runs after the whole script.
+- **Streak:** the badge is an animated flame tinted by your medal; tap it for the medal page. Medals by calendar month: Ember 1, Flame 3, Blaze 6, Inferno 12, Phoenix 18, Eternal 24. Each one gets a full-screen celebration once (`coachstreak:months`). Streak count cap raised 365 → 800 days.
+- **PB check:** first time an exercise is done in COACH (machines: first time per gym): "Is this your PB?" Yes keeps the best on record, No makes today the PB. Nothing on record = no question. "My best here" (typing a best) is gone; old saved answers still work.
+- Tests switch the launch page off with `window.__COACH_NO_LAUNCH` (in `page()`); suites `launch` (11), `streak` (5), `pb` (3).
 
 ## v159: drag fixes
 - Bailey: holding and dragging an exercise in a routine pulled the whole sheet down. Sheets now only close when pulled from the top (handle or the top 64 px), on every sheet (`12-sheets-drag.js`). A grip drag stops there and the sheet holds still while a card is lifted (`nodrag`). Long-press pick-up rewritten: any move in the first 350 ms (scroll or pull) cancels it, so it can't get stuck.
@@ -191,17 +199,17 @@ Current version: **v159**.
 - 567 of the 27,629 UK packets have a blank brand (Bundaberg Ginger Beer 9311493003289 is one of them), so brand searches miss those. The search needs exact letters ("bunderberg" finds nothing).
 
 ## Open items
-1. **Hevy import:** built in v150. Bailey runs it once from Train > History with Hevy's exported file.
+1. **Hevy import:** done (Bailey ran it, Nov 2026).
 2. **Workout feedback:** built in v151 (all three plus a session score).
 3. **Strength muscle map is general, not daily** (Bailey, 21 Nov): it already lives in Train → Exercises (weakest groups over all time). The old "light up today's muscles on the Day card" idea is dropped.
-4. About 1,880 packets still have no brand anywhere (not on Open Food Facts either).
+4. About 1,880 packets still have no brand anywhere. Bailey wants this looked at again, after the chain menus.
 5. KFC cup sizes: not published by KFC, so they stay "size unknown".
-6. Small, left alone: the streak counts logged days, not confirmed days.
+6. The streak counts logged days, not confirmed days (medals use the same count).
 7. Open Food Facts' bulk data is only as good as its contributors, so a few packets may carry odd names.
-8. Muse sync: Bailey says it was checked earlier and works. Muse credits ran out (21 Nov), so no new Muse runs for now.
+8. Muse sync: works. Muse credits ran out (21 Nov); wait for them to reset before anything that needs Muse.
 9. **Chain menus left** (see v155): Subway, Five Guys, Domino's, Papa John's, Pizza Hut (refresh); Popeyes, Wingstop, Krispy Kreme, Wendy's, Leon, Itsu, Pizza Express, Wagamama UK, Toby, Harvester (new). Burger King's sheet is a picture: offered to read it by eye. Wetherspoon only publishes kcal, so skipped.
-10. **Tidy ideas offered, not picked yet** (22 Nov): Data screen (empty gap in "Days on target", stats wrapping), Week target check as 3 short lines, Water page reading folded into sections, weekly review tightened, Weigh-in in the big-number style. Mock first, he picks.
-11. Training ideas offered, not picked: supersets, sessions-per-week tracker, leg-day check. He moved gyms: tap Change on each lift to set bests at the new gym.
+10. **Tidy ideas, Bailey said yes (22 Nov), mock first, he picks**: Data screen (empty gap in "Days on target", stats wrapping), Week target check as 3 short lines, Water page reading folded into sections, weekly review tightened, Weigh-in in the big-number style. Mock first, he picks.
+11. Training ideas being mocked (22 Nov): supersets, sessions-per-week tracker, leg-day check. Mock first, he picks.
 12. Laptop `Downloads/coachx` holds the chain files and `grab.sh`; Bailey may delete it (re-create grab.sh from v155 notes if so).
 
 ## How to get data the cloud can't reach

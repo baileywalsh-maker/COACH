@@ -1,4 +1,4 @@
-// "Try v151" buttons for the demo. Edit per version.
+// "Try v160" buttons for the demo. Edit per version.
 (function(){
   const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
@@ -23,22 +23,19 @@
     trSave(TR_IDX, idx); trUsageCache = null;
   }
   const go = fn => () => { closeAll(); seed(); setTimeout(fn, 120); };
+  window.__LN_ANYTIME = true;
+  const morning = () => { closeAll(); CS.removeItem('coachlaunch:day'); CS.removeItem('calorielastprompt');
+    lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
+    CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
-    ['Food log', () => { closeAll(); setMode('eat'); const el = document.querySelector('#view-day .meal-group'); if(el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth'}); }],
-    ['Tap a food', () => { closeAll(); setMode('eat'); const e = document.querySelector('#view-day .meal-card .entry'); if(e) openFoodDetail(Number(e.dataset.edit)); }],
-    ['Body systems', () => { closeAll(); setMode('eat'); const el = document.querySelector('#view-day .sysgrid'); if(el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 140, behavior: 'smooth'}); }],
-    ['Eat / Train switch', go(() => setMode(trMode === 'train' ? 'eat' : 'train'))],
-    ['Start "Push"', go(() => { setMode('train'); if(!trActive()) trStart('r1'); })],
-    ['Log a set', go(() => { setMode('train'); if(!trActive()) trStart('r1'); const a = trActive(); const s = a.ex[0].sets.find(x => !x.done); if(s){ s.kg = 92.5; s.reps = 8; trSaveActive(a); trRefresh(); trToggleSet('0:' + a.ex[0].sets.indexOf(s)); } window.scrollTo({top: 260, behavior: 'smooth'}); })],
-    ['Search "benh pres"', go(() => { setMode('train'); if(!trActive()) trStart('r1'); trOpenPicker('add'); const q = document.getElementById('tr-pick-q'); q.value = 'benh pres'; trPickRender(); })],
-    ['Finish', go(() => { setMode('train'); if(!trActive()) trStart('r1'); const a = trActive(); a.start = Math.min(a.start, Date.now() - 62 * 60000);
-      a.ex.forEach((e, i) => e.sets.forEach((s, j) => { if(!s.done){ const p = trPrevious(e.n, a.id)[j]; s.kg = p ? p.kg : 20; s.reps = p ? p.reps : 10; s.done = true; } })); trSaveActive(a); trFinish(); })],
-    ['Muscle map', go(() => { setMode('train'); trShow('exercises'); })],
-    ['Highlights', go(() => { setMode('train'); trShow('exercises'); setTimeout(() => { const el = document.querySelector('#view-train .tr-lib-btn'); if(el) el.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 100); })],
-    ['Stat library', go(() => { setMode('train'); trShow('exercises'); trStatLib(null); })],
-    ['Library: Chest', go(() => { setMode('train'); trShow('exercises'); trStatLib('Chest'); })],
-    ['Bench rank', go(() => { setMode('train'); trOpenExercise('Bench Press (Barbell)'); })],
-    ['History', go(() => { setMode('train'); trShow('history'); })],
-    ['Day screen link', go(() => { setMode('eat'); switchView('day'); window.scrollTo({top: 280, behavior: 'smooth'}); })]
+    ['Morning page', morning],
+    ['Eat or Train', () => { closeAll(); lsSet('coachlaunch:day', todayYMD()); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); }],
+    ['Streak medals', () => { closeAll(); skOpenSheet(); }],
+    ['1 month', () => { closeAll(); skCelebrate(SK_MEDALS[0], 31); }],
+    ['6 months', () => { closeAll(); skCelebrate(SK_MEDALS[2], 183); }],
+    ['1 year', () => { closeAll(); skCelebrate(SK_MEDALS[3], 366); }],
+    ['2 years', () => { closeAll(); skCelebrate(SK_MEDALS[5], 731); }],
+    ['PB check', go(() => { setMode('train'); const g = trGyms(); g.best = {}; g.asked = {}; trGymSave(g); trGymAsk(['Bench Press (Barbell)', 'Deadlift (Barbell)', 'Squat (Barbell)']); })],
+    ['Train side', go(() => setMode('train'))],
   ];
 })();

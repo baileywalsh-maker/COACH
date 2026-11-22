@@ -3,6 +3,7 @@ css/01-icons-and-fonts.css
 css/02-design-system.css
 css/03-deep-pages.css
 css/03b-train.css
+css/03c-launch.css
 css/04-redesign-v120.css
 50-page.html
 51-store-loader.html
@@ -58,4 +59,5 @@ js/44-muse-sync.js
 js/44-train.js
 js/44b-hevy-import.js
 js/44c-train-plus.js
+js/45-launch.js
 99-tail.html

@@ -62,6 +62,8 @@ async function page(b, url, opts){
   const reload0 = p.reload.bind(p);
   p.reload = async (...a) => { try{ await p.evaluate(()=> window.CS && CS.whenSaved ? CS.whenSaved() : 0); }catch(e){} return reload0(...a); };
   if(opts.time) await p.clock.install({time: new Date(opts.time)});
+  // v160: the launch page covers the app on open. Every suite but 'launch' turns it off.
+  if(!opts.launch) await p.addInitScript(()=>{ window.__COACH_NO_LAUNCH = true; });
   await p.goto(url);
   await p.waitForTimeout(opts.wait || 3000);
   return p;
@@ -552,6 +554,7 @@ const TESTS = {
     const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}, permissions: ['camera']});
     await ctx.route(/openfoodfacts|nal\.usda|api\.nal/, r => r.fulfill({status: 404, body: '{}'}));
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.addInitScript(()=>{ window.__COACH_NO_LAUNCH = true; });
     await p.addInitScript(()=>{ window.__gum = 0; const o = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = c => { window.__gum++; return o(c); }; });
     await p.goto(s.url); await p.waitForTimeout(3000);
     await p.evaluate(()=>packetsLoad()); await p.waitForTimeout(1000);
@@ -1223,9 +1226,9 @@ const TESTS = {
     await p.evaluate(()=>{ closeSheet('tr-rt-backdrop'); const gy = trGyms(); gy.best = {}; gy.asked = {}; trGymSave(gy); }); await p.waitForTimeout(400);
     await p.evaluate(()=>trStart('r1')); await p.waitForTimeout(900);
     const ask = await p.evaluate(()=>({open: document.getElementById('tr-gym-backdrop').classList.contains('open'), rows: document.querySelectorAll('#tr-gym-body .rx-ask').length, gym: trActive().gym}));
-    await p.evaluate(()=>document.getElementById('tr-gym-ok').click()); await p.waitForTimeout(500);
+    await p.evaluate(()=>{ document.querySelectorAll('#tr-gym-body [data-gh$=":same"]').forEach(b => b.click()); document.getElementById('tr-gym-ok').click(); }); await p.waitForTimeout(500);
     const after = await p.evaluate(()=>({again: trGymNeeds('Bench Press (Barbell)') === trGymNeeds('Bench Press (Barbell)'), rope: trGymNeeds('Triceps Rope Pushdown'), preacher: trGymNeeds('Preacher Curl (Barbell)')}));
-    check('v151 first time: one sheet lists the lifts to confirm; answered ones are not asked again', ask.open && ask.rows >= 2 && ask.gym === 'g1' && !after.rope && !after.preacher, JSON.stringify([ask, after]));
+    check('v151 first time: one sheet lists the lifts to confirm; answered ones are not asked again', ask.open && ask.rows >= 1 && ask.gym === 'g1' && !after.rope && !after.preacher, JSON.stringify([ask, after]));
     const fin = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(s => { s.kg = 20; s.reps = 10; s.done = true; })); trSaveActive(a); trFinish();
       const t = document.getElementById('tr-fin-body').textContent; const w = trLoadW(a.id); return {score: /Session score/.test(t), next: /NEXT TIME/.test(t), vs: /VS LAST TIME/.test(t), gym: w.gym}; });
     check('v151 feedback: session score, next time and vs last time on the finish screen; workout keeps its gym', fin.score && fin.next && fin.vs && fin.gym === 'g1', JSON.stringify(fin));
@@ -1275,7 +1278,92 @@ const TESTS = {
     check('v154 profile: a saved word or blank activity no longer gives a 0 kcal formula', !/^0 /.test(act.t) && act.f === 1.55 && act.n === 1.725 && act.blank === 1.55 && act.k !== '1,500', JSON.stringify(act));
     check('v154: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
+  },
+  // v160: the launch page. Morning weigh-in on a tape, Start the day, then Eat or Train.
+  async launch(b){
+    const s = serve(NEW);
+    const p = await page(b, s.url, {launch: true, time: '2026-11-23T08:00:00'});
+    await p.evaluate(SEED);
+    await p.evaluate(()=>{ const y = ymd(addDays(new Date(), -1)); CS.removeItem('caloriecomplete:' + y); CS.removeItem('coachlaunch:day'); CS.removeItem('calorielastprompt');
+      lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD()))); });
+    await p.reload(); await p.waitForTimeout(3500);
+    const m = await p.evaluate(()=>{ const el = document.getElementById('launch'); const log = loadWeightLog();
+      return {shown: !!el && el.style.display !== 'none' && /morning/.test(document.getElementById('ln-in').className), kg: document.getElementById('ln-kg') && document.getElementById('ln-kg').value,
+        last: log[log.length - 1].kg, go: /Start the day/.test(document.getElementById('ln-go').textContent), review: document.getElementById('review-backdrop').classList.contains('open'),
+        weighSheet: document.getElementById('weighin-backdrop').classList.contains('open'), tape: document.querySelectorAll('#ln-ticks i').length, tick: !!document.getElementById('ln-yd-tick')}; });
+    check('launch: first open of the day is the morning page, starting at your last weight', m.shown && Number(m.kg) === m.last && m.go && m.tape > 100, JSON.stringify(m));
+    check('launch: no review or old weigh-in popup underneath it', !m.review && !m.weighSheet, JSON.stringify(m));
+    await p.click('[data-ls="0.1"]'); await p.click('[data-ls="0.1"]'); await p.waitForTimeout(500);
+    const st = await p.evaluate(()=>Number(document.getElementById('ln-kg').value));
+    check('launch: + twice adds 0.2 kg', Math.abs(st - m.last - 0.2) < 0.001, st + ' vs ' + m.last);
+    const tp = await p.evaluate(async ()=>{ const t = document.getElementById('ln-tape'); t.style.scrollSnapType = 'none'; t.scrollLeft = t.scrollLeft + 12 * 5; t.dispatchEvent(new Event('scroll')); await new Promise(r => setTimeout(r, 200)); return Number(document.getElementById('ln-kg').value); });
+    check('launch: swiping the tape 5 ticks moves 0.5 kg', Math.abs(tp - st - 0.5) < 0.051, tp + ' from ' + st);
+    await p.click('#ln-yd-tick'); await p.waitForTimeout(700);
+    const yt = await p.evaluate(()=>({done: isDayComplete(ymd(addDays(new Date(), -1))), shown: /Ticked complete/.test(document.getElementById('ln-yday').textContent)}));
+    check('launch: "Tick yesterday complete" ticks it', yt.done && yt.shown, JSON.stringify(yt));
+    await p.click('#ln-go'); await p.waitForTimeout(900);
+    const c = await p.evaluate(()=>({kg: (loadWeightLog().find(e => e.date === todayYMD()) || {}).kg, day: CS.getItem('coachlaunch:day') === todayYMD(), prompt: CS.getItem('calorielastprompt') === todayYMD(),
+      picks: document.querySelectorAll('#ln-in [data-pick]').length}));
+    check('launch: Start the day saves the weight and shows Eat or Train', Math.abs(c.kg - tp) < 0.001 && c.day && c.prompt && c.picks === 2, JSON.stringify(c));
+    await p.click('[data-pick="train"]'); await p.waitForTimeout(1000);
+    const t = await p.evaluate(()=>({gone: document.getElementById('launch').style.display === 'none', mode: trMode, h: document.getElementById('view-train').offsetHeight, unlocked: !document.documentElement.classList.contains('ln-lock')}));
+    check('launch: Train opens the Train side, filled in', t.gone && t.mode === 'train' && t.h > 100 && t.unlocked, JSON.stringify(t));
+    await p.reload(); await p.waitForTimeout(3500);
+    const r = await p.evaluate(()=>({choose: /choose/.test(document.getElementById('ln-in').className), morning: !!document.getElementById('ln-go')}));
+    check('launch: later opens go straight to Eat or Train', r.choose && !r.morning, JSON.stringify(r));
+    await p.click('[data-pick="eat"]'); await p.waitForTimeout(1000);
+    const e = await p.evaluate(()=>({mode: trMode, h: document.getElementById('view-day').offsetHeight, sw: document.querySelector('#mode-sw .mode-b.on').dataset.mode}));
+    check('launch: Eat opens the Day screen, and the switch matches', e.mode === 'eat' && e.h > 300 && e.sw === 'eat', JSON.stringify(e));
+    check('launch: no errors', !p.errs.length, p.errs.join(' | '));
+    // The blank screen: opening on the Train side drew nothing before v160.
+    const q = await page(b, s.url, {ctx: p.context()});
+    await q.evaluate(()=>{ lsSet('coachtrain:mode', 'train'); }); await q.reload(); await q.waitForTimeout(3000);
+    const bl = await q.evaluate(()=>({mode: trMode, h: document.getElementById('view-train').offsetHeight}));
+    check('launch: opening on Train is no longer blank', bl.mode === 'train' && bl.h > 100 && !q.errs.length, JSON.stringify(bl) + q.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+
+  // v160: streak medals at 1, 3, 6, 12, 18 and 24 months.
+  async streak(b){
+    const s = serve(NEW); const p = await page(b, s.url, {time: '2026-11-23T19:00:00'});
+    const r = await p.evaluate(()=>{
+      for(let i = 0; i < 400; i++) saveEntries(addDays(new Date(), -i), [{name: 'Toast', grams: 40, kcal: 100, protein: 3, carbs: 18, fat: 1, meal: 'Breakfast'}]);
+      const pr = skProgress(); const o = {n: pr.n, months: pr.months, earned: pr.earned.map(x => x.n).join(), next: pr.next && pr.next.n, left: pr.daysLeft};
+      renderStreakBadge(); o.badge = document.getElementById('streak-badge').classList.contains('medal') && !!document.querySelector('#streak-badge .sk-fl');
+      skCelebrateDue(); o.cele = document.querySelectorAll('.sk-cele').length; o.key = CS.getItem('coachstreak:months');
+      skCelebrateDue(); o.cele2 = document.querySelectorAll('.sk-cele').length;
+      skOpenSheet(); o.steps = document.querySelectorAll('#streak-body .sk-step').length; o.got = document.querySelectorAll('#streak-body .sk-step.got').length;
+      return o; });
+    check('streak: 400 days earns Ember, Flame, Blaze and Inferno; Phoenix next', r.n === 400 && r.months === 12 && r.earned === 'Ember,Flame,Blaze,Inferno' && r.next === 'Phoenix' && r.left > 0, JSON.stringify(r));
+    check('streak: badge is a medal-tinted flame; medal page lists all six', r.badge && r.steps === 6 && r.got === 4, JSON.stringify(r));
+    check('streak: a medal is celebrated once', r.cele === 1 && r.cele2 === 1 && r.key === '12', JSON.stringify(r));
+    const z = await p.evaluate(()=>{ const out = {}; [31, 30, 29].forEach(n => { for(let i = n; i < 400; i++) CS.removeItem('calorielog:' + ymd(addDays(new Date(), -i))); out[n] = skProgress().months; }); return out; });
+    check('streak: one month is a calendar month', z[31] === 1 && z[30] === 0 && z[29] === 0, JSON.stringify(z));
+    check('streak: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+
+  // v160: first time in COACH, "is this your PB?" Yes keeps it, No makes today the PB.
+  async pb(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED);
+    await p.evaluate(()=>{ const d = ymd(addDays(new Date(), -30)), st = asDate(d).getTime() + 15 * 3600e3;
+      trSave(TR_W + 'h1', {id: 'h1', name: 'Hevy', src: 'hevy', d, start: st, end: st + 1800e3, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 100, reps: 5, done: true}]}, {n: 'Squat (Barbell)', sets: [{t: 'n', kg: 120, reps: 5, done: true}]}]});
+      trSave(TR_IDX, [{id: 'h1', d, s: st, n: 'Hevy', v: 0, k: 2, m: 30, x: ['Bench Press (Barbell)', 'Squat (Barbell)']}]);
+      trSave(TR_GYM, {cur: 'g1', list: [{id: 'g1', name: 'Gym'}], best: {}, asked: {}}); TR_LIB = null; trUsageCache = null; });
+    await p.evaluate(()=>trGymAsk(['Bench Press (Barbell)', 'Squat (Barbell)', 'Hip Thrust (Barbell)'])); await p.waitForTimeout(700);
+    const a = await p.evaluate(()=>({open: document.getElementById('tr-gym-backdrop').classList.contains('open'), rows: document.querySelectorAll('#tr-gym-body .rx-pb').length,
+      q: /Are these your PBs/.test(document.getElementById('tr-gym-body').textContent), okOff: document.getElementById('tr-gym-ok').disabled, hip: trGymNeeds('Hip Thrust (Barbell)')}));
+    check('pb: asks only for lifts with a best on record; Done waits for every answer', a.open && a.rows === 2 && a.q && a.okOff && !a.hip, JSON.stringify(a));
+    await p.evaluate(()=>{ document.querySelector('#tr-gym-body [data-gh="0:same"]').click(); document.querySelector('#tr-gym-body [data-gh="1:today"]').click(); document.getElementById('tr-gym-ok').click(); });
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(()=>({bench: Math.round(trBests('Bench Press (Barbell)').e1), squat: trBests('Squat (Barbell)').e1, ask: trGymNeeds('Bench Press (Barbell)') || trGymNeeds('Squat (Barbell)'),
+      closed: !document.getElementById('tr-gym-backdrop').classList.contains('open')}));
+    check('pb: Yes keeps the PB, No starts it fresh from today, neither asked again', r.bench === 117 && !r.squat && !r.ask && r.closed, JSON.stringify(r));
+    check('pb: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
   }
+
 };
 
 (async ()=>{

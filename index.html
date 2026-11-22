@@ -1878,6 +1878,216 @@
   .rx-wk .rx-wr{grid-template-columns:84px 1fr 62px;}
   .rx-wk .rx-wr b{white-space:nowrap;}
   .rx-wk .rx-wr i::after{left:66.7%; width:33.3%; border-right:0;}
+  /* v160: first-time PB check, yes / no */
+  .rx-pb-v{font-family:var(--display); font-size:17px; font-weight:700; margin-top:2px;}
+  .rx-pb-v small{display:block; font-family:var(--ui); font-size:11.5px; font-weight:500; color:var(--t3);}
+  .rx-yn button.yes.on{border-color:#7fe0b0; background:rgba(127,224,176,.14); color:#e6fff2;}
+  .rx-yn button.no.on{border-color:#e0b95f; background:rgba(224,185,95,.12); color:#ffe9b8;}
+  .rx-pb.answered{border-color:#2d3440;}
+  /* =====================================================================
+     v160: launch page (morning + Eat or Train), streak badge, medals.
+     Everything is scoped to .ln / .sk-* so nothing else moves.
+     ===================================================================== */
+  html.ln-lock, html.ln-lock body{overflow:hidden;}
+  .ln{position:fixed; inset:0; z-index:9000; background:#07080b; color:var(--text); overflow:hidden;
+      transition:opacity .45s var(--e), transform .5s var(--e);}
+  .ln.out{opacity:0; transform:scale(1.04); pointer-events:none;}
+  .ln-bg{position:absolute; inset:-20%; pointer-events:none; filter:blur(60px); opacity:.55;}
+  .ln-bg i{position:absolute; border-radius:50%; animation:lnDrift 18s ease-in-out infinite alternate;}
+  .ln-bg .o1{width:55%; height:40%; left:5%; top:2%; background:radial-gradient(circle, rgba(127,224,176,.55), transparent 70%);}
+  .ln-bg .o2{width:60%; height:45%; right:-5%; top:30%; background:radial-gradient(circle, rgba(90,140,255,.38), transparent 70%); animation-duration:22s; animation-delay:-6s;}
+  .ln-bg .o3{width:50%; height:40%; left:15%; bottom:-5%; background:radial-gradient(circle, rgba(185,143,224,.32), transparent 70%); animation-duration:26s; animation-delay:-12s;}
+  @keyframes lnDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8%,6%) scale(1.12)}100%{transform:translate(-6%,10%) scale(.95)}}
+  .ln-in{position:relative; height:100%; display:flex; flex-direction:column; transition:opacity .35s var(--e), transform .35s var(--e);}
+  .ln-in.leaving{opacity:0; transform:translateY(-14px) scale(.98);}
+  .ln-scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(env(safe-area-inset-top) + 26px) 20px 0;}
+  .ln-rise{opacity:0; transform:translateY(14px); animation:lnRise .6s var(--e) forwards; animation-delay:calc(var(--d) * 80ms + 120ms);}
+  @keyframes lnRise{to{opacity:1; transform:none}}
+
+  .ln-top{margin:0 0 18px;}
+  .ln-date{display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--t2);}
+  .ln-date svg{width:15px; height:15px; color:var(--caution);}
+  .ln-hi{font-family:var(--display); font-size:34px; line-height:1.08; font-weight:700; letter-spacing:-.02em; margin:8px 0 14px;
+         background:linear-gradient(100deg, #fff 30%, #a9f0cf 70%, #8fb4ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+
+  .ln-streak{display:inline-flex; align-items:center; gap:7px; padding:8px 14px 8px 10px; border-radius:999px; flex-wrap:wrap; max-width:100%;
+             background:rgba(255,170,80,.08); border:0.5px solid rgba(255,170,80,.32); color:#ffc07a; font:inherit;}
+  .ln-streak .sk-fl{width:20px; height:20px;}
+  .ln-streak b{font-family:var(--display); font-size:17px;}
+  .ln-streak span{font-size:13px; color:var(--t2); font-weight:600;}
+  .ln-streak em{display:block; width:46px; height:4px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; margin-left:4px;}
+  .ln-streak em i{display:block; height:100%; border-radius:2px; background:linear-gradient(90deg,#ff9a3c,#ffd36b);}
+  .ln-streak small{font-size:11.5px; color:var(--t3); font-weight:600;}
+
+  .ln-card{position:relative; background:rgba(23,26,32,.62); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+           border:0.5px solid rgba(255,255,255,.08); border-radius:26px; padding:18px; margin:0 0 14px; overflow:hidden;}
+  .ln-lab{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--t2); margin:0 0 6px;}
+  .ln-lab span{text-align:right; font-size:11.5px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--t3);}
+
+  .ln-kgrow{display:flex; align-items:center; justify-content:center; gap:14px; margin:6px 0 2px;}
+  .ln-kg{display:flex; align-items:baseline; justify-content:center; gap:4px;}
+  .ln-kg input{width:4.2ch; background:none; border:0; outline:0; padding:0; text-align:center; color:#fff; caret-color:var(--accent);
+               font-family:var(--display); font-weight:700; font-size:64px; letter-spacing:-.03em; line-height:1; -moz-appearance:textfield;}
+  .ln-kg input::-webkit-outer-spin-button, .ln-kg input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  .ln-kg b{font-family:var(--display); font-weight:700; font-size:56px; letter-spacing:-.03em; line-height:1;}
+  .ln-kg.dim b{color:var(--t3);}
+  .ln-kg span{font-size:18px; font-weight:600; color:var(--t2);}
+  .ln-step{width:44px; height:44px; border-radius:50%; border:0.5px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:var(--text); font-size:24px; line-height:1;}
+  .ln-step:active{transform:scale(.92); background:rgba(127,224,176,.16);}
+  .ln-done{width:34px; height:34px; border-radius:50%; background:var(--accent); color:#06281a; display:grid; place-items:center;}
+  .ln-done svg{width:18px; height:18px;}
+  .ln-delta{text-align:center; font-size:13px; font-weight:600; color:var(--t2); min-height:18px; margin:2px 0 10px;}
+  .ln-delta.good{color:var(--accent);} .ln-delta.away{color:var(--caution);}
+
+  .ln-tape{position:relative; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding:0 50%; height:58px; margin:0 -18px;
+           scroll-snap-type:x mandatory; -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);}
+  .ln-tape::-webkit-scrollbar{display:none;}
+  .ln-ticks{display:flex; align-items:flex-start; height:100%; width:max-content;}
+  .ln-ticks i{position:relative; flex:0 0 12px; height:16px; scroll-snap-align:center;}
+  .ln-ticks i::before{content:''; position:absolute; left:50%; top:0; width:1.5px; height:100%; background:rgba(255,255,255,.22); transform:translateX(-50%);}
+  .ln-ticks i.h{height:22px;} .ln-ticks i.k{height:30px;}
+  .ln-ticks i.k::before{background:rgba(255,255,255,.55); width:2px;}
+  .ln-ticks i span{position:absolute; top:34px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:700; color:var(--t3);}
+  .ln-tape:first-child{margin-top:0;}
+  .ln-needle{position:absolute; left:50%; width:3px; height:36px; margin-top:-58px; border-radius:2px; transform:translateX(-50%);
+             background:var(--accent); box-shadow:0 0 14px rgba(127,224,176,.8); pointer-events:none;}
+  .ln-weigh{padding-bottom:14px;}
+  .ln-weigh.skipped .ln-kgrow, .ln-weigh.skipped .ln-tape, .ln-weigh.skipped .ln-needle, .ln-weigh.skipped .ln-delta{opacity:.28; pointer-events:none;}
+  .ln-spark{display:block; width:100%; height:44px; margin:14px 0 0;}
+  .ln-spark-l{stroke-dasharray:600; stroke-dashoffset:600; animation:lnDraw 1.4s .5s var(--e) forwards;}
+  @keyframes lnDraw{to{stroke-dashoffset:0}}
+  .ln-spark-cap{font-size:11px; color:var(--t3); text-align:right; margin-top:2px;}
+  .ln-goal{margin-top:12px;}
+  .ln-goal-t{display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; color:var(--t3); font-weight:600;}
+  .ln-goal-t b{font-size:13px; color:var(--text);}
+  .ln-goal-bar{height:6px; border-radius:3px; background:rgba(255,255,255,.07); margin-top:7px; overflow:hidden;}
+  .ln-goal-bar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#4fc2a0,#7fe0b0,#c6f7e0); transform-origin:left; animation:lnGrow 1.2s .6s var(--e) both;}
+  @keyframes lnGrow{from{transform:scaleX(0)}}
+  .ln-skip{display:block; margin:12px auto 0; background:none; border:0; color:var(--t3); font:600 12.5px var(--ui); padding:6px 10px;}
+
+  .ln-empty{font-size:14px; color:var(--t2); padding:6px 0 2px;}
+  .ln-yd{display:flex; align-items:center; gap:16px; margin-top:4px;}
+  .ln-ring{position:relative; width:84px; height:84px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ln-ring svg{position:absolute; inset:0; transform:rotate(-90deg);}
+  .ln-ring .bg{fill:none; stroke:rgba(255,255,255,.08); stroke-width:6;}
+  .ln-ring .fg{fill:none; stroke:var(--accent); stroke-width:6; stroke-linecap:round; stroke-dashoffset:163.4; animation:lnRing 1.3s .45s var(--e) forwards;}
+  @keyframes lnRing{to{stroke-dashoffset:var(--off)}}
+  .ln-ring b{font-family:var(--display); font-size:26px; line-height:1;}
+  .ln-ring small{font-size:10.5px; color:var(--t3); font-weight:600; margin-top:2px;}
+  .ln-yd-rows{flex:1; display:flex; flex-direction:column; gap:7px;}
+  .ln-yd-rows div{display:flex; justify-content:space-between; align-items:baseline; font-size:13px;}
+  .ln-yd-rows span{color:var(--t2);}
+  .ln-yd-rows b{font-weight:700;} .ln-yd-rows b.ok{color:var(--accent);}
+  .ln-yd-rows b i{font-style:normal; color:var(--t3); font-weight:500;}
+  .ln-yd-tick{display:flex; align-items:center; gap:10px; width:100%; margin-top:14px; padding:12px 14px; border-radius:16px; text-align:left;
+              background:rgba(224,185,95,.08); border:0.5px solid rgba(224,185,95,.35); color:var(--caution); font:700 14px var(--ui); flex-wrap:wrap;}
+  .ln-yd-tick i{width:20px; height:20px; border-radius:6px; border:1.6px solid currentColor; flex-shrink:0; transition:all .25s var(--e);}
+  .ln-yd-tick small{width:100%; padding-left:30px; margin-top:-6px; font-size:11.5px; font-weight:500; color:var(--t3);}
+  .ln-yd-tick.on i{background:var(--accent); border-color:var(--accent); transform:scale(1.15);}
+  .ln-yd-done{display:flex; align-items:center; gap:6px; margin-top:12px; font-size:12.5px; font-weight:700; color:var(--accent);}
+  .ln-yd-done svg{width:15px; height:15px;}
+  .ln-today{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px;}
+  .ln-today div{background:rgba(255,255,255,.04); border-radius:16px; padding:12px 8px; text-align:center;}
+  .ln-today b{display:block; font-family:var(--display); font-size:21px; font-weight:700; letter-spacing:-.01em;}
+  .ln-today b i{font-style:normal; font-size:13px; color:var(--t2); margin-left:1px;}
+  .ln-today small{font-size:11px; color:var(--t3); font-weight:600;}
+
+  .ln-foot{position:absolute; left:0; right:0; bottom:0; padding:30px 20px calc(env(safe-area-inset-bottom) + 18px);
+           background:linear-gradient(180deg, rgba(7,8,11,0), rgba(7,8,11,.92) 40%);}
+  .ln-go{position:relative; width:100%; height:62px; border:0; border-radius:22px; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:10px;
+         background:linear-gradient(100deg,#5fd3a0,#8ff0c4 55%,#b6f5ff); color:#04231a; font:800 17px var(--display); letter-spacing:.01em;
+         box-shadow:0 10px 40px -8px rgba(127,224,176,.55), inset 0 1px 0 rgba(255,255,255,.5); transition:transform .18s var(--e);}
+  .ln-go svg{width:20px; height:20px; transition:transform .3s var(--e);}
+  .ln-go::after{content:''; position:absolute; top:0; bottom:0; width:40%; left:-50%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); animation:lnShine 3.2s 1.2s ease-in-out infinite;}
+  @keyframes lnShine{0%,60%{left:-50%}100%{left:130%}}
+  .ln-go:active, .ln-go.pressed{transform:scale(.97);} .ln-go.pressed svg{transform:translateX(6px);}
+
+  .ln-in.choose{justify-content:center;}
+  .ln-choose{padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px); display:flex; flex-direction:column; gap:14px; min-height:100%; justify-content:center;}
+  .ln-choose .ln-top{margin-bottom:6px;}
+  .ln-pick{position:relative; display:flex; align-items:center; gap:16px; width:100%; min-height:150px; padding:22px; border-radius:30px; text-align:left; overflow:hidden;
+           border:0.5px solid rgba(255,255,255,.1); color:var(--text); font:inherit; transition:transform .2s var(--e), box-shadow .3s;}
+  .ln-pick.eat{background:radial-gradient(120% 140% at 0% 0%, rgba(127,224,176,.30), rgba(127,224,176,.05) 55%), rgba(23,26,32,.7);}
+  .ln-pick.train{background:radial-gradient(120% 140% at 100% 0%, rgba(110,150,255,.32), rgba(110,150,255,.05) 55%), rgba(23,26,32,.7);}
+  .ln-pick.train.hot{box-shadow:0 0 0 1px rgba(110,150,255,.6), 0 0 40px -6px rgba(110,150,255,.6);}
+  .ln-pick:active{transform:scale(.97);}
+  .ln-pick.chosen{transform:scale(1.03);}
+  .ln-pick-ic{width:58px; height:58px; border-radius:20px; display:grid; place-items:center; flex-shrink:0;}
+  .ln-pick.eat .ln-pick-ic{background:rgba(127,224,176,.16); color:var(--accent);}
+  .ln-pick.train .ln-pick-ic{background:rgba(110,150,255,.18); color:#9db8ff;}
+  .ln-pick-ic svg{width:30px; height:30px;}
+  .ln-pick-t{flex:1; display:flex; flex-direction:column; gap:4px;}
+  .ln-pick-t b{font-family:var(--display); font-size:32px; font-weight:700; letter-spacing:-.02em; line-height:1;}
+  .ln-pick-t small{font-size:13.5px; color:var(--t2); font-weight:600;}
+  .ln-pick-go{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.07);}
+  .ln-pick-go svg{width:18px; height:18px;}
+  .ln-pick-bar{position:absolute; left:22px; right:22px; bottom:16px; height:4px; border-radius:2px; background:rgba(255,255,255,.06); overflow:hidden;}
+  .ln-pick-bar i{display:block; height:100%; background:var(--accent); border-radius:2px; transform-origin:left; animation:lnGrow 1s .5s var(--e) both;}
+  .ln-hint{text-align:center; font-size:12px; color:var(--t3); margin-top:6px;}
+
+  /* ---- header streak badge: a living flame ---- */
+  .streak .sk-fl{width:17px; height:17px; flex-shrink:0;}
+  .streak b{font-weight:800;}
+  .sk-fl .o{fill:currentColor; transform-origin:50% 90%; animation:skFlick 1.6s ease-in-out infinite;}
+  .sk-fl .i{fill:#fff3c4; opacity:.85; transform-origin:50% 95%; animation:skFlick 1.1s ease-in-out infinite reverse;}
+  @keyframes skFlick{0%,100%{transform:scale(1,1) rotate(0)}30%{transform:scale(.95,1.06) rotate(-2deg)}60%{transform:scale(1.04,.96) rotate(2deg)}}
+  .streak.medal{color:var(--mc1); background:linear-gradient(120deg, color-mix(in srgb, var(--mc1) 18%, transparent), color-mix(in srgb, var(--mc2) 12%, transparent));
+                border-color:color-mix(in srgb, var(--mc1) 45%, transparent);}
+  .streak{cursor:pointer;}
+
+  /* ---- streak sheet ---- */
+  .sk-hero{display:flex; align-items:center; gap:14px; margin:4px 0 4px;}
+  .sk-hero .sk-fl{width:58px; height:58px; color:#ff9a3c; filter:drop-shadow(0 0 16px rgba(255,140,40,.55));}
+  .sk-hero b{display:block; font-family:var(--display); font-size:44px; line-height:1; letter-spacing:-.02em;}
+  .sk-hero span{font-size:13px; color:var(--t2); font-weight:600;}
+  .sk-sub{font-size:13.5px; color:var(--t2); margin:6px 0 14px;}
+  .sk-path{position:relative; display:flex; flex-direction:column; gap:4px;}
+  .sk-path::before{content:''; position:absolute; left:23px; top:24px; bottom:24px; width:2px; background:rgba(255,255,255,.06);}
+  .sk-step{position:relative; display:flex; align-items:center; gap:14px; padding:8px 4px;}
+  .sk-step-t{flex:1;} .sk-step-t b{display:block; font-size:15px;} .sk-step-t small{font-size:12px; color:var(--t3);}
+  .sk-step:not(.got):not(.next) .sk-step-t{opacity:.5;}
+  .sk-step.got .sk-medal{filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
+  .sk-step.next .sk-medal{animation:skBob 2.4s ease-in-out infinite;}
+  @keyframes skBob{50%{transform:translateY(-3px)}}
+  .sk-bar{height:5px; border-radius:3px; background:rgba(255,255,255,.07); margin:6px 0 3px; overflow:hidden;}
+  .sk-bar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#ff9a3c,#ffd36b);}
+  .sk-left{color:#ffc07a !important; font-weight:700;}
+  .sk-ok{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#06281a;}
+  .sk-ok svg{width:14px; height:14px;}
+  .sk-medal{flex-shrink:0; position:relative; z-index:1;}
+  .sk-medal.holo circle:first-of-type{animation:skHolo 4s linear infinite;}
+  @keyframes skHolo{to{filter:hue-rotate(360deg)}}
+
+  /* ---- milestone celebration ---- */
+  .sk-cele{position:fixed; inset:0; z-index:10000; display:grid; place-items:center; background:rgba(5,6,8,0); transition:background .4s var(--e), opacity .4s; overflow:hidden;}
+  .sk-cele.on{background:rgba(5,6,8,.9);}
+  .sk-cele.off{opacity:0;}
+  .sk-rays{position:absolute; left:50%; top:42%; width:900px; height:900px; margin:-450px 0 0 -450px; opacity:0; border-radius:50%;
+           background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c1) 26%, transparent) 0 8deg, transparent 8deg 20deg);
+           -webkit-mask-image:radial-gradient(circle, #000 10%, transparent 62%); mask-image:radial-gradient(circle, #000 10%, transparent 62%);}
+  .sk-cele.on .sk-rays{animation:skRays 14s linear infinite, skFadeIn .8s .2s forwards;}
+  @keyframes skRays{to{transform:rotate(360deg)}}
+  @keyframes skFadeIn{to{opacity:1}}
+  .sk-conf{position:absolute; left:50%; top:42%;}
+  .sk-conf i{position:absolute; width:var(--w); height:calc(var(--w) * 1.8); border-radius:2px; background:var(--c); opacity:0;}
+  .sk-cele.on .sk-conf i{animation:skBurst var(--t) .35s cubic-bezier(.12,.8,.3,1) forwards;}
+  @keyframes skBurst{0%{opacity:1; transform:rotate(var(--a)) translateY(0) rotate(0)}80%{opacity:1}100%{opacity:0; transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(540deg)}}
+  .sk-cele-in{position:relative; text-align:center; padding:0 30px;}
+  .sk-cele-medal{display:inline-block; transform:scale(.2) rotate(-40deg); opacity:0; filter:drop-shadow(0 0 40px color-mix(in srgb, var(--c1) 70%, transparent));}
+  .sk-cele.on .sk-cele-medal{animation:skMedalIn .9s .15s cubic-bezier(.34,1.56,.64,1) forwards, skFloat 3s 1.2s ease-in-out infinite;}
+  @keyframes skMedalIn{to{transform:none; opacity:1}}
+  @keyframes skFloat{50%{transform:translateY(-6px)}}
+  .sk-cele-k, .sk-cele-n, .sk-cele-l, .sk-cele-b{opacity:0; transform:translateY(12px);}
+  .sk-cele.on .sk-cele-k{animation:lnRise .6s .7s var(--e) forwards;}
+  .sk-cele.on .sk-cele-n{animation:lnRise .6s .82s var(--e) forwards;}
+  .sk-cele.on .sk-cele-l{animation:lnRise .6s .95s var(--e) forwards;}
+  .sk-cele.on .sk-cele-b{animation:lnRise .6s 1.15s var(--e) forwards;}
+  .sk-cele-k{margin-top:18px; font-size:13px; font-weight:800; letter-spacing:.24em; color:var(--c1);}
+  .sk-cele-n{font-family:var(--display); font-size:52px; font-weight:800; letter-spacing:-.02em; line-height:1.05; margin-top:6px;
+             background:linear-gradient(100deg,#fff,var(--c1)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .sk-cele-l{font-size:15px; color:var(--t2); line-height:1.5; margin-top:10px;}
+  .sk-cele-b{margin-top:26px; height:54px; padding:0 30px; border-radius:18px; border:0; font:800 16px var(--display);
+             background:linear-gradient(100deg,var(--c1),var(--c2)); color:#0a0b0e; box-shadow:0 10px 36px -8px var(--c1);}
   /* =====================================================================
      v120 — THE REDESIGN ("COACH redesign" canvas, approved 18 Oct).
      One layer, last in the sheet, so it wins without touching anything above
@@ -3777,7 +3987,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "159";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "160";</script>
 <script src="foods.b372acc119.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -4132,6 +4342,16 @@ function dayLabel(d){
   return cmp.toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short'});
 }
 
+// v160: streak medals (celebrated in 45-launch.js) and the flame drawn in the badge.
+const SK_MEDALS = [
+  {m: 1,  n: 'Ember',   c1: '#f0a36b', c2: '#9c5a2e', line: 'A month. This is a habit now.'},
+  {m: 3,  n: 'Flame',   c1: '#e9eef5', c2: '#7d8794', line: 'Three months without a gap.'},
+  {m: 6,  n: 'Blaze',   c1: '#ffd86b', c2: '#b4862a', line: 'Half a year. Most people never get here.'},
+  {m: 12, n: 'Inferno', c1: '#ff8a7e', c2: '#a8322b', line: 'A full year, every single day.'},
+  {m: 18, n: 'Phoenix', c1: '#d6b4ff', c2: '#6a3fa6', line: 'Eighteen months. Unbreakable.'},
+  {m: 24, n: 'Eternal', c1: '#9ff5d0', c2: '#3a8fd8', line: 'Two years. Legendary.'}
+];
+const SK_FLAME = '<svg class="sk-fl" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M12 2c2.6 3.4 6.5 6 6.5 11.3A6.5 6.5 0 0 1 5.5 13.3c0-2.8 1.5-4.8 2.9-6.1.2 2.2 1.3 3.4 2.4 3.7C10.2 7.6 10.9 4.9 12 2z"/><path class="i" d="M12 11c1.3 1.6 3 2.8 3 5a3 3 0 0 1-6 0c0-1.3.6-2.1 1.3-2.8.2 1 .7 1.5 1.1 1.6-.2-1.5.1-2.6.6-3.8z"/></svg>';
 const STREAK_MILESTONES = [3,7,14,21,30,50,75,100,150,200,250,300,365];
 const LASTSTREAK_KEY = 'coachlaststreak';
 
@@ -4151,7 +4371,11 @@ function renderStreakBadge(){
   const isMilestone = STREAK_MILESTONES.includes(n);
 
   el.className = 'streak' + (tier ? ' '+tier : '');
-  el.innerHTML = '<i class="ti ti-'+(n>=100?'trophy':'flame')+'" aria-hidden="true"></i> '+n;
+  // v160: a living flame, tinted by the biggest streak medal you hold.
+  let medal = null; try{ const sp = skProgress(); medal = sp.earned[sp.earned.length - 1] || null; }catch(e){}
+  el.classList.toggle('medal', !!medal);
+  if(medal){ el.style.setProperty('--mc1', medal.c1); el.style.setProperty('--mc2', medal.c2); }
+  el.innerHTML = SK_FLAME + '<b>' + n + '</b>';
 
   // Celebrate a milestone once, on the day it is reached — not every time the
   // day view re-renders, which would make it flap.
@@ -4196,7 +4420,7 @@ function computeStreak(){
   while(true){
     const n = dayEntryCount(d);
     if(n>0){ streak++; d = addDays(d,-1); } else break;
-    if(streak>365) break;
+    if(streak>800) break;   // v160: room for the 2-year medal
   }
   return streak;
 }
@@ -17159,9 +17383,22 @@ document.getElementById('weighin-save').onclick = ()=>{
     return;
   }
   const forDate = weighinDate || todayYMD();
-  const warn = weightLooksWrong(v, forDate);
-  if(warn && !confirm(warn)) return;
+  if(!commitWeighIn(v, forDate, true)) return;
   err.style.display='none';
+  document.getElementById('weighin-input').value='';
+  closeSheet('weighin-backdrop');
+  // Back to the list if that is where you came from, so a run of missed days
+  // can be filled in without reopening it each time.
+  if(weighinFrom === 'history'){
+    setTimeout(()=>{ renderWeightHistory(); openSheet('whist-backdrop'); }, HANDOFF);
+  }
+  weighinFrom = null;
+};
+// v160: one way to save a weigh-in, shared by this sheet and the morning page.
+// Returns false if you said the reading was wrong. `later` = redraw after.
+function commitWeighIn(v, forDate, redraw){
+  const warn = weightLooksWrong(v, forDate);
+  if(warn && !confirm(warn)) return false;
   pushWeight(v, forDate);
   // only the most recent reading represents "current weight"
   const log = loadWeightLog();
@@ -17173,19 +17410,14 @@ document.getElementById('weighin-save').onclick = ()=>{
   // Filling in last Tuesday is not this morning's weigh-in, so it must not
   // count as having been asked today.
   if(forDate === todayYMD()) lsSet(LASTPROMPT_KEY, todayYMD());
-  document.getElementById('weighin-input').value='';
-  closeSheet('weighin-backdrop');
-  // Back to the list if that is where you came from, so a run of missed days
-  // can be filled in without reopening it each time.
-  if(weighinFrom === 'history'){
-    setTimeout(()=>{ renderWeightHistory(); openSheet('whist-backdrop'); }, HANDOFF);
+  if(redraw !== false){
+    runAutoAdapt();
+    renderDay();
+    renderStreak();
+    if(currentView==='week') renderWeek();
   }
-  weighinFrom = null;
-  runAutoAdapt();
-  renderDay();
-  renderStreak();
-  if(currentView==='week') renderWeek();
-};
+  return true;
+}
 document.getElementById('weighin-skip').onclick = ()=>{
   lsSet(LASTPROMPT_KEY, todayYMD());
   closeSheet('weighin-backdrop');
@@ -24671,27 +24903,31 @@ renderStreak();
 // One popup at a time, in order of how much it has to say: the month, then the
 // week, then the weigh-in nudge. On the 1st both are due, and the month is the
 // one worth reading — the week behind it is still in the list.
-const weeklyReview = runWeeklyReview();
-const monthlyReview = runMonthlyReview();
-try{ renderReviewPills(); }catch(e){}
-if(monthlyReview || weeklyReview){
-  renderReviewSheet(monthlyReview || weeklyReview);
-  setTimeout(()=>openSheet('review-backdrop'), 500);
-} else {
-  maybePromptWeighIn();
-}
-// Monday is a review day AND the start of a week, and the nudge used to be
-// skipped entirely whenever a review was due - so the one morning the adaptive
-// engine most needs a reading was the one morning it never asked for one. It
-// waits for the review to be read rather than stacking on top of it.
-if(monthlyReview || weeklyReview){
-  const nudgeAfterReview = ()=>{
-    const bd = document.getElementById('review-backdrop');
-    if(bd && bd.classList.contains('open')) return;
-    document.removeEventListener('click', nudgeAfterReview, true);
-    setTimeout(maybePromptWeighIn, 400);
-  };
-  document.addEventListener('click', nudgeAfterReview, true);
+// v160: runs once the launch page (weigh-in, Eat or Train) has been put away,
+// so a review never pops up underneath it. Without the launch page, straight away.
+function coachAfterLaunch(){
+  const weeklyReview = runWeeklyReview();
+  const monthlyReview = runMonthlyReview();
+  try{ renderReviewPills(); }catch(e){}
+  if(monthlyReview || weeklyReview){
+    renderReviewSheet(monthlyReview || weeklyReview);
+    setTimeout(()=>openSheet('review-backdrop'), 500);
+  } else {
+    maybePromptWeighIn();
+  }
+  // Monday is a review day AND the start of a week, and the nudge used to be
+  // skipped entirely whenever a review was due - so the one morning the adaptive
+  // engine most needs a reading was the one morning it never asked for one. It
+  // waits for the review to be read rather than stacking on top of it.
+  if(monthlyReview || weeklyReview){
+    const nudgeAfterReview = ()=>{
+      const bd = document.getElementById('review-backdrop');
+      if(bd && bd.classList.contains('open')) return;
+      document.removeEventListener('click', nudgeAfterReview, true);
+      setTimeout(maybePromptWeighIn, 400);
+    };
+    document.addEventListener('click', nudgeAfterReview, true);
+  }
 }
 document.getElementById('export-btn').onclick = exportCSV;
 document.getElementById('myfoods-btn').onclick = ()=>{
@@ -27550,10 +27786,16 @@ function trPeriodSummary(fromYmd, toYmd){
 
 /* Start-up: back to the side you were on, and the rest timer if one is running. */
 (function trInit(){
-  try{
-    const m = CS.getItem(TR_MODE);
-    if(m === 'train' || trActive()) setMode(m === 'train' || trActive() ? 'train' : 'eat', true);
-  }catch(e){}
+  // v160: after the whole script has loaded. Run here, it drew Train before the
+  // parts below it existed, hit an error, and left a blank screen on open.
+  // The launch page (45-launch.js) picks the side when it is showing.
+  setTimeout(() => {
+    if(window.COACH_LAUNCH_ON) return;
+    try{
+      const m = CS.getItem(TR_MODE);
+      if(m === 'train' || trActive()) setMode('train', true);
+    }catch(e){}
+  }, 0);
   document.addEventListener('visibilitychange', () => { if(!document.hidden){ trRestRender(); if(trMode === 'train' && trView === 'workout' && trActive()){ /* clock restarts itself */ trRefresh(); } } });
 })();
 
@@ -27963,42 +28205,51 @@ function trBestSetEver(name){
   return best;
 }
 // One sheet for every exercise that needs it.
+// v160: a plain yes/no per exercise, the first time it's done in COACH (machines: first
+// time at each gym). "Yes" keeps the best on record as your PB. "No" makes today's
+// session the PB. With nothing on record there's nothing to ask: today sets it.
 let trGymQ = null;
 function trGymAsk(names, done){
   const list = [...new Set(names)].filter(trGymNeeds);
   if(!list.length){ if(done) done(); return; }
-  trGymQ = {rows: list.map(n => { const rec = trBestSetEver(n), mach = trMachineLike(n);
-    return {n, rec, mach, how: rec ? (mach ? 'set' : 'same') : 'today', kg: rec ? rec.kg : '', reps: rec ? rec.reps : ''}; }), done};
+  const rows = list.map(n => { const rec = trBestSetEver(n), mach = trMachineLike(n); return {n, rec, mach, how: rec ? null : 'today'}; });
+  const quiet = rows.filter(r => !r.rec);
+  if(quiet.length) trGymCommit(quiet);
+  const ask = rows.filter(r => r.rec);
+  if(!ask.length){ trRefresh(); if(done) done(); return; }
+  trGymQ = {rows: ask, done};
   trGymRender(); openSheet('tr-gym-backdrop');
+}
+function trGymCommit(rows){
+  const g = trGyms(), now = Date.now();
+  rows.forEach(r => {
+    const key = r.mach ? g.cur : 'all';
+    const o = {how: r.how === 'same' ? 'same' : 'today', at: now, d: todayYMD()};
+    if(o.how === 'same' && r.rec){ o.kg = Number(r.rec.kg) || 0; o.reps = Number(r.rec.reps) || 0; }
+    (g.best[key] = g.best[key] || {})[r.n] = o;
+    if(!r.mach) g.asked[r.n] = 1;
+  });
+  trGymSave(g); trUsageCache = null;
 }
 function trGymRender(){
   const q = trGymQ; if(!q) return;
   const dd = d => d ? asDate(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';
-  let h = '<div class="rx-gym" id="tr-gym-name">📍 ' + esc(trGymName()) + '</div><h3 style="margin:0 0 4px;">' + (q.rows.length === 1 ? 'First time: ' + esc(q.rows[0].n) : 'Check your bests') + '</h3>' +
-    '<p class="tr-mini" style="font-size:13.5px; margin:0 0 12px;">Machines and cables weigh differently at every gym, so COACH asks once per gym for those, and once ever for free weights.</p>';
+  const one = q.rows.length === 1;
+  let h = '<div class="rx-gym" id="tr-gym-name">📍 ' + esc(trGymName()) + '</div><h3 style="margin:0 0 4px;">' + (one ? 'Is this your PB?' : 'Are these your PBs?') + '</h3>' +
+    '<p class="tr-mini" style="font-size:13.5px; margin:0 0 12px;">First time in COACH' + (q.rows.some(r => r.mach) ? ' (machines: first time at this gym)' : '') + '. No = today sets it.</p>';
   q.rows.forEach((r, i) => {
-    h += '<div class="rx-ask"><div class="rx-ask-h">' + trThumb(r.n) + '<div><b>' + esc(r.n) + '</b><div class="tr-mini">' +
-      (r.rec ? 'Best on record: ' + fmtKg(r.rec.kg || 0) + ' kg × ' + r.rec.reps + ' (' + dd(r.rec.d) + (r.mach ? ', maybe another gym' : '') + ')' : 'No best on record yet') + '</div></div></div>' +
-      '<div class="rx-seg">' + (r.rec ? '<button data-gh="' + i + ':same" class="' + (r.how === 'same' ? 'on' : '') + '">Same</button>' : '') +
-      '<button data-gh="' + i + ':set" class="' + (r.how === 'set' ? 'on' : '') + '">My best here</button><button data-gh="' + i + ':today" class="' + (r.how === 'today' ? 'on' : '') + '">Find it today</button></div>' +
-      (r.how === 'set' ? '<div class="rx-in"><label><small>KG</small><input inputmode="decimal" data-gk="' + i + ':kg" value="' + esc(String(r.kg == null ? '' : r.kg)) + '"></label><label><small>REPS</small><input inputmode="numeric" data-gk="' + i + ':reps" value="' + esc(String(r.reps == null ? '' : r.reps)) + '"></label></div>' : '') +
-      '</div>';
+    h += '<div class="rx-ask rx-pb' + (r.how ? ' answered' : '') + '"><div class="rx-ask-h">' + trThumb(r.n) + '<div><b>' + esc(r.n) + '</b><div class="rx-pb-v">' +
+      fmtKg(r.rec.kg || 0) + ' kg × ' + r.rec.reps + '<small>' + dd(r.rec.d) + (r.mach ? ' · maybe another gym' : '') + '</small></div></div></div>' +
+      '<div class="rx-seg rx-yn"><button data-gh="' + i + ':same" class="yes' + (r.how === 'same' ? ' on' : '') + '">Yes, keep it</button>' +
+      '<button data-gh="' + i + ':today" class="no' + (r.how === 'today' ? ' on' : '') + '">No, set it today</button></div></div>';
   });
-  h += '<button class="save-btn" id="tr-gym-ok">Save</button>';
+  const left = q.rows.filter(r => !r.how).length;
+  h += '<button class="save-btn" id="tr-gym-ok"' + (left ? ' disabled style="opacity:.45"' : '') + '>' + (left ? left + ' to answer' : 'Done') + '</button>';
   const body = document.getElementById('tr-gym-body'); body.innerHTML = h;
-  body.querySelectorAll('[data-gh]').forEach(b => b.onclick = () => { const [i, how] = b.dataset.gh.split(':'); q.rows[+i].how = how; trGymRender(); });
-  body.querySelectorAll('[data-gk]').forEach(inp => inp.oninput = () => { const [i, k] = inp.dataset.gk.split(':'); q.rows[+i][k] = inp.value; });
+  body.querySelectorAll('[data-gh]').forEach(b => b.onclick = () => { const [i, how] = b.dataset.gh.split(':'); q.rows[+i].how = how; try{ tick(); }catch(e){} trGymRender(); });
   body.querySelector('#tr-gym-ok').onclick = () => {
-    const g = trGyms(), now = Date.now();
-    q.rows.forEach(r => {
-      const key = r.mach ? g.cur : 'all';
-      const o = {how: r.how, at: now, d: todayYMD()};
-      if(r.how === 'same' && r.rec){ o.kg = Number(r.rec.kg) || 0; o.reps = Number(r.rec.reps) || 0; }
-      if(r.how === 'set'){ const kg = parseFloat(String(r.kg).replace(',', '.')), reps = parseInt(r.reps, 10); if(kg >= 0 && reps > 0){ o.kg = kg; o.reps = reps; } else o.how = 'today'; }
-      (g.best[key] = g.best[key] || {})[r.n] = o;
-      if(!r.mach) g.asked[r.n] = 1;
-    });
-    trGymSave(g); trUsageCache = null;
+    if(q.rows.some(r => !r.how)) return;
+    trGymCommit(q.rows);
     const d = q.done; trGymQ = null; closeSheet('tr-gym-backdrop'); trRefresh(); if(d) setTimeout(d, HANDOFF);
   };
 }
@@ -28329,6 +28580,357 @@ function trTargetFrom(e, w){
   if(r0 < 6 && kg > step) return {a: fmtKg(kg - step) + ' kg', b: 'reps too low'};
   return {a: fmtKg(kg) + ' kg', b: 'beat ' + r0 + ' on set 1'};
 }
+/* =====================================================================
+   v160: the launch page.
+   First open of the day: a full-screen morning page (weigh-in on a swipe
+   tape, yesterday, today's targets) with "Start the day" at the bottom.
+   Then, and on every later open: Eat or Train, as two big cards.
+   Also here: the streak medals (1, 3, 6, 12, 18, 24 months) and their
+   celebration.
+
+   Storage (new keys only, both sync with Muse like every coach* key):
+     coachlaunch:day     the date "Start the day" was last pressed
+     coachstreak:months  the biggest streak medal already celebrated
+   Tests switch the page off with window.__COACH_NO_LAUNCH (set before load).
+   ===================================================================== */
+const LAUNCH_DAY = 'coachlaunch:day', STREAK_MONTHS_KEY = 'coachstreak:months';
+window.COACH_LAUNCH_ON = !window.__COACH_NO_LAUNCH;
+
+const LN_I = {
+  eat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.2 1.4-3 4.2-3 7v3h3"/></svg>',
+  train: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>'
+};
+
+/* ---------- streak medals ---------- */
+// SK_MEDALS lives in 01-core (the header badge needs it before this file runs).
+
+function skAddMonths(d, n){ const r = new Date(d); const day = r.getDate(); r.setDate(1); r.setMonth(r.getMonth() + n);
+  r.setDate(Math.min(day, new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate())); return r; }
+// The streak's first and last day. Today counts once it has food in it.
+function skSpan(){
+  const n = computeStreak(); if(!n) return {n: 0};
+  const last = new Date(); last.setHours(0, 0, 0, 0);
+  if(dayEntryCount(last) === 0) last.setDate(last.getDate() - 1);
+  const start = addDays(last, -(n - 1));
+  return {n, start, last};
+}
+// Medals earned by a streak, and the next one with how far off it is.
+function skProgress(){
+  const s = skSpan(); if(!s.n) return {n: 0, months: 0, earned: [], next: SK_MEDALS[0], daysLeft: null, frac: 0};
+  const end = addDays(s.last, 1);
+  const earned = SK_MEDALS.filter(x => skAddMonths(s.start, x.m) <= end);
+  const next = SK_MEDALS.find(x => skAddMonths(s.start, x.m) > end) || null;
+  let daysLeft = null, frac = 1;
+  if(next){
+    const due = skAddMonths(s.start, next.m), prev = earned.length ? skAddMonths(s.start, earned[earned.length - 1].m) : s.start;
+    daysLeft = Math.round((due - end) / 864e5);
+    frac = Math.max(0, Math.min(1, (end - prev) / (due - prev)));
+  }
+  return {n: s.n, months: earned.length ? earned[earned.length - 1].m : 0, earned, next, daysLeft, frac};
+}
+function skMedalSVG(x, size, locked){
+  const id = 'skg' + x.m + (locked ? 'l' : '') + Math.random().toString(36).slice(2, 6);
+  const c1 = locked ? '#3a404b' : x.c1, c2 = locked ? '#1c2028' : x.c2;
+  return '<svg class="sk-medal' + (locked ? ' locked' : '') + (x.m === 24 && !locked ? ' holo' : '') + '" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+    '<path d="M22 4h8l4 14h-8zM42 4h-8l-4 14h8z" fill="' + c2 + '" opacity=".85"/>' +
+    '<circle cx="32" cy="38" r="22" fill="url(#' + id + ')"/>' +
+    '<circle cx="32" cy="38" r="17" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>' +
+    '<path d="M32 26c3 4 7 6.5 7 12a7 7 0 0 1-14 0c0-3 1.6-5 3-6.4.2 2.4 1.4 3.6 2.6 3.9-.6-3.6.2-6.4 1.4-9.5z" fill="rgba(255,255,255,' + (locked ? '.18' : '.9') + ')"/>' +
+    '<text x="32" y="59" text-anchor="middle" font-size="7" font-weight="800" fill="rgba(0,0,0,.45)" font-family="var(--ui)">' + (x.m < 12 ? x.m + 'M' : x.m === 12 ? '1Y' : x.m === 18 ? '18M' : '2Y') + '</text></svg>';
+}
+
+/* ---------- small helpers ---------- */
+const lnKg = v => (Math.round(v * 10) / 10).toFixed(1);
+function lnGreeting(){ const h = new Date().getHours(); return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+// Same rules as the old morning popup: once you have a profile, 4am to midday,
+// not already weighed, not skipped today.
+function lnWeighDue(){
+  const today = todayYMD();
+  if(!loadProfile().weight) return false;
+  if(loadWeightLog().some(e => e.date === today)) return false;
+  if(CS.getItem(LASTPROMPT_KEY) === today) return false;
+  const h = new Date().getHours(); return (h >= 4 && h <= 12) || !!window.__LN_ANYTIME;   // __LN_ANYTIME: demo page only
+}
+function lnMorningDue(){ return CS.getItem(LAUNCH_DAY) !== todayYMD(); }
+
+/* ---------- the page ---------- */
+let lnState = null;
+function lnEl(){
+  let el = document.getElementById('launch');
+  if(el) return el;
+  el = document.createElement('div'); el.id = 'launch'; el.className = 'ln';
+  el.innerHTML = '<div class="ln-bg"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div class="ln-in" id="ln-in"></div>';
+  document.body.appendChild(el);
+  return el;
+}
+function lnOpen(){
+  const el = lnEl(); el.classList.remove('out'); el.style.display = '';
+  document.documentElement.classList.add('ln-lock');
+  if(lnMorningDue()) lnMorning(); else lnChoose(false);
+}
+function lnClose(mode){
+  const el = document.getElementById('launch'); if(!el) return;
+  el.classList.add('out'); el.dataset.mode = mode || '';
+  document.documentElement.classList.remove('ln-lock');
+  try{ setMode(mode, true); }catch(e){}
+  setTimeout(() => { el.style.display = 'none'; el.classList.remove('out'); }, 520);
+  window.COACH_LAUNCH_ON = false;
+  if(!lnState || !lnState.after){ (lnState = lnState || {}).after = true; setTimeout(() => { try{ coachAfterLaunch(); }catch(e){} skCelebrateDue(); }, 560); }
+  else setTimeout(skCelebrateDue, 560);
+}
+
+function lnMorning(){
+  lnState = Object.assign(lnState || {}, {page: 'morning'});
+  const box = document.getElementById('ln-in');
+  const log = loadWeightLog(), today = todayYMD(), p = loadProfile();
+  const due = lnWeighDue();
+  const done = log.find(e => e.date === today);
+  const before = log.filter(e => e.date < today).slice(-1)[0];
+  const base = done ? done.kg : before ? before.kg : Number(p.weight) || 75;
+  lnState.kg = base; lnState.base = base; lnState.weigh = due;
+  const date = new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  const sk = skProgress();
+
+  let h = '<div class="ln-scroll"><div class="ln-top ln-rise" style="--d:0">' +
+    '<div class="ln-date">' + LN_I.sun + esc(date) + '</div>' +
+    '<h1 class="ln-hi">' + lnGreeting() + '</h1>' +
+    '<button class="ln-streak" id="ln-streak">' + SK_FLAME + '<b>' + sk.n + '</b><span>day' + (sk.n === 1 ? '' : 's') + '</span>' +
+      (sk.next ? '<em><i style="width:' + Math.round(sk.frac * 100) + '%"></i></em><small>' + sk.daysLeft + ' to ' + sk.next.n + '</small>' : '<small>Every medal won</small>') + '</button></div>';
+
+  // weigh-in
+  h += '<div class="ln-card ln-weigh ln-rise" style="--d:1">';
+  if(due){
+    h += '<div class="ln-lab">Weigh-in<span>after the loo, before food</span></div>' +
+      '<div class="ln-kgrow"><button class="ln-step" data-ls="-0.1">−</button>' +
+      '<label class="ln-kg"><input id="ln-kg" type="number" inputmode="decimal" step="0.1" value="' + lnKg(base) + '"><span>kg</span></label>' +
+      '<button class="ln-step" data-ls="0.1">+</button></div>' +
+      '<div class="ln-delta" id="ln-delta"></div>' +
+      '<div class="ln-tape" id="ln-tape"><div class="ln-ticks" id="ln-ticks"></div></div><i class="ln-needle"></i>';
+  } else if(done){
+    h += '<div class="ln-lab">Weighed in<span>today</span></div><div class="ln-kgrow"><div class="ln-kg big"><b>' + lnKg(done.kg) + '</b><span>kg</span></div><i class="ln-done">' + LN_I.tick + '</i></div>' +
+      '<div class="ln-delta" id="ln-delta"></div>';
+  } else {
+    h += '<div class="ln-lab">Weigh-in<span>' + (loadProfile().weight ? 'tomorrow, first thing' : 'set up your profile first') + '</span></div>' +
+      (before ? '<div class="ln-kgrow"><div class="ln-kg big dim"><b>' + lnKg(before.kg) + '</b><span>kg</span></div></div><div class="ln-delta">Last reading, ' + esc(prettyDate(before.date)) + '</div>' : '');
+  }
+  h += lnSpark(log) + lnGoal(done ? done.kg : base) + (due ? '<button class="ln-skip" id="ln-skip">Skip weigh-in today</button>' : '') + '</div>';
+
+  // yesterday
+  h += '<div class="ln-card ln-rise" style="--d:2" id="ln-yday">' + lnYesterday() + '</div>';
+
+  // today
+  const t = snapFor(new Date()), wl = waterGoalMl(new Date());
+  h += '<div class="ln-card ln-rise" style="--d:3"><div class="ln-lab">Today<span>same target every day</span></div><div class="ln-today">' +
+    '<div><b>' + fmtK(t.kcal) + '</b><small>kcal</small></div><div><b>' + Math.round(t.protein || 0) + '<i>g</i></b><small>protein</small></div>' +
+    '<div><b>' + (Math.round(wl / 100) / 10).toFixed(1) + '<i>L</i></b><small>water</small></div></div></div>';
+  h += '<div style="height:120px"></div></div>' +
+    '<div class="ln-foot"><button class="ln-go" id="ln-go"><span>Start the day</span>' + LN_I.arrow + '</button></div>';
+  box.innerHTML = h; box.className = 'ln-in morning';
+
+  if(due) lnTapeWire();
+  lnDelta();
+  const sb = document.getElementById('ln-streak'); if(sb) sb.onclick = () => skOpenSheet();
+  const skip = document.getElementById('ln-skip');
+  if(skip) skip.onclick = () => { lnState.weigh = false; lsSet(LASTPROMPT_KEY, todayYMD()); skip.closest('.ln-weigh').classList.add('skipped'); skip.textContent = 'Skipped for today'; skip.disabled = true; };
+  lnYesterdayWire();
+  document.getElementById('ln-go').onclick = lnStart;
+}
+
+function lnSpark(log){
+  const pts = log.slice(-14); if(pts.length < 3) return '';
+  const ys = pts.map(e => e.kg), lo = Math.min(...ys), hi = Math.max(...ys), span = Math.max(.4, hi - lo);
+  const W = 280, H = 44, xs = i => 4 + i * (W - 8) / (pts.length - 1), yv = v => H - 6 - (v - lo) / span * (H - 12);
+  const d = pts.map((e, i) => (i ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + yv(e.kg).toFixed(1)).join(' ');
+  return '<svg class="ln-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><defs><linearGradient id="lnsg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + d + ' L' + xs(pts.length - 1).toFixed(1) + ' ' + H + ' L4 ' + H + 'Z" fill="url(#lnsg)"/><path class="ln-spark-l" d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="' + xs(pts.length - 1).toFixed(1) + '" cy="' + yv(ys[ys.length - 1]).toFixed(1) + '" r="3.5" fill="var(--accent)"/></svg><div class="ln-spark-cap">last ' + pts.length + ' weigh-ins</div>';
+}
+function lnGoal(kg){
+  const p = loadProfile(), goal = Number(p.targetWeight); if(!goal || !kg) return '';
+  const log = loadWeightLog(); const start = log.length ? log[0].kg : kg;
+  const total = Math.abs(goal - start) || 1, done = Math.max(0, Math.min(1, 1 - Math.abs(goal - kg) / total));
+  const left = Math.abs(goal - kg);
+  return '<div class="ln-goal"><div class="ln-goal-t"><span>' + lnKg(start) + '</span><b>' + (left < .05 ? 'At your goal' : lnKg(left) + ' kg to go') + '</b><span>' + lnKg(goal) + ' kg</span></div>' +
+    '<div class="ln-goal-bar"><i style="width:' + Math.round(done * 100) + '%"></i></div></div>';
+}
+function lnDelta(){
+  const el = document.getElementById('ln-delta'); if(!el) return;
+  const today = todayYMD(), before = loadWeightLog().filter(e => e.date < today).slice(-1)[0];
+  const kg = lnState.weigh ? lnState.kg : (loadWeightLog().find(e => e.date === today) || {}).kg;
+  if(!before || kg == null){ el.textContent = ''; return; }
+  const d = Math.round((kg - before.kg) * 10) / 10;
+  const goal = Number(loadProfile().targetWeight), toward = goal ? Math.sign(goal - before.kg) === Math.sign(d) : null;
+  el.className = 'ln-delta' + (d === 0 ? '' : toward === true ? ' good' : toward === false ? ' away' : '');
+  el.textContent = (d === 0 ? 'Same as ' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + ' kg since ') + prettyDate(before.date);
+}
+
+/* The tape: swipe it like a scale's dial. 0.1 kg a tick, a label every kg. */
+const LN_TICK = 12;
+function lnTapeWire(){
+  const tape = document.getElementById('ln-tape'), ticks = document.getElementById('ln-ticks'), inp = document.getElementById('ln-kg');
+  const lo = Math.max(20, Math.floor(lnState.base) - 15), hi = Math.floor(lnState.base) + 16;
+  lnState.lo = lo;
+  let t = '';
+  for(let i = lo * 10; i <= hi * 10; i++) t += '<i class="' + (i % 10 === 0 ? 'k' : i % 5 === 0 ? 'h' : '') + '">' + (i % 10 === 0 ? '<span>' + (i / 10) + '</span>' : '') + '</i>';
+  ticks.innerHTML = t;
+  const toPos = v => Math.round((v - lo) * 10) * LN_TICK;
+  let syncing = false, raf = 0, lastTenth = null;
+  const setFromTape = () => {
+    const v = Math.round(lo * 10 + tape.scrollLeft / LN_TICK) / 10;
+    if(v === lnState.kg) return;
+    lnState.kg = v;
+    if(document.activeElement !== inp) inp.value = lnKg(v);
+    if(lastTenth !== null && Math.floor(v) !== Math.floor(lastTenth)){ try{ buzz(); }catch(e){} }
+    lastTenth = v; lnDelta();
+  };
+  const goTo = (v, smooth) => { syncing = true; tape.scrollTo({left: toPos(v), behavior: smooth ? 'smooth' : 'auto'}); setTimeout(() => syncing = false, smooth ? 350 : 30); };
+  requestAnimationFrame(() => goTo(lnState.kg, false));
+  tape.addEventListener('scroll', () => { if(syncing) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(setFromTape); }, {passive: true});
+  inp.addEventListener('input', () => { const v = parseFloat(String(inp.value).replace(',', '.')); if(v > 20 && v < 400){ lnState.kg = Math.round(v * 10) / 10; goTo(lnState.kg, true); lnDelta(); } });
+  inp.addEventListener('blur', () => { inp.value = lnKg(lnState.kg); });
+  document.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => {
+    lnState.kg = Math.round((lnState.kg + Number(b.dataset.ls)) * 10) / 10; inp.value = lnKg(lnState.kg); goTo(lnState.kg, true); lnDelta(); try{ tick(); }catch(e){}
+  });
+}
+
+function lnYesterday(){
+  const y = addDays(new Date(), -1), ys = ymd(y);
+  const v = dayVerdict(ys);
+  if(!v.logged) return '<div class="ln-lab">Yesterday<span>' + esc(prettyDate(ys)) + '</span></div><div class="ln-empty">Nothing logged yesterday. Fresh start today.</div>';
+  const sc = dayScoreParts(ys).score, t = v.targets || {};
+  const pct = Math.max(0, Math.min(1, (sc || 0) / 100)), C = 2 * Math.PI * 26;
+  const complete = isDayComplete(ys), trained = isTrainingDay(y);
+  return '<div class="ln-lab">Yesterday<span>' + esc(prettyDate(ys)) + '</span></div><div class="ln-yd">' +
+    '<div class="ln-ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + (sc == null ? '–' : sc) + '</b><small>score</small></div>' +
+    '<div class="ln-yd-rows"><div><span>Calories</span><b class="' + (v.cal ? 'ok' : '') + '">' + fmtK(v.kcal) + ' <i>/ ' + fmtK(t.kcal) + '</i></b></div>' +
+    '<div><span>Protein</span><b class="' + (v.protein ? 'ok' : '') + '">' + Math.round(v.pro) + 'g <i>/ ' + Math.round(t.protein || 0) + 'g</i></b></div>' +
+    '<div><span>Training</span><b class="' + (trained ? 'ok' : '') + '">' + (trained ? 'Trained' : 'Rest day') + '</b></div></div></div>' +
+    (complete ? '<div class="ln-yd-done">' + LN_I.tick + ' Ticked complete</div>'
+              : '<button class="ln-yd-tick" id="ln-yd-tick"><i></i>Tick yesterday complete<small>so it counts toward your targets</small></button>');
+}
+function lnYesterdayWire(){
+  const b = document.getElementById('ln-yd-tick'); if(!b) return;
+  b.onclick = () => {
+    setDayComplete(ymd(addDays(new Date(), -1)), true);
+    try{ sfx('dayDone'); }catch(e){}
+    b.classList.add('on');
+    setTimeout(() => { const c = document.getElementById('ln-yday'); c.innerHTML = lnYesterday(); lnYesterdayWire(); try{ renderDay(); }catch(e){} }, 420);
+  };
+}
+
+function lnStart(){
+  if(lnState.weigh){
+    if(!commitWeighIn(lnState.kg, todayYMD(), false)) return;
+  }
+  lsSet(LASTPROMPT_KEY, todayYMD());
+  lsSet(LAUNCH_DAY, todayYMD());
+  try{ runAutoAdapt(); renderDay(); renderStreak(); }catch(e){}
+  try{ sfx('dayDone'); buzz('big'); }catch(e){}
+  const go = document.getElementById('ln-go'); if(go) go.classList.add('pressed');
+  document.getElementById('ln-in').classList.add('leaving');
+  setTimeout(() => lnChoose(true), 380);
+}
+
+/* ---------- Eat or Train ---------- */
+function lnChoose(fromMorning){
+  lnState = Object.assign(lnState || {}, {page: 'choose'});
+  const box = document.getElementById('ln-in');
+  const t = snapFor(new Date()), es = loadEntries(new Date()), eaten = es.reduce((a, e) => a + (Number(e.kcal) || 0), 0);
+  const eatSub = eaten > 0 ? fmtK(eaten) + ' of ' + fmtK(t.kcal) + ' kcal' : fmtK(t.kcal) + ' kcal to eat';
+  const eatPct = Math.max(0, Math.min(1, eaten / (t.kcal || 1)));
+  let trSub = 'No sessions yet', trHot = false;
+  try{
+    const a = trActive();
+    if(a){ trSub = 'Workout running · ' + Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000)) + ' min'; trHot = true; }
+    else { const last = trIdx().slice(-1)[0];
+      if(last){ const ago = Math.round((parseYMD(todayYMD()) - parseYMD(last.d)) / 864e5);
+        trSub = 'Last: ' + (last.n || 'Workout') + ' · ' + (ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago'); } }
+  }catch(e){}
+  box.className = 'ln-in choose' + (fromMorning ? ' after' : '');
+  box.innerHTML = '<div class="ln-choose">' +
+    '<div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + (fromMorning ? 'Day started' : lnGreeting()) + '</div><h1 class="ln-hi">What\'s first?</h1></div>' +
+    '<button class="ln-pick eat ln-rise" style="--d:1" data-pick="eat"><span class="ln-pick-ic">' + LN_I.eat + '</span><span class="ln-pick-t"><b>Eat</b><small>' + esc(eatSub) + '</small></span>' +
+      '<span class="ln-pick-bar"><i style="width:' + Math.round(eatPct * 100) + '%"></i></span><span class="ln-pick-go">' + LN_I.arrow + '</span></button>' +
+    '<button class="ln-pick train ln-rise' + (trHot ? ' hot' : '') + '" style="--d:2" data-pick="train"><span class="ln-pick-ic">' + LN_I.train + '</span><span class="ln-pick-t"><b>Train</b><small>' + esc(trSub) + '</small></span>' +
+      '<span class="ln-pick-go">' + LN_I.arrow + '</span></button>' +
+    '<div class="ln-hint ln-rise" style="--d:3">Switch any time with Eat | Train at the top</div></div>';
+  box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    b.classList.add('chosen'); try{ tick(); }catch(e){}
+    setTimeout(() => lnClose(b.dataset.pick), 160);
+  });
+}
+
+/* ---------- streak sheet and celebration ---------- */
+function skEnsureSheet(){
+  if(document.getElementById('streak-backdrop')) return;
+  const bd = document.createElement('div'); bd.className = 'sheet-backdrop'; bd.id = 'streak-backdrop';
+  bd.innerHTML = '<div class="sheet"><div class="sheet-handle"></div><div id="streak-body"></div></div>';
+  document.body.appendChild(bd);
+  bd.addEventListener('click', e => { if(e.target === bd) closeSheet('streak-backdrop'); });
+}
+function skOpenSheet(){
+  skEnsureSheet();
+  const s = skProgress();
+  let h = '<div class="sk-hero">' + SK_FLAME + '<div><b>' + s.n + '</b><span>day streak</span></div></div>' +
+    '<p class="sk-sub">' + (s.n ? 'Every day you log keeps it alive.' : 'Log food today to light it.') + '</p><div class="sk-path">';
+  SK_MEDALS.forEach(x => {
+    const got = s.earned.includes(x), isNext = s.next === x;
+    h += '<div class="sk-step' + (got ? ' got' : isNext ? ' next' : '') + '">' + skMedalSVG(x, 46, !got) +
+      '<div class="sk-step-t"><b>' + x.n + '</b><small>' + (x.m === 12 ? '1 year' : x.m === 24 ? '2 years' : x.m + ' month' + (x.m > 1 ? 's' : '')) + '</small>' +
+      (isNext ? '<div class="sk-bar"><i style="width:' + Math.round(s.frac * 100) + '%"></i></div><small class="sk-left">' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + ' to go</small>' : '') +
+      '</div>' + (got ? '<i class="sk-ok">' + LN_I.tick + '</i>' : '') + '</div>';
+  });
+  h += '</div><button class="save-btn" id="sk-close" style="margin-top:14px;">Done</button>';
+  document.getElementById('streak-body').innerHTML = h;
+  document.getElementById('sk-close').onclick = () => closeSheet('streak-backdrop');
+  openSheet('streak-backdrop');
+}
+// A medal is celebrated once, the first time the app is open with it earned.
+function skCelebrateDue(){
+  if(window.COACH_LAUNCH_ON) return;
+  const s = skProgress(); if(!s.months) return;
+  const seen = Number(CS.getItem(STREAK_MONTHS_KEY)) || 0;
+  if(s.months <= seen) return;
+  lsSet(STREAK_MONTHS_KEY, String(s.months));
+  skCelebrate(SK_MEDALS.find(x => x.m === s.months), s.n);
+}
+function skCelebrate(x, days){
+  const el = document.createElement('div'); el.className = 'sk-cele'; el.style.setProperty('--c1', x.c1); el.style.setProperty('--c2', x.c2);
+  let conf = '';
+  for(let i = 0; i < 46; i++){
+    const a = Math.random() * 360, r = 140 + Math.random() * 220, c = i % 3 === 0 ? x.c1 : i % 3 === 1 ? x.c2 : '#fff';
+    conf += '<i style="--a:' + a.toFixed(0) + 'deg;--r:' + r.toFixed(0) + 'px;--c:' + c + ';--t:' + (0.9 + Math.random() * .9).toFixed(2) + 's;--w:' + (4 + Math.random() * 6).toFixed(0) + 'px"></i>';
+  }
+  const label = x.m === 12 ? '1 YEAR' : x.m === 24 ? '2 YEARS' : x.m + ' MONTH' + (x.m > 1 ? 'S' : '');
+  el.innerHTML = '<div class="sk-rays"></div><div class="sk-conf">' + conf + '</div>' +
+    '<div class="sk-cele-in"><div class="sk-cele-medal">' + skMedalSVG(x, 150, false) + '</div>' +
+    '<div class="sk-cele-k">' + label + ' STREAK</div><div class="sk-cele-n">' + esc(x.n) + '</div>' +
+    '<div class="sk-cele-l">' + esc(x.line) + '<br>' + days + ' days in a row.</div><button class="sk-cele-b">Keep it burning</button></div>';
+  document.body.appendChild(el);
+  try{ sfx('streak'); buzz('big'); }catch(e){}
+  requestAnimationFrame(() => el.classList.add('on'));
+  const close = () => { el.classList.remove('on'); el.classList.add('off'); setTimeout(() => el.remove(), 450); };
+  el.querySelector('.sk-cele-b').onclick = close;
+}
+
+/* ---------- start-up ---------- */
+(function lnInit(){
+  const hb = document.getElementById('streak-badge'); if(hb) hb.onclick = () => skOpenSheet();
+  // Tests run without the launch page; they call the celebration themselves.
+  if(!window.COACH_LAUNCH_ON){ coachAfterLaunch(); return; }
+  window.COACH_LAUNCH_ON = true;
+  lnOpen();
+  // Left open overnight: the next morning it starts the day again when you come back to it.
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden || window.__COACH_NO_LAUNCH) return;
+    const el = document.getElementById('launch');
+    if(lnMorningDue() && new Date().getHours() >= 4 && (!el || el.style.display === 'none')){ window.COACH_LAUNCH_ON = true; lnState = null; lnOpen(); }
+  });
+})();
 </script>
 <script>COACH_BOOT();</script>
 </body>

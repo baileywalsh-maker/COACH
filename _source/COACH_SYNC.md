@@ -48,6 +48,11 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - Every workout now has `gym` (the gym id it was done at). Hevy imports and older workouts have none.
 - Routine exercises may have `rest` (seconds). Routine scores, targets and feedback are worked out, not saved.
 
+## Launch page and streak medals (v160)
+- `coachlaunch:day` (in `store`, raw text `YYYY-MM-DD`): the day "Start the day" was last pressed. The morning page shows on the first open of any other day.
+- `coachstreak:months` (in `store`, raw number): the biggest streak medal already celebrated (1, 3, 6, 12, 18 or 24). Lower it and the celebration plays again.
+- First-time PB check (`coachtrain:gyms`): "Yes, keep it" saves `how:"same"` with the best on record; "No, set it today" saves `how:"today"` (history before `at` no longer counts). Lifts with nothing on record are saved as `"today"` without asking.
+
 ### Muse's app changes
 - (none yet)
 

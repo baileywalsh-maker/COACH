@@ -404,9 +404,22 @@ document.getElementById('weighin-save').onclick = ()=>{
     return;
   }
   const forDate = weighinDate || todayYMD();
-  const warn = weightLooksWrong(v, forDate);
-  if(warn && !confirm(warn)) return;
+  if(!commitWeighIn(v, forDate, true)) return;
   err.style.display='none';
+  document.getElementById('weighin-input').value='';
+  closeSheet('weighin-backdrop');
+  // Back to the list if that is where you came from, so a run of missed days
+  // can be filled in without reopening it each time.
+  if(weighinFrom === 'history'){
+    setTimeout(()=>{ renderWeightHistory(); openSheet('whist-backdrop'); }, HANDOFF);
+  }
+  weighinFrom = null;
+};
+// v160: one way to save a weigh-in, shared by this sheet and the morning page.
+// Returns false if you said the reading was wrong. `later` = redraw after.
+function commitWeighIn(v, forDate, redraw){
+  const warn = weightLooksWrong(v, forDate);
+  if(warn && !confirm(warn)) return false;
   pushWeight(v, forDate);
   // only the most recent reading represents "current weight"
   const log = loadWeightLog();
@@ -418,19 +431,14 @@ document.getElementById('weighin-save').onclick = ()=>{
   // Filling in last Tuesday is not this morning's weigh-in, so it must not
   // count as having been asked today.
   if(forDate === todayYMD()) lsSet(LASTPROMPT_KEY, todayYMD());
-  document.getElementById('weighin-input').value='';
-  closeSheet('weighin-backdrop');
-  // Back to the list if that is where you came from, so a run of missed days
-  // can be filled in without reopening it each time.
-  if(weighinFrom === 'history'){
-    setTimeout(()=>{ renderWeightHistory(); openSheet('whist-backdrop'); }, HANDOFF);
+  if(redraw !== false){
+    runAutoAdapt();
+    renderDay();
+    renderStreak();
+    if(currentView==='week') renderWeek();
   }
-  weighinFrom = null;
-  runAutoAdapt();
-  renderDay();
-  renderStreak();
-  if(currentView==='week') renderWeek();
-};
+  return true;
+}
 document.getElementById('weighin-skip').onclick = ()=>{
   lsSet(LASTPROMPT_KEY, todayYMD());
   closeSheet('weighin-backdrop');

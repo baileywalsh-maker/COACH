@@ -341,27 +341,31 @@ renderStreak();
 // One popup at a time, in order of how much it has to say: the month, then the
 // week, then the weigh-in nudge. On the 1st both are due, and the month is the
 // one worth reading — the week behind it is still in the list.
-const weeklyReview = runWeeklyReview();
-const monthlyReview = runMonthlyReview();
-try{ renderReviewPills(); }catch(e){}
-if(monthlyReview || weeklyReview){
-  renderReviewSheet(monthlyReview || weeklyReview);
-  setTimeout(()=>openSheet('review-backdrop'), 500);
-} else {
-  maybePromptWeighIn();
-}
-// Monday is a review day AND the start of a week, and the nudge used to be
-// skipped entirely whenever a review was due - so the one morning the adaptive
-// engine most needs a reading was the one morning it never asked for one. It
-// waits for the review to be read rather than stacking on top of it.
-if(monthlyReview || weeklyReview){
-  const nudgeAfterReview = ()=>{
-    const bd = document.getElementById('review-backdrop');
-    if(bd && bd.classList.contains('open')) return;
-    document.removeEventListener('click', nudgeAfterReview, true);
-    setTimeout(maybePromptWeighIn, 400);
-  };
-  document.addEventListener('click', nudgeAfterReview, true);
+// v160: runs once the launch page (weigh-in, Eat or Train) has been put away,
+// so a review never pops up underneath it. Without the launch page, straight away.
+function coachAfterLaunch(){
+  const weeklyReview = runWeeklyReview();
+  const monthlyReview = runMonthlyReview();
+  try{ renderReviewPills(); }catch(e){}
+  if(monthlyReview || weeklyReview){
+    renderReviewSheet(monthlyReview || weeklyReview);
+    setTimeout(()=>openSheet('review-backdrop'), 500);
+  } else {
+    maybePromptWeighIn();
+  }
+  // Monday is a review day AND the start of a week, and the nudge used to be
+  // skipped entirely whenever a review was due - so the one morning the adaptive
+  // engine most needs a reading was the one morning it never asked for one. It
+  // waits for the review to be read rather than stacking on top of it.
+  if(monthlyReview || weeklyReview){
+    const nudgeAfterReview = ()=>{
+      const bd = document.getElementById('review-backdrop');
+      if(bd && bd.classList.contains('open')) return;
+      document.removeEventListener('click', nudgeAfterReview, true);
+      setTimeout(maybePromptWeighIn, 400);
+    };
+    document.addEventListener('click', nudgeAfterReview, true);
+  }
 }
 document.getElementById('export-btn').onclick = exportCSV;
 document.getElementById('myfoods-btn').onclick = ()=>{
