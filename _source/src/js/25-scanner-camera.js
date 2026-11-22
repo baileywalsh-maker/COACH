@@ -65,15 +65,11 @@ function tuneTrack(st){
 // again within a minute reuses it, so iPhone does not ask for permission again
 // between items. After a minute, or as soon as the app is put away, it is shut
 // properly and the camera light goes out.
+// v152: Bailey wants the camera OFF the moment a scan lands or the scanner
+// closes, until he taps Scan again. So "parking" now just shuts it. (iPhone may
+// ask for camera permission again on the next scan; that's the trade.)
 let parkTimer = null;
-function parkCamera(){
-  pauseDecoding();
-  const video = document.getElementById('scan-video');
-  if(video){ try{ video.pause(); }catch(e){} }
-  if(stream){ try{ stream.getVideoTracks().forEach(t=>{ t.enabled = false; }); }catch(e){} }
-  clearTimeout(parkTimer);
-  parkTimer = setTimeout(releaseCamera, 60000);
-}
+function parkCamera(){ releaseCamera(); }
 function releaseCamera(){
   clearTimeout(parkTimer); parkTimer = null;
   pauseDecoding();

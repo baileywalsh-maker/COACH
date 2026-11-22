@@ -565,9 +565,15 @@ const TESTS = {
     }
     check('scanner: unknown barcode shown and scanning continued', miss);
     check('scanner: then found the known product', /coca/i.test(name || ''), name);
+    // v152: the camera is off as soon as a scan lands, and back on only when Scan is tapped.
+    const off = await p.evaluate(()=>({stream: stream === null, live: !!(document.getElementById('scan-video') || {}).srcObject}));
+    check('v152 scanner: camera off straight after a scan', off.stream && !off.live, JSON.stringify(off));
     await p.evaluate(()=>closeSheet('portion-backdrop')); await p.waitForTimeout(400);
     await p.evaluate(()=>startScan(false)); await p.waitForTimeout(1500);
-    check('scanner: second scan reuses the camera (no new permission)', await p.evaluate(()=>window.__gum) === 1);
+    check('v152 scanner: tapping Scan again turns it back on', await p.evaluate(()=>window.__gum === 2 && stream !== null));
+    await p.evaluate(()=>{ closeSheet('scan-backdrop'); }); await p.waitForTimeout(300);
+    check('v152 scanner: closing the scanner turns the camera off', await p.evaluate(()=>stream === null));
+    await p.evaluate(()=>startScan(false)); await p.waitForTimeout(800);
     await p.evaluate(()=>{ Object.defineProperty(document, 'hidden', {configurable: true, get: ()=>true}); document.dispatchEvent(new Event('visibilitychange')); });
     check('scanner: camera released when the app is put away', await p.evaluate(()=>stream === null));
     check('scanner: no errors', !p.errs.length, p.errs.join(' | '));
