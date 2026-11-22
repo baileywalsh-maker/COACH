@@ -1016,6 +1016,18 @@ const TESTS = {
     check('v147: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v155: chains' own current menus (Christmas items included).
+  async chains(b){
+    const s = serve(NEW); const p = await page(b, s.url, {wait: 2500});
+    await p.context().route(/openfoodfacts|nal\.usda/, r => r.abort());
+    const r = await p.evaluate(()=>{ const nm = q => searchLocal(q).map(x => String(x.name || x[0] || x));
+      return {cracker: nm('christmas cracker'), sleigh: nm('festive bake'), pret: nm('pret christmas sandwich'), nero: nm('nero gingerbread latte'), tb: nm('taco bell crunchwrap'), sbx: nm('starbucks eggnog latte')}; });
+    check('v155 chains: Nando\'s Christmas Cracker, Greggs Festive Bake, Pret, Caffè Nero, Taco Bell and Starbucks festive items found',
+      r.cracker.some(n => /Nando's The Christmas Cracker/.test(n)) && r.sleigh.some(n => /Greggs Festive Bake/.test(n)) && r.pret.some(n => /Pret's Christmas Sandwich/.test(n)) &&
+      r.nero.some(n => /Caffè Nero Gingerbread Latte/.test(n)) && r.tb.some(n => /Taco Bell .*Crunchwrap/.test(n)) && r.sbx.some(n => /Starbucks Eggnog Latte/.test(n)), JSON.stringify(r).slice(0, 600));
+    check('v155 chains: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v149: Bundaberg drinks, brands filled on packets, 158 ranked lifts.
   async v149(b){
     const s = serve(NEW); const p = await page(b, s.url, {wait: 2500});
