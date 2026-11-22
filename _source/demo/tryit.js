@@ -1,4 +1,4 @@
-// "Try v160" buttons for the demo. Edit per version.
+// "Try v161" buttons for the demo. Edit per version.
 (function(){
   const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
@@ -28,6 +28,12 @@
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
+    ['Train: Up next', go(() => { setMode('train'); trShow('workout'); scrollTo(0, 0); })],
+    ['Train: history', go(() => { setMode('train'); trShow('history'); })],
+    ['Live workout', go(() => { setMode('train'); const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); if(!trActive()) trStart('r2'); })],
+    ['Your lifts', go(() => { setMode('train'); trShow('exercises'); })],
+    ['Day', () => { closeAll(); setMode('eat'); switchView('day'); }],
+    ['Week', () => { closeAll(); setMode('eat'); switchView('week'); }],
     ['Morning page', morning],
     ['Eat or Train', () => { closeAll(); lsSet('coachlaunch:day', todayYMD()); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); }],
     ['Streak medals', () => { closeAll(); skOpenSheet(); }],
@@ -36,6 +42,5 @@
     ['1 year', () => { closeAll(); skCelebrate(SK_MEDALS[3], 366); }],
     ['2 years', () => { closeAll(); skCelebrate(SK_MEDALS[5], 731); }],
     ['PB check', go(() => { setMode('train'); const g = trGyms(); g.best = {}; g.asked = {}; trGymSave(g); trGymAsk(['Bench Press (Barbell)', 'Deadlift (Barbell)', 'Squat (Barbell)']); })],
-    ['Train side', go(() => setMode('train'))],
   ];
 })();

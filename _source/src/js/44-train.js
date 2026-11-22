@@ -264,6 +264,7 @@ function setMode(m, quiet){
   lsSet(TR_MODE, trMode);
   document.querySelectorAll('#mode-sw .mode-b').forEach(b => b.classList.toggle('on', b.dataset.mode === trMode));
   const train = trMode === 'train';
+  document.documentElement.classList.toggle('m-train', train);   // v161: Train's blue light
   document.getElementById('eat-tabs').style.display = train ? 'none' : '';
   document.getElementById('tr-tabs').style.display = train ? '' : 'none';
   ['view-day', 'view-week', 'view-data'].forEach(id => { const el = document.getElementById(id); if(el && train) el.style.display = 'none'; });
@@ -292,6 +293,7 @@ function trRefresh(){ if(trMode === 'train') trShow(trView); }
    Icons (inline: the app's icon font only carries what it already uses).
    --------------------------------------------------------------------- */
 const TR_I = {
+  arrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
   timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1M10 3h4"/></svg>',
@@ -302,42 +304,83 @@ const TR_EQ_ICON = {Barbell: 'BB', Dumbbell: 'DB', Machine: 'MC', Cable: 'CB', B
    WORKOUT tab: home, or the workout in progress.
    --------------------------------------------------------------------- */
 let trTick = null;
+/* v161: the Workout tab, rebuilt. "Up next" hero (the routine you did longest
+   ago), then the other routines, this week, sets per area and the last session. */
+function trRtLast(r, idx){ const hit = idx.filter(w => w.n === r.name).slice(-1)[0]; return hit ? hit.d : null; }
+function trAgo(ds){ if(!ds) return 'not done yet'; const n = Math.round((parseYMD(todayYMD()) - parseYMD(ds)) / 864e5);
+  return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? asDate(ds).toLocaleDateString('en-GB', {weekday: 'long'}) : n + ' days ago'; }
+function trRtMeta(r){
+  const sets = r.ex.reduce((x, e) => x + (e.sets || 3), 0);
+  const secs = r.ex.reduce((x, e) => x + (e.sets || 3) * ((e.rest != null ? e.rest : trPrefs().rest) + 45), 0);
+  const areas = {}; r.ex.forEach(e => { const c = trCatOf(e.n); if(c) areas[c] = (areas[c] || 0) + (e.sets || 3); });
+  return {sets, mins: Math.round(secs / 60), areas};
+}
+function trNextRt(rts, idx){
+  let best = null, bestD = null;
+  rts.forEach(r => { if(!r.ex.length) return; const d = trRtLast(r, idx); if(best === null || (d || '') < (bestD || '')){ best = r; bestD = d; } });
+  return best;
+}
+function txRing(v, size, col){
+  const C = 2 * Math.PI * 16, f = Math.max(0, Math.min(1, v / 10));
+  return '<span class="tx-ring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="bg"/><circle cx="20" cy="20" r="16" class="fg" style="stroke:' + col +
+    ';stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - f)).toFixed(1) + '"/></svg><b>' + v.toFixed(1) + '</b></span>';
+}
 function trRenderWorkout(box){
   const a = trActive();
   if(a) return trRenderLive(box, a);
   clearInterval(trTick); trTick = null;
-  const rts = trJSON(TR_RT, []);
-  let h = '<button class="rx-gymchip" id="tr-gym">📍 ' + esc(trGymName()) + ' <span>›</span></button>' +
-    '<button class="tr-big" id="tr-start">' + TR_I.plus + ' Start empty workout</button>';
-  h += '<div class="section-title">ROUTINES</div>';
-  if(!rts.length) h += '<div class="tr-mini" style="margin:-4px 0 10px;">Save a workout as a routine, or make one here.</div>';
-  rts.forEach(r => {
-    const sc = trRtScore(r);
-    h += '<div class="tr-rt"><div class="tr-rt-h"><span data-rtedit="' + r.id + '">' + esc(r.name) + (sc ? ' <i class="rx-pill" style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '</i>' : '') + '</span><button class="tr-pill" data-rtstart="' + r.id + '">Start</button></div>' +
-      '<div class="tr-rt-s" data-rtedit="' + r.id + '">' + esc(r.ex.map(e => e.n.replace(/ \((Barbell|Dumbbell|Machine|Cable)\)$/, '')).join(', ') || 'No exercises yet') + '</div></div>';
-  });
-  h += '<button class="tr-ghost" id="tr-newrt">' + TR_I.plus + ' New routine</button>';
-  h += trWeekCardHTML();
+  const rts = trJSON(TR_RT, []), idx = trIdx();
+  const next = trNextRt(rts, idx);
+  const gym = '<button class="rx-gymchip" id="tr-gym">📍 ' + esc(trGymName()) + ' <span>›</span></button>';
+  let h = '';
+  if(next){
+    const m = trRtMeta(next), sc = trRtScore(next);
+    h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Up next</span>' + gym + '</div>' +
+      '<div class="tx-hero-mid" data-rtedit="' + next.id + '"><div><div class="tx-hero-n">' + esc(next.name) + '</div>' +
+      '<div class="tx-hero-m">' + next.ex.length + ' exercises · ' + m.sets + ' sets · ~' + m.mins + ' min</div>' +
+      '<div class="tx-hero-l">' + (trRtLast(next, idx) ? 'Last done ' + esc(trAgo(trRtLast(next, idx))) : 'Not done yet') + '</div></div>' + (sc ? txRing(sc.score, 64, trScoreCol(sc.score)) : '') + '</div>' +
+      '<div class="tx-thumbs">' + next.ex.slice(0, 6).map(e => trThumb(e.n)).join('') + (next.ex.length > 6 ? '<span class="tx-more">+' + (next.ex.length - 6) + '</span>' : '') + '</div>' +
+      '<div class="tx-areas">' + TR_CATS.filter(c => m.areas[c]).map(c => '<span>' + c + ' <b>' + m.areas[c] + '</b></span>').join('') + '</div>' +
+      '<button class="tx-go" data-rtstart="' + next.id + '"><span>Start ' + esc(next.name) + '</span>' + TR_I.arrow + '</button></div>';
+    h += '<div class="tx-duo tx-rise" style="--d:1"><button id="tr-start">' + TR_I.plus + ' Empty workout</button><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
+  } else {
+    h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Ready when you are</span>' + gym + '</div>' +
+      '<div class="tx-hero-n">Train</div><div class="tx-hero-m">Start a session, or build a routine to see it here.</div>' +
+      '<button class="tx-go" id="tr-start"><span>Start a workout</span>' + TR_I.arrow + '</button></div>' +
+      '<div class="tx-duo one tx-rise" style="--d:1"><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
+  }
+  const others = rts.filter(r => r !== next);
+  if(others.length){
+    h += '<div class="section-title">ROUTINES</div><div class="tx-rts">';
+    others.forEach((r, i) => {
+      const sc = trRtScore(r), m = trRtMeta(r);
+      h += '<div class="tx-rt tx-rise" style="--d:' + (i + 2) + '"><div class="tx-rt-main" data-rtedit="' + r.id + '"><div class="tx-rt-h"><b>' + esc(r.name) + '</b>' +
+        (sc ? '<i class="rx-pill" style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '</i>' : '') + '</div>' +
+        '<div class="tx-rt-s">' + r.ex.length + ' exercises · ~' + m.mins + ' min · ' + esc(trAgo(trRtLast(r, idx))) + '</div>' +
+        '<div class="tx-thumbs sm">' + r.ex.slice(0, 5).map(e => trThumb(e.n)).join('') + '</div></div>' +
+        '<button class="tx-rt-go" data-rtstart="' + r.id + '" aria-label="Start ' + esc(r.name) + '">' + TR_I.arrow + '</button></div>';
+    });
+    h += '</div>';
+  }
   // This week, Monday to Sunday.
   const today = new Date(); const mon = addDays(today, -((today.getDay() + 6) % 7));
-  const idx = trIdx(); let n = 0, vol = 0, mins = 0;
+  let n = 0, vol = 0, mins = 0;
   let wk = '<div class="tr-wk">';
   for(let i = 0; i < 7; i++){
     const ds = ymd(addDays(mon, i)); const on = idx.filter(w => w.d === ds);
     on.forEach(w => { n++; vol += w.v || 0; mins += w.m || 0; });
-    wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i></i></div>';
+    wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i>' + (on.length ? TR_I.check : '') + '</i></div>';
   }
   wk += '</div>';
-  h += '<div class="section-title">THIS WEEK</div><div class="tr-card">' + wk +
+  h += '<div class="section-title">THIS WEEK</div><div class="tr-card tx-week">' + wk +
     '<div class="tr-stats3"><div><b>' + n + '</b><span>workout' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0') + '</b><span>trained</span></div></div></div>';
+  h += trWeekCardHTML();
   const last = idx[idx.length - 1];
-  if(last){
-    h += '<div class="section-title">LAST WORKOUT</div>' + trHistCard(last);
-  }
+  if(last) h += '<div class="section-title">LAST WORKOUT</div>' + trHistCard(last);
   box.innerHTML = h;
   box.querySelector('#tr-start').onclick = () => trStart(null);
   box.querySelector('#tr-newrt').onclick = () => trEditRoutine(null);
-  box.querySelectorAll('[data-rtstart]').forEach(b => b.onclick = () => trStart(b.dataset.rtstart));
+  box.querySelectorAll('[data-rtstart]').forEach(b => b.onclick = e => { e.stopPropagation(); trStart(b.dataset.rtstart); });
   box.querySelectorAll('[data-rtedit]').forEach(b => b.onclick = () => trOpenRoutine(b.dataset.rtedit));
   box.querySelector('#tr-gym').onclick = trGymMenu;
   box.querySelectorAll('[data-wo]').forEach(b => b.onclick = () => trOpenWorkout(b.dataset.wo));
@@ -423,7 +466,9 @@ function trRenderLive(box, a){
   const st = trWorkoutStats(a);
   let h = '<div class="tr-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
     '<div class="tr-ls" id="tr-clock">' + fmtDur((Date.now() - a.start) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div></div>' +
-    '<button class="tr-pill solid" id="tr-finish">Finish</button></div>';
+    '<button class="tr-pill solid" id="tr-finish">Finish</button>' +
+    // v161: how much of the session is ticked off.
+    '<div class="tx-prog"><i style="width:' + (function(){ let t = 0, d = 0; a.ex.forEach(e => e.sets.forEach(q => { t++; if(q.done) d++; })); return t ? Math.round(d / t * 100) : 0; })() + '%"></i></div></div>';
   h += trPreCard(a);
   a.ex.forEach((e, ei) => {
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
@@ -711,10 +756,12 @@ function trShowSummary(w, st, prs, ups, fresh){
    HISTORY tab.
    --------------------------------------------------------------------- */
 function trHistCard(w){
-  const date = asDate(w.d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
-  return '<button class="tr-card tr-hist" data-wo="' + w.id + '"><div class="tr-hist-h"><span>' + esc(w.n) + '</span><span>' + date + '</span></div>' +
-    '<div class="tr-hist-s">' + fmtMins(w.m || 0) + ' · ' + fmtK(w.v || 0) + ' kg · ' + (w.k || 0) + ' sets</div>' +
-    '<div class="tr-hist-x">' + esc((w.x || []).join(' · ')) + '</div></button>';
+  // v161: a date tile, the name, three stat chips and the lifts as thumbnails.
+  const d = asDate(w.d);
+  return '<button class="tr-card tr-hist tx-hist" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
+    d.toLocaleDateString('en-GB', {month: 'short'}) + '</small></span><span class="tx-hist-b"><span class="tr-hist-h"><span>' + esc(w.n) + '</span></span>' +
+    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span></span>' +
+    '<span class="tx-thumbs xs">' + (w.x || []).slice(0, 6).map(n => trThumb(n)).join('') + '</span></span></button>';
 }
 function trRenderHistory(box){
   const idx = trIdx().slice().reverse();
@@ -780,13 +827,19 @@ function trRenderExercises(box){
   box.querySelector('#tr-statlib').onclick = () => trStatLib(null);
   box.querySelectorAll('[data-mug]').forEach(b => b.onclick = () => trStatLib(b.dataset.mug));
   const q = box.querySelector('#tr-lib-q');
+  // v161: with nothing typed, your own lifts first; the full library is one tap away.
+  let all = !done.length;
   const draw = () => {
-    const res = trSearch(q.value, {}).slice(0, q.value.trim() ? 60 : 80);
+    const typed = !!q.value.trim();
+    const mine = !typed && !all;
+    const res = mine ? done.map(n => ({x: trEx(n)})) : trSearch(q.value, {}).slice(0, typed ? 60 : 80);
     const list = document.getElementById('tr-lib-list');
-    list.innerHTML = res.map(r => { const x = r.x; const rk = trRankOf(x.n);
-      return '<button class="tr-exrow" data-exo="' + esc(x.n) + '"><div class="tr-exi">' + (TR_EQ_ICON[x.e] || '•') + '</div><div class="tr-exm"><div class="tr-exn">' + esc(x.n) + '</div><div class="tr-exs">' + esc(x.p) + ' · ' + esc(x.e) + (r.close ? ' · <span style="color:var(--accent)">close spelling</span>' : '') + '</div></div>' + (rk && rk.tier >= 0 ? trRankTag(rk) : '') + '</button>'; }).join('') ||
+    list.innerHTML = (mine ? '<div class="section-title" style="margin-top:14px;">YOUR LIFTS · ' + done.length + '</div>' : '') + res.map(r => { const x = r.x; const rk = trRankOf(x.n);
+      return '<button class="tr-exrow" data-exo="' + esc(x.n) + '">' + trThumb(x.n) + '<div class="tr-exm"><div class="tr-exn">' + esc(x.n) + '</div><div class="tr-exs">' + esc(x.p) + ' · ' + esc(x.e) + (r.close ? ' · <span style="color:var(--accent)">close spelling</span>' : '') + '</div></div>' + (rk && rk.tier >= 0 ? trRankTag(rk) : '') + '</button>'; }).join('') ||
       '<div class="tr-empty">Nothing matches that.</div>';
+    if(mine) list.insertAdjacentHTML('beforeend', '<button class="tx-browse" id="tr-lib-all">Browse all ' + fmtK(trLib().length) + ' exercises ›</button>');
     list.querySelectorAll('[data-exo]').forEach(b => b.onclick = () => trOpenExercise(b.dataset.exo));
+    const ab = document.getElementById('tr-lib-all'); if(ab) ab.onclick = () => { all = true; draw(); };
   };
   let tm = null; q.oninput = () => { clearTimeout(tm); tm = setTimeout(draw, 60); };
   draw();

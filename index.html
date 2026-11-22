@@ -2753,6 +2753,168 @@
   #fooddet-backdrop #fd-close{display:flex; align-items:center; justify-content:center; height:46px; padding:0; border-radius:999px; text-align:center;}
   /* supplements: shorter tiles now the repeated name is gone */
   #supp-backdrop .sp-grid button{display:flex; flex-direction:column; justify-content:center; min-height:52px;}
+  /* =====================================================================
+     v161: the launch page's look, carried through the whole app.
+     Last in the sheet, after the v120 redesign layer. Pull it out and v160's
+     look comes back. Nothing here reads or writes stored data.
+       - a slow ambient glow behind every screen (mint on Eat, blue on Train)
+       - see-through cards with a hairline edge, figures in Sora
+       - screens rise in, one block after another
+       - main buttons in the launch page's gradient with a passing shine
+       - Train in its own blue, with the Up next hero and new cards
+     ===================================================================== */
+  :root{--card:rgba(20,23,29,.74); --glass-bd:rgba(255,255,255,.075); --tr:#8fb4ff; --tr-dim:rgba(110,150,255,.16);}
+  html, body{background:#07080b;}
+
+  /* ---- ambient light ---- */
+  .app-amb{position:fixed; inset:-15% -25%; z-index:-1; pointer-events:none; filter:blur(70px); opacity:.42; transition:opacity .6s;}
+  .app-amb i{position:absolute; border-radius:50%; animation:lnDrift 24s ease-in-out infinite alternate; transition:background 1s;}
+  .app-amb .o1{width:60%; height:34%; left:0; top:0; background:radial-gradient(circle, rgba(127,224,176,.42), transparent 70%);}
+  .app-amb .o2{width:60%; height:40%; right:0; top:36%; background:radial-gradient(circle, rgba(90,140,255,.26), transparent 70%); animation-duration:30s; animation-delay:-8s;}
+  .app-amb .o3{width:55%; height:36%; left:12%; bottom:0; background:radial-gradient(circle, rgba(185,143,224,.2), transparent 70%); animation-duration:34s; animation-delay:-16s;}
+  html.m-train .app-amb .o1{background:radial-gradient(circle, rgba(90,140,255,.45), transparent 70%);}
+  html.m-train .app-amb .o2{background:radial-gradient(circle, rgba(127,224,176,.16), transparent 70%);}
+  @media (prefers-reduced-motion: reduce){ .app-amb i, .ln-bg i{animation:none;} }
+
+  /* ---- header ---- */
+  .wordmark{background:linear-gradient(100deg,#fff 30%,#a9f0cf 75%,#8fb4ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .gear{background:rgba(255,255,255,.035); border:0.5px solid var(--glass-bd);}
+
+  /* ---- Eat | Train ---- */
+  #nav-row .mode-sw{background:rgba(20,23,29,.7); border:0.5px solid var(--glass-bd); border-radius:18px; padding:4px;}
+  #nav-row .mode-b{border-radius:14px; transition:background .3s var(--e), color .3s, box-shadow .3s;}
+  #nav-row .mode-b.on[data-mode="eat"]{background:linear-gradient(120deg, rgba(127,224,176,.28), rgba(127,224,176,.08)); color:#bff5dc; box-shadow:inset 0 0 0 0.5px rgba(127,224,176,.45), 0 6px 22px -10px rgba(127,224,176,.8);}
+  #nav-row .mode-b.on[data-mode="train"]{background:linear-gradient(120deg, rgba(110,150,255,.32), rgba(110,150,255,.08)); color:#cfdcff; box-shadow:inset 0 0 0 0.5px rgba(110,150,255,.5), 0 6px 22px -10px rgba(110,150,255,.85);}
+  .view-tabs{background:rgba(20,23,29,.62); border:0.5px solid var(--glass-bd);}
+  .view-tab{transition:background .25s var(--e), color .25s;}
+  .view-tab.active{background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04)); box-shadow:inset 0 0.5px 0 rgba(255,255,255,.12);}
+
+  /* ---- cards ---- */
+  #view-day > div[style*="var(--card)"], #view-week > div[style*="var(--card)"], #view-data > div[style*="var(--card)"],
+  .meal-card, .tr-card, .rx-wk, .tx-rt, .wsum-card{border:0.5px solid var(--glass-bd) !important;}
+  .meal-card, .tr-card, .rx-wk{background:var(--card);}
+
+  /* ---- motion: each screen's blocks rise in, one after another ---- */
+  .view-in{animation:none;}
+  .view-in > *{animation:v161Rise .5s var(--e) both;}
+  .view-in > *:nth-child(2){animation-delay:40ms} .view-in > *:nth-child(3){animation-delay:80ms} .view-in > *:nth-child(4){animation-delay:120ms}
+  .view-in > *:nth-child(5){animation-delay:160ms} .view-in > *:nth-child(6){animation-delay:200ms} .view-in > *:nth-child(7){animation-delay:240ms}
+  .view-in > *:nth-child(n+8){animation-delay:270ms}
+  @keyframes v161Rise{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){ .view-in > *, .tx-rise{animation:none !important; opacity:1 !important; transform:none !important;} }
+
+  /* ---- main buttons ---- */
+  .fab.primary, .save-btn:not([style*="background:none"]):not([style*="background: none"]){position:relative; overflow:hidden;
+    background:linear-gradient(100deg,#5fd3a0,#8ff0c4 55%,#b6f5ff); color:#04231a; box-shadow:0 10px 30px -12px rgba(127,224,176,.7), inset 0 1px 0 rgba(255,255,255,.45);}
+  .fab.primary::after, .save-btn:not([style*="background:none"]):not([style*="background: none"])::after{content:''; position:absolute; top:0; bottom:0; width:40%; left:-50%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); animation:lnShine 4.5s 1.5s ease-in-out infinite; pointer-events:none;}
+  .save-btn[disabled]::after{display:none;}
+  .fab.scan{background:linear-gradient(120deg, rgba(90,140,255,.32), rgba(90,140,255,.12)); border:0.5px solid rgba(120,160,255,.5);}
+  .fab-row{background:linear-gradient(to top, #07080b 62%, rgba(7,8,11,0)) !important;}
+
+  /* ---- sheets ---- */
+  .sheet{background:radial-gradient(120% 60% at 50% 0%, rgba(127,224,176,.07), transparent 60%), #0f1115; border-top:0.5px solid rgba(255,255,255,.12);}
+  html.m-train .sheet{background:radial-gradient(120% 60% at 50% 0%, rgba(110,150,255,.09), transparent 60%), #0f1115;}
+  .sheet-handle{background:rgba(255,255,255,.22);}
+
+  /* ---- weigh-in sheet: the big number ---- */
+  #weighin-input{font-family:var(--display); font-size:52px; font-weight:700; letter-spacing:-.03em; text-align:center; height:84px; background:rgba(255,255,255,.03);
+    border:0.5px solid var(--glass-bd); border-radius:22px; color:#fff;}
+  #weighin-backdrop .wi-steps button{border-radius:14px; background:rgba(255,255,255,.05); border:0.5px solid var(--glass-bd); font-family:var(--display); font-weight:700;}
+
+  /* =====================================================================
+     TRAIN
+     ===================================================================== */
+  .tx-rise{opacity:0; animation:v161Rise .55s var(--e) forwards; animation-delay:calc(var(--d) * 70ms + 60ms);}
+  #view-train .section-title{color:#7f8aa3;}
+
+  .tx-hero{position:relative; overflow:hidden; border-radius:30px; padding:18px 18px 16px; margin:2px 0 12px;
+    background:radial-gradient(130% 120% at 100% 0%, rgba(110,150,255,.34), rgba(110,150,255,.04) 58%), rgba(20,23,29,.8); border:0.5px solid rgba(140,170,255,.22);}
+  .tx-hero-glow{position:absolute; width:220px; height:220px; right:-60px; top:-80px; border-radius:50%; background:radial-gradient(circle, rgba(143,180,255,.35), transparent 70%); filter:blur(10px); animation:lnDrift 14s ease-in-out infinite alternate; pointer-events:none;}
+  .tx-hero-top{position:relative; display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
+  .tx-hero-top .rx-gymchip{margin:0; border-color:rgba(140,170,255,.3); background:rgba(110,150,255,.1); color:#c4d4ff;}
+  .tx-k{font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--tr);}
+  .tx-hero-mid{position:relative; display:flex; justify-content:space-between; align-items:center; gap:12px;}
+  .tx-hero-n{font-family:var(--display); font-size:38px; font-weight:700; letter-spacing:-.025em; line-height:1.05;
+    background:linear-gradient(100deg,#fff 40%,#bcd0ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .tx-hero-m{font-size:13.5px; font-weight:600; color:var(--t2); margin-top:6px;}
+  .tx-hero-l{font-size:12px; color:var(--t3); margin-top:3px;}
+  .tx-ring{position:relative; flex-shrink:0; display:grid; place-items:center;}
+  .tx-ring svg{position:absolute; inset:0; transform:rotate(-90deg);}
+  .tx-ring .bg{fill:none; stroke:rgba(255,255,255,.08); stroke-width:3.5;}
+  .tx-ring .fg{fill:none; stroke-width:3.5; stroke-linecap:round; stroke-dashoffset:100.5; animation:lnRing 1.2s .3s var(--e) forwards;}
+  .tx-ring b{font-family:var(--display); font-size:17px;}
+  .tx-thumbs{position:relative; display:flex; gap:7px; margin:14px 0 10px; overflow:hidden;}
+  .tx-thumbs .rx-th{width:46px; height:46px; flex:0 0 46px; border-radius:14px; box-shadow:0 0 0 1.5px rgba(10,11,14,.8);}
+  .tx-thumbs .rx-play{display:none;}
+  .tx-thumbs.sm .rx-th{width:34px; height:34px; flex-basis:34px; border-radius:10px;}
+  .tx-thumbs.sm{margin:10px 0 0;}
+  .tx-thumbs.xs{margin:8px 0 0; gap:5px;} .tx-thumbs.xs .rx-th{width:28px; height:28px; flex-basis:28px; border-radius:8px;}
+  .tx-more{align-self:center; font-size:12px; font-weight:800; color:var(--t2); padding:0 6px;}
+  .tx-areas{position:relative; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+  .tx-areas span{font-size:12px; font-weight:600; color:#c4d4ff; background:rgba(110,150,255,.12); border-radius:999px; padding:5px 10px;}
+  .tx-areas b{font-weight:800; color:#fff; margin-left:2px;}
+  .tx-go{position:relative; overflow:hidden; width:100%; height:58px; border:0; border-radius:20px; display:flex; align-items:center; justify-content:center; gap:10px;
+    background:linear-gradient(100deg,#6f96ff,#9db8ff 55%,#c9b8ff); color:#0a1433; font:800 17px var(--display); box-shadow:0 12px 34px -12px rgba(110,150,255,.9), inset 0 1px 0 rgba(255,255,255,.45);}
+  .tx-go::after{content:''; position:absolute; top:0; bottom:0; width:40%; left:-50%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent); animation:lnShine 3.6s 1s ease-in-out infinite;}
+  .tx-go:active{transform:scale(.98);}
+  .tx-duo{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px;}
+  .tx-duo.one{grid-template-columns:1fr;}
+  .tx-duo button{height:48px; border-radius:16px; border:0.5px solid var(--glass-bd); background:rgba(20,23,29,.7); color:var(--t1); font:700 14px var(--ui); display:flex; align-items:center; justify-content:center; gap:6px;}
+  .tx-duo button svg{width:16px; height:16px; color:var(--tr);}
+  .tx-rts{display:flex; flex-direction:column; gap:10px;}
+  .tx-rt{display:flex; align-items:center; gap:12px; padding:14px 14px 14px 16px; border-radius:22px; background:var(--card);}
+  .tx-rt-main{flex:1; min-width:0;}
+  .tx-rt-h{display:flex; align-items:center; gap:8px;} .tx-rt-h b{font:700 18px var(--display); letter-spacing:-.01em;}
+  .tx-rt-s{font-size:12.5px; color:var(--t3); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tx-rt-go{width:48px; height:48px; border-radius:50%; border:0; flex-shrink:0; display:grid; place-items:center; color:#0a1433;
+    background:linear-gradient(135deg,#7ea2ff,#b6c8ff); box-shadow:0 8px 22px -10px rgba(110,150,255,.9);}
+  .tx-week .tr-wk .d i{display:grid; place-items:center; border:0.5px solid var(--glass-bd); background:rgba(255,255,255,.03);}
+  .tx-week .tr-wk .d.on i{background:linear-gradient(135deg,#7ea2ff,#b6c8ff); border:0; color:#0a1433; box-shadow:0 0 16px -2px rgba(110,150,255,.7);}
+  .tx-week .tr-wk .d i svg{width:14px; height:14px;}
+  .tx-week .tr-wk .d.today b{color:var(--tr);}
+  .tx-week .tr-wk .d.today i{box-shadow:0 0 0 1.5px var(--tr);}
+  .tx-week .tr-stats3 b{font-size:22px;}
+
+  /* history */
+  .tx-hist{display:flex !important; gap:14px; align-items:flex-start; padding:14px;}
+  .tx-date{flex:0 0 54px; height:62px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:linear-gradient(160deg, rgba(110,150,255,.26), rgba(110,150,255,.06)); border:0.5px solid rgba(140,170,255,.25);}
+  .tx-date b{font:700 22px/1 var(--display); color:#fff;} .tx-date small{font-size:10.5px; font-weight:700; color:#aebfee; text-transform:uppercase; letter-spacing:.06em;}
+  .tx-hist-b{flex:1; min-width:0; display:block;}
+  .tx-hist .tr-hist-h{font:700 17px var(--display);}
+  .tx-chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;}
+  .tx-chips span{font-size:11.5px; font-weight:700; color:var(--t2); background:rgba(255,255,255,.05); border-radius:999px; padding:3px 9px;}
+
+  /* live workout */
+  .tr-liveh{position:sticky; top:0; z-index:5; flex-wrap:wrap; margin:0 -4px 14px; padding:12px 14px 12px; border-radius:22px;
+    background:rgba(16,19,26,.86); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:0.5px solid rgba(140,170,255,.2);}
+  .tr-liveh .tr-ls{font-family:var(--display); font-size:14px; color:#c4d4ff;}
+  .tr-liveh .tr-pill.solid{background:linear-gradient(100deg,#5fd3a0,#8ff0c4); box-shadow:0 8px 20px -10px rgba(127,224,176,.9);}
+  .tx-prog{flex:0 0 100%; height:4px; border-radius:2px; background:rgba(255,255,255,.07); overflow:hidden; margin-top:10px;}
+  .tx-prog i{display:block; height:100%; border-radius:2px; background:linear-gradient(90deg,#6f96ff,#8ff0c4); transition:width .5s var(--e);}
+  #view-train .tr-ex{border-radius:22px;}
+  #view-train .tr-ex .rx-th{border-radius:14px;}
+  #view-train .tr-in{background:rgba(255,255,255,.05); border-radius:11px; height:38px; font-family:var(--display); font-weight:700;}
+  #view-train .tr-sets{transition:background .3s var(--e);}
+  #view-train .tr-sets.done{background:linear-gradient(90deg, rgba(127,224,176,.14), rgba(127,224,176,.04));}
+  #view-train .tr-ck{border-radius:50%; width:34px; height:34px; background:rgba(255,255,255,.06); transition:transform .2s var(--e), background .2s;}
+  #view-train .tr-ck.on{background:linear-gradient(135deg,#5fd3a0,#a6f5d2); box-shadow:0 0 14px -2px rgba(127,224,176,.8); transform:scale(1.06);}
+  #view-train .tr-ghost{border-radius:16px;}
+
+  /* exercises */
+  .tr-exrow .rx-th{width:42px; height:42px; flex-basis:42px; border-radius:12px;}
+  .tr-exrow .rx-play{display:none;}
+  .tr-exrow{border-bottom:0.5px solid rgba(255,255,255,.06);}
+  .tx-browse{width:100%; height:50px; margin:12px 0 4px; border-radius:16px; border:0.5px solid rgba(140,170,255,.3); background:rgba(110,150,255,.1); color:#c4d4ff; font:700 14px var(--ui);}
+  #view-train .tr-srch{background:rgba(20,23,29,.7); border:0.5px solid var(--glass-bd); border-radius:16px;}
+  .tx-go, .tx-go span{color:#0a1433 !important;}
+  .tx-hist .tr-hist-h span{font:700 17px var(--display) !important; color:var(--t1) !important;}
+  #view-train .tr-ex-n, #view-train .tr-ex-n span{color:var(--t1);}
+  #view-train .rx-tg{color:#9db8ff;}
+  #view-train .tr-ex-r button{color:#aebfee;}
+  .app-amb{z-index:0; opacity:.62;}
+  .wrap{position:relative; z-index:1;}
 </style>
 </head>
 <body>
@@ -2776,6 +2938,8 @@ window.hideBootSplash = function(){
 setTimeout(window.hideBootSplash, 8000);
 window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 300); });
 </script>
+<!-- v161: the slow glow behind every screen -->
+<div class="app-amb" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
 <div class="wrap">
   <header>
     <div class="brand">
@@ -3987,7 +4151,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "160";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "161";</script>
 <script src="foods.b372acc119.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -27124,6 +27288,7 @@ function setMode(m, quiet){
   lsSet(TR_MODE, trMode);
   document.querySelectorAll('#mode-sw .mode-b').forEach(b => b.classList.toggle('on', b.dataset.mode === trMode));
   const train = trMode === 'train';
+  document.documentElement.classList.toggle('m-train', train);   // v161: Train's blue light
   document.getElementById('eat-tabs').style.display = train ? 'none' : '';
   document.getElementById('tr-tabs').style.display = train ? '' : 'none';
   ['view-day', 'view-week', 'view-data'].forEach(id => { const el = document.getElementById(id); if(el && train) el.style.display = 'none'; });
@@ -27152,6 +27317,7 @@ function trRefresh(){ if(trMode === 'train') trShow(trView); }
    Icons (inline: the app's icon font only carries what it already uses).
    --------------------------------------------------------------------- */
 const TR_I = {
+  arrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
   timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1M10 3h4"/></svg>',
@@ -27162,42 +27328,83 @@ const TR_EQ_ICON = {Barbell: 'BB', Dumbbell: 'DB', Machine: 'MC', Cable: 'CB', B
    WORKOUT tab: home, or the workout in progress.
    --------------------------------------------------------------------- */
 let trTick = null;
+/* v161: the Workout tab, rebuilt. "Up next" hero (the routine you did longest
+   ago), then the other routines, this week, sets per area and the last session. */
+function trRtLast(r, idx){ const hit = idx.filter(w => w.n === r.name).slice(-1)[0]; return hit ? hit.d : null; }
+function trAgo(ds){ if(!ds) return 'not done yet'; const n = Math.round((parseYMD(todayYMD()) - parseYMD(ds)) / 864e5);
+  return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? asDate(ds).toLocaleDateString('en-GB', {weekday: 'long'}) : n + ' days ago'; }
+function trRtMeta(r){
+  const sets = r.ex.reduce((x, e) => x + (e.sets || 3), 0);
+  const secs = r.ex.reduce((x, e) => x + (e.sets || 3) * ((e.rest != null ? e.rest : trPrefs().rest) + 45), 0);
+  const areas = {}; r.ex.forEach(e => { const c = trCatOf(e.n); if(c) areas[c] = (areas[c] || 0) + (e.sets || 3); });
+  return {sets, mins: Math.round(secs / 60), areas};
+}
+function trNextRt(rts, idx){
+  let best = null, bestD = null;
+  rts.forEach(r => { if(!r.ex.length) return; const d = trRtLast(r, idx); if(best === null || (d || '') < (bestD || '')){ best = r; bestD = d; } });
+  return best;
+}
+function txRing(v, size, col){
+  const C = 2 * Math.PI * 16, f = Math.max(0, Math.min(1, v / 10));
+  return '<span class="tx-ring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="bg"/><circle cx="20" cy="20" r="16" class="fg" style="stroke:' + col +
+    ';stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - f)).toFixed(1) + '"/></svg><b>' + v.toFixed(1) + '</b></span>';
+}
 function trRenderWorkout(box){
   const a = trActive();
   if(a) return trRenderLive(box, a);
   clearInterval(trTick); trTick = null;
-  const rts = trJSON(TR_RT, []);
-  let h = '<button class="rx-gymchip" id="tr-gym">📍 ' + esc(trGymName()) + ' <span>›</span></button>' +
-    '<button class="tr-big" id="tr-start">' + TR_I.plus + ' Start empty workout</button>';
-  h += '<div class="section-title">ROUTINES</div>';
-  if(!rts.length) h += '<div class="tr-mini" style="margin:-4px 0 10px;">Save a workout as a routine, or make one here.</div>';
-  rts.forEach(r => {
-    const sc = trRtScore(r);
-    h += '<div class="tr-rt"><div class="tr-rt-h"><span data-rtedit="' + r.id + '">' + esc(r.name) + (sc ? ' <i class="rx-pill" style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '</i>' : '') + '</span><button class="tr-pill" data-rtstart="' + r.id + '">Start</button></div>' +
-      '<div class="tr-rt-s" data-rtedit="' + r.id + '">' + esc(r.ex.map(e => e.n.replace(/ \((Barbell|Dumbbell|Machine|Cable)\)$/, '')).join(', ') || 'No exercises yet') + '</div></div>';
-  });
-  h += '<button class="tr-ghost" id="tr-newrt">' + TR_I.plus + ' New routine</button>';
-  h += trWeekCardHTML();
+  const rts = trJSON(TR_RT, []), idx = trIdx();
+  const next = trNextRt(rts, idx);
+  const gym = '<button class="rx-gymchip" id="tr-gym">📍 ' + esc(trGymName()) + ' <span>›</span></button>';
+  let h = '';
+  if(next){
+    const m = trRtMeta(next), sc = trRtScore(next);
+    h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Up next</span>' + gym + '</div>' +
+      '<div class="tx-hero-mid" data-rtedit="' + next.id + '"><div><div class="tx-hero-n">' + esc(next.name) + '</div>' +
+      '<div class="tx-hero-m">' + next.ex.length + ' exercises · ' + m.sets + ' sets · ~' + m.mins + ' min</div>' +
+      '<div class="tx-hero-l">' + (trRtLast(next, idx) ? 'Last done ' + esc(trAgo(trRtLast(next, idx))) : 'Not done yet') + '</div></div>' + (sc ? txRing(sc.score, 64, trScoreCol(sc.score)) : '') + '</div>' +
+      '<div class="tx-thumbs">' + next.ex.slice(0, 6).map(e => trThumb(e.n)).join('') + (next.ex.length > 6 ? '<span class="tx-more">+' + (next.ex.length - 6) + '</span>' : '') + '</div>' +
+      '<div class="tx-areas">' + TR_CATS.filter(c => m.areas[c]).map(c => '<span>' + c + ' <b>' + m.areas[c] + '</b></span>').join('') + '</div>' +
+      '<button class="tx-go" data-rtstart="' + next.id + '"><span>Start ' + esc(next.name) + '</span>' + TR_I.arrow + '</button></div>';
+    h += '<div class="tx-duo tx-rise" style="--d:1"><button id="tr-start">' + TR_I.plus + ' Empty workout</button><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
+  } else {
+    h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Ready when you are</span>' + gym + '</div>' +
+      '<div class="tx-hero-n">Train</div><div class="tx-hero-m">Start a session, or build a routine to see it here.</div>' +
+      '<button class="tx-go" id="tr-start"><span>Start a workout</span>' + TR_I.arrow + '</button></div>' +
+      '<div class="tx-duo one tx-rise" style="--d:1"><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
+  }
+  const others = rts.filter(r => r !== next);
+  if(others.length){
+    h += '<div class="section-title">ROUTINES</div><div class="tx-rts">';
+    others.forEach((r, i) => {
+      const sc = trRtScore(r), m = trRtMeta(r);
+      h += '<div class="tx-rt tx-rise" style="--d:' + (i + 2) + '"><div class="tx-rt-main" data-rtedit="' + r.id + '"><div class="tx-rt-h"><b>' + esc(r.name) + '</b>' +
+        (sc ? '<i class="rx-pill" style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '</i>' : '') + '</div>' +
+        '<div class="tx-rt-s">' + r.ex.length + ' exercises · ~' + m.mins + ' min · ' + esc(trAgo(trRtLast(r, idx))) + '</div>' +
+        '<div class="tx-thumbs sm">' + r.ex.slice(0, 5).map(e => trThumb(e.n)).join('') + '</div></div>' +
+        '<button class="tx-rt-go" data-rtstart="' + r.id + '" aria-label="Start ' + esc(r.name) + '">' + TR_I.arrow + '</button></div>';
+    });
+    h += '</div>';
+  }
   // This week, Monday to Sunday.
   const today = new Date(); const mon = addDays(today, -((today.getDay() + 6) % 7));
-  const idx = trIdx(); let n = 0, vol = 0, mins = 0;
+  let n = 0, vol = 0, mins = 0;
   let wk = '<div class="tr-wk">';
   for(let i = 0; i < 7; i++){
     const ds = ymd(addDays(mon, i)); const on = idx.filter(w => w.d === ds);
     on.forEach(w => { n++; vol += w.v || 0; mins += w.m || 0; });
-    wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i></i></div>';
+    wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i>' + (on.length ? TR_I.check : '') + '</i></div>';
   }
   wk += '</div>';
-  h += '<div class="section-title">THIS WEEK</div><div class="tr-card">' + wk +
+  h += '<div class="section-title">THIS WEEK</div><div class="tr-card tx-week">' + wk +
     '<div class="tr-stats3"><div><b>' + n + '</b><span>workout' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0') + '</b><span>trained</span></div></div></div>';
+  h += trWeekCardHTML();
   const last = idx[idx.length - 1];
-  if(last){
-    h += '<div class="section-title">LAST WORKOUT</div>' + trHistCard(last);
-  }
+  if(last) h += '<div class="section-title">LAST WORKOUT</div>' + trHistCard(last);
   box.innerHTML = h;
   box.querySelector('#tr-start').onclick = () => trStart(null);
   box.querySelector('#tr-newrt').onclick = () => trEditRoutine(null);
-  box.querySelectorAll('[data-rtstart]').forEach(b => b.onclick = () => trStart(b.dataset.rtstart));
+  box.querySelectorAll('[data-rtstart]').forEach(b => b.onclick = e => { e.stopPropagation(); trStart(b.dataset.rtstart); });
   box.querySelectorAll('[data-rtedit]').forEach(b => b.onclick = () => trOpenRoutine(b.dataset.rtedit));
   box.querySelector('#tr-gym').onclick = trGymMenu;
   box.querySelectorAll('[data-wo]').forEach(b => b.onclick = () => trOpenWorkout(b.dataset.wo));
@@ -27283,7 +27490,9 @@ function trRenderLive(box, a){
   const st = trWorkoutStats(a);
   let h = '<div class="tr-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
     '<div class="tr-ls" id="tr-clock">' + fmtDur((Date.now() - a.start) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div></div>' +
-    '<button class="tr-pill solid" id="tr-finish">Finish</button></div>';
+    '<button class="tr-pill solid" id="tr-finish">Finish</button>' +
+    // v161: how much of the session is ticked off.
+    '<div class="tx-prog"><i style="width:' + (function(){ let t = 0, d = 0; a.ex.forEach(e => e.sets.forEach(q => { t++; if(q.done) d++; })); return t ? Math.round(d / t * 100) : 0; })() + '%"></i></div></div>';
   h += trPreCard(a);
   a.ex.forEach((e, ei) => {
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
@@ -27571,10 +27780,12 @@ function trShowSummary(w, st, prs, ups, fresh){
    HISTORY tab.
    --------------------------------------------------------------------- */
 function trHistCard(w){
-  const date = asDate(w.d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
-  return '<button class="tr-card tr-hist" data-wo="' + w.id + '"><div class="tr-hist-h"><span>' + esc(w.n) + '</span><span>' + date + '</span></div>' +
-    '<div class="tr-hist-s">' + fmtMins(w.m || 0) + ' · ' + fmtK(w.v || 0) + ' kg · ' + (w.k || 0) + ' sets</div>' +
-    '<div class="tr-hist-x">' + esc((w.x || []).join(' · ')) + '</div></button>';
+  // v161: a date tile, the name, three stat chips and the lifts as thumbnails.
+  const d = asDate(w.d);
+  return '<button class="tr-card tr-hist tx-hist" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
+    d.toLocaleDateString('en-GB', {month: 'short'}) + '</small></span><span class="tx-hist-b"><span class="tr-hist-h"><span>' + esc(w.n) + '</span></span>' +
+    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span></span>' +
+    '<span class="tx-thumbs xs">' + (w.x || []).slice(0, 6).map(n => trThumb(n)).join('') + '</span></span></button>';
 }
 function trRenderHistory(box){
   const idx = trIdx().slice().reverse();
@@ -27640,13 +27851,19 @@ function trRenderExercises(box){
   box.querySelector('#tr-statlib').onclick = () => trStatLib(null);
   box.querySelectorAll('[data-mug]').forEach(b => b.onclick = () => trStatLib(b.dataset.mug));
   const q = box.querySelector('#tr-lib-q');
+  // v161: with nothing typed, your own lifts first; the full library is one tap away.
+  let all = !done.length;
   const draw = () => {
-    const res = trSearch(q.value, {}).slice(0, q.value.trim() ? 60 : 80);
+    const typed = !!q.value.trim();
+    const mine = !typed && !all;
+    const res = mine ? done.map(n => ({x: trEx(n)})) : trSearch(q.value, {}).slice(0, typed ? 60 : 80);
     const list = document.getElementById('tr-lib-list');
-    list.innerHTML = res.map(r => { const x = r.x; const rk = trRankOf(x.n);
-      return '<button class="tr-exrow" data-exo="' + esc(x.n) + '"><div class="tr-exi">' + (TR_EQ_ICON[x.e] || '•') + '</div><div class="tr-exm"><div class="tr-exn">' + esc(x.n) + '</div><div class="tr-exs">' + esc(x.p) + ' · ' + esc(x.e) + (r.close ? ' · <span style="color:var(--accent)">close spelling</span>' : '') + '</div></div>' + (rk && rk.tier >= 0 ? trRankTag(rk) : '') + '</button>'; }).join('') ||
+    list.innerHTML = (mine ? '<div class="section-title" style="margin-top:14px;">YOUR LIFTS · ' + done.length + '</div>' : '') + res.map(r => { const x = r.x; const rk = trRankOf(x.n);
+      return '<button class="tr-exrow" data-exo="' + esc(x.n) + '">' + trThumb(x.n) + '<div class="tr-exm"><div class="tr-exn">' + esc(x.n) + '</div><div class="tr-exs">' + esc(x.p) + ' · ' + esc(x.e) + (r.close ? ' · <span style="color:var(--accent)">close spelling</span>' : '') + '</div></div>' + (rk && rk.tier >= 0 ? trRankTag(rk) : '') + '</button>'; }).join('') ||
       '<div class="tr-empty">Nothing matches that.</div>';
+    if(mine) list.insertAdjacentHTML('beforeend', '<button class="tx-browse" id="tr-lib-all">Browse all ' + fmtK(trLib().length) + ' exercises ›</button>');
     list.querySelectorAll('[data-exo]').forEach(b => b.onclick = () => trOpenExercise(b.dataset.exo));
+    const ab = document.getElementById('tr-lib-all'); if(ab) ab.onclick = () => { all = true; draw(); };
   };
   let tm = null; q.oninput = () => { clearTimeout(tm); tm = setTimeout(draw, 60); };
   draw();

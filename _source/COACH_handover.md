@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v160**.
+Current version: **v161**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -32,7 +32,7 @@ Current version: **v160**.
 ## Source layout (`_source/`)
 - `src/`: the app, in parts. `src/parts.txt` lists them in order and the build joins them, top to bottom.
   - `00-head.html`, `50-page.html` (all the screens' HTML), `51-store-loader.html` (v142 storage, see below), `99-tail.html`
-  - `css/`: 5 files (icons and fonts, design system, deep pages, `03b-train.css`, then the v120 redesign layer, which must stay last)
+  - `css/`: 5 files (icons and fonts, design system, deep pages, `03b-train.css`, then the v120 redesign layer, then `05-polish-v161.css`, which is now last)
   - `js/`: 50 files named by what they hold. They are one script when joined, so order matters. New: `44-muse-sync.js`, then `44-train.js`.
   - The food data is inserted at `<!--COACH_DATA-->` in `50-page.html`.
 - `data/`: `LOCAL_FOODS.json`, `LABEL_DB.json`, `UK_BLOB.txt`, `AU_BLOB.txt`, `USDA_BLOB.txt`, `EXERCISES.json` (888 exercises), `STRENGTH.json` (Strength Level standards for 158 lifts). Edit the JSON as JSON, never by hand.
@@ -41,10 +41,16 @@ Current version: **v160**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **215 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **219 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v161: the launch look, everywhere; Train rebuilt
+- New last CSS layer `css/05-polish-v161.css` (after the v120 layer; pull it out and v160's look returns): slow ambient glow behind every screen (`.app-amb` in `50-page.html`; mint on Eat, blue on Train via `html.m-train` set in `setMode`), see-through cards with hairline edges, gradient wordmark, glowing Eat/Train switch, screens rise in block by block (`.view-in > *`), main buttons in the launch gradient with a shine, sheets with a soft top glow, weigh-in sheet's number big.
+- **Train, Workout tab** (`trRenderWorkout`): "Up next" hero = the routine done longest ago (`trNextRt`), with score ring (`txRing`), sets, time, last done, exercise pictures, sets per area and a big Start button. Then Empty workout / New routine, the other routines as cards with a round start button, This week (ticked days), Your week, Last workout.
+- **Live workout:** sticky glass header with a progress bar of sets done; bigger inputs and round glowing ticks. **History:** date tiles, stat chips, lift pictures. **Exercises:** your own lifts first, "Browse all 888" for the rest; pictures in every row.
+- Tests: `v161` suite (4 checks).
 
 ## v160: launch page, Eat or Train, streak medals, PB check
 - **Morning page** (`js/45-launch.js`, `css/03c-launch.css`): first open of each day, full screen. Greeting, streak pill, weigh-in on a swipe tape (0.1 kg ticks, ± buttons, tap the number to type; 4am to midday, same rules as the old popup), last 14 weigh-ins, goal bar, yesterday (score ring, kcal, protein, training, "Tick yesterday complete"), today's targets. "Start the day" saves the weight (`commitWeighIn`, shared with the weigh-in sheet) and sets `coachlaunch:day`.

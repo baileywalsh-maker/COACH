@@ -1210,7 +1210,7 @@ const TESTS = {
       sc.score > 0 && sc.score <= 10 && sc.n >= 2 && sc.tip && sc.rest === 120 && sc.last === 'Overhead Triceps Extension (Cable)' && sc.after >= sc.score, JSON.stringify(sc));
     // Routine page and the drag to reorder.
     await p.evaluate(()=>{ setMode('train'); trShow('workout'); }); await p.waitForTimeout(300);
-    const list = await p.evaluate(()=>({pill: !!document.querySelector('.rx-pill'), week: /YOUR WEEK/.test(document.getElementById('view-train').textContent), gym: !!document.getElementById('tr-gym')}));
+    const list = await p.evaluate(()=>({pill: !!document.querySelector('.rx-pill, .tx-ring'), week: /YOUR WEEK/.test(document.getElementById('view-train').textContent), gym: !!document.getElementById('tr-gym')}));
     await p.evaluate(()=>trOpenRoutine('r1')); await p.waitForTimeout(500);
     const pg = await p.evaluate(()=>({ring: !!document.querySelector('#tr-rt-body .rx-ring'), targets: document.querySelectorAll('#tr-rt-body .rx-ex').length, tips: document.querySelectorAll('#tr-rt-body .rx-fix').length}));
     check('v151 routine page: score on the list, week card, gym chip; page has ring, targets and tips', list.pill && list.week && list.gym && pg.ring && pg.targets === 4 && pg.tips >= 1, JSON.stringify([list, pg]));
@@ -1361,6 +1361,29 @@ const TESTS = {
       closed: !document.getElementById('tr-gym-backdrop').classList.contains('open')}));
     check('pb: Yes keeps the PB, No starts it fresh from today, neither asked again', r.bench === 117 && !r.squat && !r.ask && r.closed, JSON.stringify(r));
     check('pb: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v161: Train's Workout tab: "Up next" is the routine done longest ago; the others list below.
+  async v161(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED);
+    const r = await p.evaluate(()=>{
+      const d = n => ymd(addDays(new Date(), -n));
+      trSave(TR_RT, [{id: 'a', name: 'Push', ex: [{n: 'Bench Press (Barbell)', sets: 3}]}, {id: 'b', name: 'Pull', ex: [{n: 'Lat Pulldown (Cable)', sets: 3}]}, {id: 'c', name: 'Legs', ex: [{n: 'Squat (Barbell)', sets: 3}]}]);
+      trSave(TR_IDX, [{id: 'w1', d: d(6), s: 0, n: 'Pull', v: 0, k: 3, m: 30, x: ['Lat Pulldown (Cable)']}, {id: 'w2', d: d(4), s: 0, n: 'Legs', v: 0, k: 3, m: 30, x: ['Squat (Barbell)']}, {id: 'w3', d: d(2), s: 0, n: 'Push', v: 0, k: 3, m: 30, x: ['Bench Press (Barbell)']}]);
+      setMode('train'); trShow('workout');
+      const box = document.getElementById('view-train');
+      return {hero: (box.querySelector('.tx-hero-n') || {}).textContent, go: (box.querySelector('.tx-go') || {}).dataset ? box.querySelector('.tx-go').dataset.rtstart : null,
+        list: [...box.querySelectorAll('.tx-rt .tx-rt-h b')].map(x => x.textContent).join(), dates: box.querySelectorAll('.tx-date').length, amb: !!document.querySelector('.app-amb'),
+        blue: document.documentElement.classList.contains('m-train')};
+    });
+    check('v161 train: Up next is the routine done longest ago, the rest listed below', r.hero === 'Pull' && r.go === 'b' && r.list === 'Push,Legs', JSON.stringify(r));
+    check('v161 look: glow behind the app, Train in blue, history cards with a date tile', r.amb && r.blue && r.dates === 1, JSON.stringify(r));
+    await p.evaluate(()=>document.querySelector('.tx-go').click()); await p.waitForTimeout(600);
+    const a = await p.evaluate(()=>({name: trActive() && trActive().name, prog: !!document.querySelector('.tr-liveh .tx-prog')}));
+    check('v161 train: Start on the hero starts that routine; live header has a progress bar', a.name === 'Pull' && a.prog, JSON.stringify(a));
+    await p.evaluate(()=>{ trSaveActive(null); setMode('eat'); });
+    check('v161: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   }
 
