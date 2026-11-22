@@ -1397,8 +1397,15 @@ const TESTS = {
     await p.evaluate(()=>{ setMode('eat'); switchView('day'); try{ dvGo(1, false); }catch(e){} }); await p.waitForTimeout(800);
     const v6 = await p.evaluate(()=>{ const n = document.querySelectorAll('#view-day .bc-fig .node').length, nv = document.querySelectorAll('#view-day .bc-nv .nv-p').length;
       const k = document.querySelectorAll('#view-day .bc-fig .node')[2]; if(k) k.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-      return {n, nv, liq: !!document.querySelector('#view-day .bc-fig .liq'), sel: bodyCard.sel === (k && k.dataset.k)}; });
-    check('v164 body: glass body with liquid, nerve pulses to every system, systems still tap to open', v6.n === 12 && v6.nv >= 10 && v6.liq && v6.sel, JSON.stringify(v6));
+      const v = dayVerdict(ymd(currentDate)), want = (v.cal ? 1 : 0) + (v.protein ? 1 : 0) + (v.quality ? 1 : 0), fig = document.querySelector('#view-day .bc-fig');
+      return {n, nv, liq: !!document.querySelector('#view-day .bc-fig .liq'), sel: bodyCard.sel === (k && k.dataset.k), tier: fig.classList.contains('g' + want), want,
+        aura: !!fig.querySelector('.bc-aura') === (want >= 1), sweep: !!fig.querySelector('.bc-sweep') === (want >= 2), gold: !!fig.querySelector('.bc-rays') === (want >= 3), dots: fig.querySelectorAll('.bc-gd').length === want}; });
+    check('v165 body: glass body fills, no lines; goals hit light it up in 3 steps; systems still tap to open', v6.n === 12 && v6.nv === 0 && v6.liq && v6.sel && v6.tier && v6.aura && v6.sweep && v6.gold && v6.dots, JSON.stringify(v6));
+    const v8 = await p.evaluate(()=>{ const sv = dayVerdict; const out = {};
+      [[1,0,0],[1,1,0],[1,1,1]].forEach(g => { dayVerdict = () => ({cal: !!g[0], protein: !!g[1], quality: !!g[2]}); bcBuild(); const f = document.querySelector('#view-day .bc-fig');
+        out[g.join('')] = [!!f.querySelector('.bc-aura'), !!f.querySelector('.bc-sweep'), !!f.querySelector('.bc-rays'), f.classList.contains('burst')].map(Number).join(''); });
+      dayVerdict = sv; bcBuild(); return out; });
+    check('v165 body: 1/3 aura, 2/3 adds the sweep and bubbles, 3/3 adds gold rays; a burst when a step lands', v8['100'] === '1000' && v8['110'] === '1101' && v8['111'] === '1111', JSON.stringify(v8));
     await p.evaluate(()=>{ const rs = JSON.parse(CS.getItem('caloriereviews') || '[]'); renderReviewSheet(runWeeklyReview() || rs[rs.length - 1]); openSheet('review-backdrop'); }); await p.waitForTimeout(1500);
     const v7 = await p.evaluate(()=>{ const b = document.getElementById('review-body'); if(!b || !b.querySelector('.rvx-close')) return {none: true};
       const kids = Array.from(b.children); const ci = kids.indexOf(b.querySelector('.rvx-close')); const fi = kids.findIndex(k => k.matches('details.rv-fold'));

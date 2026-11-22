@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v164**.
+Current version: **v165**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,16 @@ Current version: **v164**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **225 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **226 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v165: the body lights up as goals land
+- Bailey: no lines, just the fill, plus something cool at 1/3, 2/3 and 3/3 goals (calories, protein, health score = `dayVerdict` cal/protein/quality).
+- Nerve network and the dashed target line removed; the seam where the two mirrored halves meet is masked (`bcseam`), so the outline is one edge.
+- `bcBackFX` / `bcGlowFX` in `42e-body-card.js`: 1/3 = soft breathing aura; 2/3 = aura + a light sweeping up through the liquid + rising bubbles; 3/3 = gold liquid, slow turning rays (faded at the edges), a halo and orbiting sparks. A one-off burst when a step lands while the app is open (`bodyCard.tiers`, memory only). Three dots under the feet show which goals are hit (mint calories, purple protein, gold health).
+- Nothing new is saved. Tests: 2 checks in the `v161` suite.
 
 ## v164: glass + nerve body, reviews summarised
 - **Day body (Body view)** = Bailey's pick, ideas 10 + 13 combined (`42e-body-card.js`): glass figure (gradient fill, rim light, shine) that the day's food fills from the feet up (the existing liquid), plus a nerve network (`bcNerves`): a spine and a branch to every body system, each branch in its system's colour (green/amber/red), pulses running out from the spine, the selected system's branch brighter. Nodes, taps and the system sheet work as before.

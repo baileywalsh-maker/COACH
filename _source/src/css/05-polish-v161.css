@@ -268,3 +268,26 @@
   #review-body > *:nth-child(2){animation-delay:40ms} #review-body > *:nth-child(3){animation-delay:80ms} #review-body > *:nth-child(4){animation-delay:120ms}
   #review-body > *:nth-child(n+5){animation-delay:160ms}
   @media (prefers-reduced-motion: reduce){ #review-body > *{animation:none;} }
+
+  /* ---- v165: the body lights up as goals land ---- */
+  .bc-fig{overflow:visible;}
+  .bc-aura{transform-box:fill-box; transform-origin:center; animation:bcAura 3.2s ease-in-out infinite;}
+  @keyframes bcAura{0%,100%{opacity:.55; transform:scale(.97)} 50%{opacity:1; transform:scale(1.04)}}
+  .bc-fig.g1 .bc-aura{animation-duration:4s;}
+  .bc-sweep{animation:bcSweep 3.4s cubic-bezier(.45,0,.3,1) infinite;}
+  @keyframes bcSweep{0%{transform:translateY(40px); opacity:0} 15%{opacity:1} 85%{opacity:1} 100%{transform:translateY(-330px); opacity:0}}
+  .bc-bub{animation:bcBub 4s ease-in infinite; opacity:0;}
+  @keyframes bcBub{0%{transform:translateY(0); opacity:0} 15%{opacity:.9} 100%{transform:translateY(-90px); opacity:0}}
+  .bc-rays{transform-origin:75px 150px; animation:bcSpin 40s linear infinite;}
+  @keyframes bcSpin{to{transform:rotate(360deg)}}
+  .bc-halo{filter:drop-shadow(0 0 4px #ffd36b); animation:bcHalo 2.4s ease-in-out infinite;}
+  @keyframes bcHalo{50%{transform:translateY(-2px); opacity:.75}}
+  .bc-orbit{transform-origin:75px 40px; animation:bcSpin 6s linear infinite;}
+  .bc-orbit circle{filter:drop-shadow(0 0 3px #fff3c4);}
+  .bc-fig.g3 .liq{filter:drop-shadow(0 0 6px rgba(255,211,107,.6));}
+  .bc-fig.g2 .liq{filter:drop-shadow(0 0 4px rgba(127,224,176,.5));}
+  .bc-gd{filter:drop-shadow(0 0 4px currentColor);}
+  .bc-burst{opacity:0;}
+  .bc-fig.burst .bc-burst{transform-box:fill-box; transform-origin:center; animation:bcBurst 1.4s cubic-bezier(.2,.8,.3,1) 1;}
+  @keyframes bcBurst{0%{opacity:1; transform:scale(.4)} 100%{opacity:0; transform:scale(16)}}
+  @media (prefers-reduced-motion: reduce){ .bc-aura, .bc-sweep, .bc-bub, .bc-rays, .bc-halo, .bc-orbit{animation:none;} }

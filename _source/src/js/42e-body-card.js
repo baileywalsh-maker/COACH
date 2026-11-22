@@ -120,22 +120,31 @@ function bcBuild(){
   var s = m.sys.filter(function(x){ return x.k === bc.sel; })[0] || m.sys[0];
   var numCol = ''; try{ numCol = document.getElementById('ring-num').style.color || ''; }catch(e){}
   var pct = function(a, b){ return b > 0 ? a / b * 100 : 0; };
+  // v165: goals hit today (calories, protein, health score) light the body up in three steps.
+  var gv = {cal: false, protein: false, quality: false}; try{ if(m.es.length){ var vv = dayVerdict(ymd(m.d)); gv = {cal: !!vv.cal, protein: !!vv.protein, quality: !!vv.quality}; } }catch(e){}
+  var tier = (gv.cal ? 1 : 0) + (gv.protein ? 1 : 0) + (gv.quality ? 1 : 0);
+  bc.tiers = bc.tiers || {}; var dk = ymd(m.d), burst = bc.tiers[dk] !== undefined && tier > bc.tiers[dk]; bc.tiers[dk] = tier;
   bc.host.innerHTML = '<div class="bc">' +
     '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">of ' + fmtK(m.t.kcal) + ' kcal</span></button>' +
       mm('protein', 'Protein', fmt0(m.p), fmt0(m.t.protein), 'g', C.prot, pct(m.p, m.t.protein)) + mm('carbs', 'Carbs', fmt0(m.c), fmt0(m.t.carbs), 'g', C.carb, pct(m.c, m.t.carbs)) + '</div>' +
-    '<svg class="bc-fig" viewBox="0 0 150 336" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
+    '<svg class="bc-fig g' + tier + (burst ? ' burst' : '') + '" viewBox="0 0 150 346" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
       '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#3fae7d"/></linearGradient></defs>' +
       '<linearGradient id="bcglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c37"/><stop offset="1" stop-color="#13161c"/></linearGradient>' +
       '<linearGradient id="bcrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(182,245,255,.6)"/><stop offset=".5" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(127,224,176,.5)"/></linearGradient></defs>' +
-      // v164: a glass body. The day's food fills it from the feet up; a nerve network carries the
-      // body systems, each branch lit in its system's colour, with pulses running out from the spine.
-      '<g fill="url(#bcglass)" stroke="#1c2027" stroke-width="1.2" stroke-linejoin="round">' + bcFigure() + '</g>' +
-      '<g mask="url(#bcm)"><path class="liq" fill="url(#bcg)" fill-opacity=".82"/><path class="liq2" fill="#fff" fill-opacity=".10"/>' +
+      // v164/v165: a glass body. The day's food fills it from the feet up; the goals hit today light it up (bcBackFX, bcGlowFX).
+      bcBackFX(tier) +
+      '<g fill="url(#bcglass)">' + bcFigure() + '</g>' +
+      '<linearGradient id="bcgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffd36b"/><stop offset="1" stop-color="#5fd3a0"/></linearGradient>' +
+      '<linearGradient id="bcsweep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<g mask="url(#bcm)"><path class="liq" fill="url(#' + (tier >= 3 ? 'bcgold' : 'bcg') + ')" fill-opacity=".85"/><path class="liq2" fill="#fff" fill-opacity=".10"/>' +
+        (tier >= 2 ? '<rect class="bc-sweep" x="0" y="300" width="150" height="46" fill="url(#bcsweep)"/>' +
+          [[62, 300, 0], [88, 280, .9], [70, 230, 1.7], [82, 190, 2.5], [56, 150, 3.2], [94, 120, .4]].map(function(b){ return '<circle class="bc-bub" cx="' + b[0] + '" cy="' + b[1] + '" r="2.2" fill="#fff" fill-opacity=".55" style="animation-delay:' + b[2] + 's"/>'; }).join('') : '') +
         '<rect class="bc-shine" x="38" y="-20" width="9" height="380" fill="#fff" fill-opacity=".06" transform="skewX(-12)"/></g>' +
-      '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round">' + bcFigure() + '</g>' +
-      bcNerves(m, bc.sel) +
-      '<line class="tl" x1="4" x2="146" y1="62" y2="62" stroke="var(--t1)" stroke-opacity=".55" stroke-dasharray="3 4"/>' + nodes +
+      // The figure is two mirrored halves; the mask hides the seam where they meet, so the outline is one clean edge.
+      '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="41" width="2.8" height="150" fill="#000"/></mask>' +
+      '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" mask="url(#bcseam)">' + bcFigure() + '</g>' +
+      bcGlowFX(tier, gv) + nodes +
     '</svg>' +
     '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score</span></div>' +
       mm('fat', 'Fat', fmt0(m.f), fmt0(m.t.fat), 'g', C.fat, pct(m.f, m.t.fat)) + mm('water', 'Hydration', (m.hyd.total / 1000).toFixed(1), (m.hyd.target / 1000).toFixed(1), ' L', C.water, pct(m.hyd.total, m.hyd.target)) + '</div>' +
@@ -151,21 +160,30 @@ function bcBuild(){
       if(old) old.click();
     }catch(e){} }; });
 }
-// v164: the nerve network. A spine from the head down, and a branch from the spine to each system.
-function bcNerves(m, sel){
-  var N = bcNodes(), spine = [[75, 34], [75, 50], [75, 70], [75, 108], [75, 150], [75, 184]];
-  var base = '', glow = '', pulse = '';
-  base += '<path d="M' + spine.map(function(p){ return p.join(' '); }).join(' L') + '"/>';
-  m.sys.forEach(function(s, i){ var p = N[s.k]; if(!p) return;
-    var near = spine.reduce(function(a, b){ return Math.abs(b[1] - p[1]) < Math.abs(a[1] - p[1]) ? b : a; });
-    if(Math.abs(near[0] - p[0]) < 2 && Math.abs(near[1] - p[1]) < 2) return;
-    var d = 'M' + near[0] + ' ' + near[1] + ' Q ' + ((near[0] + p[0]) / 2).toFixed(1) + ' ' + (near[1] + (p[1] - near[1]) * .2 + 5).toFixed(1) + ' ' + p[0] + ' ' + p[1];
-    var c = bcTone(s.pct), on = s.k === sel;
-    glow += '<path d="' + d + '" stroke="' + c + '" stroke-opacity="' + (on ? '1' : '.7') + '" stroke-width="' + (on ? 2.2 : 1.4) + '"/>';
-    pulse += '<path class="nv-p" d="' + d + '" stroke="' + c + '" style="animation-delay:' + (i * .23).toFixed(2) + 's"/>';
-  });
-  return '<g class="bc-nv" fill="none" stroke-linecap="round"><g stroke="rgba(182,220,255,.45)" stroke-width="1.6">' + base + '</g>' + glow +
-    '<path class="nv-p sp" d="M' + spine.map(function(p){ return p.join(' '); }).join(' L') + '" stroke="#b6f5ff"/>' + pulse + '</g>';
+// v165: what happens to the body as the day's goals land.
+//   1 of 3: a soft breathing aura.   2 of 3: the aura, a light sweeping up through you and rising bubbles.
+//   3 of 3: gold liquid, slow turning rays, a halo and orbiting sparks; a burst the moment it lands.
+function bcBackFX(tier){
+  if(!tier) return '';
+  var h = '<defs><radialGradient id="bcaura"><stop offset="0" stop-color="' + (tier >= 3 ? '#ffd36b' : '#7fe0b0') + '" stop-opacity=".55"/><stop offset="1" stop-color="' + (tier >= 3 ? '#ffd36b' : '#7fe0b0') + '" stop-opacity="0"/></radialGradient></defs>';
+  if(tier >= 3){
+    var rays = ''; for(var i = 0; i < 18; i++) rays += '<path d="M75 150 L' + (75 + Math.sin(i / 18 * 6.283) * 190).toFixed(1) + ' ' + (150 - Math.cos(i / 18 * 6.283) * 190).toFixed(1) + ' L' + (75 + Math.sin((i + .35) / 18 * 6.283) * 190).toFixed(1) + ' ' + (150 - Math.cos((i + .35) / 18 * 6.283) * 190).toFixed(1) + 'Z"/>';
+    h += '<radialGradient id="bcrayfade" cx="75" cy="150" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<mask id="bcraym"><rect x="-120" y="-60" width="390" height="420" fill="url(#bcrayfade)"/></mask>' +
+      '<g mask="url(#bcraym)"><g class="bc-rays" fill="#ffd36b" fill-opacity=".12">' + rays + '</g></g>';
+  }
+  return h + '<ellipse class="bc-aura" cx="75" cy="160" rx="' + (54 + tier * 10) + '" ry="' + (150 + tier * 8) + '" fill="url(#bcaura)"/>';
+}
+function bcGlowFX(tier, gv){
+  var h = '';
+  if(tier >= 3){
+    h += '<ellipse class="bc-halo" cx="75" cy="1.5" rx="15" ry="3.6" fill="none" stroke="#ffe08a" stroke-width="2"/>';
+    h += '<g class="bc-orbit">' + [0, 120, 240].map(function(a){ return '<circle cx="' + (75 + Math.sin(a * Math.PI / 180) * 30).toFixed(1) + '" cy="' + (40 - Math.cos(a * Math.PI / 180) * 30).toFixed(1) + '" r="1.8" fill="#fff6d6"/>'; }).join('') + '</g>';
+    h += '<circle class="bc-burst" cx="75" cy="150" r="10" fill="none" stroke="#ffe08a" stroke-width="3"/>';
+  }
+  // Three dots under the feet: calories, protein, health score.
+  var dot = function(on, x, c){ return '<circle cx="' + x + '" cy="340" r="3.2" fill="' + (on ? c : 'rgba(255,255,255,.12)') + '"' + (on ? ' class="bc-gd"' : '') + '/>'; };
+  return h + dot(gv.cal, 63, '#7fe0b0') + dot(gv.protein, 75, '#b98fe0') + dot(gv.quality, 87, '#e0b95f');
 }
 // Feet at y=328; the target sits at the shoulders (y=62) so going over still shows.
 function bcDraw(ts){
