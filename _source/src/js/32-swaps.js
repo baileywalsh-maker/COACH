@@ -492,6 +492,25 @@ function renderScorePanel(food, opts){
     };
   });
   wireLabelButton(food, boxId);
+  foldScore(box);
+}
+// v153: on "How much?" the score folds into one line; tap it for the full breakdown.
+let scoreFoldOpen = false;
+function foldScore(box){
+  if(!box || box.id !== 'score-panel') return;
+  const mn = box.querySelector('.sc-meter .mn');
+  const v = mn ? mn.textContent.trim() : '';
+  if(!v) return;
+  const col = (mn && mn.style.color) || 'var(--accent)';
+  const word = ((box.querySelector('.sc-t1') || {}).textContent || '').trim();
+  const highs = [...box.querySelectorAll('.sc-src span')].map(x => x.textContent.replace(/^High in /, '').replace(/ \d+%$/, ''));
+  const sub = highs.length ? 'High in ' + highs.slice(0, 2).join(', ') + (highs.length > 2 ? ' +' + (highs.length - 2) : '') : 'Tap for the full breakdown';
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sc-fold-line';
+  b.innerHTML = '<span class="r" style="color:' + col + '; border-color:' + col + '">' + esc(v) + '</span><span class="tx"><b>Score ' + esc(v) + (word ? ' · ' + esc(word) : '') + '</b><small>' + esc(sub) + '</small></span><span class="ch">›</span>';
+  box.insertBefore(b, box.firstChild);
+  box.classList.toggle('sc-folded', !scoreFoldOpen);
+  b.onclick = () => { scoreFoldOpen = !scoreFoldOpen; box.classList.toggle('sc-folded', !scoreFoldOpen); };
 }
 function wireLabelButton(food, boxId){
   const b = document.querySelector('#'+(boxId || 'score-panel')+' [data-addlabel]');
@@ -578,13 +597,14 @@ function renderMyServe(){
     box.innerHTML = '<div class="ms-row">'+
       '<span class="ms-t">Always have the same amount? Set it once and count it '+
         'instead of weighing it.</span>'+
-      '<button id="ms-set">My serving</button>'+
+      '<button id="ms-set" title="Always have the same amount? Set it once and count it instead of weighing it.">☆ Set as my serving</button>'+
     '</div>';
     document.getElementById('ms-set').onclick = ()=>{ msEditing = true; renderMyServe(); };
   }
 }
 
 function openPortion(food){
+  scoreFoldOpen = false;
   /* Whatever found this food - COACH's list, a national table, a barcode -
      anything YOU have said about it applies from here on. Before, only COACH's
      own foods ran through this, so a serving you set on a USDA row was

@@ -602,3 +602,51 @@
   #view-day .wseg{height:24px; min-height:24px;}
   #view-day .hyd-card{padding:10px 14px;}
   .fd-sub.fd-mac{margin-top:2px;}
+
+  /* ===== v153: adding food, option A (tidy). Text centred on every button. ===== */
+  #add-backdrop .sheet > h3{display:none;}
+  #add-backdrop .add-meal-label{display:none;}
+  #add-backdrop .tabs.meal-pills{display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; background:#14161b; border:1px solid #23272f; border-radius:14px; padding:4px; margin:2px 0 10px; flex-wrap:nowrap;}
+  #add-backdrop .meal-pills .tab{display:flex; align-items:center; justify-content:center; height:34px; padding:0; border:0; border-radius:10px; background:transparent; font-size:13.5px; line-height:1; text-align:center;}
+  #add-backdrop .meal-pills .tab.active{background:var(--accent); color:#0b0c0f; font-weight:800;}
+  #add-backdrop .tabs.utabs{display:flex; gap:6px; border:0; margin:0 0 10px; padding:0;}
+  #add-backdrop .utabs .tab{flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:5px; height:34px; padding:0; margin:0; border:1px solid #262a33; border-radius:999px; background:#14161b; color:#aeb4bf; font-size:13px; line-height:1; text-align:center;}
+  #add-backdrop .utabs .tab.active{border-color:#3a414c; background:#1f232b; color:var(--t1); font-weight:800;}
+  #add-backdrop .utabs .tab i{font-size:15px; line-height:1;}
+  #add-backdrop .search-box{border-radius:14px;}
+  #add-backdrop .sr-head{margin:12px 2px 4px;}
+  #add-backdrop .sr-row{padding:11px 4px;}
+  #add-backdrop .sr-row .rt{display:flex; flex-direction:row-reverse; align-items:center; gap:10px; min-width:0;}
+  #add-backdrop .sr-row .kcu{display:none;}
+  #add-backdrop .sr-row .sd{width:30px; height:30px; border-radius:50%; border:2px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; margin:0; line-height:1;}
+  #add-backdrop .sr-row .sd i{display:none;}
+  #add-backdrop #m-measure .tab, #portion-modes .tab{display:flex; align-items:center; justify-content:center; text-align:center;}
+  #portion-backdrop .sheet > h3{display:none;}
+  #portion-backdrop .pname{font-size:22px;}
+  #portion-backdrop .pk-card{display:flex; align-items:center; gap:14px; padding:14px 16px;}
+  #portion-backdrop .pkcal{font-size:38px; margin:0; flex:0 0 auto;}
+  #portion-backdrop .pm-tiles{gap:6px;}
+  #portion-backdrop .pm-tiles > div{padding:6px 8px;}
+  #portion-backdrop .fd-sys{flex-wrap:nowrap; overflow-x:auto; gap:6px; margin:10px 0; scrollbar-width:none;}
+  #portion-backdrop .fd-sys::-webkit-scrollbar{display:none;}
+  #portion-backdrop .fd-sys button{flex:0 0 auto; white-space:nowrap; padding:6px 10px; font-size:12.5px; border-radius:999px;}
+  #portion-backdrop .quick-portions{display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; scrollbar-width:none;}
+  #portion-backdrop .quick-portions::-webkit-scrollbar{display:none;}
+  #portion-backdrop .quick-portions .qp{flex:0 0 auto; min-width:62px; height:34px; display:flex; align-items:center; justify-content:center; padding:0 12px; border-radius:999px; line-height:1;}
+  #portion-backdrop .ms{padding:0; background:none; border:0; margin:8px 0;}
+  #portion-backdrop .ms-t{display:none;}
+  #portion-backdrop .ms-row{justify-content:flex-start;}
+  #portion-backdrop #ms-set{background:none; border:0; color:var(--accent); padding:4px 0; font-size:13.5px; font-weight:700;}
+  #score-panel.sc-folded > *:not(.sc-fold-line){display:none !important;}
+  .sc-fold-line{display:flex; align-items:center; gap:12px; width:100%; background:#14161b; border:1px solid #23272f; border-radius:16px; padding:12px 14px; margin:6px 0 12px; color:var(--t1); text-align:left;}
+  .sc-fold-line .r{width:40px; height:40px; flex:0 0 40px; border-radius:50%; border:3px solid; display:flex; align-items:center; justify-content:center; font-weight:800; line-height:1;}
+  .sc-fold-line .tx{flex:1; min-width:0;}
+  .sc-fold-line b{display:block; font-size:15px;}
+  .sc-fold-line small{display:block; color:#8b93a1; font-size:12.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .sc-fold-line .ch{color:#6c7380; font-size:18px; transition:transform .2s;}
+  #score-panel:not(.sc-folded) .sc-fold-line .ch{transform:rotate(90deg);}
+  #portion-backdrop .meal-tabs{gap:4px;}
+  #portion-backdrop .meal-pick{display:flex; align-items:center; justify-content:center; gap:4px; padding:6px 4px; min-height:0; border-radius:12px; text-align:center; line-height:1.1;}
+  #portion-backdrop .meal-pick i{display:none;}
+  #portion-backdrop .measure-flip{margin:6px auto 8px; font-size:12.5px;}
+  #add-backdrop .scorehint:empty{display:none;}

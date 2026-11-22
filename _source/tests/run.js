@@ -1164,6 +1164,32 @@ const TESTS = {
     check('v151 feedback: session score, next time and vs last time on the finish screen; workout keeps its gym', fin.score && fin.next && fin.vs && fin.gym === 'g1', JSON.stringify(fin));
     check('v151: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
+  },
+  async addfood(b){
+    const s = serve(NEW);
+    let p = await page(b, s.url);
+    await p.evaluate(SEED); await p.reload(); await p.waitForTimeout(3000);
+    await p.evaluate(()=>document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} })); await p.waitForTimeout(400);
+    await p.evaluate(()=>document.querySelector('#view-day .meal-add').click()); await p.waitForTimeout(600);
+    // Text centred on every button: the label's middle sits on the button's middle, both ways.
+    const cen = await p.evaluate(()=>[...document.querySelectorAll('#add-backdrop .meal-pills .tab, #add-backdrop .utabs .tab')].map(t => {
+      const r = t.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(t); const c = g.getBoundingClientRect();
+      return {t: t.textContent.trim(), dx: Math.round(Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2)), dy: Math.round(Math.abs((c.top + c.bottom) / 2 - (r.top + r.bottom) / 2))}; }));
+    check('v153 add food: text centred on the meal and Search/Meals/Manual/Scan buttons', cen.length === 8 && cen.every(x => x.dx <= 2 && x.dy <= 2), JSON.stringify(cen));
+    const one = await p.evaluate(()=>{ const ts = [...document.querySelectorAll('#add-backdrop .utabs .tab')].map(t => t.getBoundingClientRect()); return ts.every(r => Math.abs(r.top - ts[0].top) < 1 && Math.abs(r.width - ts[0].width) < 1.5); });
+    check('v153 add food: the four source buttons sit on one row, same width', one);
+    await p.fill('#search-input', 'chicken breast').catch(()=>{}); await p.waitForTimeout(900);
+    await p.evaluate(()=>{ const r = document.querySelector('#search-results .sr-row'); if(r) r.click(); }); await p.waitForTimeout(900);
+    const f = await p.evaluate(()=>{ const sp = document.getElementById('score-panel'), l = sp && sp.querySelector('.sc-fold-line');
+      return {line: !!l, folded: sp && sp.classList.contains('sc-folded'), hidden: sp ? [...sp.children].filter(x => x !== l && getComputedStyle(x).display !== 'none').length : -1, txt: l ? l.textContent : ''}; });
+    check('v153 how much: score folds into one line (Score N · word)', f.line && f.folded && f.hidden === 0 && /Score \d+/.test(f.txt), JSON.stringify(f));
+    await p.evaluate(()=>document.querySelector('#score-panel .sc-fold-line').click()); await p.waitForTimeout(200);
+    const open = await p.evaluate(()=>{ const sp = document.getElementById('score-panel'); return !sp.classList.contains('sc-folded') && [...sp.children].filter(x => getComputedStyle(x).display !== 'none').length > 1; });
+    check('v153 how much: tapping the line opens the full breakdown', open);
+    const ms = await p.evaluate(()=>{ const b = document.getElementById('ms-set'); return b ? b.textContent.trim() : ''; });
+    check('v153 how much: "Set as my serving" link', /Set as my serving/.test(ms), ms);
+    check('v153: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
   }
 };
 
