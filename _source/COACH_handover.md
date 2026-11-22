@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v155**.
+Current version: **v156**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,17 @@ Current version: **v155**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **188 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **192 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v156: routine score by area
+- Bailey: traps aren't a main group; judge routines the way they're built: chest, back, legs, shoulders, arms. Adding 3 sets of shrugs had dropped his back day 7.8 → 7.3 (traps counted as their own muscle at 3 of 10 sets).
+- `TR_CAT` maps each muscle to an area (traps/lower back → back, glutes/calves → legs, forearms → arms; abs not scored). Weekly aims `TR_CAT_AIM`: chest, back, shoulders 10; legs, arms 15. `trCatSets()` counts own area in full, helper area half.
+- Volume (35) is now weighted by the routine's own sets per area, so a small add-on counts a little. Tips name the area. Week card shows sets per area with aims. Finish-screen balance uses areas.
+- The muscle map and ranks still work per muscle (unchanged).
+- Tests: `areas` suite (4 checks).
 
 ## v155: chain menus, current (Christmas included)
 - From each chain's own data, 22 Nov 2026, merged by `_source/import/chains/merge_chain.py` (raw files kept there; see its README). New items added, items already in COACH refreshed, rows whose kcal don't match their macros dropped.

@@ -1016,6 +1016,25 @@ const TESTS = {
     check('v147: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v156: routines scored by area (chest, back, legs, shoulders, arms), weighted by sets.
+  async areas(b){
+    const s = serve(NEW); const p = await page(b, s.url, {wait: 2500});
+    const r = await p.evaluate(()=>{
+      const back = [{n: 'Lat Pulldown (Cable)', sets: 4, rest: 120}, {n: 'Seated Cable Row - V Grip (Cable)', sets: 3, rest: 120}, {n: 'Chest Supported Row (Machine)', sets: 3, rest: 120}, {n: 'Bicep Curl (Cable)', sets: 3, rest: 90}];
+      trSave(TR_RT, [{id: 'b1', name: 'Back', ex: back}]); trUsageCache = null;
+      const before = trRtScore(trJSON(TR_RT, [])[0]);
+      trSave(TR_RT, [{id: 'b1', name: 'Back', ex: back.concat([{n: 'Shrug (Dumbbell)', sets: 3, rest: 90}])}]);
+      const after = trRtScore(trJSON(TR_RT, [])[0]); const w = trCatSets();
+      return {before: before.score, after: after.score, vb: before.parts[0].v, va: after.parts[0].v, mains: after.mains, back: w.Back, arms: w.Arms, tips: after.tips.map(t => t.t.replace(/<[^>]+>/g, '')), shrugCat: trCatOf('Shrug (Dumbbell)'), calf: trCatOf('Standing Calf Raise (Machine)'), abs: trCatOf('Cable Crunch')};
+    });
+    check('v156 areas: shrugs count as back, calves as legs, abs left out', r.shrugCat === 'Back' && r.calf === 'Legs' && r.abs === null, JSON.stringify(r));
+    check('v156 areas: adding shrugs to a back routine no longer lowers its score', r.after >= r.before && r.va >= r.vb && r.mains[0] === 'Back' && r.back === 13 && !r.tips.some(t => /Traps/.test(t)), JSON.stringify(r));
+    await p.evaluate(()=>{ document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); setMode('train'); trShow('workout'); }); await p.waitForTimeout(300);
+    const wk = await p.evaluate(()=>{ const t = document.getElementById('view-train').textContent; return {area: /SETS PER AREA/.test(t), rows: document.querySelectorAll('.rx-wk .rx-wr').length}; });
+    check('v156 week card: sets per area, 5 rows with their aims', wk.area && wk.rows === 5, JSON.stringify(wk));
+    check('v156: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v155: chains' own current menus (Christmas items included).
   async chains(b){
     const s = serve(NEW); const p = await page(b, s.url, {wait: 2500});

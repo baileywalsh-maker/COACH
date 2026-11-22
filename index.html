@@ -3773,7 +3773,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "155";</script>
+<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "156";</script>
 <script src="foods.b372acc119.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -28016,6 +28016,26 @@ const TR_SUGGEST = {Chest: ['Chest Fly (Machine)', 'Incline Bench Press (Dumbbel
   Calves: ['Standing Calf Raise (Machine)', 'Calf Press (Machine)'], Traps: ['Shrug (Dumbbell)', 'Shrug (Barbell)'], Abs: ['Cable Crunch', 'Hanging Leg Raise', 'Crunch (Machine)']};
 function trLifts(ex){ return ex.filter(e => { const t = trEx(e.n).t; return t === 'w' || t === 'b' || t === 'a'; }); }
 // Sets per muscle group a week, from every routine (each done once a week).
+// v156: routines are judged by body area, the way they're built: chest, back, legs, shoulders, arms.
+// Traps and lower back count as back, calves and glutes as legs, forearms as arms. Abs don't count for or against.
+const TR_CAT = {Chest: 'Chest', Lats: 'Back', 'Upper Back': 'Back', 'Lower Back': 'Back', Traps: 'Back', Neck: 'Back',
+  Quads: 'Legs', Hamstrings: 'Legs', Glutes: 'Legs', Abductors: 'Legs', Adductors: 'Legs', Calves: 'Legs',
+  Shoulders: 'Shoulders', Biceps: 'Arms', Triceps: 'Arms', Forearms: 'Arms'};
+const TR_CATS = ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms'];
+// Weekly sets per area: 10 per muscle (Schoenfeld 2017). Legs and arms hold two or more muscles each.
+const TR_CAT_AIM = {Chest: 10, Back: 10, Legs: 15, Shoulders: 10, Arms: 15};
+const TR_SUGGEST_CAT = {Chest: TR_SUGGEST.Chest, Back: TR_SUGGEST.Back, Shoulders: TR_SUGGEST.Shoulders,
+  Legs: [...TR_SUGGEST.Quads, ...TR_SUGGEST.Hamstrings], Arms: [...TR_SUGGEST.Biceps, ...TR_SUGGEST.Triceps]};
+function trCatOf(name){ return TR_CAT[trEx(name).p] || null; }
+// Sets per area per week across all routines: the lift's own area in full, a helper area at half (once).
+function trCatSets(rts){
+  const out = {}; TR_CATS.forEach(c => out[c] = 0);
+  (rts || trJSON(TR_RT, [])).forEach(r => trLifts(r.ex).forEach(e => { const x = trEx(e.n), n = e.sets || 3;
+    const c = TR_CAT[x.p]; if(c) out[c] += n;
+    const seen = new Set([c]); x.s.forEach(m => { const h = TR_CAT[m]; if(h && !seen.has(h)){ seen.add(h); out[h] += n / 2; } }); }));
+  Object.keys(out).forEach(k => out[k] = Math.round(out[k] * 2) / 2);
+  return out;
+}
 function trWeekSets(rts){
   const out = {}; TR_GROUPS.forEach(g => out[g] = 0);
   (rts || trJSON(TR_RT, [])).forEach(r => trLifts(r.ex).forEach(e => { const x = trEx(e.n), n = e.sets || 3;
@@ -28079,16 +28099,21 @@ function trSessionTrend(name){
 function trRtScore(r){
   const lifts = trLifts(r.ex);
   if(!lifts.length) return null;
-  const week = trWeekSets(), parts = [], tips = [];
+  const parts = [], tips = [];
   const names = new Set(r.ex.map(e => e.n));
-  // 1. Volume: the muscles this routine mainly trains, 10+ sets a week.
-  const mains = [...new Set(lifts.map(e => TR_GROUP[trEx(e.n).p]).filter(Boolean))];
-  const vol = mains.length ? mains.reduce((s, g) => s + Math.min(1, week[g] / 10), 0) / mains.length : 1;
+  // 1. Volume: each area this routine trains (chest, back, legs, shoulders, arms) gets its weekly aim.
+  // Weighted by sets, so an area with 3 sets here counts a little and the routine's main area counts most.
+  const week = trCatSets(); const own = {};
+  lifts.forEach(e => { const c = trCatOf(e.n); if(c) own[c] = (own[c] || 0) + (e.sets || 3); });
+  const mains = Object.keys(own).sort((a, b) => own[b] - own[a]);
+  const ownTot = mains.reduce((t, c) => t + own[c], 0);
+  const vol = ownTot ? mains.reduce((t, c) => t + own[c] * Math.min(1, week[c] / TR_CAT_AIM[c]), 0) / ownTot : 1;
   parts.push({n: 'Volume', v: Math.round(vol * 35), max: 35});
-  mains.filter(g => week[g] < 10).sort((a, b) => week[a] - week[b]).forEach(g => {
-    const own = lifts.map((e, i) => ({e, i: r.ex.indexOf(e)})).filter(o => TR_GROUP[trEx(o.e.n).p] === g && (o.e.sets || 3) < 4).sort((a, b) => (a.e.sets || 3) - (b.e.sets || 3))[0];
-    if(own) tips.push({t: '<b>' + g + ' get ' + fmtKg(week[g]) + ' sets a week</b> (aim 10–20). Add a set to ' + esc(own.e.n) + '.', b: '+1 set', a: {k: 'set', i: own.i}});
-    else { const add = (TR_SUGGEST[g] || []).find(n => !names.has(n) && TR_BY.has(n)); if(add) tips.push({t: '<b>' + g + ' get ' + fmtKg(week[g]) + ' sets a week</b> (aim 10–20). Add ' + esc(add) + '.', b: 'Add', a: {k: 'add', n: add}}); }
+  mains.filter(c => week[c] < TR_CAT_AIM[c]).sort((a, b) => own[b] - own[a]).forEach(c => {
+    const pick = lifts.map(e => ({e, i: r.ex.indexOf(e)})).filter(o => trCatOf(o.e.n) === c && (o.e.sets || 3) < 4).sort((a, b) => (a.e.sets || 3) - (b.e.sets || 3))[0];
+    const head = '<b>' + c + ' gets ' + fmtKg(week[c]) + ' sets a week</b> (aim ' + TR_CAT_AIM[c] + '+). ';
+    if(pick) tips.push({t: head + 'Add a set to ' + esc(pick.e.n) + '.', b: '+1 set', a: {k: 'set', i: pick.i}});
+    else { const add = (TR_SUGGEST_CAT[c] || []).find(n => !names.has(n) && TR_BY.has(n)); if(add) tips.push({t: head + 'Add ' + esc(add) + '.', b: 'Add', a: {k: 'add', n: add}}); }
   });
   // 2. Progress: is each lift going up over its last 3 sessions?
   const tr = lifts.map(e => ({e, t: trSessionTrend(e.n)}));
@@ -28236,14 +28261,13 @@ function trDragWire(list, done){
 /* ---------- your week ---------- */
 function trWeekCardHTML(){
   const rts = trJSON(TR_RT, []); if(!rts.length) return '';
-  const w = trWeekSets(rts);
-  const rows = TR_GROUPS.map(g => [g, w[g] || 0]).sort((a, b) => b[1] - a[1]);
-  const col = v => v >= 10 ? '#7fe0b0' : v >= 5 ? '#e0b95f' : '#e2665f';
-  const low = rows.filter(r => r[1] < 10).length;
-  return '<div class="section-title">YOUR WEEK · SETS PER MUSCLE</div><div class="rx-wk"><div class="tr-mini" style="margin-bottom:6px;">From your ' + rts.length + ' routine' + (rts.length === 1 ? '' : 's') +
-    ', each done once a week. Shaded band = 10–20 sets.</div>' +
-    rows.map(([g, v]) => '<div class="rx-wr"><span>' + g + '</span><i><em style="width:' + Math.min(100, v / 30 * 100) + '%;background:' + col(v) + '"></em></i><b style="color:' + col(v) + '">' + fmtKg(v) + '</b></div>').join('') +
-    (low ? '<div class="tr-mini" style="margin-top:8px;">' + low + ' of ' + rows.length + ' under 10. Open a routine for one-tap fixes.</div>' : '') + '</div>';
+  const w = trCatSets(rts);
+  const col = (v, aim) => v >= aim ? '#7fe0b0' : v >= aim / 2 ? '#e0b95f' : '#e2665f';
+  const low = TR_CATS.filter(c => w[c] < TR_CAT_AIM[c]);
+  return '<div class="section-title">YOUR WEEK · SETS PER AREA</div><div class="rx-wk"><div class="tr-mini" style="margin-bottom:6px;">From your ' + rts.length + ' routine' + (rts.length === 1 ? '' : 's') +
+    ', each done once a week. Helper sets count half (bench gives arms and shoulders a little).</div>' +
+    TR_CATS.map(c => { const v = w[c], aim = TR_CAT_AIM[c]; return '<div class="rx-wr"><span>' + c + '</span><i><em style="width:' + Math.min(100, v / (aim * 2) * 100) + '%;background:' + col(v, aim) + '"></em></i><b style="color:' + col(v, aim) + '">' + fmtKg(v) + '<small style="color:#6c7380;font-weight:600;"> / ' + aim + '</small></b></div>'; }).join('') +
+    (low.length ? '<div class="tr-mini" style="margin-top:8px;">' + low.join(', ') + ' under the aim. Open a routine for one-tap fixes.</div>' : '') + '</div>';
 }
 
 /* ---------- workout feedback (finish screen) ---------- */
@@ -28279,13 +28303,13 @@ function trFeedbackHTML(w){
     const S = trMuscleScores(); const ranked = Object.keys(S).filter(k => S[k].pct != null).sort((a, b) => S[a].pct - S[b].pct);
     if(ranked.length) bal += '<div class="tr-lk"><span class="tr-dot"></span><span><b>' + esc(ranked[0]) + '</b> is your weakest group (' + TR_MU_LOOK[S[ranked[0]].k].n.toLowerCase() + ', ~' + S[ranked[0]].pct + '%).</span></div>';
     const last = {}; const idx = trIdx();
-    idx.forEach(x => (x.x || []).forEach(n => { const g = TR_GROUP[trEx(n).p]; if(g) last[g] = x.d > (last[g] || '') ? x.d : last[g]; }));
-    const want = new Set(); trJSON(TR_RT, []).forEach(r => trLifts(r.ex).forEach(e => { const g = TR_GROUP[trEx(e.n).p]; if(g) want.add(g); }));
+    idx.forEach(x => (x.x || []).forEach(n => { const g = trCatOf(n); if(g) last[g] = x.d > (last[g] || '') ? x.d : last[g]; }));
+    const want = new Set(); trJSON(TR_RT, []).forEach(r => trLifts(r.ex).forEach(e => { const g = trCatOf(e.n); if(g) want.add(g); }));
     const today = todayYMD();
     const stale = [...want].filter(g => !last[g] || Math.round((asDate(today) - asDate(last[g])) / 864e5) >= 7);
     stale.slice(0, 3).forEach(g => { const days = last[g] ? Math.round((asDate(today) - asDate(last[g])) / 864e5) : null;
       bal += '<div class="tr-lk"><span class="tr-dot"></span><span><b>' + g + '</b>: ' + (days ? 'not trained in ' + days + ' days' : 'not trained yet') + '.</span></div>'; });
-    if(!stale.length) bal += '<div class="tr-lk"><span class="tr-ok">✓</span><span>Every muscle in your routines trained this week.</span></div>';
+    if(!stale.length) bal += '<div class="tr-lk"><span class="tr-ok">✓</span><span>Every area in your routines trained this week.</span></div>';
   }catch(e){}
   if(bal) h += '<div class="section-title">YOUR BALANCE</div><div class="tr-card">' + bal + '</div>';
   return h;
