@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v166**.
+Current version: **v167**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,10 @@ Current version: **v166**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v167: more chain menus
+- From each chain's own data, 23 Nov 2026 (`import/chains/*.json`, merged with `merge_chain.py`): Subway UK (124), Five Guys (10 new, 18 refreshed), Krispy Kreme UK (148, Christmas range), Wendy's UK (146), LEON (120), itsu (111), PizzaExpress (393, every base), wagamama UK (184). Rows that failed the kcal check, or had a clear typo in the chain's sheet, left out.
+- Skipped: Popeyes and Wingstop UK (publish no full figures), Harvester and Toby (menus only per pub, no national sheet found). Not refreshed yet: Domino's, Papa John's, Pizza Hut, Burger King.
 
 ## v166: exercise demos as a moving silhouette
 - Bailey: no real person, a clean repeating motion. Free sets checked first (Everkinetic/Workout Guide: CC BY-SA but two frames only; Gym visual/ExerciseDB GIFs: copyrighted; WorkoutLabs, MoveKit: paid; DAREBEE: no-derivatives), so option 2: our own.
@@ -246,7 +250,7 @@ Current version: **v166**.
 6. The streak counts logged days, not confirmed days (medals use the same count).
 7. Open Food Facts' bulk data is only as good as its contributors, so a few packets may carry odd names.
 8. Muse sync: works. Muse credits ran out (21 Nov); wait for them to reset before anything that needs Muse.
-9. **Chain menus left** (see v155): Subway, Five Guys, Domino's, Papa John's, Pizza Hut (refresh); Popeyes, Wingstop, Krispy Kreme, Wendy's, Leon, Itsu, Pizza Express, Wagamama UK, Toby, Harvester (new). Burger King's sheet is a picture: offered to read it by eye. Wetherspoon only publishes kcal, so skipped.
+9. **Chain menus left** (see v167): refresh Domino's, Papa John's, Pizza Hut; Toby and Harvester need a per-pub menu. Burger King's sheet is a picture: offered to read it by eye. Wetherspoon only publishes kcal, so skipped.
 10. **Tidy ideas: done in v161/v162.** Was: Data screen (empty gap in "Days on target", stats wrapping), Week target check as 3 short lines, Water page reading folded into sections, weekly review tightened, Weigh-in in the big-number style. Mock first, he picks.
 11. Training ideas: sessions-per-week and leg-day check built (v162). Supersets: offered, not built.
 12. Laptop `Downloads/coachx` holds the chain files and `grab.sh`; Bailey may delete it (re-create grab.sh from v155 notes if so).

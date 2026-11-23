@@ -1384,8 +1384,8 @@ const TESTS = {
     check('v161 train: Start on the hero starts that routine; live header has a progress bar', a.name === 'Pull' && a.prog, JSON.stringify(a));
     await p.evaluate(()=>{ trSaveActive(null); trShow('workout'); });
     const v2 = await p.evaluate(()=>({aim: (document.querySelector('.tx-aim span') || {}).textContent, on: document.querySelectorAll('.tx-aim-dots i.on').length,
-      legs: (document.querySelector('.tx-legs') || {}).textContent || ''}));
-    check('v162 train: sessions against the 3-5 aim; legs nudge after a week', v2.on === v2.on && /reach 3|3–5/.test(v2.aim) && v2.on === 3 && v2.legs === '', JSON.stringify(v2));
+      legs: (document.querySelector('.tx-legs') || {}).textContent || '', want: [6, 4, 2].filter(k => k <= (new Date().getDay() + 6) % 7).length}));
+    check('v162 train: sessions against the 3-5 aim; legs nudge after a week', /reach 3|3–5/.test(v2.aim) && v2.on === v2.want && v2.legs === '', JSON.stringify(v2));
     await p.evaluate(()=>{ setMode('eat'); switchView('data'); }); await p.waitForTimeout(1500);
     const v3 = await p.evaluate(()=>({bars: document.querySelectorAll('.dt-bar i').length, folds: document.querySelectorAll('#waterpage-backdrop details.v-fold').length,
       ids: ['wp-what', 'wp-signs', 'wp-train', 'wp-tips'].every(id => document.getElementById(id))}));
