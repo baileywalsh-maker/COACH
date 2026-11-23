@@ -3073,6 +3073,14 @@
 .rx-ss{display:flex; align-items:center; justify-content:center; gap:6px; margin:-2px auto 6px; padding:5px 12px; border-radius:999px; font-size:11.5px; font-weight:600;
   color:var(--text-3, #8a93a6); background:transparent; border:1px dashed rgba(255,255,255,.14); cursor:pointer;}
 .rx-ss.on{color:#cbb8ff; border:1px solid rgba(155,125,255,.4); background:rgba(155,125,255,.12);}
+
+/* v169: long food names. The name shortens with … so the amount and the kcal always stay in view. */
+.entry .ent-l{flex:1 1 auto; min-width:0;}
+.entry .right{flex:0 0 auto; padding-left:10px;}
+.entry .name{display:flex; align-items:baseline; gap:5px; min-width:0; white-space:nowrap;}
+.entry .name .nm{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;}
+.entry .name > span:not(.nm){flex:0 0 auto;}
+.entry .brand-mini{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -4309,7 +4317,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "168";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "169";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -5841,7 +5849,7 @@ function renderDay(){
           '<div class="entry-wrap">'+
           '<button class="swipe-del" data-i="'+x.i+'" aria-label="Delete '+esc(x.e.name)+'">'+
           '<i class="ti ti-trash" aria-hidden="true"></i>Delete</button>'+
-          '<div class="entry" data-edit="'+x.i+'"><div><div class="name">'+esc(shownName(x.e.name, x.e))+amountLabel(x.e)+'</div>'+
+          '<div class="entry" data-edit="'+x.i+'"><div class="ent-l"><div class="name"><span class="nm">'+esc(shownName(x.e.name, x.e))+'</span>'+amountLabel(x.e)+'</div>'+
           (splitName(x.e.name, x.e).brand ? '<div class="brand-mini">'+esc(splitName(x.e.name, x.e).brand)+'</div>' : '')+'</div>'+
           // v147: one line per food. Protein, carbs and fat live on the food's own page (tap it).
           '<div class="right"><span class="kcal">'+fmtK(x.e.kcal)+'</span>'+

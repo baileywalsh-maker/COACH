@@ -367,7 +367,7 @@ function renderDay(){
           '<div class="entry-wrap">'+
           '<button class="swipe-del" data-i="'+x.i+'" aria-label="Delete '+esc(x.e.name)+'">'+
           '<i class="ti ti-trash" aria-hidden="true"></i>Delete</button>'+
-          '<div class="entry" data-edit="'+x.i+'"><div><div class="name">'+esc(shownName(x.e.name, x.e))+amountLabel(x.e)+'</div>'+
+          '<div class="entry" data-edit="'+x.i+'"><div class="ent-l"><div class="name"><span class="nm">'+esc(shownName(x.e.name, x.e))+'</span>'+amountLabel(x.e)+'</div>'+
           (splitName(x.e.name, x.e).brand ? '<div class="brand-mini">'+esc(splitName(x.e.name, x.e).brand)+'</div>' : '')+'</div>'+
           // v147: one line per food. Protein, carbs and fat live on the food's own page (tap it).
           '<div class="right"><span class="kcal">'+fmtK(x.e.kcal)+'</span>'+

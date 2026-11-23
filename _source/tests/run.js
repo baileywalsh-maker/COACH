@@ -979,13 +979,17 @@ const TESTS = {
     const s = serve(NEW);
     let p = await page(b, s.url);
     await p.evaluate(SEED);
-    await p.evaluate(()=>{ const d = new Date(); const es = loadEntries(d); es.push({name: 'Greek yogurt', brand: 'Fage', grams: 170, kcal: 163, protein: 17, carbs: 6, fat: 8, meal: 'Snack'}); saveEntries(d, es); });
+    await p.evaluate(()=>{ const d = new Date(); const es = loadEntries(d); es.push({name: 'Greek yogurt', brand: 'Fage', grams: 170, kcal: 163, protein: 17, carbs: 6, fat: 8, meal: 'Snack'}); es.push({name: 'Extra Mature Cheddar & Caramelised Red Onion Chutney Sourdough Toastie with a Side Salad', grams: 250, kcal: 612, protein: 25, carbs: 50, fat: 30, meal: 'Snack'}); saveEntries(d, es); });
     await p.reload(); await p.waitForTimeout(3000);
     const h = await p.evaluate(()=>{ const w = document.querySelector('header .wordmark').getBoundingClientRect(), hd = document.querySelector('header').getBoundingClientRect();
       return {off: Math.abs((w.left + w.width / 2) - (hd.left + hd.width / 2)), swInHeader: !!document.querySelector('header #mode-sw'), swInRow: !!document.querySelector('#nav-row #mode-sw'),
         above: document.getElementById('mode-sw').getBoundingClientRect().bottom <= document.getElementById('eat-tabs').getBoundingClientRect().top,
         full: Math.abs(document.getElementById('mode-sw').getBoundingClientRect().width - document.getElementById('eat-tabs').getBoundingClientRect().width) < 2,
         words: [...document.querySelectorAll('#mode-sw .mode-b')].map(b => b.textContent.trim()).join('|')}; });
+    const lg = await p.evaluate(()=>{ const row = [...document.querySelectorAll('#view-day .entry')].find(e => /Toastie/.test(e.textContent)); if(!row) return {none: true};
+      const k = row.querySelector('.kcal').getBoundingClientRect(), r = row.getBoundingClientRect(), nm = row.querySelector('.nm'), amt = row.querySelector('.name > span:not(.nm)').getBoundingClientRect();
+      return {kRight: k.right, rowRight: r.right, vw: innerWidth, cut: nm.scrollWidth > nm.clientWidth, amtIn: amt.right <= k.left}; });
+    check('v169 day: a long food name shortens with … and its amount and kcal stay on screen', !lg.none && lg.kRight <= lg.rowRight && lg.rowRight <= lg.vw && lg.cut && lg.amtIn, JSON.stringify(lg));
     check('v148 header: COACH centred; Eat | Train on its own full-width row above the tabs', h.off < 2 && !h.swInHeader && h.swInRow && h.above && h.full && h.words === 'Eat|Train', JSON.stringify(h));
     await p.evaluate(()=>document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} })); await p.waitForTimeout(400);
     await p.click('#mode-sw .mode-b[data-mode=train]'); await p.waitForTimeout(400);
