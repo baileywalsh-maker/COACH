@@ -30,7 +30,7 @@
   window.TRYIT = [
     ['Superset: routine', go(() => { setMode('train'); const rs = trJSON(TR_RT, []); const r = rs.find(x => x.id === 'r2'); r.ex[3].ss = 'A'; r.ex[4].ss = 'A'; trSave(TR_RT, rs); trEditRoutine('r2'); })],
     ['Superset: live', go(() => { setMode('train'); const rs = trJSON(TR_RT, []); const r = rs.find(x => x.id === 'r2'); r.ex[3].ss = 'A'; r.ex[4].ss = 'A'; trSave(TR_RT, rs);
-      const g = trGyms(); r.ex.forEach(e => g.asked[e.n] = 1); trGymSave(g); trSaveActive(null); trStart('r2'); setTimeout(() => { const c = document.querySelector('.ss-h'); if(c) c.scrollIntoView({block: 'start'}); }, 300); })],
+      const g = trGyms(); r.ex.forEach(e => g.asked[e.n] = 1); trGymSave(g); trSaveActive(null); trStart('r2'); setTimeout(() => { try{ closeSheet('tr-gym-backdrop'); }catch(e){} const c = document.querySelector('.ss-h'); if(c) c.scrollIntoView({block: 'start'}); }, 900); })],
     ['Demo: squat', go(() => { setMode('train'); trOpenExercise('Squat (Barbell)'); })],
     ['Demo: deadlift', go(() => { setMode('train'); trOpenExercise('Deadlift (Barbell)'); })],
     ['Demo: hip thrust', go(() => { setMode('train'); trOpenExercise('Hip Thrust (Barbell)'); })],
