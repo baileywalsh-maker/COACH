@@ -58,7 +58,7 @@ function hevyRead(text){
   if(t[0] === '{' || t[0] === '['){
     let j = JSON.parse(t); const list = Array.isArray(j) ? j : (j.workouts || []);
     return list.map(w => ({title: w.title || 'Workout', start: hevyTime(w.start_time), end: hevyTime(w.end_time), desc: w.description || '',
-      ex: (w.exercises || []).map(e => ({n: e.title, note: e.notes || '', sets: (e.sets || []).map(s => ({
+      ex: (w.exercises || []).map(e => ({n: e.title, note: e.notes || '', ssid: e.superset_id != null ? String(e.superset_id) : '', sets: (e.sets || []).map(s => ({
         t: HEVY_SET_TYPE[s.type] || 'n', kg: s.weight_kg, reps: s.reps,
         km: s.distance_meters != null ? s.distance_meters / 1000 : null, sec: s.duration_seconds}))}))}));
   }
@@ -67,7 +67,7 @@ function hevyRead(text){
   const col = n => head.indexOf(n);
   const C = {title: col('title'), start: col('start_time'), end: col('end_time'), desc: col('description'), ex: col('exercise_title'),
     note: col('exercise_notes'), type: col('set_type'), kg: col('weight_kg'), lbs: col('weight_lbs'), reps: col('reps'),
-    km: col('distance_km'), mi: col('distance_miles'), m: col('distance_meters'), sec: col('duration_seconds')};
+    km: col('distance_km'), mi: col('distance_miles'), m: col('distance_meters'), sec: col('duration_seconds'), ss: col('superset_id')};
   if(C.start < 0 || C.ex < 0) throw new Error('not a Hevy export');
   const byKey = new Map(), out = [];
   rows.slice(1).forEach(r => {
@@ -77,7 +77,7 @@ function hevyRead(text){
     if(!w){ w = {title: g(C.title) || 'Workout', start: hevyTime(g(C.start)), end: hevyTime(g(C.end)), desc: g(C.desc), ex: []}; byKey.set(key, w); out.push(w); }
     const name = g(C.ex).trim(); if(!name) return;
     let e = w.ex[w.ex.length - 1];
-    if(!e || e.n !== name){ e = {n: name, note: g(C.note), sets: []}; w.ex.push(e); }
+    if(!e || e.n !== name){ e = {n: name, note: g(C.note), ssid: g(C.ss).trim(), sets: []}; w.ex.push(e); }
     let kg = hevyNum(g(C.kg)); if(kg == null && C.lbs >= 0 && hevyNum(g(C.lbs)) != null) kg = Math.round(hevyNum(g(C.lbs)) * 0.45359237 * 100) / 100;
     let km = hevyNum(g(C.km)); if(km == null && hevyNum(g(C.mi)) != null) km = hevyNum(g(C.mi)) * 1.609344; if(km == null && hevyNum(g(C.m)) != null) km = hevyNum(g(C.m)) / 1000;
     e.sets.push({t: HEVY_SET_TYPE[g(C.type).trim().toLowerCase()] || 'n', kg, reps: hevyNum(g(C.reps)), km, sec: hevyNum(g(C.sec))});
@@ -117,7 +117,7 @@ function hevyImport(text){
     const id = 'hevy' + h.start.toString(36);
     const w = {id, name: h.title, d, start: h.start, end: h.end || h.start, rt: null, src: 'hevy', ex: h.ex.map(e => {
       const n = nameOf(e.n, e.sets);
-      return {n, note: e.note || '', sets: e.sets.map(s => {
+      return {n, note: e.note || '', ssid: e.ssid, sets: e.sets.map(s => {
         const o = {t: s.t || 'n', done: true};
         if(s.kg != null) o.kg = Math.round(s.kg * 100) / 100;
         if(s.reps != null) o.reps = s.reps;
@@ -126,6 +126,8 @@ function hevyImport(text){
         if(o.t !== 'w'){ const e1 = trE1rm(o.kg, o.reps); if(e1 > 0 && best[n] > 0 && e1 > best[n]) o.pr = 1; if(e1 > (best[n] || 0)) best[n] = e1; }
         return o; })};
     })};
+    // v168: Hevy's superset numbers become COACH supersets (same letter = done back to back).
+    trSsFromIds(w.ex);
     if(h.desc) w.note = h.desc;
     trSave(TR_W + id, w);
     const st = trWorkoutStats(w);

@@ -1082,6 +1082,14 @@ const TESTS = {
     check('v155 chains: Nando\'s Christmas Cracker, Greggs Festive Bake, Pret, Caffè Nero, Taco Bell and Starbucks festive items found',
       r.cracker.some(n => /Nando's The Christmas Cracker/.test(n)) && r.sleigh.some(n => /Greggs Festive Bake/.test(n)) && r.pret.some(n => /Pret's Christmas Sandwich/.test(n)) &&
       r.nero.some(n => /Caffè Nero Gingerbread Latte/.test(n)) && r.tb.some(n => /Taco Bell .*Crunchwrap/.test(n)) && r.sbx.some(n => /Starbucks Eggnog Latte/.test(n)), JSON.stringify(r).slice(0, 600));
+    const r2 = await p.evaluate(()=>{ const nm = q => searchLocal(q).map(x => String(x.name || x[0] || x));
+      return {kk: nm('krispy kreme original glazed'), wd: nm('wendys baconator'), leon: nm('leon chicken aioli wrap'), itsu: nm('itsu chicken teriyaki'), pe: nm('pizzaexpress american hot classic'), wg: nm('wagamama chicken katsu curry'), sub: nm('subway meatball marinara')}; });
+    check('v167 chains: Krispy Kreme, Wendy\'s, LEON, itsu, PizzaExpress, wagamama and Subway found',
+      r2.kk.some(n => /Krispy Kreme Original Glazed/.test(n)) && r2.wd.some(n => /Wendy's Baconator/.test(n)) && r2.leon.some(n => /LEON Chicken Aioli Wrap/.test(n)) &&
+      r2.itsu.some(n => /itsu Chicken teriyaki/.test(n)) && r2.pe.some(n => /PizzaExpress American Hot \(Classic\)/.test(n)) && r2.wg.some(n => /Wagamama/.test(n)) && r2.sub.some(n => /Subway.*Meatball/.test(n)), JSON.stringify(r2).slice(0, 700));
+    await p.evaluate(()=>packetsLoad()); await p.waitForTimeout(1500);
+    const r3 = await p.evaluate(()=>{ packetWords(); return {aldi: packetSearch('aldi', 400).length}; });
+    check('v167 packets: Aldi and Lidl own-label barcodes now carry the store as brand', r3.aldi >= 300, JSON.stringify(r3));
     check('v155 chains: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
@@ -1361,6 +1369,57 @@ const TESTS = {
       closed: !document.getElementById('tr-gym-backdrop').classList.contains('open')}));
     check('pb: Yes keeps the PB, No starts it fresh from today, neither asked again', r.bench === 117 && !r.squat && !r.ask && r.closed, JSON.stringify(r));
     check('pb: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v168: supersets (link exercises, rest after the round, kept in routines, workouts and Hevy imports).
+  async superset(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    const r = await p.evaluate(()=>{
+      const L = () => [{n: 'A'}, {n: 'B'}, {n: 'C'}, {n: 'D'}];
+      const l1 = trSsToggle(L(), 0); const l2 = trSsToggle(trSsToggle(L(), 2), 1);   // A+B, then C+D joined with B → B,C,D one group with A? no: A alone
+      const l3 = trSsToggle(trSsToggle(L(), 0), 0);                               // linked then split again
+      const l4 = trSsClean([{n: 'A', ss: 'x'}, {n: 'B'}, {n: 'C', ss: 'x'}]);       // separated members are no superset
+      return {l1: l1.map(e => e.ss || '-').join(''), l2: l2.map(e => e.ss || '-').join(''), l3: l3.map(e => e.ss || '-').join(''), l4: l4.map(e => e.ss || '-').join('')};
+    });
+    check('v168 superset: linking and splitting keep groups side by side, lettered A, B…', r.l1 === 'AA--' && r.l2 === '-AAA' && r.l3 === '----' && r.l4 === '---', JSON.stringify(r));
+    const r2 = await p.evaluate(()=>{
+      trSaveActive(null); trRestStop();
+      trSave(TR_RT, [{id: 'ss1', name: 'Arms', ex: [{n: 'Bicep Curl (Dumbbell)', sets: 2, rest: 60, ss: 'A'}, {n: 'Triceps Pushdown', sets: 2, rest: 90, ss: 'A'}, {n: 'Lateral Raise (Dumbbell)', sets: 1, rest: 45}]}]);
+      setMode('train'); trStart('ss1');
+      try{ closeSheet('tr-gym-backdrop'); }catch(e){}
+      const a = trActive(); const ss = a.ex.map(e => e.ss || '-').join('');
+      const fill = (ei, si) => { const x = trActive(); Object.assign(x.ex[ei].sets[si], {kg: 10, reps: 10}); trSaveActive(x); };
+      fill(0, 0); trToggleSet('0:0'); const r1 = trJSON('coachtrain:rest', null);
+      fill(1, 0); trToggleSet('1:0'); const r2 = trJSON('coachtrain:rest', null);
+      fill(2, 0); trToggleSet('2:0'); const r3 = trJSON('coachtrain:rest', null);
+      const box = document.getElementById('view-train');
+      return {ss, r1: r1 ? r1.len : 0, r2: r2 ? r2.len : 0, r3: r3 ? r3.len : 0, head: box.querySelectorAll('.ss-h').length, cards: box.querySelectorAll('.tr-card.ss').length,
+        straight: /Then straight on/.test(box.textContent)};
+    });
+    check('v168 superset: live workout keeps the pair; no rest between partners, the round\'s rest after the last; normal lifts rest as before',
+      r2.ss === 'AA-' && r2.r1 === 0 && r2.r2 === 90 && r2.r3 === 45 && r2.head === 1 && r2.cards === 2 && r2.straight, JSON.stringify(r2));
+    const r3 = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(q => { q.kg = 10; q.reps = 10; q.done = true; })); trSaveActive(a);
+      try{ trFinish(); }catch(e){} const id = trIdx().slice(-1)[0].id; const w = trLoadW(id);
+      trEditRoutine('ss1'); const ed = document.getElementById('tr-rt-body'); const links = ed.querySelectorAll('[data-sslink]').length, on = ed.querySelectorAll('.rx-ss.on').length;
+      ed.querySelector('[data-sslink="1"]').click(); const after = trRtEdit.ex.map(e => e.ss || '-').join('');
+      return {saved: w && w.ex.map(e => e.ss || '-').join(''), links, on, after};
+    });
+    check('v168 superset: saved workout keeps it; routine editor links and splits between cards', r3.saved === 'AA-' && r3.links === 2 && r3.on === 1 && r3.after === 'AAA', JSON.stringify(r3));
+    const r4 = await p.evaluate(()=>{
+      const CSV = ['"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"',
+        '"SS","4 Nov 2025, 18:00","4 Nov 2025, 19:00","","Bench Press (Barbell)",0,,0,"normal",60,8,,,',
+        '"SS","4 Nov 2025, 18:00","4 Nov 2025, 19:00","","Bent Over Row (Barbell)",0,,0,"normal",50,8,,,',
+        '"SS","4 Nov 2025, 18:00","4 Nov 2025, 19:00","","Lateral Raise (Dumbbell)",,,0,"normal",8,12,,,'].join('\n');
+      hevyImport(CSV); const w = trIdx().map(x => trLoadW(x.id)).find(w => w.name === 'SS'); return w && w.ex.map(e => e.ss || '-').join('');
+    });
+    check('v168 superset: Hevy\'s superset numbers come across', r4 === 'AA-', JSON.stringify(r4));
+    const r5 = await p.evaluate(()=>{ const bad = [];
+      Object.keys(TX_P).forEach(k => { if(TX_P[k].front) return; [0, .25, .5, .75, 1].forEach(t => { txSide(TX_P[k], t); const j = txSide.last;
+        if(j.toe[0] < j.ank[0] - 3 && j.toe[1] > j.ank[1] - 8) bad.push(k + '@' + t + ' foot');
+        const g = Math.hypot(j.gp[0] - j.wr[0], j.gp[1] - j.wr[1]); if(Math.abs(g - 4) > .5) bad.push(k + ' grip'); }); });
+      return bad; });
+    check('v168 demos: feet never point backwards, and weights sit in the hand', !r5.length, JSON.stringify(r5));
+    check('v168 superset: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
   // v161: Train's Workout tab: "Up next" is the routine done longest ago; the others list below.

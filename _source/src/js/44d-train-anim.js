@@ -11,38 +11,38 @@ const TX_R = {ank: 4.2, knee: 6.4, hip: 9.5, sh: 7.2, el: 5.2, wr: 3.6, chest: 1
 const TX_STAND = [96, 186];
 // key: {root, at, kit, a, b} plus optional far-leg angles (shin2, thigh2) for split stances, front:true for front view.
 const TX_P = {
-  squat:     {root: 'ankle', at: TX_STAND, kit: 'backbar', a: {shin: 0, thigh: 0, torso: 4, ua: -150, fa: -25}, b: {shin: 30, thigh: -86, torso: 44, ua: -118, fa: 8}},
-  goblet:    {root: 'ankle', at: TX_STAND, kit: 'chestdb', a: {shin: 0, thigh: 0, torso: 2, ua: 160, fa: 20}, b: {shin: 30, thigh: -88, torso: 30, ua: 140, fa: 40}},
+  squat:     {root: 'ankle', at: TX_STAND, kit: 'backbar', grip: 'back', a: {shin: 0, thigh: 0, torso: 4, ua: -150, fa: -25}, b: {shin: 30, thigh: -86, torso: 44, ua: -118, fa: 8}},
+  goblet:    {root: 'ankle', at: TX_STAND, kit: 'chestdb', grip: 'chest', a: {shin: 0, thigh: 0, torso: 2, ua: 160, fa: 20}, b: {shin: 30, thigh: -88, torso: 30, ua: 140, fa: 40}},
   legpress:  {root: 'hip', at: [70, 150], kit: 'sled', a: {thigh: 20, shin: 150, torso: -62, ua: 150, fa: 120}, b: {thigh: 62, shin: 70, torso: -62, ua: 150, fa: 120}},
   lunge:     {root: 'hip', at: [92, 104], kit: 'dbs', a: {thigh: 162, shin: 180, thigh2: 192, shin2: 205, torso: 0, ua: 180, fa: 180},
               b: {thigh: 100, shin: 172, thigh2: 200, shin2: 260, torso: 2, ua: 180, fa: 180}, drop: [0, 34]},
-  hinge:     {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 14, thigh: -58, torso: 76, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}},
+  hinge:     {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 20, thigh: -66, torso: 80, ua: 196, fa: 196}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}},
   rdl:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 8, thigh: -18, torso: 78, ua: 180, fa: 180}},
-  thrust:    {root: 'hip', at: [104, 150], kit: 'hipbar', a: {thigh: 60, shin: 175, torso: -80, ua: 200, fa: 200}, b: {thigh: 90, shin: 185, torso: -96, ua: 200, fa: 200}, drop: [24, 0]},
+  thrust:    {root: 'hip', at: [104, 150], kit: 'hipbar', grip: 'hips', a: {thigh: 60, shin: 175, torso: -80, ua: 200, fa: 200}, b: {thigh: 90, shin: 185, torso: -96, ua: 200, fa: 200}, drop: [24, 0]},
   bench:     {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0}, b: {thigh: 112, shin: 172, torso: -90, ua: 146, fa: 10}},
   incline:   {root: 'hip', at: [112, 140], kit: 'incline', a: {thigh: 95, shin: 175, torso: -48, ua: 20, fa: 20}, b: {thigh: 95, shin: 175, torso: -48, ua: 160, fa: 30}},
-  fly:       {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0}, b: {thigh: 112, shin: 172, torso: -90, ua: 98, fa: 82}},
+  fly:       {root: 'hip', at: [118, 128], kit: 'benchdb', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0, al: 1}, b: {thigh: 112, shin: 172, torso: -90, ua: 30, fa: 10, al: .3}},
   ohp:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: -3, ua: 158, fa: 4}, b: {shin: 0, thigh: 0, torso: -6, ua: 4, fa: 2}},
   ohpseat:   {root: 'hip', at: [86, 150], kit: 'seatdb', a: {thigh: 90, shin: 180, torso: -3, ua: 158, fa: 4}, b: {thigh: 90, shin: 180, torso: -5, ua: 4, fa: 2}},
   lateral:   {front: true, kit: 'dbs', a: {arm: 8}, b: {arm: 86}},
   frontraise:{root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -4, ua: 88, fa: 86}},
-  reardelt:  {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 10, thigh: -30, torso: 76, ua: 172, fa: 172}, b: {shin: 10, thigh: -30, torso: 76, ua: 92, fa: 96}},
+  reardelt:  {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 10, thigh: -30, torso: 76, ua: 176, fa: 170, al: 1}, b: {shin: 10, thigh: -30, torso: 76, ua: 180, fa: 176, al: .25}},
   rowbent:   {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 12, thigh: -36, torso: 72, ua: 176, fa: 176}, b: {shin: 12, thigh: -36, torso: 72, ua: 236, fa: 150}},
   rowseat:   {root: 'hip', at: [70, 150], kit: 'cablerow', a: {thigh: 84, shin: 150, torso: 22, ua: 96, fa: 92}, b: {thigh: 84, shin: 150, torso: -6, ua: 196, fa: 96}},
   pulldown:  {root: 'hip', at: [92, 150], kit: 'cable', a: {thigh: 90, shin: 180, torso: -6, ua: 8, fa: 4}, b: {thigh: 90, shin: 180, torso: -16, ua: 150, fa: 20}},
-  pullup:    {root: 'hip', at: [94, 122], kit: 'pullbar', hand: [100, 5], a: {thigh: 172, shin: 242, torso: 2}, b: {thigh: 172, shin: 242, torso: 4}, drop: [0, -44]},
+  pullup:    {root: 'hip', at: [94, 106], kit: 'pullbar', hand: [100, -14],  a: {thigh: 172, shin: 242, torso: 2}, b: {thigh: 172, shin: 242, torso: 4}, drop: [0, -44]},
   curl:      {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -3, ua: 168, fa: 24}},
   preacher:  {root: 'hip', at: [70, 150], kit: 'preacher', a: {thigh: 90, shin: 180, torso: 16, ua: 140, fa: 128}, b: {thigh: 90, shin: 180, torso: 16, ua: 140, fa: 30}},
   pushdown:  {root: 'ankle', at: [86, 186], kit: 'cabletop', a: {shin: 0, thigh: 0, torso: 10, ua: 174, fa: 38}, b: {shin: 0, thigh: 0, torso: 10, ua: 174, fa: 174}},
-  ohext:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: -10, fa: -160}, b: {shin: 0, thigh: 0, torso: 0, ua: -6, fa: -6}},
+  ohext:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: -10, fa: -160}, b: {shin: 0, thigh: 0, torso: 0, ua: 6, fa: 8}},
   skull:     {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: -12, fa: -12}, b: {thigh: 112, shin: 172, torso: -90, ua: -24, fa: -150}},
-  dip:       {root: 'hip', at: [92, 118], kit: 'dipbars', hand: [100, 119], a: {thigh: 186, shin: 250, torso: 4}, b: {thigh: 186, shin: 250, torso: 18}, drop: [0, 24]},
+  dip:       {root: 'hip', at: [92, 100], kit: 'dipbars', hand: [100, 101], bend: -1, a: {thigh: 186, shin: 262, torso: 4}, b: {thigh: 186, shin: 262, torso: 18}, drop: [0, 24]},
   pushup:    {root: 'ankle', at: [6, 184], kit: 'floor', hand: [150, 188], a: {shin: 67, thigh: 67, torso: 67}, b: {shin: 79, thigh: 79, torso: 80}},
-  legext:    {root: 'hip', at: [80, 140], kit: 'seat', a: {thigh: 90, shin: 178, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 92, torso: -8, ua: 180, fa: 120}},
-  legcurl:   {root: 'hip', at: [86, 140], kit: 'pad', a: {thigh: 92, shin: 92, torso: -90, ua: 170, fa: 100}, b: {thigh: 92, shin: -10, torso: -90, ua: 170, fa: 100}},
-  calf:      {root: 'ankle', at: TX_STAND, kit: 'step', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, drop: [0, -12]},
+  legext:    {root: 'hip', at: [80, 140], kit: 'seat', roller: true, a: {thigh: 90, shin: 178, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 92, torso: -8, ua: 180, fa: 120}},
+  legcurl:   {root: 'hip', at: [86, 140], kit: 'pad', prone: true, roller: true, a: {thigh: 92, shin: 92, torso: -90, ua: 170, fa: 100}, b: {thigh: 92, shin: -10, torso: -90, ua: 170, fa: 100}},
+  calf:      {root: 'ankle', at: TX_STAND, kit: 'step', toe: [96, 140], a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, drop: [0, -12]},
   crunch:    {root: 'hip', at: [92, 178], kit: 'mat', a: {thigh: 50, shin: 140, torso: -90, ua: -60, fa: -150}, b: {thigh: 50, shin: 140, torso: -40, ua: -10, fa: -140}},
-  legraise:  {root: 'hip', at: [92, 122], kit: 'pullbar', hand: [92, 5], a: {thigh: 180, shin: 180, torso: 0}, b: {thigh: 90, shin: 92, torso: -6}},
+  legraise:  {root: 'hip', at: [92, 90], kit: 'pullbar', hand: [92, -30],  a: {thigh: 180, shin: 180, torso: 0}, b: {thigh: 90, shin: 92, torso: -6}},
   plank:     {root: 'ankle', at: [14, 180], kit: 'floor', hand: [134, 188], a: {shin: 79, thigh: 79, torso: 80}, b: {shin: 80, thigh: 80, torso: 81}},
   shrug:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, sh: [0, 7]},
   run:       {root: 'hip', at: [92, 96], kit: 'floor', a: {thigh: 140, shin: 200, thigh2: 210, shin2: 250, torso: 8, ua: 210, fa: 120}, b: {thigh: 210, shin: 250, thigh2: 140, shin2: 200, torso: 8, ua: 150, fa: 80}}
@@ -112,42 +112,66 @@ function txSide(p, t){
   let sh = txDir(hip, k.torso, TX_L.torso); sh = [sh[0] + lift[0], sh[1] - lift[1]];
   const neck = txDir(sh, k.torso, TX_L.neck), head = txDir(sh, k.torso, TX_L.neck + TX_L.head);
   let el, wr;
-  if(p.hand){ wr = p.hand; el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1); }
-  else { el = txDir(sh, k.ua, TX_L.ua); wr = txDir(el, k.fa, TX_L.fa); }
-  const toe = (q, base) => p.kit === 'floor' && p.hand ? [q[0] - 4, q[1] + 3] : txDir(q, base + 98, TX_L.foot);
-  const sideTilt = k.shin != null ? k.shin : 0;
+  // v168: hands go where the weight really sits (bar on the back, bar on the hips, dumbbell at the chest).
+  const front = k.torso + 90 + (p.prone ? 180 : 0);
+  const gripAt = p.grip === 'back' ? txDir(txDir(sh, k.torso - 90, 6), k.torso + 180, 4) : p.grip === 'hips' ? [hip[0] + 4, hip[1] - 12] :
+    p.grip === 'chest' ? txDir(txDir(sh, k.torso + 180, 16), front, 15) : null;
+  if(p.hand){ wr = p.hand; el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.bend || (p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1)); }
+  else if(gripAt){ wr = txDir(gripAt, front + 180, 4); el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.grip === 'back' ? -1 : -1); }
+  else { const al = k.al != null ? k.al : 1; el = txDir(sh, k.ua, TX_L.ua * al); wr = txDir(el, k.fa, TX_L.fa * al); }   // al < 1: the arm swings out toward you
+  // v168: feet point the way the body faces. Flat on the floor when standing on it; tucked toes when face down;
+  // otherwise square to the shin, on the front side.
+  const ang = (from, to) => Math.atan2(to[0] - from[0], -(to[1] - from[1])) * 180 / Math.PI;
+  const dif = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180);
+  const foot = (a, kn) => {
+    if(p.toe) return txDir(a, p.toe[0] + (p.toe[1] - p.toe[0]) * t, TX_L.foot);
+    const D = ang(kn, a), fy = -Math.cos(txRad(front));
+    if(a[1] >= 176 && fy < .3 && dif(D, 180) < 45) return [a[0] + (Math.sin(txRad(front)) < -.2 ? -1 : 1) * TX_L.foot, a[1] + 1.5];   // standing on it: flat
+    // Toes go to the front of the shin. Seen from this side the front of a limb is always a quarter turn
+    // anticlockwise from it (clockwise when the figure lies face down).
+    return txDir(a, D + (p.prone ? 82 : -82), TX_L.foot);
+  };
   const off = 3.5, sh2 = [sh[0] - off, sh[1] + 1], el2 = p.hand ? txIK(sh2, [wr[0] - off, wr[1]], TX_L.ua, TX_L.fa, p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1) : [el[0] - off, el[1] + 1], wr2 = p.hand ? [wr[0] - off, wr[1]] : [wr[0] - off, wr[1] + 1];
-  const far = (k.thigh2 != null ? txCap(hip, knee2, TX_R.hip, TX_R.knee, 'f') + txCap(knee2, ank2, TX_R.knee, TX_R.ank, 'f') + txCap(ank2, toe(ank2, k.shin2), TX_R.ank, 2.6, 'f')
-              : txCap([hip[0] - off, hip[1]], [knee[0] - off, knee[1]], TX_R.hip, TX_R.knee, 'f') + txCap([knee[0] - off, knee[1]], [ank[0] - off, ank[1]], TX_R.knee, TX_R.ank, 'f')) +
+  const ankF = [ank[0] - off, ank[1]], kneeF = [knee[0] - off, knee[1]];
+  const far = (k.thigh2 != null ? txCap(hip, knee2, TX_R.hip, TX_R.knee, 'f') + txCap(knee2, ank2, TX_R.knee, TX_R.ank, 'f') + txCap(ank2, foot(ank2, knee2), TX_R.ank, 2.6, 'f')
+              : txCap([hip[0] - off, hip[1]], kneeF, TX_R.hip, TX_R.knee, 'f') + txCap(kneeF, ankF, TX_R.knee, TX_R.ank, 'f') + txCap(ankF, foot(ankF, kneeF), TX_R.ank, 2.6, 'f')) +
     txCap(sh2, el2, TX_R.sh, TX_R.el, 'f') + txCap(el2, wr2, TX_R.el, TX_R.wr, 'f');
   const near = txCap(hip, sh, TX_R.waist, TX_R.chest, 'n') + txCap(sh, neck, 4.6, 4.2, 'n') + '<circle class="n" cx="' + head[0].toFixed(1) + '" cy="' + head[1].toFixed(1) + '" r="' + TX_L.head + '"/>' +
-    txCap(hip, knee, TX_R.hip, TX_R.knee, 'n') + txCap(knee, ank, TX_R.knee, TX_R.ank, 'n') + txCap(ank, toe(ank, sideTilt), TX_R.ank, 2.6, 'n') +
+    txCap(hip, knee, TX_R.hip, TX_R.knee, 'n') + txCap(knee, ank, TX_R.knee, TX_R.ank, 'n') + txCap(ank, foot(ank, knee), TX_R.ank, 2.6, 'n') +
     txCap(sh, el, TX_R.sh, TX_R.el, 'n') + txCap(el, wr, TX_R.el, TX_R.wr, 'n');
-  return txKit(p, {hip, sh, wr, ank}) + '<g class="sx-b">' + far + near + '</g>' + txKitFront(p, {sh, wr, hip});
+  // The grip sits in the palm, just past the wrist.
+  const gp = txDir(wr, Math.atan2(wr[0] - el[0], -(wr[1] - el[1])) * 180 / Math.PI, 4);
+  // Leg machines: the roller pad sits on the shin just above the ankle (front of the shin for extensions, behind the heel for curls).
+  let roll = '';
+  if(p.roller){ const ft = foot(ank, knee), ux = (ft[0] - ank[0]) / TX_L.foot, uy = (ft[1] - ank[1]) / TX_L.foot, up = [(knee[0] - ank[0]) / TX_L.shin, (knee[1] - ank[1]) / TX_L.shin], sg = p.prone ? -1 : 1;
+    roll = '<circle class="kt" cx="' + (ank[0] + up[0] * 6 + ux * 9 * sg).toFixed(1) + '" cy="' + (ank[1] + up[1] * 6 + uy * 9 * sg).toFixed(1) + '" r="6"/>'; }
+  txSide.last = {ank, toe: foot(ank, knee), wr, gp, el};
+  return txKit(p, {hip, sh, wr, ank}) + '<g class="sx-b">' + far + near + '</g>' + roll + txKitFront(p, {sh, wr: gp, hip, el, bar: gripAt});
 }
 function txFront(p, t){
   const k = txPose(p, t), cx = 96, shy = 76;
   const arm = s => { const sh = [cx + s * 15, shy], el = txDir(sh, 180 - s * k.arm, TX_L.ua), wr = txDir(el, 180 - s * (k.arm - 4), TX_L.fa);
     return {g: txCap(sh, el, TX_R.sh, TX_R.el, 'n') + txCap(el, wr, TX_R.el, TX_R.wr, 'n'), wr}; };
   const r = arm(1), l = arm(-1);
-  const db = w => '<rect class="kt" x="' + (w[0] - 4).toFixed(1) + '" y="' + (w[1] - 9).toFixed(1) + '" width="8" height="18" rx="3"/>';
+  // The handle points at you in a lateral raise, so the dumbbell shows its end, held in the fist just past the wrist.
+  const db = (w, s) => { const g = txDir(w, 180 - s * (k.arm - 4), 4); return '<rect class="kt" x="' + (g[0] - 6).toFixed(1) + '" y="' + (g[1] - 6).toFixed(1) + '" width="12" height="12" rx="3.5"/><circle class="kh" cx="' + g[0].toFixed(1) + '" cy="' + g[1].toFixed(1) + '" r="2"/>'; };
   return '<g class="sx-b">' + txCap([cx - 8, 182], [cx - 8, 140], 4.5, 7.5, 'n') + txCap([cx + 8, 182], [cx + 8, 140], 4.5, 7.5, 'n') +
     txCap([cx - 8, 140], [cx - 9, 92], 7.5, 9, 'n') + txCap([cx + 8, 140], [cx + 9, 92], 7.5, 9, 'n') +
     '<path class="n" d="M' + (cx - 11) + ' 132 Q' + (cx - 20) + ' 96 ' + (cx - 17) + ' 76 L' + (cx + 17) + ' 76 Q' + (cx + 20) + ' 96 ' + (cx + 11) + ' 132 Z"/>' +
-    txCap([cx, 76], [cx, 64], 4.6, 4.4, 'n') + '<circle class="n" cx="' + cx + '" cy="' + (shy - 21) + '" r="' + TX_L.head + '"/>' + r.g + l.g + '</g>' + db(r.wr) + db(l.wr);
+    txCap([cx, 76], [cx, 64], 4.6, 4.4, 'n') + '<circle class="n" cx="' + cx + '" cy="' + (shy - 21) + '" r="' + TX_L.head + '"/>' + r.g + l.g + '</g>' + db(r.wr, 1) + db(l.wr, -1);
 }
 // Kit drawn behind the body, and the bits held in the hands in front of it.
 function txKit(p, j){
   const r = (x, y, w, h) => '<rect class="kb" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w + '" height="' + h + '" rx="3"/>';
   switch(p.kit){
-    case 'bench': return r(30, j.hip[1] + 9, 100, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(104, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
+    case 'bench': case 'benchdb': return r(30, j.hip[1] + 9, 100, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(104, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'incline': return '<path class="kb" d="M60 76 L66 72 L118 150 L112 154 Z"/>' + r(100, 156, 30, 7) + r(110, 163, 6, 27);
     case 'seat': case 'seatdb': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + (p.kit === 'seatdb' ? r(j.hip[0] - 24, j.hip[1] - 60, 7, 64) : '');
     case 'cable': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="' + j.wr[0].toFixed(1) + '" y2="0"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'cabletop': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="' + (j.wr[0] + 10).toFixed(1) + '" y2="0"/>';
     case 'cablerow': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="180" y2="' + j.wr[1].toFixed(1) + '"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 50, 8) + r(150, 120, 8, 70);
     case 'sled': return '<rect class="kb" x="' + (j.ank[0] - 3).toFixed(1) + '" y="' + (j.ank[1] - 26).toFixed(1) + '" width="7" height="44" rx="3" transform="rotate(-30 ' + j.ank[0].toFixed(1) + ' ' + j.ank[1].toFixed(1) + ')"/>';
-    case 'pullbar': return r(40, 2, 110, 5) + r(44, 2, 5, 188);
+    case 'pullbar': return r(40, p.hand[1] - 3, 110, 5) + r(44, p.hand[1] - 3, 5, 193 - p.hand[1]);
     case 'dipbars': return r(80, j.wr[1] + 2, 60, 5) + r(128, j.wr[1] + 2, 5, 190 - j.wr[1]);
     case 'preacher': return '<path class="kb" d="M70 116 L118 92 L122 100 L76 124 Z"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'pad': return r(30, j.hip[1] + 9, 110, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(116, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
@@ -158,15 +182,17 @@ function txKit(p, j){
   return '';
 }
 function txKitFront(p, j){
-  const plate = (c, rr) => '<circle class="kt" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + rr + '"/><circle class="kh" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="2.6"/>';
-  const db = c => '<rect class="kt" x="' + (c[0] - 9).toFixed(1) + '" y="' + (c[1] - 4).toFixed(1) + '" width="18" height="8" rx="3"/>';
+  const f = v => v.toFixed(1);
+  const plate = (c, rr) => '<circle class="kt" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="' + rr + '"/><circle class="kh" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="2.6"/>';
+  // v168: a dumbbell seen from the side is its end: a rounded block in the hand, the handle pointing at you.
+  const db = c => '<rect class="kt" x="' + f(c[0] - 6) + '" y="' + f(c[1] - 6) + '" width="12" height="12" rx="3.5"/><circle class="kh" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="2"/>';
   switch(p.kit){
-    case 'bar': case 'bench': case 'incline': return plate(j.wr, 13);
-    case 'backbar': return plate([j.sh[0] - 3, j.sh[1] + 2], 13);
-    case 'hipbar': return plate([j.hip[0] + 2, j.hip[1] - 8], 13);
-    case 'db': case 'dbs': case 'seatdb': return db(j.wr);
-    case 'chestdb': return '<rect class="kt" x="' + (j.wr[0] - 5).toFixed(1) + '" y="' + (j.wr[1] - 10).toFixed(1) + '" width="10" height="20" rx="3"/>';
-    case 'cable': case 'cabletop': case 'cablerow': return '<rect class="kt" x="' + (j.wr[0] - 12).toFixed(1) + '" y="' + (j.wr[1] - 2.5).toFixed(1) + '" width="24" height="5" rx="2"/>';
+    case 'bar': case 'bench': case 'incline': case 'preacher': return plate(j.wr, p.kit === 'preacher' ? 10 : 13);
+    case 'backbar': return plate(j.bar || [j.sh[0] - 3, j.sh[1] + 2], 13);
+    case 'hipbar': return plate(j.bar || [j.hip[0] + 2, j.hip[1] - 8], 13);
+    case 'db': case 'dbs': case 'seatdb': case 'benchdb': return db(j.wr);
+    case 'chestdb': return '<rect class="kt" x="' + f(j.wr[0] - 6) + '" y="' + f(j.wr[1] - 11) + '" width="12" height="22" rx="4"/>';
+    case 'cable': case 'cabletop': case 'cablerow': return '<rect class="kt" x="' + f(j.wr[0] - 12) + '" y="' + f(j.wr[1] - 2.5) + '" width="24" height="5" rx="2"/>';
   }
   return '';
 }
@@ -182,7 +208,7 @@ function txDefs(){
 function txFrame(key, t){ const p = TX_P[key]; return p.front ? txFront(p, t) : txSide(p, t); }
 function txSVG(key, t, cls){
   txDefs();
-  return '<svg class="sx-svg ' + (cls || '') + '" viewBox="0 0 192 200" aria-hidden="true"><line class="sx-floor" x1="8" y1="190" x2="184" y2="190"/><g class="sx-fig">' + txFrame(key, t) + '</g></svg>';
+  return '<svg class="sx-svg ' + (cls || '') + '" viewBox="0 -34 192 234" aria-hidden="true"><line class="sx-floor" x1="8" y1="190" x2="184" y2="190"/><g class="sx-fig">' + txFrame(key, t) + '</g></svg>';
 }
 // The demo on an exercise's own page: plays on a loop, smoothly, while it's on screen.
 function txAnimHTML(name){

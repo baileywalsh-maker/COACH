@@ -297,7 +297,8 @@ const TR_I = {
   plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
   timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1M10 3h4"/></svg>',
-  note: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
+  note: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'};
 const TR_EQ_ICON = {Barbell: 'BB', Dumbbell: 'DB', Machine: 'MC', Cable: 'CB', Bodyweight: 'BW', Kettlebell: 'KB', Band: 'BD', Plate: 'PL', Other: '•', 'Medicine Ball': 'MB', 'Exercise Ball': 'EB', 'Foam Roller': 'FR'};
 
 /* ---------------------------------------------------------------------
@@ -409,7 +410,7 @@ function trStart(rtId){
     const r = trJSON(TR_RT, []).find(r => r.id === rtId);
     if(r){ a.name = r.name; a.rt = r.id;
       a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = Math.max(1, e.sets || prev.length || 3);
-        return {n: e.n, rest: e.rest, sets: Array.from({length: n}, (_, i) => ({t: (prev[i] && prev[i].t === 'w') ? 'w' : 'n', done: false}))}; }); }
+        return {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (prev[i] && prev[i].t === 'w') ? 'w' : 'n', done: false}))}; }); }
   }
   trSaveActive(a);
   try{ buzz('big'); }catch(e){}
@@ -487,10 +488,10 @@ function trRenderLive(box, a){
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
-    h += '<div class="tr-card tr-ex' + (e.fold ? ' collapsed' : '') + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
+    h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex' + (e.fold ? ' collapsed' : '') + trSsCls(a.ex, ei) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
       (tgt && !e.fold ? '<small class="rx-tg">' + esc(tgt.txt.replace(/^\d+ × /, '')) + (tgt.hint ? ' · ' + esc(tgt.hint.replace(/^Last: [^·]*· ?/, '')) : '') + '</small>' : '') + '</span></button>' +
       (e.fold ? '<span class="tr-mini">' + doneN + ' / ' + e.sets.length + '</span>' : '') + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
-      '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + ' Rest ' + (rest ? fmtDur(rest) : 'off') + '</button><button data-noteb="' + ei + '">' + TR_I.note + (e.note ? ' Note' : ' Add note') + '</button></div>' +
+      '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' Then straight on' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + (e.note ? ' Note' : ' Add note') + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
       '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>SET</span><span>PREVIOUS</span>' +
       (x.t === 'c' ? '<span>KM</span><span>MIN</span>' : x.t === 't' ? '<span>MIN</span>' : '<span>' + (x.t === 'b' ? '+KG' : x.t === 'a' ? '−KG' : 'KG') + '</span><span>REPS</span>') + '<span>✓</span></div>';
@@ -551,8 +552,9 @@ function trToggleSet(key){
     const e1 = trE1rm(s.kg, s.reps), here = Math.max(0, ...doneHere.map(q => trE1rm(q.kg, q.reps)));
     s.pr = s.t !== 'w' && trGymHistory(e.n, a.id).length > 0 && ((e1 > 0 && e1 > b.e1 && e1 > here) || (x.t === 'b' && !s.kg && Number(s.reps) > b.reps));
     try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(); }catch(_){}
-    const rest = e.rest != null ? e.rest : trPrefs().rest;
-    if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
+    const rest = trSsRest(a, ei);
+    if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
+    else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
   } else { s.done = false; s.pr = false; }
   trSaveActive(a); trRefresh();
 }
@@ -566,11 +568,12 @@ function trExMenu(ei){
   const a = trActive(); const e = a.ex[ei];
   trMenu([[e.fold ? 'Show sets' : 'Fold away', () => { const b = trActive(); b.ex[ei].fold = !b.ex[ei].fold; trSaveActive(b); trRefresh(); }],
     ['Move up', () => trMoveEx(ei, -1)], ['Move down', () => trMoveEx(ei, 1)],
+    ...trSsMenu(a.ex, ei, list => { const b = trActive(); b.ex = list; trSaveActive(b); trRefresh(); }),
     ['Swap for another exercise', () => trOpenPicker('swap', ei)],
     ['How you rank / your bests', () => trOpenExercise(e.n)],
-    ['Remove exercise', () => { const b = trActive(); b.ex.splice(ei, 1); trSaveActive(b); trRefresh(); }, true]]);
+    ['Remove exercise', () => { const b = trActive(); b.ex.splice(ei, 1); trSsClean(b.ex); trSaveActive(b); trRefresh(); }, true]]);
 }
-function trMoveEx(ei, d){ const a = trActive(); const j = ei + d; if(j < 0 || j >= a.ex.length) return; const t = a.ex[ei]; a.ex[ei] = a.ex[j]; a.ex[j] = t; trSaveActive(a); trRefresh(); }
+function trMoveEx(ei, d){ const a = trActive(); const j = ei + d; if(j < 0 || j >= a.ex.length) return; const t = a.ex[ei]; a.ex[ei] = a.ex[j]; a.ex[j] = t; trSsClean(a.ex); trSaveActive(a); trRefresh(); }
 function trRestMenu(ei){
   const opts = [0, 30, 45, 60, 90, 120, 150, 180, 240, 300];
   trMenu(opts.map(s => [s ? fmtDur(s) : 'Off', () => { const a = trActive(); a.ex[ei].rest = s; trSaveActive(a); trRefresh(); }]));
@@ -710,7 +713,7 @@ function trFinish(){
     return;
   }
   const w = {id: a.id, name: a.name, d: a.d, start: a.start, end: Date.now(), rt: a.rt || null, gym: a.gym || trGymCur(),
-             ex: kept.map(e => ({n: e.n, note: e.note || '', sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
+             ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
                ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr) o.pr = 1; return o; })}))};
   const st = trWorkoutStats(w);
   const prs = [];

@@ -3057,6 +3057,22 @@
   .sx-anim .sx-svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));}
   .rx-th.sx-th{background:radial-gradient(90% 80% at 50% 45%, rgba(110,150,255,.25), transparent 75%), #141821 !important; display:block; padding:2px;}
   .rx-th.sx-th .sx-floor{display:none;}
+
+/* v168: supersets. A violet rail joins the exercises done back to back. */
+.ss-h{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:14px 2px 6px; font-size:11.5px; color:var(--text-3, #8a93a6);}
+.ss-tag{display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 7px; border-radius:999px; font-weight:700; font-size:11px; letter-spacing:.04em; text-transform:uppercase;
+  color:#cbb8ff; background:rgba(155,125,255,.14); border:1px solid rgba(155,125,255,.32);}
+.tr-card.ss, .rx-ex.ss{position:relative; margin-left:12px;}
+.rx-ed.ss.ss-last::before{bottom:10px;} .rx-ed.ss::before{bottom:-26px;}
+.tr-card.ss::before, .rx-ex.ss::before{content:''; position:absolute; left:-10px; top:-6px; bottom:-6px; width:3px; border-radius:3px;
+  background:linear-gradient(180deg, #9b7dff, #6fb7ff); box-shadow:0 0 10px rgba(155,125,255,.45);}
+.tr-card.ss.ss-first::before, .rx-ex.ss.ss-first::before{top:10px;}
+.tr-card.ss.ss-last::before, .rx-ex.ss.ss-last::before{bottom:10px;}
+.rx-ed.has-ss{position:relative; margin-bottom:22px;}
+.rx-ed .rx-ss{position:absolute; left:50%; bottom:-19px; transform:translateX(-50%); z-index:2; margin:0; white-space:nowrap; background:var(--bg, #0b0d12);}
+.rx-ss{display:flex; align-items:center; justify-content:center; gap:6px; margin:-2px auto 6px; padding:5px 12px; border-radius:999px; font-size:11.5px; font-weight:600;
+  color:var(--text-3, #8a93a6); background:transparent; border:1px dashed rgba(255,255,255,.14); cursor:pointer;}
+.rx-ss.on{color:#cbb8ff; border:1px solid rgba(155,125,255,.4); background:rgba(155,125,255,.12);}
 </style>
 </head>
 <body>
@@ -4293,7 +4309,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.cca60f15fc.txt"; window.COACH_VERSION = "167";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "168";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -27556,7 +27572,8 @@ const TR_I = {
   plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
   timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1M10 3h4"/></svg>',
-  note: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
+  note: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'};
 const TR_EQ_ICON = {Barbell: 'BB', Dumbbell: 'DB', Machine: 'MC', Cable: 'CB', Bodyweight: 'BW', Kettlebell: 'KB', Band: 'BD', Plate: 'PL', Other: '•', 'Medicine Ball': 'MB', 'Exercise Ball': 'EB', 'Foam Roller': 'FR'};
 
 /* ---------------------------------------------------------------------
@@ -27668,7 +27685,7 @@ function trStart(rtId){
     const r = trJSON(TR_RT, []).find(r => r.id === rtId);
     if(r){ a.name = r.name; a.rt = r.id;
       a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = Math.max(1, e.sets || prev.length || 3);
-        return {n: e.n, rest: e.rest, sets: Array.from({length: n}, (_, i) => ({t: (prev[i] && prev[i].t === 'w') ? 'w' : 'n', done: false}))}; }); }
+        return {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (prev[i] && prev[i].t === 'w') ? 'w' : 'n', done: false}))}; }); }
   }
   trSaveActive(a);
   try{ buzz('big'); }catch(e){}
@@ -27746,10 +27763,10 @@ function trRenderLive(box, a){
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
-    h += '<div class="tr-card tr-ex' + (e.fold ? ' collapsed' : '') + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
+    h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex' + (e.fold ? ' collapsed' : '') + trSsCls(a.ex, ei) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
       (tgt && !e.fold ? '<small class="rx-tg">' + esc(tgt.txt.replace(/^\d+ × /, '')) + (tgt.hint ? ' · ' + esc(tgt.hint.replace(/^Last: [^·]*· ?/, '')) : '') + '</small>' : '') + '</span></button>' +
       (e.fold ? '<span class="tr-mini">' + doneN + ' / ' + e.sets.length + '</span>' : '') + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
-      '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + ' Rest ' + (rest ? fmtDur(rest) : 'off') + '</button><button data-noteb="' + ei + '">' + TR_I.note + (e.note ? ' Note' : ' Add note') + '</button></div>' +
+      '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' Then straight on' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + (e.note ? ' Note' : ' Add note') + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
       '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>SET</span><span>PREVIOUS</span>' +
       (x.t === 'c' ? '<span>KM</span><span>MIN</span>' : x.t === 't' ? '<span>MIN</span>' : '<span>' + (x.t === 'b' ? '+KG' : x.t === 'a' ? '−KG' : 'KG') + '</span><span>REPS</span>') + '<span>✓</span></div>';
@@ -27810,8 +27827,9 @@ function trToggleSet(key){
     const e1 = trE1rm(s.kg, s.reps), here = Math.max(0, ...doneHere.map(q => trE1rm(q.kg, q.reps)));
     s.pr = s.t !== 'w' && trGymHistory(e.n, a.id).length > 0 && ((e1 > 0 && e1 > b.e1 && e1 > here) || (x.t === 'b' && !s.kg && Number(s.reps) > b.reps));
     try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(); }catch(_){}
-    const rest = e.rest != null ? e.rest : trPrefs().rest;
-    if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
+    const rest = trSsRest(a, ei);
+    if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
+    else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
   } else { s.done = false; s.pr = false; }
   trSaveActive(a); trRefresh();
 }
@@ -27825,11 +27843,12 @@ function trExMenu(ei){
   const a = trActive(); const e = a.ex[ei];
   trMenu([[e.fold ? 'Show sets' : 'Fold away', () => { const b = trActive(); b.ex[ei].fold = !b.ex[ei].fold; trSaveActive(b); trRefresh(); }],
     ['Move up', () => trMoveEx(ei, -1)], ['Move down', () => trMoveEx(ei, 1)],
+    ...trSsMenu(a.ex, ei, list => { const b = trActive(); b.ex = list; trSaveActive(b); trRefresh(); }),
     ['Swap for another exercise', () => trOpenPicker('swap', ei)],
     ['How you rank / your bests', () => trOpenExercise(e.n)],
-    ['Remove exercise', () => { const b = trActive(); b.ex.splice(ei, 1); trSaveActive(b); trRefresh(); }, true]]);
+    ['Remove exercise', () => { const b = trActive(); b.ex.splice(ei, 1); trSsClean(b.ex); trSaveActive(b); trRefresh(); }, true]]);
 }
-function trMoveEx(ei, d){ const a = trActive(); const j = ei + d; if(j < 0 || j >= a.ex.length) return; const t = a.ex[ei]; a.ex[ei] = a.ex[j]; a.ex[j] = t; trSaveActive(a); trRefresh(); }
+function trMoveEx(ei, d){ const a = trActive(); const j = ei + d; if(j < 0 || j >= a.ex.length) return; const t = a.ex[ei]; a.ex[ei] = a.ex[j]; a.ex[j] = t; trSsClean(a.ex); trSaveActive(a); trRefresh(); }
 function trRestMenu(ei){
   const opts = [0, 30, 45, 60, 90, 120, 150, 180, 240, 300];
   trMenu(opts.map(s => [s ? fmtDur(s) : 'Off', () => { const a = trActive(); a.ex[ei].rest = s; trSaveActive(a); trRefresh(); }]));
@@ -27969,7 +27988,7 @@ function trFinish(){
     return;
   }
   const w = {id: a.id, name: a.name, d: a.d, start: a.start, end: Date.now(), rt: a.rt || null, gym: a.gym || trGymCur(),
-             ex: kept.map(e => ({n: e.n, note: e.note || '', sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
+             ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
                ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr) o.pr = 1; return o; })}))};
   const st = trWorkoutStats(w);
   const prs = [];
@@ -28474,7 +28493,7 @@ function hevyRead(text){
   if(t[0] === '{' || t[0] === '['){
     let j = JSON.parse(t); const list = Array.isArray(j) ? j : (j.workouts || []);
     return list.map(w => ({title: w.title || 'Workout', start: hevyTime(w.start_time), end: hevyTime(w.end_time), desc: w.description || '',
-      ex: (w.exercises || []).map(e => ({n: e.title, note: e.notes || '', sets: (e.sets || []).map(s => ({
+      ex: (w.exercises || []).map(e => ({n: e.title, note: e.notes || '', ssid: e.superset_id != null ? String(e.superset_id) : '', sets: (e.sets || []).map(s => ({
         t: HEVY_SET_TYPE[s.type] || 'n', kg: s.weight_kg, reps: s.reps,
         km: s.distance_meters != null ? s.distance_meters / 1000 : null, sec: s.duration_seconds}))}))}));
   }
@@ -28483,7 +28502,7 @@ function hevyRead(text){
   const col = n => head.indexOf(n);
   const C = {title: col('title'), start: col('start_time'), end: col('end_time'), desc: col('description'), ex: col('exercise_title'),
     note: col('exercise_notes'), type: col('set_type'), kg: col('weight_kg'), lbs: col('weight_lbs'), reps: col('reps'),
-    km: col('distance_km'), mi: col('distance_miles'), m: col('distance_meters'), sec: col('duration_seconds')};
+    km: col('distance_km'), mi: col('distance_miles'), m: col('distance_meters'), sec: col('duration_seconds'), ss: col('superset_id')};
   if(C.start < 0 || C.ex < 0) throw new Error('not a Hevy export');
   const byKey = new Map(), out = [];
   rows.slice(1).forEach(r => {
@@ -28493,7 +28512,7 @@ function hevyRead(text){
     if(!w){ w = {title: g(C.title) || 'Workout', start: hevyTime(g(C.start)), end: hevyTime(g(C.end)), desc: g(C.desc), ex: []}; byKey.set(key, w); out.push(w); }
     const name = g(C.ex).trim(); if(!name) return;
     let e = w.ex[w.ex.length - 1];
-    if(!e || e.n !== name){ e = {n: name, note: g(C.note), sets: []}; w.ex.push(e); }
+    if(!e || e.n !== name){ e = {n: name, note: g(C.note), ssid: g(C.ss).trim(), sets: []}; w.ex.push(e); }
     let kg = hevyNum(g(C.kg)); if(kg == null && C.lbs >= 0 && hevyNum(g(C.lbs)) != null) kg = Math.round(hevyNum(g(C.lbs)) * 0.45359237 * 100) / 100;
     let km = hevyNum(g(C.km)); if(km == null && hevyNum(g(C.mi)) != null) km = hevyNum(g(C.mi)) * 1.609344; if(km == null && hevyNum(g(C.m)) != null) km = hevyNum(g(C.m)) / 1000;
     e.sets.push({t: HEVY_SET_TYPE[g(C.type).trim().toLowerCase()] || 'n', kg, reps: hevyNum(g(C.reps)), km, sec: hevyNum(g(C.sec))});
@@ -28533,7 +28552,7 @@ function hevyImport(text){
     const id = 'hevy' + h.start.toString(36);
     const w = {id, name: h.title, d, start: h.start, end: h.end || h.start, rt: null, src: 'hevy', ex: h.ex.map(e => {
       const n = nameOf(e.n, e.sets);
-      return {n, note: e.note || '', sets: e.sets.map(s => {
+      return {n, note: e.note || '', ssid: e.ssid, sets: e.sets.map(s => {
         const o = {t: s.t || 'n', done: true};
         if(s.kg != null) o.kg = Math.round(s.kg * 100) / 100;
         if(s.reps != null) o.reps = s.reps;
@@ -28542,6 +28561,8 @@ function hevyImport(text){
         if(o.t !== 'w'){ const e1 = trE1rm(o.kg, o.reps); if(e1 > 0 && best[n] > 0 && e1 > best[n]) o.pr = 1; if(e1 > (best[n] || 0)) best[n] = e1; }
         return o; })};
     })};
+    // v168: Hevy's superset numbers become COACH supersets (same letter = done back to back).
+    trSsFromIds(w.ex);
     if(h.desc) w.note = h.desc;
     trSave(TR_W + id, w);
     const st = trWorkoutStats(w);
@@ -28821,7 +28842,7 @@ function trRtMins(r){
   const pref = trPrefs().rest || 120;
   return Math.round(r.ex.reduce((m, e) => { const x = trEx(e.n);
     if(x.t === 'c' || x.t === 't'){ const p = trPrevious(e.n)[0]; return m + (p && p.sec ? p.sec / 60 : 5); }
-    const rest = e.rest != null ? e.rest : pref; return m + (e.sets || 3) * (0.75 + rest / 60); }, 0));
+    const rest = trSsMid(r.ex, r.ex.indexOf(e)) ? 0 : e.rest != null ? e.rest : pref; return m + (e.sets || 3) * (0.75 + rest / 60); }, 0));
 }
 function trIsCompound(name){ const x = trEx(name); return x.s.length >= 2 || x.e === 'Barbell' || ['Quads', 'Hamstrings', 'Glutes', 'Lats', 'Upper Back'].indexOf(x.p) >= 0 && x.s.length >= 1; }
 function trSessionTrend(name){
@@ -28863,9 +28884,9 @@ function trRtScore(r){
   lifts.forEach(e => { const p = trPreviousGym(e.n).filter(s => s.t !== 'w'); if(p.length && p.every(s => Number(s.reps) > 30)) tips.push({t: '<b>' + esc(e.n) + ' is over 30 reps.</b> Add weight.'}); });
   // 5. Rest: 90 s+ for big lifts, 60 s+ for small ones.
   const pref = trPrefs().rest || 120;
-  const restOk = lifts.filter(e => { const rs = e.rest != null ? e.rest : pref; return rs >= (trIsCompound(e.n) ? 90 : 60); }).length / lifts.length;
+  const restOk = lifts.filter(e => { if(trSsMid(r.ex, r.ex.indexOf(e))) return true; const rs = e.rest != null ? e.rest : pref; return rs >= (trIsCompound(e.n) ? 90 : 60); }).length / lifts.length;
   parts.push({n: 'Rest', v: Math.round(restOk * 15), max: 15});
-  lifts.forEach(e => { const rs = e.rest != null ? e.rest : pref; if(rs < (trIsCompound(e.n) ? 90 : 60)) tips.push({t: '<b>' + esc(e.n) + ' rests ' + fmtDur(rs) + '.</b> 2 min lets you lift more next set.', b: '2 min', a: {k: 'rest', i: r.ex.indexOf(e)}}); });
+  lifts.forEach(e => { if(trSsMid(r.ex, r.ex.indexOf(e))) return; const rs = e.rest != null ? e.rest : pref; if(rs < (trIsCompound(e.n) ? 90 : 60)) tips.push({t: '<b>' + esc(e.n) + ' rests ' + fmtDur(rs) + '.</b> 2 min lets you lift more next set.', b: '2 min', a: {k: 'rest', i: r.ex.indexOf(e)}}); });
   const total = parts.reduce((s, p) => s + p.v, 0);
   return {score: Math.round(total) / 10, parts, tips, mins, sets: lifts.reduce((s, e) => s + (e.sets || 3), 0), mains};
 }
@@ -28908,7 +28929,7 @@ function trOpenRoutine(id){
   h += '<div class="section-title">TARGETS FOR TODAY</div>';
   r.ex.forEach((e, i) => {
     const t = trTarget(e.n, e.sets), rk = trRankOf(e.n);
-    h += '<button class="rx-ex" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
+    h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
       (t.hint ? '<div class="l">' + esc(t.hint) + '</div>' : '') + '</div>' + (rk && rk.tier >= 0 ? '<span class="rk rk' + rk.tier + '">' + TR_RANKS[rk.tier].n.toUpperCase() + '</span>' : '') + '</button>';
   });
   if(!r.ex.length) h += '<div class="tr-empty">No exercises yet. Tap Edit to add some.</div>';
@@ -28929,10 +28950,10 @@ function trRtRender2(){
   let h = '<h3>' + (r.fresh ? 'New routine' : 'Edit routine') + '</h3><input class="tr-fld" id="tr-rt-name" placeholder="Name, e.g. Legs" value="' + esc(r.name) + '">';
   if(r.ex.length > 1) h += '<div class="tr-mini" style="margin:-4px 0 10px;">Hold ⋮⋮ (or the card) and drag to change the order.</div>';
   h += '<div id="rx-list">' + r.ex.map((e, i) => { const x = trEx(e.n), timed = x.t === 'c' || x.t === 't', rest = e.rest != null ? e.rest : pref;
-    return '<div class="rx-ex rx-ed" data-i="' + i + '"><span class="rx-grip" data-grip="' + i + '">⋮⋮</span>' + trThumb(e.n) +
+    return '<div class="rx-ex rx-ed' + trSsCls(r.ex, i) + (i < r.ex.length - 1 ? ' has-ss' : '') + '" data-i="' + i + '"><span class="rx-grip" data-grip="' + i + '">⋮⋮</span>' + trThumb(e.n) +
       '<div class="mid"><div class="n">' + esc(e.n) + '</div>' + (timed ? '<div class="l">Timed</div>' :
       '<div class="rx-ctl"><span class="rx-set"><button data-rs="' + i + ':-1">−</button><b>' + (e.sets || 3) + '</b><button data-rs="' + i + ':1">+</button></span><button class="rx-rest" data-rr="' + i + '">Rest ' + fmtDur(rest) + '</button></div>') +
-      '</div><button class="rx-x" data-rx="' + i + '">✕</button></div>'; }).join('') + '</div>';
+      '</div><button class="rx-x" data-rx="' + i + '">✕</button>' + (i < r.ex.length - 1 ? trSsLink(r.ex, i) : '') + '</div>'; }).join('') + '</div>';
   h += '<button class="tr-ghost" id="tr-rt-add" style="margin-top:4px;">' + TR_I.plus + ' Add exercises</button>';
   h += '<button class="save-btn" id="tr-rt-save">Save routine</button>';
   if(!r.fresh) h += '<button class="tr-ghost" id="tr-rt-del" style="border-style:solid; color:var(--danger); margin-top:12px;">Delete routine</button>';
@@ -28941,7 +28962,8 @@ function trRtRender2(){
   body.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.rs.split(':').map(Number); r.ex[i].sets = Math.max(1, Math.min(12, (r.ex[i].sets || 3) + d)); trRtRender2(); });
   body.querySelectorAll('[data-rr]').forEach(b => b.onclick = () => { const i = +b.dataset.rr; const opts = [60, 90, 120, 180]; const cur = r.ex[i].rest != null ? r.ex[i].rest : pref;
     r.ex[i].rest = opts[(opts.indexOf(cur) + 1) % opts.length] || 120; trRtRender2(); });
-  body.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { r.ex.splice(+b.dataset.rx, 1); trRtRender2(); });
+  body.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { r.ex.splice(+b.dataset.rx, 1); trSsClean(r.ex); trRtRender2(); });
+  body.querySelectorAll('[data-sslink]').forEach(b => b.onclick = () => { trSsToggle(r.ex, +b.dataset.sslink); trRtRender2(); });
   body.querySelector('#tr-rt-add').onclick = () => { closeSheet('tr-rt-backdrop'); setTimeout(() => trOpenPicker('add', null, 'routine'), HANDOFF); };
   body.querySelector('#tr-rt-save').onclick = () => {
     r.name = (r.name || '').trim() || 'Routine';
@@ -28952,7 +28974,7 @@ function trRtRender2(){
   };
   const del = body.querySelector('#tr-rt-del');
   if(del) del.onclick = () => { if(!confirm('Delete this routine?')) return; trSave(TR_RT, trJSON(TR_RT, []).filter(x => x.id !== r.id)); closeSheet('tr-rt-backdrop'); trRefresh(); };
-  trDragWire(body.querySelector('#rx-list'), order => { r.ex = order.map(i => r.ex[i]); trRtRender2(); });
+  trDragWire(body.querySelector('#rx-list'), order => { r.ex = order.map(i => r.ex[i]); trSsClean(r.ex); trRtRender2(); });
 }
 // Hold and drag. Works with the grip straight away, or a long press on the card.
 function trDragWire(list, done){
@@ -29070,38 +29092,38 @@ const TX_R = {ank: 4.2, knee: 6.4, hip: 9.5, sh: 7.2, el: 5.2, wr: 3.6, chest: 1
 const TX_STAND = [96, 186];
 // key: {root, at, kit, a, b} plus optional far-leg angles (shin2, thigh2) for split stances, front:true for front view.
 const TX_P = {
-  squat:     {root: 'ankle', at: TX_STAND, kit: 'backbar', a: {shin: 0, thigh: 0, torso: 4, ua: -150, fa: -25}, b: {shin: 30, thigh: -86, torso: 44, ua: -118, fa: 8}},
-  goblet:    {root: 'ankle', at: TX_STAND, kit: 'chestdb', a: {shin: 0, thigh: 0, torso: 2, ua: 160, fa: 20}, b: {shin: 30, thigh: -88, torso: 30, ua: 140, fa: 40}},
+  squat:     {root: 'ankle', at: TX_STAND, kit: 'backbar', grip: 'back', a: {shin: 0, thigh: 0, torso: 4, ua: -150, fa: -25}, b: {shin: 30, thigh: -86, torso: 44, ua: -118, fa: 8}},
+  goblet:    {root: 'ankle', at: TX_STAND, kit: 'chestdb', grip: 'chest', a: {shin: 0, thigh: 0, torso: 2, ua: 160, fa: 20}, b: {shin: 30, thigh: -88, torso: 30, ua: 140, fa: 40}},
   legpress:  {root: 'hip', at: [70, 150], kit: 'sled', a: {thigh: 20, shin: 150, torso: -62, ua: 150, fa: 120}, b: {thigh: 62, shin: 70, torso: -62, ua: 150, fa: 120}},
   lunge:     {root: 'hip', at: [92, 104], kit: 'dbs', a: {thigh: 162, shin: 180, thigh2: 192, shin2: 205, torso: 0, ua: 180, fa: 180},
               b: {thigh: 100, shin: 172, thigh2: 200, shin2: 260, torso: 2, ua: 180, fa: 180}, drop: [0, 34]},
-  hinge:     {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 14, thigh: -58, torso: 76, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}},
+  hinge:     {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 20, thigh: -66, torso: 80, ua: 196, fa: 196}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}},
   rdl:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 8, thigh: -18, torso: 78, ua: 180, fa: 180}},
-  thrust:    {root: 'hip', at: [104, 150], kit: 'hipbar', a: {thigh: 60, shin: 175, torso: -80, ua: 200, fa: 200}, b: {thigh: 90, shin: 185, torso: -96, ua: 200, fa: 200}, drop: [24, 0]},
+  thrust:    {root: 'hip', at: [104, 150], kit: 'hipbar', grip: 'hips', a: {thigh: 60, shin: 175, torso: -80, ua: 200, fa: 200}, b: {thigh: 90, shin: 185, torso: -96, ua: 200, fa: 200}, drop: [24, 0]},
   bench:     {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0}, b: {thigh: 112, shin: 172, torso: -90, ua: 146, fa: 10}},
   incline:   {root: 'hip', at: [112, 140], kit: 'incline', a: {thigh: 95, shin: 175, torso: -48, ua: 20, fa: 20}, b: {thigh: 95, shin: 175, torso: -48, ua: 160, fa: 30}},
-  fly:       {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0}, b: {thigh: 112, shin: 172, torso: -90, ua: 98, fa: 82}},
+  fly:       {root: 'hip', at: [118, 128], kit: 'benchdb', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0, al: 1}, b: {thigh: 112, shin: 172, torso: -90, ua: 30, fa: 10, al: .3}},
   ohp:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: -3, ua: 158, fa: 4}, b: {shin: 0, thigh: 0, torso: -6, ua: 4, fa: 2}},
   ohpseat:   {root: 'hip', at: [86, 150], kit: 'seatdb', a: {thigh: 90, shin: 180, torso: -3, ua: 158, fa: 4}, b: {thigh: 90, shin: 180, torso: -5, ua: 4, fa: 2}},
   lateral:   {front: true, kit: 'dbs', a: {arm: 8}, b: {arm: 86}},
   frontraise:{root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -4, ua: 88, fa: 86}},
-  reardelt:  {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 10, thigh: -30, torso: 76, ua: 172, fa: 172}, b: {shin: 10, thigh: -30, torso: 76, ua: 92, fa: 96}},
+  reardelt:  {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 10, thigh: -30, torso: 76, ua: 176, fa: 170, al: 1}, b: {shin: 10, thigh: -30, torso: 76, ua: 180, fa: 176, al: .25}},
   rowbent:   {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 12, thigh: -36, torso: 72, ua: 176, fa: 176}, b: {shin: 12, thigh: -36, torso: 72, ua: 236, fa: 150}},
   rowseat:   {root: 'hip', at: [70, 150], kit: 'cablerow', a: {thigh: 84, shin: 150, torso: 22, ua: 96, fa: 92}, b: {thigh: 84, shin: 150, torso: -6, ua: 196, fa: 96}},
   pulldown:  {root: 'hip', at: [92, 150], kit: 'cable', a: {thigh: 90, shin: 180, torso: -6, ua: 8, fa: 4}, b: {thigh: 90, shin: 180, torso: -16, ua: 150, fa: 20}},
-  pullup:    {root: 'hip', at: [94, 122], kit: 'pullbar', hand: [100, 5], a: {thigh: 172, shin: 242, torso: 2}, b: {thigh: 172, shin: 242, torso: 4}, drop: [0, -44]},
+  pullup:    {root: 'hip', at: [94, 106], kit: 'pullbar', hand: [100, -14],  a: {thigh: 172, shin: 242, torso: 2}, b: {thigh: 172, shin: 242, torso: 4}, drop: [0, -44]},
   curl:      {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -3, ua: 168, fa: 24}},
   preacher:  {root: 'hip', at: [70, 150], kit: 'preacher', a: {thigh: 90, shin: 180, torso: 16, ua: 140, fa: 128}, b: {thigh: 90, shin: 180, torso: 16, ua: 140, fa: 30}},
   pushdown:  {root: 'ankle', at: [86, 186], kit: 'cabletop', a: {shin: 0, thigh: 0, torso: 10, ua: 174, fa: 38}, b: {shin: 0, thigh: 0, torso: 10, ua: 174, fa: 174}},
-  ohext:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: -10, fa: -160}, b: {shin: 0, thigh: 0, torso: 0, ua: -6, fa: -6}},
+  ohext:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: -10, fa: -160}, b: {shin: 0, thigh: 0, torso: 0, ua: 6, fa: 8}},
   skull:     {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: -12, fa: -12}, b: {thigh: 112, shin: 172, torso: -90, ua: -24, fa: -150}},
-  dip:       {root: 'hip', at: [92, 118], kit: 'dipbars', hand: [100, 119], a: {thigh: 186, shin: 250, torso: 4}, b: {thigh: 186, shin: 250, torso: 18}, drop: [0, 24]},
+  dip:       {root: 'hip', at: [92, 100], kit: 'dipbars', hand: [100, 101], bend: -1, a: {thigh: 186, shin: 262, torso: 4}, b: {thigh: 186, shin: 262, torso: 18}, drop: [0, 24]},
   pushup:    {root: 'ankle', at: [6, 184], kit: 'floor', hand: [150, 188], a: {shin: 67, thigh: 67, torso: 67}, b: {shin: 79, thigh: 79, torso: 80}},
-  legext:    {root: 'hip', at: [80, 140], kit: 'seat', a: {thigh: 90, shin: 178, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 92, torso: -8, ua: 180, fa: 120}},
-  legcurl:   {root: 'hip', at: [86, 140], kit: 'pad', a: {thigh: 92, shin: 92, torso: -90, ua: 170, fa: 100}, b: {thigh: 92, shin: -10, torso: -90, ua: 170, fa: 100}},
-  calf:      {root: 'ankle', at: TX_STAND, kit: 'step', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, drop: [0, -12]},
+  legext:    {root: 'hip', at: [80, 140], kit: 'seat', roller: true, a: {thigh: 90, shin: 178, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 92, torso: -8, ua: 180, fa: 120}},
+  legcurl:   {root: 'hip', at: [86, 140], kit: 'pad', prone: true, roller: true, a: {thigh: 92, shin: 92, torso: -90, ua: 170, fa: 100}, b: {thigh: 92, shin: -10, torso: -90, ua: 170, fa: 100}},
+  calf:      {root: 'ankle', at: TX_STAND, kit: 'step', toe: [96, 140], a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, drop: [0, -12]},
   crunch:    {root: 'hip', at: [92, 178], kit: 'mat', a: {thigh: 50, shin: 140, torso: -90, ua: -60, fa: -150}, b: {thigh: 50, shin: 140, torso: -40, ua: -10, fa: -140}},
-  legraise:  {root: 'hip', at: [92, 122], kit: 'pullbar', hand: [92, 5], a: {thigh: 180, shin: 180, torso: 0}, b: {thigh: 90, shin: 92, torso: -6}},
+  legraise:  {root: 'hip', at: [92, 90], kit: 'pullbar', hand: [92, -30],  a: {thigh: 180, shin: 180, torso: 0}, b: {thigh: 90, shin: 92, torso: -6}},
   plank:     {root: 'ankle', at: [14, 180], kit: 'floor', hand: [134, 188], a: {shin: 79, thigh: 79, torso: 80}, b: {shin: 80, thigh: 80, torso: 81}},
   shrug:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, sh: [0, 7]},
   run:       {root: 'hip', at: [92, 96], kit: 'floor', a: {thigh: 140, shin: 200, thigh2: 210, shin2: 250, torso: 8, ua: 210, fa: 120}, b: {thigh: 210, shin: 250, thigh2: 140, shin2: 200, torso: 8, ua: 150, fa: 80}}
@@ -29171,42 +29193,66 @@ function txSide(p, t){
   let sh = txDir(hip, k.torso, TX_L.torso); sh = [sh[0] + lift[0], sh[1] - lift[1]];
   const neck = txDir(sh, k.torso, TX_L.neck), head = txDir(sh, k.torso, TX_L.neck + TX_L.head);
   let el, wr;
-  if(p.hand){ wr = p.hand; el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1); }
-  else { el = txDir(sh, k.ua, TX_L.ua); wr = txDir(el, k.fa, TX_L.fa); }
-  const toe = (q, base) => p.kit === 'floor' && p.hand ? [q[0] - 4, q[1] + 3] : txDir(q, base + 98, TX_L.foot);
-  const sideTilt = k.shin != null ? k.shin : 0;
+  // v168: hands go where the weight really sits (bar on the back, bar on the hips, dumbbell at the chest).
+  const front = k.torso + 90 + (p.prone ? 180 : 0);
+  const gripAt = p.grip === 'back' ? txDir(txDir(sh, k.torso - 90, 6), k.torso + 180, 4) : p.grip === 'hips' ? [hip[0] + 4, hip[1] - 12] :
+    p.grip === 'chest' ? txDir(txDir(sh, k.torso + 180, 16), front, 15) : null;
+  if(p.hand){ wr = p.hand; el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.bend || (p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1)); }
+  else if(gripAt){ wr = txDir(gripAt, front + 180, 4); el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.grip === 'back' ? -1 : -1); }
+  else { const al = k.al != null ? k.al : 1; el = txDir(sh, k.ua, TX_L.ua * al); wr = txDir(el, k.fa, TX_L.fa * al); }   // al < 1: the arm swings out toward you
+  // v168: feet point the way the body faces. Flat on the floor when standing on it; tucked toes when face down;
+  // otherwise square to the shin, on the front side.
+  const ang = (from, to) => Math.atan2(to[0] - from[0], -(to[1] - from[1])) * 180 / Math.PI;
+  const dif = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180);
+  const foot = (a, kn) => {
+    if(p.toe) return txDir(a, p.toe[0] + (p.toe[1] - p.toe[0]) * t, TX_L.foot);
+    const D = ang(kn, a), fy = -Math.cos(txRad(front));
+    if(a[1] >= 176 && fy < .3 && dif(D, 180) < 45) return [a[0] + (Math.sin(txRad(front)) < -.2 ? -1 : 1) * TX_L.foot, a[1] + 1.5];   // standing on it: flat
+    // Toes go to the front of the shin. Seen from this side the front of a limb is always a quarter turn
+    // anticlockwise from it (clockwise when the figure lies face down).
+    return txDir(a, D + (p.prone ? 82 : -82), TX_L.foot);
+  };
   const off = 3.5, sh2 = [sh[0] - off, sh[1] + 1], el2 = p.hand ? txIK(sh2, [wr[0] - off, wr[1]], TX_L.ua, TX_L.fa, p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1) : [el[0] - off, el[1] + 1], wr2 = p.hand ? [wr[0] - off, wr[1]] : [wr[0] - off, wr[1] + 1];
-  const far = (k.thigh2 != null ? txCap(hip, knee2, TX_R.hip, TX_R.knee, 'f') + txCap(knee2, ank2, TX_R.knee, TX_R.ank, 'f') + txCap(ank2, toe(ank2, k.shin2), TX_R.ank, 2.6, 'f')
-              : txCap([hip[0] - off, hip[1]], [knee[0] - off, knee[1]], TX_R.hip, TX_R.knee, 'f') + txCap([knee[0] - off, knee[1]], [ank[0] - off, ank[1]], TX_R.knee, TX_R.ank, 'f')) +
+  const ankF = [ank[0] - off, ank[1]], kneeF = [knee[0] - off, knee[1]];
+  const far = (k.thigh2 != null ? txCap(hip, knee2, TX_R.hip, TX_R.knee, 'f') + txCap(knee2, ank2, TX_R.knee, TX_R.ank, 'f') + txCap(ank2, foot(ank2, knee2), TX_R.ank, 2.6, 'f')
+              : txCap([hip[0] - off, hip[1]], kneeF, TX_R.hip, TX_R.knee, 'f') + txCap(kneeF, ankF, TX_R.knee, TX_R.ank, 'f') + txCap(ankF, foot(ankF, kneeF), TX_R.ank, 2.6, 'f')) +
     txCap(sh2, el2, TX_R.sh, TX_R.el, 'f') + txCap(el2, wr2, TX_R.el, TX_R.wr, 'f');
   const near = txCap(hip, sh, TX_R.waist, TX_R.chest, 'n') + txCap(sh, neck, 4.6, 4.2, 'n') + '<circle class="n" cx="' + head[0].toFixed(1) + '" cy="' + head[1].toFixed(1) + '" r="' + TX_L.head + '"/>' +
-    txCap(hip, knee, TX_R.hip, TX_R.knee, 'n') + txCap(knee, ank, TX_R.knee, TX_R.ank, 'n') + txCap(ank, toe(ank, sideTilt), TX_R.ank, 2.6, 'n') +
+    txCap(hip, knee, TX_R.hip, TX_R.knee, 'n') + txCap(knee, ank, TX_R.knee, TX_R.ank, 'n') + txCap(ank, foot(ank, knee), TX_R.ank, 2.6, 'n') +
     txCap(sh, el, TX_R.sh, TX_R.el, 'n') + txCap(el, wr, TX_R.el, TX_R.wr, 'n');
-  return txKit(p, {hip, sh, wr, ank}) + '<g class="sx-b">' + far + near + '</g>' + txKitFront(p, {sh, wr, hip});
+  // The grip sits in the palm, just past the wrist.
+  const gp = txDir(wr, Math.atan2(wr[0] - el[0], -(wr[1] - el[1])) * 180 / Math.PI, 4);
+  // Leg machines: the roller pad sits on the shin just above the ankle (front of the shin for extensions, behind the heel for curls).
+  let roll = '';
+  if(p.roller){ const ft = foot(ank, knee), ux = (ft[0] - ank[0]) / TX_L.foot, uy = (ft[1] - ank[1]) / TX_L.foot, up = [(knee[0] - ank[0]) / TX_L.shin, (knee[1] - ank[1]) / TX_L.shin], sg = p.prone ? -1 : 1;
+    roll = '<circle class="kt" cx="' + (ank[0] + up[0] * 6 + ux * 9 * sg).toFixed(1) + '" cy="' + (ank[1] + up[1] * 6 + uy * 9 * sg).toFixed(1) + '" r="6"/>'; }
+  txSide.last = {ank, toe: foot(ank, knee), wr, gp, el};
+  return txKit(p, {hip, sh, wr, ank}) + '<g class="sx-b">' + far + near + '</g>' + roll + txKitFront(p, {sh, wr: gp, hip, el, bar: gripAt});
 }
 function txFront(p, t){
   const k = txPose(p, t), cx = 96, shy = 76;
   const arm = s => { const sh = [cx + s * 15, shy], el = txDir(sh, 180 - s * k.arm, TX_L.ua), wr = txDir(el, 180 - s * (k.arm - 4), TX_L.fa);
     return {g: txCap(sh, el, TX_R.sh, TX_R.el, 'n') + txCap(el, wr, TX_R.el, TX_R.wr, 'n'), wr}; };
   const r = arm(1), l = arm(-1);
-  const db = w => '<rect class="kt" x="' + (w[0] - 4).toFixed(1) + '" y="' + (w[1] - 9).toFixed(1) + '" width="8" height="18" rx="3"/>';
+  // The handle points at you in a lateral raise, so the dumbbell shows its end, held in the fist just past the wrist.
+  const db = (w, s) => { const g = txDir(w, 180 - s * (k.arm - 4), 4); return '<rect class="kt" x="' + (g[0] - 6).toFixed(1) + '" y="' + (g[1] - 6).toFixed(1) + '" width="12" height="12" rx="3.5"/><circle class="kh" cx="' + g[0].toFixed(1) + '" cy="' + g[1].toFixed(1) + '" r="2"/>'; };
   return '<g class="sx-b">' + txCap([cx - 8, 182], [cx - 8, 140], 4.5, 7.5, 'n') + txCap([cx + 8, 182], [cx + 8, 140], 4.5, 7.5, 'n') +
     txCap([cx - 8, 140], [cx - 9, 92], 7.5, 9, 'n') + txCap([cx + 8, 140], [cx + 9, 92], 7.5, 9, 'n') +
     '<path class="n" d="M' + (cx - 11) + ' 132 Q' + (cx - 20) + ' 96 ' + (cx - 17) + ' 76 L' + (cx + 17) + ' 76 Q' + (cx + 20) + ' 96 ' + (cx + 11) + ' 132 Z"/>' +
-    txCap([cx, 76], [cx, 64], 4.6, 4.4, 'n') + '<circle class="n" cx="' + cx + '" cy="' + (shy - 21) + '" r="' + TX_L.head + '"/>' + r.g + l.g + '</g>' + db(r.wr) + db(l.wr);
+    txCap([cx, 76], [cx, 64], 4.6, 4.4, 'n') + '<circle class="n" cx="' + cx + '" cy="' + (shy - 21) + '" r="' + TX_L.head + '"/>' + r.g + l.g + '</g>' + db(r.wr, 1) + db(l.wr, -1);
 }
 // Kit drawn behind the body, and the bits held in the hands in front of it.
 function txKit(p, j){
   const r = (x, y, w, h) => '<rect class="kb" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w + '" height="' + h + '" rx="3"/>';
   switch(p.kit){
-    case 'bench': return r(30, j.hip[1] + 9, 100, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(104, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
+    case 'bench': case 'benchdb': return r(30, j.hip[1] + 9, 100, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(104, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'incline': return '<path class="kb" d="M60 76 L66 72 L118 150 L112 154 Z"/>' + r(100, 156, 30, 7) + r(110, 163, 6, 27);
     case 'seat': case 'seatdb': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + (p.kit === 'seatdb' ? r(j.hip[0] - 24, j.hip[1] - 60, 7, 64) : '');
     case 'cable': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="' + j.wr[0].toFixed(1) + '" y2="0"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'cabletop': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="' + (j.wr[0] + 10).toFixed(1) + '" y2="0"/>';
     case 'cablerow': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="180" y2="' + j.wr[1].toFixed(1) + '"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 50, 8) + r(150, 120, 8, 70);
     case 'sled': return '<rect class="kb" x="' + (j.ank[0] - 3).toFixed(1) + '" y="' + (j.ank[1] - 26).toFixed(1) + '" width="7" height="44" rx="3" transform="rotate(-30 ' + j.ank[0].toFixed(1) + ' ' + j.ank[1].toFixed(1) + ')"/>';
-    case 'pullbar': return r(40, 2, 110, 5) + r(44, 2, 5, 188);
+    case 'pullbar': return r(40, p.hand[1] - 3, 110, 5) + r(44, p.hand[1] - 3, 5, 193 - p.hand[1]);
     case 'dipbars': return r(80, j.wr[1] + 2, 60, 5) + r(128, j.wr[1] + 2, 5, 190 - j.wr[1]);
     case 'preacher': return '<path class="kb" d="M70 116 L118 92 L122 100 L76 124 Z"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'pad': return r(30, j.hip[1] + 9, 110, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(116, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
@@ -29217,15 +29263,17 @@ function txKit(p, j){
   return '';
 }
 function txKitFront(p, j){
-  const plate = (c, rr) => '<circle class="kt" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + rr + '"/><circle class="kh" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="2.6"/>';
-  const db = c => '<rect class="kt" x="' + (c[0] - 9).toFixed(1) + '" y="' + (c[1] - 4).toFixed(1) + '" width="18" height="8" rx="3"/>';
+  const f = v => v.toFixed(1);
+  const plate = (c, rr) => '<circle class="kt" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="' + rr + '"/><circle class="kh" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="2.6"/>';
+  // v168: a dumbbell seen from the side is its end: a rounded block in the hand, the handle pointing at you.
+  const db = c => '<rect class="kt" x="' + f(c[0] - 6) + '" y="' + f(c[1] - 6) + '" width="12" height="12" rx="3.5"/><circle class="kh" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="2"/>';
   switch(p.kit){
-    case 'bar': case 'bench': case 'incline': return plate(j.wr, 13);
-    case 'backbar': return plate([j.sh[0] - 3, j.sh[1] + 2], 13);
-    case 'hipbar': return plate([j.hip[0] + 2, j.hip[1] - 8], 13);
-    case 'db': case 'dbs': case 'seatdb': return db(j.wr);
-    case 'chestdb': return '<rect class="kt" x="' + (j.wr[0] - 5).toFixed(1) + '" y="' + (j.wr[1] - 10).toFixed(1) + '" width="10" height="20" rx="3"/>';
-    case 'cable': case 'cabletop': case 'cablerow': return '<rect class="kt" x="' + (j.wr[0] - 12).toFixed(1) + '" y="' + (j.wr[1] - 2.5).toFixed(1) + '" width="24" height="5" rx="2"/>';
+    case 'bar': case 'bench': case 'incline': case 'preacher': return plate(j.wr, p.kit === 'preacher' ? 10 : 13);
+    case 'backbar': return plate(j.bar || [j.sh[0] - 3, j.sh[1] + 2], 13);
+    case 'hipbar': return plate(j.bar || [j.hip[0] + 2, j.hip[1] - 8], 13);
+    case 'db': case 'dbs': case 'seatdb': case 'benchdb': return db(j.wr);
+    case 'chestdb': return '<rect class="kt" x="' + f(j.wr[0] - 6) + '" y="' + f(j.wr[1] - 11) + '" width="12" height="22" rx="4"/>';
+    case 'cable': case 'cabletop': case 'cablerow': return '<rect class="kt" x="' + f(j.wr[0] - 12) + '" y="' + f(j.wr[1] - 2.5) + '" width="24" height="5" rx="2"/>';
   }
   return '';
 }
@@ -29241,7 +29289,7 @@ function txDefs(){
 function txFrame(key, t){ const p = TX_P[key]; return p.front ? txFront(p, t) : txSide(p, t); }
 function txSVG(key, t, cls){
   txDefs();
-  return '<svg class="sx-svg ' + (cls || '') + '" viewBox="0 0 192 200" aria-hidden="true"><line class="sx-floor" x1="8" y1="190" x2="184" y2="190"/><g class="sx-fig">' + txFrame(key, t) + '</g></svg>';
+  return '<svg class="sx-svg ' + (cls || '') + '" viewBox="0 -34 192 234" aria-hidden="true"><line class="sx-floor" x1="8" y1="190" x2="184" y2="190"/><g class="sx-fig">' + txFrame(key, t) + '</g></svg>';
 }
 // The demo on an exercise's own page: plays on a loop, smoothly, while it's on screen.
 function txAnimHTML(name){
@@ -29266,6 +29314,99 @@ function txAnimate(){
     txRaf = requestAnimationFrame(step);
   };
   txRaf = requestAnimationFrame(step);
+}
+/* =====================================================================
+   v168: supersets. Two (or more) exercises next to each other done back to
+   back: a set of one, a set of the next, then the rest. Stored as `ss` on each
+   exercise (the same letter = the same superset) in routines, the live
+   workout and saved workouts. Old data has no `ss`, so nothing changes for it.
+   ===================================================================== */
+const TR_SS_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+// Keep supersets tidy: members must sit next to each other, a lone member is
+// no superset, and groups are lettered A, B, C from the top.
+function trSsClean(list){
+  if(!Array.isArray(list)) return list;
+  // Split groups that got separated, and drop lone members.
+  let run = 0;
+  for(let i = 0; i < list.length; i++){
+    const e = list[i]; if(!e || !e.ss) continue;
+    const prevSame = i > 0 && list[i - 1] && list[i - 1].ss && list[i - 1]._r === run && list[i - 1]._s === e.ss;
+    if(!prevSame) run++;
+    e._r = run; e._s = e.ss;
+  }
+  const size = {}; list.forEach(e => { if(e && e._r) size[e._r] = (size[e._r] || 0) + 1; });
+  let n = 0; const letter = {};
+  list.forEach(e => {
+    if(!e) return;
+    if(e._r && size[e._r] > 1){ if(!letter[e._r]) letter[e._r] = TR_SS_ABC[n++ % 26]; e.ss = letter[e._r]; }
+    else delete e.ss;
+    delete e._r; delete e._s;
+  });
+  return list;
+}
+// Is exercise i followed by a partner in the same superset?
+function trSsMid(list, i){ return !!(list && list[i] && list[i].ss && list[i + 1] && list[i + 1].ss === list[i].ss); }
+function trSsFirst(list, i){ return !!(list[i] && list[i].ss && !(i > 0 && list[i - 1] && list[i - 1].ss === list[i].ss)); }
+// Link exercise i with the next one, or unlink them if they already are.
+function trSsToggle(list, i){
+  const a = list[i], b = list[i + 1]; if(!a || !b) return list;
+  if(a.ss && a.ss === b.ss){
+    const fresh = '~' + Date.now().toString(36);
+    for(let j = i + 1; j < list.length && list[j].ss === a.ss; j++) list[j].ss = fresh;   // cut the group between i and i+1
+  } else {
+    const id = a.ss || b.ss || ('~' + Date.now().toString(36));
+    const old = [a.ss, b.ss].filter(Boolean);
+    list.forEach(e => { if(e === a || e === b || (e.ss && old.includes(e.ss))) e.ss = id; });
+  }
+  return trSsClean(list);
+}
+// How long to rest after ticking a set of exercise ei in the live workout:
+// -1 = go straight to the next exercise of the superset.
+function trSsRest(a, ei){
+  const e = a.ex[ei]; const pref = trPrefs().rest;
+  if(e && e.ss){
+    // Straight on while a partner further down still has a set to do this round.
+    for(let j = ei + 1; j < a.ex.length && a.ex[j].ss === e.ss; j++) if(a.ex[j].sets.some(s => !s.done)) return -1;
+    // The rest after the round is the last partner's rest.
+    let k = ei; while(a.ex[k + 1] && a.ex[k + 1].ss === e.ss) k++;
+    const last = a.ex[k]; return last.rest != null ? last.rest : pref;
+  }
+  return e && e.rest != null ? e.rest : pref;
+}
+// After a set in a superset, bring the next exercise's open set into view.
+function trSsNudge(a, ei){
+  const e = a.ex[ei];
+  for(let j = ei + 1; j < a.ex.length && a.ex[j].ss === e.ss; j++){
+    const si = a.ex[j].sets.findIndex(s => !s.done);
+    if(si >= 0){ setTimeout(() => { const b = document.querySelector('[data-ck="' + j + ':' + si + '"]'); if(b) try{ b.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(_){} }, 120); return; }
+  }
+}
+function trSsCls(list, i){
+  const e = list[i]; if(!e || !e.ss) return '';
+  return ' ss' + (trSsFirst(list, i) ? ' ss-first' : '') + (trSsMid(list, i) ? '' : ' ss-last');
+}
+function trSsHead(list, i){
+  if(!trSsFirst(list, i)) return '';
+  let n = 0; for(let j = i; j < list.length && list[j].ss === list[i].ss; j++) n++;
+  return '<div class="ss-h"><span class="ss-tag">' + TR_I.link + 'Superset ' + esc(list[i].ss) + '</span><span>' + n + ' exercises back to back · rest after each round</span></div>';
+}
+// Routine editor: the link between two cards.
+function trSsLink(list, i){
+  const on = trSsMid(list, i);
+  return '<button class="rx-ss' + (on ? ' on' : '') + '" data-sslink="' + i + '">' + TR_I.link + (on ? 'Superset · tap to split' : 'Superset with next') + '</button>';
+}
+// Live workout menu items.
+function trSsMenu(list, ei, save){
+  const items = [];
+  const copy = () => list.map(e => Object.assign({}, e));
+  if(ei < list.length - 1 && !trSsMid(list, ei)) items.push(['Superset with next exercise', () => save(trSsToggle(copy(), ei))]);
+  if(list[ei] && list[ei].ss) items.push(['Take out of the superset', () => { const c = copy(); delete c[ei].ss; save(trSsClean(c)); }]);
+  return items;
+}
+// Hevy's export numbers its supersets; same number next to each other = one superset.
+function trSsFromIds(ex){
+  ex.forEach(e => { if(e.ssid) e.ss = '~h' + e.ssid; delete e.ssid; });
+  return trSsClean(ex);
 }
 /* =====================================================================
    v160: the launch page.

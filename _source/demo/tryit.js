@@ -1,4 +1,4 @@
-// "Try v166" buttons for the demo. Edit per version.
+// "Try v168" buttons for the demo. Edit per version.
 (function(){
   const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
@@ -28,9 +28,15 @@
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
+    ['Superset: routine', go(() => { setMode('train'); const rs = trJSON(TR_RT, []); const r = rs.find(x => x.id === 'r2'); r.ex[3].ss = 'A'; r.ex[4].ss = 'A'; trSave(TR_RT, rs); trEditRoutine('r2'); })],
+    ['Superset: live', go(() => { setMode('train'); const rs = trJSON(TR_RT, []); const r = rs.find(x => x.id === 'r2'); r.ex[3].ss = 'A'; r.ex[4].ss = 'A'; trSave(TR_RT, rs);
+      const g = trGyms(); r.ex.forEach(e => g.asked[e.n] = 1); trGymSave(g); trSaveActive(null); trStart('r2'); setTimeout(() => { const c = document.querySelector('.ss-h'); if(c) c.scrollIntoView({block: 'start'}); }, 300); })],
     ['Demo: squat', go(() => { setMode('train'); trOpenExercise('Squat (Barbell)'); })],
-    ['Demo: pull up', go(() => { setMode('train'); trOpenExercise('Pull Up'); })],
+    ['Demo: deadlift', go(() => { setMode('train'); trOpenExercise('Deadlift (Barbell)'); })],
+    ['Demo: hip thrust', go(() => { setMode('train'); trOpenExercise('Hip Thrust (Barbell)'); })],
+    ['Demo: leg curl', go(() => { setMode('train'); trOpenExercise('Lying Leg Curl (Machine)'); })],
     ['Demo: lateral', go(() => { setMode('train'); trOpenExercise('Lateral Raise (Dumbbell)'); })],
+    ['All demos', go(() => { if(window.EX_ANIM) EX_ANIM(); })],
     ['Body: 1/3', () => { closeAll(); setMode('eat'); switchView('day'); try{ dvGo(1, true); }catch(e){} window.__dv = window.__dv || dayVerdict; dayVerdict = () => ({cal: true, protein: false, quality: false}); bcBuild(); bcBuild(); }],
     ['Body: 2/3', () => { closeAll(); window.__dv = window.__dv || dayVerdict; dayVerdict = () => ({cal: true, protein: true, quality: false}); bcBuild(); }],
     ['Body: 3/3', () => { closeAll(); window.__dv = window.__dv || dayVerdict; dayVerdict = () => ({cal: true, protein: true, quality: true}); bcBuild(); }],

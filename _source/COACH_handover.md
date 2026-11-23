@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v167**.
+Current version: **v168**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,16 @@ Current version: **v167**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **227 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **235 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v168: supersets, accurate demos, packet brands
+- **Supersets** (Bailey: not using them yet, but wanted the feature). `js/44e-train-superset.js`. Exercises side by side with the same `ss` letter (routines, live workout, saved workouts) are one superset. Routine editor: "Superset with next" pill under each card (tap again to split). Live workout: ⋯ menu "Superset with next exercise" / "Take out of the superset"; a violet rail and a "Superset A" label; no rest timer between partners ("Then straight on"), the round's rest after the last one, and the next partner's open set scrolls into view. Routine time and rest score count no rest between partners. Hevy's `superset_id` comes across on import. Old data has no `ss`, nothing changes for it. Synced (it's part of routines/workouts); `COACH_SYNC.md` updated.
+- **Demos fixed** (Bailey: weights not in the hands, feet facing backwards): feet now always point to the front of the shin (flat on the floor when standing), the far foot is drawn too; weights sit in the palm (`gp`, 4 px past the wrist); dumbbells seen end-on; bar on the upper back with the hands on it (squat), hands on the hip bar (hip thrust), dumbbell held at the chest (goblet); flyes and rear-delt flyes swing out toward you (arms shorten, `al`); flyes use dumbbells; leg extension/curl get the roller pad; calf raise toes stay down as the heel lifts; deadlift bar starts on the floor; dips elbows go back; pull-ups and hanging raises clear the floor; taller frame so overhead lockouts fit.
+- **Packet brands:** 433 more filled by barcode prefix: Aldi (4088600) and Lidl (4056489) own-label prefixes, plus any 7-digit prefix with 20+ named packets where 85%+ share one brand (Co-op, Morrisons, Waitrose, Asda, Tesco, Ocado, Heinz, Kellogg's…). 1,445 still blank (Open Food Facts has no brand for them either).
+- Tests: `superset` suite (6 checks, incl. feet/grip check over every pose), 2 more in `chains`. The v162 week-aim check no longer fails on Mondays.
 
 ## v167: more chain menus
 - From each chain's own data, 23 Nov 2026 (`import/chains/*.json`, merged with `merge_chain.py`): Subway UK (124), Five Guys (10 new, 18 refreshed), Krispy Kreme UK (148, Christmas range), Wendy's UK (146), LEON (120), itsu (111), PizzaExpress (393, every base), wagamama UK (184). Rows that failed the kcal check, or had a clear typo in the chain's sheet, left out.
@@ -245,14 +251,14 @@ Current version: **v167**.
 1. **Hevy import:** done (Bailey ran it, Nov 2026).
 2. **Workout feedback:** built in v151 (all three plus a session score).
 3. **Strength muscle map is general, not daily** (Bailey, 21 Nov): it already lives in Train → Exercises (weakest groups over all time). The old "light up today's muscles on the Day card" idea is dropped.
-4. About 1,880 packets still have no brand anywhere. Bailey wants this looked at again, after the chain menus.
+4. About 1,445 packets still have no brand anywhere (v168 filled 433 by barcode prefix).
 5. KFC cup sizes: not published by KFC, so they stay "size unknown".
 6. The streak counts logged days, not confirmed days (medals use the same count).
 7. Open Food Facts' bulk data is only as good as its contributors, so a few packets may carry odd names.
 8. Muse sync: works. Muse credits ran out (21 Nov); wait for them to reset before anything that needs Muse.
 9. **Chain menus left** (see v167): refresh Domino's, Papa John's, Pizza Hut; Toby and Harvester need a per-pub menu. Burger King's sheet is a picture: offered to read it by eye. Wetherspoon only publishes kcal, so skipped.
 10. **Tidy ideas: done in v161/v162.** Was: Data screen (empty gap in "Days on target", stats wrapping), Week target check as 3 short lines, Water page reading folded into sections, weekly review tightened, Weigh-in in the big-number style. Mock first, he picks.
-11. Training ideas: sessions-per-week and leg-day check built (v162). Supersets: offered, not built.
+11. Training ideas: sessions-per-week and leg-day check built (v162). Supersets built (v168).
 12. Laptop `Downloads/coachx` holds the chain files and `grab.sh`; Bailey may delete it (re-create grab.sh from v155 notes if so).
 
 ## How to get data the cloud can't reach

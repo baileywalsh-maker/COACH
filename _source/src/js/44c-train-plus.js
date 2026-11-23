@@ -231,7 +231,7 @@ function trRtMins(r){
   const pref = trPrefs().rest || 120;
   return Math.round(r.ex.reduce((m, e) => { const x = trEx(e.n);
     if(x.t === 'c' || x.t === 't'){ const p = trPrevious(e.n)[0]; return m + (p && p.sec ? p.sec / 60 : 5); }
-    const rest = e.rest != null ? e.rest : pref; return m + (e.sets || 3) * (0.75 + rest / 60); }, 0));
+    const rest = trSsMid(r.ex, r.ex.indexOf(e)) ? 0 : e.rest != null ? e.rest : pref; return m + (e.sets || 3) * (0.75 + rest / 60); }, 0));
 }
 function trIsCompound(name){ const x = trEx(name); return x.s.length >= 2 || x.e === 'Barbell' || ['Quads', 'Hamstrings', 'Glutes', 'Lats', 'Upper Back'].indexOf(x.p) >= 0 && x.s.length >= 1; }
 function trSessionTrend(name){
@@ -273,9 +273,9 @@ function trRtScore(r){
   lifts.forEach(e => { const p = trPreviousGym(e.n).filter(s => s.t !== 'w'); if(p.length && p.every(s => Number(s.reps) > 30)) tips.push({t: '<b>' + esc(e.n) + ' is over 30 reps.</b> Add weight.'}); });
   // 5. Rest: 90 s+ for big lifts, 60 s+ for small ones.
   const pref = trPrefs().rest || 120;
-  const restOk = lifts.filter(e => { const rs = e.rest != null ? e.rest : pref; return rs >= (trIsCompound(e.n) ? 90 : 60); }).length / lifts.length;
+  const restOk = lifts.filter(e => { if(trSsMid(r.ex, r.ex.indexOf(e))) return true; const rs = e.rest != null ? e.rest : pref; return rs >= (trIsCompound(e.n) ? 90 : 60); }).length / lifts.length;
   parts.push({n: 'Rest', v: Math.round(restOk * 15), max: 15});
-  lifts.forEach(e => { const rs = e.rest != null ? e.rest : pref; if(rs < (trIsCompound(e.n) ? 90 : 60)) tips.push({t: '<b>' + esc(e.n) + ' rests ' + fmtDur(rs) + '.</b> 2 min lets you lift more next set.', b: '2 min', a: {k: 'rest', i: r.ex.indexOf(e)}}); });
+  lifts.forEach(e => { if(trSsMid(r.ex, r.ex.indexOf(e))) return; const rs = e.rest != null ? e.rest : pref; if(rs < (trIsCompound(e.n) ? 90 : 60)) tips.push({t: '<b>' + esc(e.n) + ' rests ' + fmtDur(rs) + '.</b> 2 min lets you lift more next set.', b: '2 min', a: {k: 'rest', i: r.ex.indexOf(e)}}); });
   const total = parts.reduce((s, p) => s + p.v, 0);
   return {score: Math.round(total) / 10, parts, tips, mins, sets: lifts.reduce((s, e) => s + (e.sets || 3), 0), mains};
 }
@@ -318,7 +318,7 @@ function trOpenRoutine(id){
   h += '<div class="section-title">TARGETS FOR TODAY</div>';
   r.ex.forEach((e, i) => {
     const t = trTarget(e.n, e.sets), rk = trRankOf(e.n);
-    h += '<button class="rx-ex" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
+    h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
       (t.hint ? '<div class="l">' + esc(t.hint) + '</div>' : '') + '</div>' + (rk && rk.tier >= 0 ? '<span class="rk rk' + rk.tier + '">' + TR_RANKS[rk.tier].n.toUpperCase() + '</span>' : '') + '</button>';
   });
   if(!r.ex.length) h += '<div class="tr-empty">No exercises yet. Tap Edit to add some.</div>';
@@ -339,10 +339,10 @@ function trRtRender2(){
   let h = '<h3>' + (r.fresh ? 'New routine' : 'Edit routine') + '</h3><input class="tr-fld" id="tr-rt-name" placeholder="Name, e.g. Legs" value="' + esc(r.name) + '">';
   if(r.ex.length > 1) h += '<div class="tr-mini" style="margin:-4px 0 10px;">Hold ⋮⋮ (or the card) and drag to change the order.</div>';
   h += '<div id="rx-list">' + r.ex.map((e, i) => { const x = trEx(e.n), timed = x.t === 'c' || x.t === 't', rest = e.rest != null ? e.rest : pref;
-    return '<div class="rx-ex rx-ed" data-i="' + i + '"><span class="rx-grip" data-grip="' + i + '">⋮⋮</span>' + trThumb(e.n) +
+    return '<div class="rx-ex rx-ed' + trSsCls(r.ex, i) + (i < r.ex.length - 1 ? ' has-ss' : '') + '" data-i="' + i + '"><span class="rx-grip" data-grip="' + i + '">⋮⋮</span>' + trThumb(e.n) +
       '<div class="mid"><div class="n">' + esc(e.n) + '</div>' + (timed ? '<div class="l">Timed</div>' :
       '<div class="rx-ctl"><span class="rx-set"><button data-rs="' + i + ':-1">−</button><b>' + (e.sets || 3) + '</b><button data-rs="' + i + ':1">+</button></span><button class="rx-rest" data-rr="' + i + '">Rest ' + fmtDur(rest) + '</button></div>') +
-      '</div><button class="rx-x" data-rx="' + i + '">✕</button></div>'; }).join('') + '</div>';
+      '</div><button class="rx-x" data-rx="' + i + '">✕</button>' + (i < r.ex.length - 1 ? trSsLink(r.ex, i) : '') + '</div>'; }).join('') + '</div>';
   h += '<button class="tr-ghost" id="tr-rt-add" style="margin-top:4px;">' + TR_I.plus + ' Add exercises</button>';
   h += '<button class="save-btn" id="tr-rt-save">Save routine</button>';
   if(!r.fresh) h += '<button class="tr-ghost" id="tr-rt-del" style="border-style:solid; color:var(--danger); margin-top:12px;">Delete routine</button>';
@@ -351,7 +351,8 @@ function trRtRender2(){
   body.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.rs.split(':').map(Number); r.ex[i].sets = Math.max(1, Math.min(12, (r.ex[i].sets || 3) + d)); trRtRender2(); });
   body.querySelectorAll('[data-rr]').forEach(b => b.onclick = () => { const i = +b.dataset.rr; const opts = [60, 90, 120, 180]; const cur = r.ex[i].rest != null ? r.ex[i].rest : pref;
     r.ex[i].rest = opts[(opts.indexOf(cur) + 1) % opts.length] || 120; trRtRender2(); });
-  body.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { r.ex.splice(+b.dataset.rx, 1); trRtRender2(); });
+  body.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { r.ex.splice(+b.dataset.rx, 1); trSsClean(r.ex); trRtRender2(); });
+  body.querySelectorAll('[data-sslink]').forEach(b => b.onclick = () => { trSsToggle(r.ex, +b.dataset.sslink); trRtRender2(); });
   body.querySelector('#tr-rt-add').onclick = () => { closeSheet('tr-rt-backdrop'); setTimeout(() => trOpenPicker('add', null, 'routine'), HANDOFF); };
   body.querySelector('#tr-rt-save').onclick = () => {
     r.name = (r.name || '').trim() || 'Routine';
@@ -362,7 +363,7 @@ function trRtRender2(){
   };
   const del = body.querySelector('#tr-rt-del');
   if(del) del.onclick = () => { if(!confirm('Delete this routine?')) return; trSave(TR_RT, trJSON(TR_RT, []).filter(x => x.id !== r.id)); closeSheet('tr-rt-backdrop'); trRefresh(); };
-  trDragWire(body.querySelector('#rx-list'), order => { r.ex = order.map(i => r.ex[i]); trRtRender2(); });
+  trDragWire(body.querySelector('#rx-list'), order => { r.ex = order.map(i => r.ex[i]); trSsClean(r.ex); trRtRender2(); });
 }
 // Hold and drag. Works with the grip straight away, or a long press on the card.
 function trDragWire(list, done){
