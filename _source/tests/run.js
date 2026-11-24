@@ -335,21 +335,35 @@ const TESTS = {
     const s = serve(NEW); const p = await page(b, s.url, {time: '2026-11-16T10:00:00'});
     await p.evaluate(SEED);
     const r = await p.evaluate(async ()=>{
-      // A fake GitHub contents API holding one file.
-      const FILE = {text: null, sha: null, n: 0};
+      // v170: a fake GitHub repo (git data API + contents API). Files are kept per commit.
+      const R = {commits: {}, head: null, n: 0, blobs: {}, puts: 0, gets: 0};
+      window.__R = R;
+      const sha1 = t => museSyncBlobSha(t);
+      R.files = () => R.head ? Object.assign({}, R.commits[R.head].files) : {};
+      R.commit = async (files, parent) => { const id = 'c' + (++R.n); for(const p in files) R.blobs[await sha1(files[p])] = files[p]; R.commits[id] = {files, parent}; return id; };
+      R.muse = async (path, fn) => { const f = R.files(); f[path] = fn(f[path]); R.head = await R.commit(f, R.head); };   // Muse edits one file
       const real = window.fetch;
       window.fetch = async (url, o) => {
-        if(String(url).indexOf('api.github.com/repos/baileywalsh-maker/coach-sync') < 0) return real(url, o);
-        o = o || {};
-        if((o.method || 'GET') === 'GET'){
-          if(!FILE.text) return new Response('{}', {status: 404});
-          return new Response(JSON.stringify({sha: FILE.sha, size: FILE.text.length, content: btoa(unescape(encodeURIComponent(FILE.text)))}), {status: 200});
-        }
-        const body = JSON.parse(o.body);
-        if(FILE.sha && body.sha !== FILE.sha) return new Response('{}', {status: 409});
-        FILE.text = decodeURIComponent(escape(atob(body.content))); FILE.sha = 's' + (++FILE.n);
-        return new Response(JSON.stringify({content: {sha: FILE.sha}}), {status: 200});
+        url = String(url);
+        if(url.indexOf('api.github.com/repos/baileywalsh-maker/coach-sync') < 0) return real(url, o);
+        o = o || {}; const m = o.method || 'GET', body = o.body ? JSON.parse(o.body) : null;
+        const J = (x, st) => new Response(JSON.stringify(x), {status: st || 200});
+        const path = url.split('/repos/baileywalsh-maker/coach-sync')[1].split('?')[0];
+        if(path === '') return J({default_branch: 'main'});
+        if(path === '/git/ref/heads/main') return R.head ? J({object: {sha: R.head}}) : J({message: 'Git Repository is empty.'}, 409);
+        if(path.startsWith('/git/commits/') && m === 'GET') return J({tree: {sha: 't' + path.split('/').pop()}});
+        if(path.startsWith('/git/trees/') && m === 'GET'){ const c = R.commits[path.split('/').pop().slice(1)]; const tree = [];
+          for(const p in c.files) tree.push({path: p, type: 'blob', sha: await sha1(c.files[p])}); return J({tree, truncated: false}); }
+        if(path.startsWith('/git/blobs/')){ R.gets++; const t = R.blobs[path.split('/').pop()]; return t == null ? J({}, 404) : J({content: btoa(unescape(encodeURIComponent(t))), encoding: 'base64'}); }
+        if(path === '/git/trees' && m === 'POST'){ const base = R.commits[body.base_tree.slice(1)]; const f = Object.assign({}, base.files);
+          body.tree.forEach(e => { if(e.sha === null) delete f[e.path]; else f[e.path] = e.content; }); R.pending = f; return J({sha: 'pending'}, 201); }
+        if(path === '/git/commits' && m === 'POST'){ const id = await R.commit(R.pending, body.parents[0]); return J({sha: id}, 201); }
+        if(path === '/git/refs/heads/main' && m === 'PATCH'){ if(R.commits[body.sha].parent !== R.head) return J({message: 'not fast forward'}, 422); R.head = body.sha; R.puts++; return J({}); }
+        if(path.startsWith('/contents/') && m === 'PUT'){ const f = R.files(); f[path.slice(10)] = decodeURIComponent(escape(atob(body.content))); R.head = await R.commit(f, R.head); return J({content: {}}, 201); }
+        return J({}, 404);
       };
+      // The old single file, as a v169 phone left it, so the move to small files is tested too.
+      const FILE = {get text(){ return JSON.stringify(museSyncJoin(R.files())); }};
       window.__FILE = FILE;
       const out = {};
       lsSet('coachcloudtoken', 'SECRET-BACKUP'); lsSet('coachfdckey', 'SECRET-USDA');
@@ -369,7 +383,7 @@ const TESTS = {
       out.hasWorkout = Object.keys(f1.workouts || {}).length === 1;
       out.hasRanks = !!(f1.insights && f1.insights.ranks && f1.insights.ranks.length && f1.insights.muscles);
       out.hasDays = Object.keys(f1.days || {}).length > 50;
-      out.noSecrets = !/SECRET-|"tok"|coachmusesync/.test(FILE.text) && !(f1.store || {}).coachcloudtoken && !(f1.store || {}).coachfdckey;
+      out.noSecrets = !/SECRET-|"tok"|coachmusesync/.test(Object.values(R.files()).join('\n')) && !(f1.store || {}).coachcloudtoken && !(f1.store || {}).coachfdckey;
       // Muse edits: a set, a new workout, a routine and the protein in the profile.
       const wid = Object.keys(f1.workouts)[0];
       f1.workouts[wid].ex[0].sets[0].kg = 95;
@@ -378,9 +392,12 @@ const TESTS = {
       f1.store['coachtrain:routines'].push({id: 'r2', name: 'Pull', ex: [{n: 'Deadlift (Barbell)', sets: 3}]});
       f1.store.calorieprofile.name = 'Bailey (from Muse)';
       f1.insights = {junk: true};
-      FILE.text = JSON.stringify(f1); FILE.sha = 's' + (++FILE.n);
+      const fl = R.files(); out.small = Object.keys(fl).filter(p => p.startsWith('coach/')).length; out.biggest = Math.max(...Object.values(fl).map(t => t.length));
+      out.dayFile = Object.keys(fl).some(p => /^coach\/days\/\d{4}-\d{2}\/\d{4}-\d{2}-\d{2}\.json$/.test(p)) && !!fl['coach/index.json'] && !fl['coach-sync.json'];
+      const split = museSyncSplit(f1); const before = R.files(); const gets0 = R.gets;
+      for(const p in split) if(p !== 'coach/index.json' && split[p] !== before[p]) await R.muse(p, () => split[p]);
       const r2 = await museSyncNow({quiet: true});
-      out.second = r2.ok;
+      out.second = r2.ok; out.fewGets = R.gets - gets0 <= 6;
       out.setChanged = trLoadW(wid).ex[0].sets[0].kg === 95;
       out.newWorkout = !!trLoadW('muse1') && trIdx().some(w => w.id === 'muse1');
       out.routineIn = trJSON(TR_RT, []).some(r => r.name === 'Pull');
@@ -392,9 +409,15 @@ const TESTS = {
       const f3 = JSON.parse(FILE.text);
       out.third = r3.ok && f3.store['coachtrain:routines'].some(r => r.name === 'Legs') && !f3.insights.junk;
       // Muse deletes a workout.
-      delete f3.workouts.muse1; FILE.text = JSON.stringify(f3); FILE.sha = 's' + (++FILE.n);
+      await R.muse(Object.keys(R.files()).find(p => p.startsWith('coach/workouts/') && /muse1/.test(R.files()[p])), t => { const o = JSON.parse(t); delete o.muse1; return JSON.stringify(o, null, 1); });
       await museSyncNow({quiet: true});
       out.deleted = !trLoadW('muse1') && !trIdx().some(w => w.id === 'muse1');
+      // A repo still holding the old single coach-sync.json (v169 and before): moved to small files on the next sync.
+      const oldPack = museSyncJoin(R.files()); oldPack.days['2026-11-14'] = {entries: [{id: 'old1', name: 'Banana (old file)', grams: 120, kcal: 107, protein: 1.3, carbs: 27, fat: 0.4, meal: 'Snack', upd: Date.now()}]};
+      R.head = await R.commit({'coach-sync.json': JSON.stringify(oldPack)}, R.head);
+      CS.removeItem('coachmusesync-cache');   // the v169 phone's last-sync snapshot stays, as it would
+      const r5 = await museSyncNow({quiet: true}); const f5 = R.files();
+      out.moved = r5.ok && !f5['coach-sync.json'] && !!f5['coach/index.json'] && loadEntries(parseYMD('2026-11-14')).some(e => e.id === 'old1');
       window.fetch = real;
       return out;
     });
@@ -404,7 +427,9 @@ const TESTS = {
     check('v145 sync: secrets on the phone are never touched by a sync', r.secretsKept);
     check('v145 sync: a phone change goes up; Muse edits to insights are ignored', r.third);
     check('v145 sync: a workout Muse deletes is deleted on the phone', r.deleted);
-    check('v145 sync: file stays well under GitHub\u2019s 1 MB inline limit with 90 days', r.bytes < 900000, Math.round(r.bytes / 1024) + ' KB');
+    check('v170 sync: the old single coach-sync.json is read once, moved to small files and removed', r.moved, JSON.stringify(r));
+    check('v170 sync: data is split into small files (a file per day and per workout, each setting), none over 120 KB', r.dayFile && r.small > 80 && r.biggest < 120000, r.small + ' files, biggest ' + Math.round(r.biggest / 1024) + ' KB');
+    check('v170 sync: a Muse edit to a few files only fetches those files', r.fewGets, JSON.stringify(r));
     check('v145 sync: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },

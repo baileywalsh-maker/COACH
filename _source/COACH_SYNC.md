@@ -1,4 +1,4 @@
-# COACH sync with Muse — v145 (everything, v146)
+# COACH sync with Muse — v145 (everything, v146; small files, v170)
 
 ## The shape of it
 
@@ -7,7 +7,8 @@ The phone and Muse never talk to each other directly. They share one file:
 - **Private repo:** `baileywalsh-maker/coach-sync` (private — Bailey creates it;
   Muse's GitHub App cannot create repos, it can only write to repos it is
   installed on, so Bailey also installs the Muse GitHub App on it)
-- **File in it:** `coach-sync.json`
+- **Files in it (v170):** a folder `coach/` of small JSON files (see "The files"). The old single
+  `coach-sync.json` grew too big for Muse to read; the phone moves it over on its first v170 sync and deletes it.
 - **Phone side:** COACH reads/writes that file with a token Bailey pastes into
   Settings → Sync with Muse (see below)
 - **Muse side:** Muse reads/writes that same file through the GitHub
@@ -56,29 +57,22 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 ### Muse's app changes
 - (none yet)
 
-## The file
+## The files (v170)
 
-```json
-{
-  "__coachSync": 1,
-  "version": 12,
-  "updatedAt": "2026-11-19T15:50:00.000Z",
-  "updatedBy": "phone",
-  "days": {
-    "2026-11-19": {
-      "entries": [ { "id": "mabc123", "name": "Chicken breast, cooked",
-                     "grams": 200, "kcal": 330, "protein": 62, "carbs": 0,
-                     "fat": 8, "meal": "Lunch", "upd": 1730000000000,
-                     "at": 1730000000000 } ],
-      "waterMl": 1500,
-      "complete": true,
-      "training": true
-    }
-  },
-  "weight": [ { "date": "2026-11-19", "kg": 82.4 } ],
-  "workouts": {}
-}
-```
+Start at `coach/index.json` (lists every file). Each file is small and holds one thing:
+
+| Path | Holds |
+|---|---|
+| `coach/days/YYYY-MM/YYYY-MM-DD.json` | one day: `{"2026-11-24": {"entries": [...], "waterMl": 1500, "complete": true, "training": true}}` |
+| `coach/weight.json` | the weight log `[{"date": "2026-11-24", "kg": 75.2}]` |
+| `coach/workouts/YYYY-MM/<id>.json` | one workout: `{"<id>": {id, name, d, start, end, ex: [...]}}` |
+| `coach/store/<name>.json` | one saved setting: `{"calorieprofile": {...}}` (name = the key with `:` and other odd characters as `_`, e.g. `coachtrain_routines.json` holds `coachtrain:routines`) |
+| `coach/store/<name>/YYYY-MM.json` | per-day settings by month, e.g. `coach/store/calorietargetsnap/2026-11.json` holds every `calorietargetsnap:2026-11-DD` |
+| `coach/insights.json` | read-only summary (ranks, muscle map, bests, today's targets) |
+| `coach/index.json` | what's where; version and who wrote last. Don't put data here. |
+
+To add a new day (or workout), create its file at the path above. To delete a whole day or workout, delete its file.
+The phone reads only files whose content changed and writes all its changes in one commit.
 
 What syncs: **everything COACH saves.** Since v146 the file has five parts:
 
@@ -154,14 +148,15 @@ rather than guessing.
 
 ## How Muse adds a food entry / a weigh-in (Muse's instructions)
 
-1. Read the current file from the private repo:
-   `get_file_contents` on `baileywalsh-maker/coach-sync`, path `coach-sync.json`.
-   If it is a 404, there is nothing synced yet — tell Bailey to open COACH
-   and tap Sync now once, then try again. Do **not** invent a file.
-2. Decode the base64 content. Keep every day, every entry and every field
-   exactly as it is, except the change Bailey asked for. Keep the key
-   order of the file as you found it — the phone compares snapshots, and
-   a reordered file looks like a change on every day.
+1. Read the day's file from the private repo:
+   `get_file_contents` on `baileywalsh-maker/coach-sync`, path
+   `coach/days/YYYY-MM/YYYY-MM-DD.json` (e.g. `coach/days/2026-11/2026-11-24.json`).
+   If that one file is a 404, the day has nothing logged yet: create it
+   (step 3). If `coach/index.json` is a 404 too, nothing is synced yet —
+   tell Bailey to open COACH and tap Sync now once, then try again.
+2. Keep every entry and every field exactly as it is, except the change
+   Bailey asked for. Keep the key order as you found it — the phone
+   compares snapshots, and a reordered day looks like a change.
 3. To **add a food entry** to a day: append to that day's `entries`
    `{ "id": "<uid>", "name": "<Bailey's words>", "grams": <grams>,
    "kcal": <kcal>, "protein": <g>, "carbs": <g>, "fat": <g>,
@@ -171,11 +166,10 @@ rather than guessing.
    better than invented. Use `uid()` style ids:
    `Date.now().toString(36) + random 5 chars` — never reuse an id, and
    never use an id already in the file. If the day does not exist yet,
-   create it as `"YYYY-MM-DD": { "entries": [ … ] }`. Do not touch
+   create its file holding `{ "YYYY-MM-DD": { "entries": [ … ] } }`. Do not touch
    `waterMl`, `complete` or `training` on that day unless Bailey asked.
    A supplement is an entry with `"supp": true` and `"meal": "Supplement"`.
-4. To **add a weigh-in**: append `{ "date": "YYYY-MM-DD", "kg": <kg> }`
-   to `weight`, or replace the `kg` on that date's entry if one is
+4. To **add a weigh-in**: in `coach/weight.json`, append `{ "date": "YYYY-MM-DD", "kg": <kg> }` or replace the `kg` on that date's entry if one is
    already there. Do not touch the profile — the phone's profile weight
    is Bailey's to change, and the adaptive engine reads the weight log
    directly.
@@ -187,10 +181,10 @@ rather than guessing.
    glass counts). To tick a training day: set `"training": true` on
    that day. Do not tick a day complete unless Bailey asked — ticking
    it runs his weekly review.
-7. Bump `version` by 1, set `updatedAt` to now (ISO), `updatedBy` to
-   `"muse"`. Leave `workouts` exactly as it is.
+7. Touch only the file(s) you changed. No version to bump (the phone sees
+   changes by the file's content), and leave `coach/index.json` alone.
 8. Write it back with `create_or_update_file` on the same repo/path,
-   passing the `sha` from step 1 and a message like
+   passing the `sha` from step 1 (none for a new file) and a message like
    `Coach sync: add "Chicken breast" to 2026-11-19`. If the write fails
    with a sha conflict, re-read the file and redo the change on the
    fresh copy — never overwrite blindly.
@@ -223,8 +217,9 @@ rather than guessing.
 
 ## Tests
 
-`node tests/run.js --only musesync --new dist` — checks against a pretend
-GitHub (fake `api.github.com` route): off by default, bad token refused
+`node tests/run.js --only v145sync --new dist` — checks against a pretend
+GitHub repo (git data + contents API, v170): small files, only changed files fetched, the old
+single file moved over, plus off by default, bad token refused
 and not kept, first sync uploads every day and the weight log, a Muse
 entry pulled on open, a phone entry pushed, a delete propagating both
 ways, both-ways conflict keeps newer + is reported, water keeps the
@@ -234,9 +229,9 @@ larger amount, token never in a backup. Full suite:
 
 ## How Muse adds or edits a workout (v146)
 
-1. Fetch the file fresh (and keep its `sha`).
-2. To add one: pick a new id (`Date.now().toString(36)` plus 4 random characters), set `d`, `start` and `end` in ms, `name`, and `ex` with each set marked `done: true`. Set `upd` to now.
+1. A workout lives in `coach/workouts/YYYY-MM/<id>.json`. Fetch it fresh (and keep its `sha`).
+2. To add one: create a new file at that path; pick a new id (`Date.now().toString(36)` plus 4 random characters), set `d`, `start` and `end` in ms, `name`, and `ex` with each set marked `done: true`. Set `upd` to now.
 3. To edit one: change its sets or name, and set `upd` to now. Never change its `id`.
-4. To change a routine, edit `store["coachtrain:routines"]`: `[{id, name, ex: [{n, sets, rest, ss}]}]` (`rest` and `ss` optional; to make a superset give neighbouring exercises the same `ss` letter).
-5. Write the file back with the `sha`. If GitHub says it changed, fetch again and redo the edit.
+4. To change a routine, edit `coach/store/coachtrain_routines.json` (`{"coachtrain:routines": [...]}`): `[{id, name, ex: [{n, sets, rest, ss}]}]` (`rest` and `ss` optional; to make a superset give neighbouring exercises the same `ss` letter).
+5. Write that one file back with its `sha`. If GitHub says it changed, fetch again and redo the edit.
 6. The phone picks it up when COACH is next opened, or after Sync now. Ranks, the muscle map and history update by themselves.

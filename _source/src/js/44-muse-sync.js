@@ -516,40 +516,175 @@ function museSyncApply(pack){
     }
   }finally{ museSyncApplying = false; }
 }
-async function museSyncFetch(token){
+/* ---------------------------------------------------------------------
+   v170: MANY SMALL FILES. One big coach-sync.json grew too big for Muse to
+   read in one go. The data now sits in a folder of small JSON files, so
+   Muse only ever opens the bit it needs:
+
+     coach/index.json                 what's where (start here)
+     coach/days/YYYY-MM/YYYY-MM-DD.json   one day {date: day}
+     coach/weight.json                    the weight log
+     coach/workouts/YYYY-MM/<id>.json     one workout {id: workout}
+     coach/store/<name>.json          every other saved thing {key: value}
+     coach/store/<name>/YYYY-MM.json  per-day saved things, by month
+     coach/insights.json              read-only summary
+
+   The merge is exactly the same as before: the files are joined back into
+   one pack on the phone, merged three ways, then split again. The phone
+   reads the repo's file list once (one tree), fetches only files whose
+   content changed since the last sync (the rest come from a copy kept on
+   the phone, `coachmusesync-cache`, never backed up), and writes every
+   changed file in ONE commit. The old coach-sync.json is moved over on
+   the first sync and then removed, so Muse can't edit a stale copy.
+   --------------------------------------------------------------------- */
+var MUSE_SYNC_BASE = 'https://api.github.com/repos/' + MUSE_SYNC_OWNER + '/' + MUSE_SYNC_REPO;
+var MUSE_SYNC_DIR = 'coach/';
+var MUSE_SYNC_CACHE_KEY = 'coachmusesync-cache';
+function museSyncErr(code, msg){ var e = new Error(msg || code); e.code = code; return e; }
+async function museSyncGH(token, method, path, body){
   var r;
   try{
-    r = await fetch(MUSE_SYNC_API, {headers:{'Authorization':'Bearer ' + token, 'Accept':'application/vnd.github+json'}, cache:'no-store'});
-  }catch(e){ var err = new Error('offline'); err.code = 'offline'; throw err; }
-  if(r.status === 404) return {pack:null, sha:null};
-  if(r.status === 401 || r.status === 403){ var err2 = new Error('auth'); err2.code = 'auth'; throw err2; }
-  if(!r.ok){ var err3 = new Error('http ' + r.status); err3.code = 'http'; throw err3; }
-  var d = await r.json();
-  var pack = null;
-  try{ pack = JSON.parse(decodeURIComponent(escape(atob(String(d.content || '').replace(/\n/g, ''))))); }catch(e){ pack = null; }
-  // v145: a file over 1 MB comes back without its content; fetch it raw.
-  if(!pack && d && d.size > 0 && !d.content){
-    try{
-      var rr = await fetch(MUSE_SYNC_API, {headers:{'Authorization':'Bearer ' + token, 'Accept':'application/vnd.github.raw+json'}, cache:'no-store'});
-      if(rr.ok) pack = JSON.parse(await rr.text());
-    }catch(e){ pack = null; }
-  }
-  if(!pack || pack.__coachSync !== 1){ var err4 = new Error('bad file'); err4.code = 'badfile'; throw err4; }
-  return {pack: pack, sha: d.sha};
+    r = await fetch(MUSE_SYNC_BASE + path, {method: method, cache: 'no-store',
+      headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined});
+  }catch(e){ throw museSyncErr('offline'); }
+  if(r.status === 401 || r.status === 403) throw museSyncErr('auth');
+  var j = null; try{ j = await r.json(); }catch(e){ j = null; }
+  return {status: r.status, json: j};
 }
-async function museSyncPut(token, pack, sha){
-  var body = {message:'Coach sync v' + pack.version + ' (' + pack.updatedBy + ')',
-    content:btoa(unescape(encodeURIComponent(JSON.stringify(pack))))};
-  if(sha) body.sha = sha;
-  var r;
-  try{
-    r = await fetch(MUSE_SYNC_API, {method:'PUT', headers:{'Authorization':'Bearer ' + token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json'}, body:JSON.stringify(body)});
-  }catch(e){ var err = new Error('offline'); err.code = 'offline'; throw err; }
-  if(r.status === 401 || r.status === 403){ var err2 = new Error('auth'); err2.code = 'auth'; throw err2; }
-  if(r.status === 409){ var err3 = new Error('conflict'); err3.code = 'conflict'; throw err3; }
-  if(!r.ok){ var err4 = new Error('http ' + r.status); err4.code = 'http'; throw err4; }
-  var d = await r.json();
-  return d.content && d.content.sha ? d.content.sha : sha;
+function museSyncB64(text){ return btoa(unescape(encodeURIComponent(text))); }
+function museSyncUnB64(b){ return decodeURIComponent(escape(atob(String(b || '').replace(/\n/g, '')))); }
+// Git's own id for a file's content, so the phone knows a file's id without asking.
+async function museSyncBlobSha(text){
+  var bytes = new TextEncoder().encode(text);
+  var head = new TextEncoder().encode('blob ' + bytes.length + '\0');
+  var all = new Uint8Array(head.length + bytes.length); all.set(head); all.set(bytes, head.length);
+  var h = new Uint8Array(await crypto.subtle.digest('SHA-1', all));
+  return Array.prototype.map.call(h, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+}
+function museSyncSafe(k){ return String(k).replace(/[^A-Za-z0-9_-]/g, '_'); }
+function museSyncText(o){ return JSON.stringify(o, null, 1) + '\n'; }
+// The pack, split into small files: {path: text}.
+function museSyncSplit(pack){
+  var files = {}, groups = {};
+  var put = function(path, k, v){ (groups[path] = groups[path] || {})[k] = v; };
+  Object.keys(pack.days || {}).sort().forEach(function(ds){ put(MUSE_SYNC_DIR + 'days/' + ds.slice(0, 7) + '/' + ds + '.json', ds, pack.days[ds]); });
+  Object.keys(pack.workouts || {}).forEach(function(id){
+    var w = pack.workouts[id] || {}, m = /^\d{4}-\d{2}/.test(String(w.d || '')) ? String(w.d).slice(0, 7) : 'undated';
+    put(MUSE_SYNC_DIR + 'workouts/' + m + '/' + museSyncSafe(id) + '.json', id, w);
+  });
+  Object.keys(pack.store || {}).sort().forEach(function(k){
+    var m = /^(.+):(\d{4}-\d{2})-\d{2}$/.exec(k);
+    put(MUSE_SYNC_DIR + 'store/' + (m ? museSyncSafe(m[1]) + '/' + m[2] : museSyncSafe(k)) + '.json', k, pack.store[k]);
+  });
+  Object.keys(groups).forEach(function(p){
+    var g = groups[p], o = {};
+    Object.keys(g).sort().forEach(function(k){ o[k] = g[k]; });
+    files[p] = museSyncText(o);
+  });
+  files[MUSE_SYNC_DIR + 'weight.json'] = museSyncText(pack.weight || []);
+  files[MUSE_SYNC_DIR + 'insights.json'] = museSyncText(pack.insights || {});
+  var list = Object.keys(files).concat([MUSE_SYNC_DIR + 'index.json']).sort();
+  files[MUSE_SYNC_DIR + 'index.json'] = museSyncText({__coachSync: 1, layout: 2, version: pack.version, updatedAt: pack.updatedAt, updatedBy: pack.updatedBy,
+    howTo: 'COACH data, split into small files. A day: coach/days/YYYY-MM/YYYY-MM-DD.json {date: day}. Weight: coach/weight.json. A workout: coach/workouts/YYYY-MM/<id>.json {id: workout}. ' +
+      'Everything else: coach/store/<name>.json {key: value} (per-day keys by month in coach/store/<name>/YYYY-MM.json). coach/insights.json is read-only. ' +
+      'Edit one file at a time with its sha; never edit this index to change data. Full rules: _source/COACH_SYNC.md in the COACH repo.',
+    files: list});
+  return files;
+}
+// Small files back into one pack. A file that isn't valid JSON stops the sync (nothing is applied).
+function museSyncJoin(files){
+  var pack = {__coachSync: 1, version: 0, updatedAt: null, updatedBy: null, days: {}, weight: [], workouts: {}, store: {}, insights: {}};
+  Object.keys(files).forEach(function(p){
+    if(p.indexOf(MUSE_SYNC_DIR) !== 0 || !/\.json$/.test(p)) return;
+    var o;
+    try{ o = JSON.parse(files[p]); }catch(e){ throw museSyncErr('badfile', 'bad file ' + p); }
+    var rel = p.slice(MUSE_SYNC_DIR.length);
+    if(rel === 'index.json'){ if(o && typeof o === 'object'){ pack.version = o.version || 0; pack.updatedAt = o.updatedAt || null; pack.updatedBy = o.updatedBy || null; } return; }
+    if(rel === 'weight.json'){ pack.weight = Array.isArray(o) ? o : []; return; }
+    if(rel === 'insights.json'){ pack.insights = o || {}; return; }
+    if(!o || typeof o !== 'object' || Array.isArray(o)) throw museSyncErr('badfile', 'bad file ' + p);
+    var part = rel.indexOf('days/') === 0 ? 'days' : rel.indexOf('workouts/') === 0 ? 'workouts' : rel.indexOf('store/') === 0 ? 'store' : null;
+    if(part) Object.keys(o).forEach(function(k){ pack[part][k] = o[k]; });
+  });
+  return pack;
+}
+function museSyncCache(){ try{ return JSON.parse(CS.getItem(MUSE_SYNC_CACHE_KEY)) || {}; }catch(e){ return {}; } }
+function museSyncSaveCache(c){ try{ CS.setItem(MUSE_SYNC_CACHE_KEY, JSON.stringify(c)); }catch(e){} }
+// Read the repo: its file list, then only the files that changed.
+async function museSyncRead(token, st){
+  var branch = st.branch;
+  if(!branch){
+    var rp = await museSyncGH(token, 'GET', '');
+    if(rp.status === 404) throw museSyncErr('http', 'the coach-sync repo was not found');
+    branch = (rp.json && rp.json.default_branch) || 'main';
+  }
+  var ref = await museSyncGH(token, 'GET', '/git/ref/heads/' + branch);
+  if(ref.status === 404 || ref.status === 409) return {pack: null, empty: true, branch: branch, tree: {}, files: {}};
+  if(ref.status !== 200) throw museSyncErr('http', 'http ' + ref.status);
+  var head = ref.json.object.sha;
+  var cm = await museSyncGH(token, 'GET', '/git/commits/' + head);
+  if(cm.status !== 200) throw museSyncErr('http', 'http ' + cm.status);
+  var tr = await museSyncGH(token, 'GET', '/git/trees/' + cm.json.tree.sha + '?recursive=1');
+  if(tr.status !== 200) throw museSyncErr('http', 'http ' + tr.status);
+  var tree = {};
+  (tr.json.tree || []).forEach(function(t){ if(t.type === 'blob') tree[t.path] = t.sha; });
+  var cache = museSyncCache(), files = {}, legacy = false;
+  var getBlob = async function(path){
+    var sha = tree[path];
+    if(cache[path] && cache[path].sha === sha) return cache[path].text;
+    var bl = await museSyncGH(token, 'GET', '/git/blobs/' + sha);
+    if(bl.status !== 200 || !bl.json) throw museSyncErr('http', 'http ' + bl.status);
+    var text = museSyncUnB64(bl.json.content);
+    cache[path] = {sha: sha, text: text};
+    return text;
+  };
+  var mine = Object.keys(tree).filter(function(p){ return p.indexOf(MUSE_SYNC_DIR) === 0 && /\.json$/.test(p); });
+  var pack = null;
+  if(mine.length){
+    for(var i = 0; i < mine.length; i++) files[mine[i]] = await getBlob(mine[i]);
+    pack = museSyncJoin(files);
+  } else if(tree[MUSE_SYNC_PATH]){
+    // The old single file: read it once, then move it over.
+    var old = null;
+    try{ old = JSON.parse(await getBlob(MUSE_SYNC_PATH)); }catch(e){ old = null; }
+    if(!old || old.__coachSync !== 1) throw museSyncErr('badfile', 'bad file');
+    pack = old; legacy = true;
+  }
+  Object.keys(cache).forEach(function(p){ if(!(p in tree)) delete cache[p]; });
+  museSyncSaveCache(cache);
+  return {pack: pack, empty: false, branch: branch, head: head, treeSha: cm.json.tree.sha, tree: tree, files: files, legacy: legacy};
+}
+// Write the pack as small files: every changed file in one commit.
+// Returns false when nothing needed writing. Throws 'conflict' when the repo moved underneath.
+async function museSyncWrite(token, read, pack){
+  if(read.empty){
+    // A brand-new repo has no commit yet; make the first one with the contents API.
+    var init = await museSyncGH(token, 'PUT', '/contents/' + MUSE_SYNC_DIR + 'index.json',
+      {message: 'Coach sync: start', content: museSyncB64(museSyncText({__coachSync: 1, layout: 2, files: []})), branch: read.branch});
+    if(init.status !== 200 && init.status !== 201) throw museSyncErr('http', 'http ' + init.status);
+    throw museSyncErr('conflict');                          // read again, then write for real
+  }
+  var files = museSyncSplit(pack), entries = [];
+  var shas = {};
+  for(var p in files){ shas[p] = await museSyncBlobSha(files[p]); }
+  Object.keys(files).forEach(function(p){ if(read.tree[p] !== shas[p]) entries.push({path: p, mode: '100644', type: 'blob', content: files[p]}); });
+  Object.keys(read.tree).forEach(function(p){
+    if((p.indexOf(MUSE_SYNC_DIR) === 0 && /\.json$/.test(p) && !(p in files)) || (p === MUSE_SYNC_PATH)) entries.push({path: p, mode: '100644', type: 'blob', sha: null});
+  });
+  var real = entries.filter(function(e){ return !(e.path === MUSE_SYNC_DIR + 'index.json' || e.path === MUSE_SYNC_DIR + 'insights.json'); });
+  if(!real.length && !read.legacy && Object.keys(read.files).length) return false;   // only the index/insights would change
+  var t = await museSyncGH(token, 'POST', '/git/trees', {base_tree: read.treeSha, tree: entries});
+  if(t.status !== 201 && t.status !== 200) throw museSyncErr('http', 'http ' + t.status);
+  var c = await museSyncGH(token, 'POST', '/git/commits', {message: 'Coach sync v' + pack.version + ' (' + pack.updatedBy + ')', tree: t.json.sha, parents: [read.head]});
+  if(c.status !== 201 && c.status !== 200) throw museSyncErr('http', 'http ' + c.status);
+  var u = await museSyncGH(token, 'PATCH', '/git/refs/heads/' + read.branch, {sha: c.json.sha, force: false});
+  if(u.status === 422 || u.status === 409) throw museSyncErr('conflict');
+  if(u.status !== 200) throw museSyncErr('http', 'http ' + u.status);
+  var fresh = {};
+  Object.keys(files).forEach(function(p){ fresh[p] = {sha: shas[p], text: files[p]}; });
+  museSyncSaveCache(fresh);
+  return true;
 }
 function museSyncLocalChanged(st){
   if(!st.snapshot) return true;
@@ -647,51 +782,58 @@ async function museSyncNow(opts){
     museSyncEnsureIds();
     var st = museSyncState();
     var fetched;
-    try{ fetched = await museSyncFetch(token); }
+    try{ fetched = await museSyncRead(token, st); }
     catch(e){
-      st.lastError = e.code === 'auth' ? 'GitHub did not accept the token \u2014 check it, or make a new one'
-        : e.code === 'offline' ? 'No connection \u2014 try again when you are back online'
+      st.lastError = e.code === 'auth' ? 'GitHub did not accept the token — check it, or make a new one'
+        : e.code === 'offline' ? 'No connection — try again when you are back online'
         : 'GitHub said no (' + e.message + ')';
       museSyncSaveState(st); museSyncRenderRow();
       if(!opts.quiet) alert(st.lastError);
       return {ok:false, reason:e.code};
     }
+    st.branch = fetched.branch;
     var local = museSyncPackLocal();
+    var tries = 0;
     if(!fetched.pack){
       // First sync ever: this phone's days become the synced copy.
-      var sha0 = await museSyncPut(token, local, null);
-      var ns0 = {enabled:true, version:local.version, sha:sha0, snapshot:museSyncSnapOf(local), lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
-      museSyncSaveState(ns0); museSyncRenderRow();
-      try{ renderDay(); renderStreak(); }catch(e){}
-      if(!opts.quiet) alert('Synced \u2014 ' + Object.keys(local.days).length + ' days, ' + Object.keys(local.workouts || {}).length + ' workouts and everything else now shared with Muse');
-      return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
+      while(true){
+        try{ await museSyncWrite(token, fetched, local); break; }
+        catch(e){ if(e.code !== 'conflict' || tries > 1) throw e; tries++; fetched = await museSyncRead(token, st); if(fetched.pack) break; }
+      }
+      if(!fetched.pack){
+        var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
+        museSyncSaveState(ns0); museSyncRenderRow();
+        try{ renderDay(); renderStreak(); }catch(e){}
+        if(!opts.quiet) alert('Synced — ' + Object.keys(local.days).length + ' days, ' + Object.keys(local.workouts || {}).length + ' workouts and everything else now shared with Muse');
+        return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
+      }
     }
     var remote = fetched.pack;
     var localChanged = museSyncLocalChanged(st);
     // Changed remotely if the remote copy no longer matches the snapshot —
     // version numbers alone are not trusted, Muse may write any version.
     var remoteChanged = !st.snapshot || !museSyncSnapEqual(museSyncSnapOf(remote), st.snapshot);
-    if(!localChanged && !remoteChanged){
+    if(!localChanged && !remoteChanged && !fetched.legacy){
       st.lastSync = new Date().toISOString(); st.lastError = null; museSyncSaveState(st); museSyncRenderRow();
       if(!opts.quiet) alert('Already up to date');
       return {ok:true, pushed:0, pulled:0, conflicts:[]};
     }
     var merged = museSyncMerge(local, remote, st.snapshot);
-    var sha = fetched.sha, tries = 0;
-    while(tries < 2){
-      try{ sha = await museSyncPut(token, merged.pack, sha); break; }
+    while(true){
+      try{ await museSyncWrite(token, fetched, merged.pack); break; }
       catch(e){
-        if(e.code !== 'conflict' || tries) throw e;
+        if(e.code !== 'conflict' || tries > 1) throw e;
         tries++;
-        var again = await museSyncFetch(token);
+        var again = await museSyncRead(token, st);
         if(!again.pack) throw e;
+        fetched = again;
         merged = museSyncMerge(museSyncPackLocal(), again.pack, st.snapshot);
-        sha = again.sha;
       }
     }
+    var sha = null;
     var beforeDays = Object.keys(local.days).length;
     museSyncApply(merged.pack);
-    var ns = {enabled:true, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
+    var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
     try{ renderDay(); renderStreak(); }catch(e){}
