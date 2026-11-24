@@ -25,7 +25,10 @@ version history, open items) is imported at the bottom.
    changed. No zips. No handover docs unless he asks or the chat is getting full.
 9. **This repo is PUBLIC.** It must never hold personal data, keys, tokens or backups.
    Before each push, check the diff for them. (Last full scan of the history: clean, Nov 2026.)
-- Everything COACH saves must sync with Muse. Keep `_source/COACH_SYNC.md` in step with any new data.
+- **Project rule (24 Nov 2026): every change must be expressed in the Muse sync files on GitHub** (`coach/` folder in the
+  private `coach-sync` repo) so Muse connects fully. Any new saved data uses a `coach…`/`calorie…` key (synced automatically)
+  or gets its own part; update `_source/COACH_SYNC.md` in the same build. The `v145sync` test fails if a saved item
+  doesn't reach the files (only secrets, caches and rebuilt lists may stay out).
 - **Facts for all apps** (hosting, accounts, cancelled services, standing rules) live in the APPS project doc
   `claude/APPS-shared-notes.md`. Read it at the start; add any new shared fact there the same day. Netlify is cancelled.
 

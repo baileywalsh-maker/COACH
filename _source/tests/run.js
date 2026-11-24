@@ -383,6 +383,20 @@ const TESTS = {
       out.hasWorkout = Object.keys(f1.workouts || {}).length === 1;
       out.hasRanks = !!(f1.insights && f1.insights.ranks && f1.insights.ranks.length && f1.insights.muscles);
       out.hasDays = Object.keys(f1.days || {}).length > 50;
+      // Project rule (24 Nov): everything COACH saves reaches Muse. Any saved key must be a COACH key (so the sync picks it up),
+      // and every COACH key must be in the files unless it is a known secret, cache or rebuilt list.
+      const NOT_DATA = /^(coachmusesync|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:idx$|coach:)/;
+      const joined = museSyncJoin(R.files()); const missing = [];
+      CS.keys().forEach(k => {
+        if(!/^(coach|calorie)/.test(k)){ missing.push(k + ' (not a COACH key)'); return; }
+        if(NOT_DATA.test(k)) return;
+        const m = /^(calorielog|caloriewater|caloriecomplete|calorietrain):(.+)$/.exec(k);
+        if(m){ if(!joined.days[m[2]] && CS.getItem(k) !== '[]' && CS.getItem(k) !== '0' && CS.getItem(k) !== 'false') missing.push(k); return; }
+        if(k === 'calorieweightlog') return;
+        if(/^coachtrain:w:/.test(k)){ if(!joined.workouts[k.slice(13)]) missing.push(k); return; }
+        if(!(k in joined.store)) missing.push(k);
+      });
+      out.allSynced = missing;
       out.noSecrets = !/SECRET-|"tok"|coachmusesync/.test(Object.values(R.files()).join('\n')) && !(f1.store || {}).coachcloudtoken && !(f1.store || {}).coachfdckey;
       // Muse edits: a set, a new workout, a routine and the protein in the profile.
       const wid = Object.keys(f1.workouts)[0];
@@ -423,6 +437,7 @@ const TESTS = {
     });
     check('v145 sync: first sync sends days, workouts, routines, profile and ranks', r.first && r.hasDays && r.hasWorkout && r.hasRoutine && r.hasProfile && r.hasRanks, JSON.stringify(r));
     check('v145 sync: no secrets in the file (sync token, backup token, USDA key)', r.noSecrets);
+    check('v170 sync: every saved COACH item reaches Muse (only secrets, caches and rebuilt lists stay out)', r.allSynced && !r.allSynced.length, JSON.stringify(r.allSynced));
     check('v145 sync: Muse can change a set, add a workout, a routine and the profile', r.second && r.setChanged && r.newWorkout && r.routineIn && r.profileIn);
     check('v145 sync: secrets on the phone are never touched by a sync', r.secretsKept);
     check('v145 sync: a phone change goes up; Muse edits to insights are ignored', r.third);
