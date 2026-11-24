@@ -1466,6 +1466,46 @@ const TESTS = {
     check('v168 superset: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v171: pull down to refresh: syncs and redraws, or loads a new version behind the loading screen.
+  async ptr(b){
+    const s = serve(NEW);
+    const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+    const p = await page(b, s.url, {ctx});
+    await p.evaluate(SEED); await p.reload(); await p.waitForTimeout(2500);
+    const drag = (dist) => p.evaluate(async d => {
+      const el = document.querySelector('#view-day') || document.body;
+      const T = y => new Touch({identifier: 1, target: el, clientX: 200, clientY: y});
+      el.dispatchEvent(new TouchEvent('touchstart', {touches: [T(150)], changedTouches: [T(150)], bubbles: true, cancelable: true}));
+      let shown = '';
+      for(let y = 150; y <= 150 + d; y += 10){ el.dispatchEvent(new TouchEvent('touchmove', {touches: [T(y)], changedTouches: [T(y)], bubbles: true, cancelable: true})); }
+      shown = document.querySelector('#ptr .ptr-t').textContent;
+      el.dispatchEvent(new TouchEvent('touchend', {touches: [], changedTouches: [T(150 + d)], bubbles: true, cancelable: true}));
+      return shown;
+    }, dist);
+    await p.evaluate(()=>{ document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){ x.classList.remove('open'); } }); window.scrollTo(0, 0);
+      window.__calls = {sync: 0, draw: 0};
+      museSyncEnabled = () => true; museSyncToken = () => 'tok';
+      museSyncNow = async () => { window.__calls.sync++; return {ok: true, pulled: 0, conflicts: []}; };
+      const sm = setMode; setMode = (...a) => { window.__calls.draw++; return sm(...a); }; });
+    const shortShown = await drag(30); await p.waitForTimeout(600);
+    const c0 = await p.evaluate(()=>Object.assign({}, window.__calls));
+    const longShown = await drag(220); await p.waitForTimeout(400);
+    const mid = await p.evaluate(()=>document.querySelector('#ptr .ptr-t').textContent);
+    await p.waitForTimeout(400);
+    const c1 = await p.evaluate(()=>Object.assign({}, window.__calls));
+    check('v171 pull: a short pull does nothing; a long one says "Let go", syncs with Muse and redraws', c0.sync === 0 && /Let go/.test(longShown) && c1.sync === 1 && c1.draw >= 1 && /Synced with Muse|Up to date/.test(mid), JSON.stringify({shortShown, longShown, mid, c0, c1}));
+    await p.waitForTimeout(1500);
+    await p.evaluate(()=>{ document.getElementById('settings-btn') ? 0 : 0; const bd = document.querySelector('.sheet-backdrop'); if(bd){ bd.classList.add('open'); window.__bd = bd; } });
+    await drag(220); await p.waitForTimeout(500);
+    const c2 = await p.evaluate(()=>{ if(window.__bd) window.__bd.classList.remove('open'); return window.__calls.sync; });
+    check('v171 pull: no refresh while a sheet is open', c2 === 1, c2);
+    await p.evaluate(()=>{ Object.defineProperty(navigator, 'serviceWorker', {configurable: true, value: {getRegistration: async () => ({update: async () => {}, installing: {postMessage: m => { window.__sw = m; }}}), addEventListener(){}}}); });
+    await drag(220); await p.waitForTimeout(800);
+    const up = await p.evaluate(()=>({screen: !!document.getElementById('ptr-update'), msg: window.__sw, sync: window.__calls.sync}));
+    check('v171 pull: a new version shows the loading screen and switches over (no closing the app)', up.screen && up.msg === 'skipWaiting' && up.sync === 1, JSON.stringify(up));
+    check('v171 pull: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   // v161: Train's Workout tab: "Up next" is the routine done longest ago; the others list below.
   async v161(b){
     const s = serve(NEW); const p = await page(b, s.url);

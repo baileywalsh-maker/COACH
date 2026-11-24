@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v170**.
+Current version: **v171**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,15 @@ Current version: **v170**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **239 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **243 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v171: pull down to refresh
+- Bailey: no more closing and reopening to get updates or Muse changes. `js/46-pull-refresh.js` (+ CSS at the end of `05-polish-v161.css`): at the top of any main screen, drag down (70 px) and let go. A pill shows "Pull to refresh" / "Let go to refresh" and the page follows the finger (only non-fixed children of `.wrap` move).
+- On release: checks GitHub for a new COACH version (`reg.update()`); if one is installing, a loading screen ("Updating to the new version") covers the app, `skipWaiting` is posted and the existing `controllerchange` reload brings in the new build (12 s fallback reload). Otherwise syncs with Muse (if on) and redraws (`setMode(trMode, true)`), then says "Synced with Muse" / "Up to date".
+- Not while a sheet, the launch page or the boot splash is up. Nothing new is saved. Tests: `ptr` suite (4 checks).
 
 ## v170: Muse sync as small files
 - Bailey: the single `coach-sync.json` was too big for Muse to read. The sync now writes a folder `coach/` in the private repo: one file per day (`coach/days/YYYY-MM/YYYY-MM-DD.json`), one per workout (`coach/workouts/YYYY-MM/<id>.json`), `weight.json`, one per setting (`coach/store/<name>.json`, per-day settings by month), `insights.json` and `index.json`. Biggest file a few KB.
