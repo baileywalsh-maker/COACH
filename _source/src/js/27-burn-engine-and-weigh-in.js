@@ -359,6 +359,9 @@ document.getElementById('apply-adaptive-btn').onclick = (e)=>{
 
 // ---- Morning weigh-in prompt ----
 function maybePromptWeighIn(){
+  // v172: the morning page owns the weigh-in now (with its own skip). The old sheet
+  // could still pop up on top of it when the app came back to the front.
+  if(!window.__COACH_NO_LAUNCH) return;
   const todayStr = todayYMD();
   const log = loadWeightLog();
   if(log.some(e=>e.date===todayStr)) return;

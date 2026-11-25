@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v171**.
+Current version: **v172**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,17 @@ Current version: **v171**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **243 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **249 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v172: weigh-in and food "lost" after reopening
+- Bailey: logged weight + food, reopened, had to weigh in again and the food was gone; a minute later it was back. Cause: on a slow start the store (IndexedDB) took over 4 s to open, so COACH fell back to the days-old localStorage copy from the v142 move (and wrote to it). Next open, IndexedDB worked and the real data showed again.
+- `51-store-loader.html`: opens IndexedDB up to 4 times (3–6 s each, nudged with `indexedDB.databases()`). If it still won't open and the data has moved (`coach:idb`), the splash says "taking a moment… Try again" (auto-retry up to 3 times) instead of running on the old copy. `recoverFallback()` brings back food (by entry) and weigh-ins logged in such a session after the move date; never replaces what's in the store. Start the day flushes to the store at once.
+- Morning page: "No weigh-in today" is a tick box right under the scale (tick/untick; Start the day then reads "Start the day, no weigh-in" and saves no weight, no re-ask today).
+- The old weigh-in sheet (`maybePromptWeighIn`) no longer pops up by itself when the morning page is on (it raced the launch page on resume). Manual weigh-ins still use it.
+- Tests: `weighfix` suite (6 checks).
 
 ## v171: pull down to refresh
 - Bailey: no more closing and reopening to get updates or Muse changes. `js/46-pull-refresh.js` (+ CSS at the end of `05-polish-v161.css`): at the top of any main screen, drag down (70 px) and let go. A pill shows "Pull to refresh" / "Let go to refresh" and the page follows the finger (only non-fixed children of `.wrap` move).

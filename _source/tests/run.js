@@ -1466,6 +1466,49 @@ const TESTS = {
     check('v168 superset: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v172: weigh-in and food looked lost after reopening; "No weigh-in today"; no old weigh-in sheet.
+  async weighfix(b){
+    const s = serve(NEW);
+    const p = await page(b, s.url, {launch: true, time: '2026-11-25T08:00:00'});
+    await p.evaluate(SEED);
+    await p.evaluate(()=>{ CS.removeItem('coachlaunch:day'); CS.removeItem('calorielastprompt');
+      lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD()))); });
+    await p.reload(); await p.waitForTimeout(3500);
+    await p.click('#ln-skip'); await p.waitForTimeout(200);
+    const a1 = await p.evaluate(()=>({on: document.getElementById('ln-skip').classList.contains('on'), go: document.querySelector('#ln-go span').textContent}));
+    await p.click('#ln-skip'); await p.waitForTimeout(200);
+    const a2 = await p.evaluate(()=>({on: document.getElementById('ln-skip').classList.contains('on'), go: document.querySelector('#ln-go span').textContent}));
+    await p.click('#ln-skip'); await p.click('#ln-go'); await p.waitForTimeout(900);
+    const a3 = await p.evaluate(()=>({kg: loadWeightLog().some(e => e.date === todayYMD()), prompt: CS.getItem('calorielastprompt') === todayYMD(), day: CS.getItem('coachlaunch:day') === todayYMD()}));
+    check('v172 launch: "No weigh-in today" is a box you can tick and untick; Start then saves no weight and doesn\'t ask again',
+      a1.on && /no weigh-in/.test(a1.go) && !a2.on && a2.go === 'Start the day' && !a3.kg && a3.prompt && a3.day, JSON.stringify({a1, a2, a3}));
+    await p.click('[data-pick="eat"]'); await p.waitForTimeout(800);
+    const o = await p.evaluate(async ()=>{ CS.removeItem('calorielastprompt'); maybePromptWeighIn(); try{ handleDayRollover(); }catch(e){}
+      await new Promise(r => setTimeout(r, 900)); return document.getElementById('weighin-backdrop').classList.contains('open'); });
+    check('v172 launch: the old weigh-in sheet never pops up by itself (the morning page does the weigh-in)', !o, o);
+    // A weigh-in and food logged, then the app closed and opened again: both still there.
+    await p.evaluate(()=>{ commitWeighIn(76.4, todayYMD(), false); const es = loadEntries(new Date()); es.push({name: 'Porridge', grams: 60, kcal: 225, protein: 8, carbs: 36, fat: 4, meal: 'Breakfast'}); saveEntries(new Date(), es); });
+    await p.reload(); await p.waitForTimeout(3500);
+    const k = await p.evaluate(()=>({kg: (loadWeightLog().find(e => e.date === todayYMD()) || {}).kg, food: loadEntries(new Date()).some(e => e.name === 'Porridge'), mode: CS.mode}));
+    check('v172 store: a weigh-in and food are still there after reopening', k.kg === 76.4 && k.food && k.mode === 'idb', JSON.stringify(k));
+    // Food logged during an old slow-start session (it went to localStorage) comes back.
+    const tmr = await p.evaluate(()=>{ const d = ymd(addDays(new Date(), 1)); localStorage.setItem('calorielog:' + d, JSON.stringify([{name: 'Lost toast', grams: 80, kcal: 200, protein: 7, carbs: 35, fat: 3, meal: 'Breakfast'}])); return d; });
+    await p.reload(); await p.waitForTimeout(3500);
+    const rc = await p.evaluate(d => ({back: loadEntries(parseYMD(d)).some(e => e.name === 'Lost toast'), lsGone: localStorage.getItem('calorielog:' + d) === null}), tmr);
+    check('v172 store: food that went to the old copy during a slow start is brought back', rc.back && rc.lsGone, JSON.stringify(rc));
+    check('v172: no errors', !p.errs.length, p.errs.join(' | '));
+    await p.context().close();
+    // The store won't open: a "Try again" screen, not the days-old copy.
+    const ctx2 = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const q = await ctx2.newPage(); q.errs = []; q.on('pageerror', e => q.errs.push(e.message));
+    await q.addInitScript(()=>{ window.__COACH_NO_LAUNCH = true; window.__COACH_IDB_TRIES = [200, 200]; try{ sessionStorage.setItem('coach:retry', '9'); }catch(e){}
+      localStorage.setItem('coach:idb', '1'); localStorage.setItem('calorieprofile', '{"weight":75}');
+      const real = indexedDB.open.bind(indexedDB); indexedDB.open = () => ({}); });
+    await q.goto(s.url); await q.waitForTimeout(2500);
+    const st = await q.evaluate(()=>({retry: !!document.getElementById('boot-retry'), app: typeof renderDay === 'function'}));
+    check('v172 store: if the saved data won\'t open, COACH asks to try again instead of showing an old copy', st.retry && !st.app, JSON.stringify(st));
+    s.close(); await ctx2.close();
+  },
   // v171: pull down to refresh: syncs and redraws, or loads a new version behind the loading screen.
   async ptr(b){
     const s = serve(NEW);

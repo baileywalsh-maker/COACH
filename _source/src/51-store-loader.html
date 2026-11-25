@@ -54,16 +54,66 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); });
   window.addEventListener('pagehide', flush);
 
-  function openDB(){
+  // v172: on an iPhone the store can be slow to open right after the app
+  // starts. Until v171 COACH gave up after 4 s and quietly ran on the OLD copy
+  // kept in localStorage (from the day the data moved), so the day's weigh-in
+  // and food looked gone until the next open. Now it nudges the store awake and
+  // tries again, a few times.
+  function openOnce(ms){
     return new Promise(function(res, rej){
       if(!window.indexedDB) return rej(new Error('no IndexedDB'));
-      var t = setTimeout(function(){ rej(new Error('IndexedDB timed out')); }, 4000);
+      var t = setTimeout(function(){ rej(new Error('IndexedDB timed out')); }, ms);
       var rq;
       try{ rq = indexedDB.open(DB, 1); }catch(e){ clearTimeout(t); return rej(e); }
       rq.onupgradeneeded = function(){ rq.result.createObjectStore(OS); };
       rq.onsuccess = function(){ clearTimeout(t); res(rq.result); };
       rq.onerror = rq.onblocked = function(){ clearTimeout(t); rej(rq.error || new Error('IndexedDB blocked')); };
     });
+  }
+  function openDB(){
+    var tries = window.__COACH_IDB_TRIES || [3000, 4000, 5000, 6000], i = 0;   // __COACH_IDB_TRIES: tests only
+    var kick = function(){ try{ if(indexedDB.databases) indexedDB.databases().catch(function(){}); }catch(e){} };
+    var go = function(){
+      kick();
+      return openOnce(tries[i]).catch(function(e){
+        if(!window.indexedDB || ++i >= tries.length) throw e;
+        return new Promise(function(r){ setTimeout(r, 300); }).then(go);
+      });
+    };
+    return go();
+  }
+  // v172: before this fix, a slow start could leave COACH running on localStorage
+  // for a session; anything logged then went there, not into the real store.
+  // Bring those back: food for days after the move (by entry), and weigh-ins
+  // after the move that the store doesn't have. Nothing in the store is replaced.
+  function recoverFallback(got){
+    var since = String(got.get(DONE) || '').slice(0, 10);
+    if(!since) return;
+    var keys = lsKeys(), add = [];
+    keys.forEach(function(k){
+      var m = /^calorielog:(\d{4}-\d{2}-\d{2})$/.exec(k);
+      if(!m || m[1] <= since) return;
+      var ls, idb;
+      try{ ls = JSON.parse(localStorage.getItem(k)) || []; idb = JSON.parse(got.get(k) || '[]') || []; }catch(e){ return; }
+      if(!Array.isArray(ls) || !Array.isArray(idb)) return;
+      var sig = function(e){ return e && e.id ? 'i' + e.id : 'n' + [e && e.name, e && e.kcal, e && e.meal, e && e.grams].join('|'); };
+      var have = {}; idb.forEach(function(e){ have[sig(e)] = 1; });
+      var extra = ls.filter(function(e){ return e && !have[sig(e)]; });
+      if(extra.length) add.push([k, JSON.stringify(idb.concat(extra))]);
+      try{ localStorage.removeItem(k); }catch(e){}      // written after the move, so never part of the kept copy
+    });
+    try{
+      var lw = JSON.parse(localStorage.getItem('calorieweightlog') || '[]') || [], iw = JSON.parse(got.get('calorieweightlog') || '[]') || [];
+      var mark = 'coach:lsrecov', sig2 = String(lw.length) + ':' + (lw.length ? lw[lw.length - 1].date : '');
+      if(localStorage.getItem(mark) !== sig2){
+        var dates = {}; iw.forEach(function(e){ dates[e.date] = 1; });
+        var more = lw.filter(function(e){ return e && e.date >= since && !dates[e.date]; });
+        if(more.length){ iw = iw.concat(more).sort(function(a, b){ return a.date < b.date ? -1 : 1; }); add.push(['calorieweightlog', JSON.stringify(iw)]); }
+        localStorage.setItem(mark, sig2);
+      }
+    }catch(e){}
+    add.forEach(function(kv){ got.set(kv[0], kv[1]); pending.set(kv[0], kv[1]); });
+    if(add.length){ window.__coachRecovered = add.length; queue(); }
   }
   function readAll(d){
     return new Promise(function(res, rej){
@@ -108,6 +158,7 @@
       return migrate(d);
     });
   }).then(function(got){
+    try{ recoverFallback(got); }catch(e){}
     got.delete(DONE);
     got.forEach(function(v, k){ mem.set(k, v); });
     mode = 'idb';
@@ -115,10 +166,25 @@
   }, function(err){
     db = null; mode = 'ls';
     window.__coachStoreErr = String(err && err.message || err);
+    // The data lives in IndexedDB now; the localStorage copy is days old. Showing it
+    // (and writing to it) is what made a weigh-in and food look lost. Ask to try again instead.
+    var moved = false; try{ moved = localStorage.getItem(FLAG) === '1'; }catch(e){}
+    if(moved) window.__coachStoreStuck = true;
   });
 
   window.COACH_BOOT = function(){
+    var stuck = function(){
+      var sp = document.getElementById('boot-splash');
+      if(!sp) return;
+      sp.innerHTML = '<div style="font:700 19px/1 system-ui,-apple-system,sans-serif;letter-spacing:.34em;text-indent:.34em;color:#e9ecf1">COACH</div>' +
+        '<div style="max-width:270px;text-align:center;font:500 14px/1.45 system-ui,-apple-system,sans-serif;color:#aab2c0">Your saved data is taking a moment to open. Nothing is lost.</div>' +
+        '<button id="boot-retry" style="padding:12px 22px;border-radius:999px;border:0;font:700 15px system-ui,-apple-system,sans-serif;color:#0a0b0e;background:#7fe0b0">Try again</button>';
+      document.getElementById('boot-retry').onclick = function(){ location.reload(); };
+      var n = 0; try{ n = +sessionStorage.getItem('coach:retry') || 0; sessionStorage.setItem('coach:retry', n + 1); }catch(e){}
+      if(n < 3) setTimeout(function(){ location.reload(); }, 6000);
+    };
     var go = function(){
+      if(window.__coachStoreStuck) return stuck();
       var src = document.getElementById('coach-app');
       var s = document.createElement('script');
       s.textContent = src.textContent;

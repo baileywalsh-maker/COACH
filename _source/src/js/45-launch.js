@@ -127,7 +127,8 @@ function lnMorning(){
       '<label class="ln-kg"><input id="ln-kg" type="number" inputmode="decimal" step="0.1" value="' + lnKg(base) + '"><span>kg</span></label>' +
       '<button class="ln-step" data-ls="0.1">+</button></div>' +
       '<div class="ln-delta" id="ln-delta"></div>' +
-      '<div class="ln-tape" id="ln-tape"><div class="ln-ticks" id="ln-ticks"></div></div><i class="ln-needle"></i>';
+      '<div class="ln-tape" id="ln-tape"><div class="ln-ticks" id="ln-ticks"></div></div><i class="ln-needle"></i>'+
+      '<button class="ln-skip" id="ln-skip" role="checkbox" aria-checked="false"><i class="ln-box"></i>No weigh-in today</button>';
   } else if(done){
     h += '<div class="ln-lab">Weighed in<span>today</span></div><div class="ln-kgrow"><div class="ln-kg big"><b>' + lnKg(done.kg) + '</b><span>kg</span></div><i class="ln-done">' + LN_I.tick + '</i></div>' +
       '<div class="ln-delta" id="ln-delta"></div>';
@@ -135,7 +136,7 @@ function lnMorning(){
     h += '<div class="ln-lab">Weigh-in<span>' + (loadProfile().weight ? 'tomorrow, first thing' : 'set up your profile first') + '</span></div>' +
       (before ? '<div class="ln-kgrow"><div class="ln-kg big dim"><b>' + lnKg(before.kg) + '</b><span>kg</span></div></div><div class="ln-delta">Last reading, ' + esc(prettyDate(before.date)) + '</div>' : '');
   }
-  h += lnSpark(log) + lnGoal(done ? done.kg : base) + (due ? '<button class="ln-skip" id="ln-skip">Skip weigh-in today</button>' : '') + '</div>';
+  h += lnSpark(log) + lnGoal(done ? done.kg : base) + '</div>';
 
   // yesterday
   h += '<div class="ln-card ln-rise" style="--d:2" id="ln-yday">' + lnYesterday() + '</div>';
@@ -153,7 +154,14 @@ function lnMorning(){
   lnDelta();
   const sb = document.getElementById('ln-streak'); if(sb) sb.onclick = () => skOpenSheet();
   const skip = document.getElementById('ln-skip');
-  if(skip) skip.onclick = () => { lnState.weigh = false; lsSet(LASTPROMPT_KEY, todayYMD()); skip.closest('.ln-weigh').classList.add('skipped'); skip.textContent = 'Skipped for today'; skip.disabled = true; };
+  // v172: a box to tick (and untick). Food logging works the same either way; Start the day just won't save a weight.
+  if(skip) skip.onclick = () => {
+    const off = !skip.classList.contains('on');
+    lnState.weigh = !off; skip.classList.toggle('on', off); skip.setAttribute('aria-checked', String(off));
+    skip.closest('.ln-weigh').classList.toggle('skipped', off);
+    const go = document.querySelector('#ln-go span'); if(go) go.textContent = off ? 'Start the day, no weigh-in' : 'Start the day';
+    try{ buzz('tap'); }catch(e){}
+  };
   lnYesterdayWire();
   document.getElementById('ln-go').onclick = lnStart;
 }
@@ -247,6 +255,7 @@ function lnStart(){
   lsSet(LASTPROMPT_KEY, todayYMD());
   lsSet(LAUNCH_DAY, todayYMD());
   try{ runAutoAdapt(); renderDay(); renderStreak(); }catch(e){}
+  try{ CS.flushNow(); }catch(e){}     // v172: straight into the store, not a moment later
   try{ sfx('dayDone'); buzz('big'); }catch(e){}
   const go = document.getElementById('ln-go'); if(go) go.classList.add('pressed');
   document.getElementById('ln-in').classList.add('leaving');
