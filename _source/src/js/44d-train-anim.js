@@ -23,6 +23,15 @@ const TX_P = {
   incline:   {root: 'hip', at: [112, 140], kit: 'incline', a: {thigh: 95, shin: 175, torso: -48, ua: 20, fa: 20}, b: {thigh: 95, shin: 175, torso: -48, ua: 160, fa: 30}},
   fly:       {root: 'hip', at: [118, 128], kit: 'benchdb', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0, al: 1}, b: {thigh: 112, shin: 172, torso: -90, ua: 30, fa: 10, al: .3}},
   ohp:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: -3, ua: 158, fa: 4}, b: {shin: 0, thigh: 0, torso: -6, ua: 4, fa: 2}},
+  // v173: machines and cables done the way they're really done (seated presses, pec deck, standing crossovers).
+  chestpress:   {root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 205, fa: 88}, b: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90}},
+  chestpressinc:{root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -8, ua: 212, fa: 62}, b: {thigh: 90, shin: 180, torso: -8, ua: 58, fa: 56}},
+  chestpressdec:{root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 196, fa: 112}, b: {thigh: 90, shin: 180, torso: -6, ua: 122, fa: 122}},
+  flyseat:      {root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90, al: .3}, b: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90, al: 1}},
+  reardeltseat: {root: 'hip', at: [70, 150], kit: 'chestpad', a: {thigh: 90, shin: 180, torso: 4, ua: 92, fa: 90, al: 1}, b: {thigh: 90, shin: 180, torso: 4, ua: 92, fa: 90, al: .25}},
+  flystand:     {root: 'ankle', at: TX_STAND, kit: 'cablefly', a: {shin: 0, thigh: 0, torso: 12, ua: 70, fa: 80, al: .3}, b: {shin: 0, thigh: 0, torso: 12, ua: 145, fa: 150, al: 1}},
+  legcurlseat:  {root: 'hip', at: [80, 140], kit: 'seat', roller: true, rollBack: true, a: {thigh: 90, shin: 94, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 200, torso: -8, ua: 180, fa: 120}},
+  kickleg:      {root: 'ankle', at: TX_STAND, kit: 'floor', a: {shin: 0, thigh: 0, thigh2: 180, shin2: 186, torso: 34, ua: 150, fa: 120}, b: {shin: 0, thigh: 0, thigh2: 232, shin2: 222, torso: 34, ua: 150, fa: 120}},
   ohpseat:   {root: 'hip', at: [86, 150], kit: 'seatdb', a: {thigh: 90, shin: 180, torso: -3, ua: 158, fa: 4}, b: {thigh: 90, shin: 180, torso: -5, ua: 4, fa: 2}},
   lateral:   {front: true, kit: 'dbs', a: {arm: 8}, b: {arm: 86}},
   frontraise:{root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -4, ua: 88, fa: 86}},
@@ -50,6 +59,10 @@ const TX_P = {
 // Which movement each exercise is. Order matters: the first match wins.
 const TX_RULES = [
   [/stretch|smr|foam|circles|mobility|roll ?out the|warm ?up/, null],
+  [/incline chest press/, 'chestpressinc'], [/decline chest press/, 'chestpressdec'], [/chest press/, 'chestpress'],
+  [/rear delt reverse fly \(machine\)|reverse machine fl/, 'reardeltseat'], [/chest fly \(machine\)|pec deck|machine fl(y|ies)/, 'flyseat'],
+  [/crossover|cross over|iron cross|standing.*cable fl/, 'flystand'], [/seated leg curl/, 'legcurlseat'],
+  [/glute kickback|donkey kick|legged cable kickback/, 'kickleg'], [/hack squat|pendulum squat/, 'squat'], [/decline (smith|bench)|smith.*decline/, 'bench'],
   [/kettlebell (press|jerk)|alternating kettlebell press|anti-gravity press/, 'ohp'], [/jm press|svend|squeeze press/, 'bench'],
   [/back extension|hyperextension|superman|reverse hyper/, 'rdl'], [/farmer|suitcase|walking|^walk|stair|elliptical|step mill/, 'run'],
   [/plank|hollow|dead hang|wall sit/, 'plank'], [/treadmill|running|^run|jog|sprint|jump rope|high knee|mountain climber/, 'run'],
@@ -143,7 +156,7 @@ function txSide(p, t){
   const gp = txDir(wr, Math.atan2(wr[0] - el[0], -(wr[1] - el[1])) * 180 / Math.PI, 4);
   // Leg machines: the roller pad sits on the shin just above the ankle (front of the shin for extensions, behind the heel for curls).
   let roll = '';
-  if(p.roller){ const ft = foot(ank, knee), ux = (ft[0] - ank[0]) / TX_L.foot, uy = (ft[1] - ank[1]) / TX_L.foot, up = [(knee[0] - ank[0]) / TX_L.shin, (knee[1] - ank[1]) / TX_L.shin], sg = p.prone ? -1 : 1;
+  if(p.roller){ const ft = foot(ank, knee), ux = (ft[0] - ank[0]) / TX_L.foot, uy = (ft[1] - ank[1]) / TX_L.foot, up = [(knee[0] - ank[0]) / TX_L.shin, (knee[1] - ank[1]) / TX_L.shin], sg = p.prone || p.rollBack ? -1 : 1;
     roll = '<circle class="kt" cx="' + (ank[0] + up[0] * 6 + ux * 9 * sg).toFixed(1) + '" cy="' + (ank[1] + up[1] * 6 + uy * 9 * sg).toFixed(1) + '" r="6"/>'; }
   txSide.last = {ank, toe: foot(ank, knee), wr, gp, el};
   return txKit(p, {hip, sh, wr, ank}) + '<g class="sx-b">' + far + near + '</g>' + roll + txKitFront(p, {sh, wr: gp, hip, el, bar: gripAt});
@@ -174,6 +187,9 @@ function txKit(p, j){
     case 'pullbar': return r(40, p.hand[1] - 3, 110, 5) + r(44, p.hand[1] - 3, 5, 193 - p.hand[1]);
     case 'dipbars': return r(80, j.wr[1] + 2, 60, 5) + r(128, j.wr[1] + 2, 5, 190 - j.wr[1]);
     case 'preacher': return '<path class="kb" d="M70 116 L118 92 L122 100 L76 124 Z"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
+    case 'mseat': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(j.hip[0] - 26, j.hip[1] - 70, 8, 74) + r(j.hip[0] + 92, 40, 7, 150);
+    case 'chestpad': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(j.sh[0] + 14, j.sh[1] - 4, 8, 50) + r(j.hip[0] + 92, 40, 7, 150);
+    case 'cablefly': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="12" y2="-20"/>' + r(6, -30, 7, 220);
     case 'pad': return r(30, j.hip[1] + 9, 110, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(116, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'hipbar': return r(10, 118, 50, 8) + r(28, 126, 6, 64);
     case 'step': return r(70, 186, 50, 6);
@@ -192,6 +208,8 @@ function txKitFront(p, j){
     case 'hipbar': return plate(j.bar || [j.hip[0] + 2, j.hip[1] - 8], 13);
     case 'db': case 'dbs': case 'seatdb': case 'benchdb': return db(j.wr);
     case 'chestdb': return '<rect class="kt" x="' + f(j.wr[0] - 6) + '" y="' + f(j.wr[1] - 11) + '" width="12" height="22" rx="4"/>';
+    case 'mseat': case 'chestpad': return '<rect class="kt" x="' + f(j.wr[0] - 3) + '" y="' + f(j.wr[1] - 9) + '" width="6" height="18" rx="3"/>';
+    case 'cablefly': return '<rect class="kt" x="' + f(j.wr[0] - 3) + '" y="' + f(j.wr[1] - 7) + '" width="6" height="14" rx="3"/>';
     case 'cable': case 'cabletop': case 'cablerow': return '<rect class="kt" x="' + f(j.wr[0] - 12) + '" y="' + f(j.wr[1] - 2.5) + '" width="24" height="5" rx="2"/>';
   }
   return '';

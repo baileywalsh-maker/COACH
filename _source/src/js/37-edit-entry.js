@@ -3,6 +3,22 @@
 // weight we can recover the per-100g figures by dividing, which is what lets
 // the amount be changed after the fact.
 let editingIdx = null, eeMode = 'gram', eeFood = null;
+// v174: rows, the food page and the edit sheet hold a position in the day's list.
+// A sync (or anything else) can change that list while they're open, and a stale
+// position then hit the wrong food. Each one also remembers the entry's id and
+// finds it again just before acting on it.
+let editingId = null, detailId = null, rowIds = null;
+function idxOfId(id, fallback){
+  if(!id) return fallback;
+  return loadEntries(currentDate).findIndex(e => e && e.id === id);
+}
+// A row's position as drawn by the last renderDay, turned into where it is now.
+function entryIdxNow(i){
+  if(!rowIds || rowIds.d !== ymd(currentDate)) return i;
+  return idxOfId(rowIds.ids[i], i);
+}
+function editingNow(){ return (editingIdx = idxOfId(editingId, editingIdx)); }
+function detailNow(){ return (detailIdx = idxOfId(detailId, detailIdx)); }
 
 // ownOnly leaves out anything the log borrowed to fill a blank, for the
 // places that edit or save a food - so an estimate never becomes "yours".

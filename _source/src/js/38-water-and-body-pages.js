@@ -880,11 +880,12 @@ function renderFoodSystems(food, boxId){
   });
 }
 
-function openFoodDetail(idx){
+function openFoodDetail(idx, raw){
+  if(!raw) idx = entryIdxNow(idx);
   const es = loadEntries(currentDate);
   const e = es[idx];
   if(!e) return;
-  detailIdx = idx;
+  detailIdx = idx; detailId = e.id || null;
 
   const grams = Number(e.grams) || 0;
   // The food as it was logged, at 100-unit basis, so the same scorer can run on
@@ -1005,7 +1006,7 @@ document.getElementById('fd-amt-save').onclick = ()=>{
   const g = fdAmtGrams();
   if(!fdAmtFood || !(g > 0)) return;
   const es = loadEntries(currentDate);
-  const e = es[detailIdx];
+  const e = es[detailNow()];
   if(!e) return;
   const useUnits = fdAmtUnits && fdAmtFood.unitGrams;
   rescaleEntry(e, fdAmtFood, g,
@@ -1014,13 +1015,13 @@ document.getElementById('fd-amt-save').onclick = ()=>{
   saveEntries(currentDate, es);
   renderDay(); renderStreak();
   // The card stays open and catches up: new calories, new score, new nutrients.
-  openFoodDetail(detailIdx);
+  openFoodDetail(detailNow(), true);
 };
 
 document.getElementById('fd-amount').onclick = ()=>{
-  const i = detailIdx;
+  const i = detailNow();
   closeSheet('fooddet-backdrop');
-  setTimeout(()=>openEntryEdit(i), HANDOFF);
+  setTimeout(()=>openEntryEdit(i, true), HANDOFF);
 };
 document.getElementById('fd-numbers').onclick = ()=>{
   // v110: one sheet for every figure, opened over this card and showing the
@@ -1028,11 +1029,12 @@ document.getElementById('fd-numbers').onclick = ()=>{
   openNutFor(null);
 };
 
-function openEntryEdit(idx){
+function openEntryEdit(idx, raw){
+  if(!raw) idx = entryIdxNow(idx);
   const es = loadEntries(currentDate);
   const e = es[idx];
   if(!e) return;
-  editingIdx = idx;
+  editingIdx = idx; editingId = e.id || null;
   eeFood = per100From(e, true);
 
   document.getElementById('ee-name').textContent = e.name;
@@ -1113,7 +1115,7 @@ function eeGrams(){
 
 function updateEePreview(){
   const es = loadEntries(currentDate);
-  const e = es[editingIdx];
+  const e = es[editingNow()];
   if(!e) return;
   if(!eeFood){
     document.getElementById('ee-kcal').textContent = fmt0(e.kcal)+' kcal';
@@ -1166,7 +1168,7 @@ document.querySelectorAll('#ee-modes .tab').forEach(t=>{
 
 document.getElementById('ee-save').onclick = ()=>{
   const es = loadEntries(currentDate);
-  const e = es[editingIdx];
+  const e = es[editingNow()];
   if(!e) return;
   const meal = (document.querySelector('[data-eemeal].active')||{dataset:{eemeal:e.meal}}).dataset.eemeal;
   e.meal = meal;
@@ -1193,9 +1195,9 @@ document.getElementById('ee-delete').onclick = ()=>{
   // use. This used to splice the array by hand, so the same food deleted from
   // in here was gone for good while the same food deleted by swiping sat in
   // Recently deleted waiting to be undone.
-  const idx = editingIdx;
+  const idx = editingNow();
   closeSheet('edit-backdrop');
-  editingIdx = null;
-  deleteEntryAt(idx);
+  editingIdx = null; editingId = null;
+  if(idx >= 0) deleteEntryAt(idx, true);
 };
 

@@ -415,8 +415,8 @@ function trStart(rtId){
   trSaveActive(a);
   try{ buzz('big'); }catch(e){}
   trView = 'workout'; trRefresh();
-  // v151: confirm bests the first time (per gym for machines).
-  if(a.ex.length) setTimeout(() => trGymAsk(a.ex.map(e => e.n)), HANDOFF);
+  // v173: the pre-workout food comes up first. The PB check waits for Finish.
+  setTimeout(() => trPreAsk(a.id), HANDOFF);
 }
 
 function trPreFoods(a){
@@ -685,7 +685,6 @@ function trPickDone(){
   if(trPick.mode === 'swap') a.ex[trPick.idx] = mk(names[0]);
   else names.forEach(n => a.ex.push(mk(n)));
   trSaveActive(a); trRefresh();
-  setTimeout(() => trGymAsk(names), HANDOFF);
   setTimeout(() => { const cards = document.querySelectorAll('#view-train .tr-ex'); const c = cards[trPick.mode === 'swap' ? trPick.idx : cards.length - names.length]; if(c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80);
 }
 function trMakeExercise(name){
@@ -704,17 +703,34 @@ function trMake2(name, t){
 /* ---------------------------------------------------------------------
    Finish.
    --------------------------------------------------------------------- */
-function trFinish(){
+// v173: Finish asks first (energy, and why anything was missed), then the PB check
+// for first-timers, then saves. trFinish({quick: true}) saves straight away (tests).
+function trFinish(opts){
   const a = trActive(); if(!a) return;
-  // Sets you never ticked are dropped; exercises left with nothing go too.
-  const kept = a.ex.map(e => Object.assign({}, e, {sets: e.sets.filter(s => s.done)})).filter(e => e.sets.length);
-  if(!kept.length){
+  if(!a.ex.some(e => e.sets.some(s => s.done))){
     if(confirm('No sets are ticked yet. Discard this workout?')){ trSaveActive(null); trRestStop(); trRefresh(); }
     return;
   }
+  if(opts && opts.quick) return trFinishSave(opts.review || {});
+  trReviewOpen(a);
+}
+function trFinishSave(review){
+  const a = trActive(); if(!a) return;
+  review = review || {};
+  // Sets you never ticked are dropped; exercises left with nothing go too.
+  const miss = trMissedOf(a);
+  const kept = a.ex.map(e => Object.assign({}, e, {sets: e.sets.filter(s => s.done)})).filter(e => e.sets.length);
+  if(!kept.length) return;
   const w = {id: a.id, name: a.name, d: a.d, start: a.start, end: Date.now(), rt: a.rt || null, gym: a.gym || trGymCur(),
              ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
                ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr) o.pr = 1; return o; })}))};
+  // v173: what was planned and missed (with the reason you gave), your energy, and the pre-workout food.
+  w.plan = miss.plan;
+  if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
+  if(review.energy) w.energy = review.energy;
+  const pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
+    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})}));
+  if(pre.length) w.pre = pre;
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
@@ -722,7 +738,7 @@ function trFinish(){
   const before = {}; w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; });
   trSave(TR_W + w.id, w);
   const idx = trIdx().filter(x => x.id !== w.id);
-  idx.push({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)});
+  idx.push(Object.assign({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)}, w.energy ? {en: w.energy} : {}));
   idx.sort((p, q) => p.s - q.s);
   trSave(TR_IDX, idx);
   trSaveActive(null); trRestStop(); trUsageCache = null;
@@ -751,6 +767,7 @@ function trShowSummary(w, st, prs, ups, fresh){
     h += '<div class="section-title">NEW BESTS</div><div class="tr-card">' + prs.map(p => '<div class="tr-row"><span>🏆 ' + esc(p.n) + '</span><span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></span></div>').join('') + '</div>';
   }
   try{ h += trFeedbackHTML(w); }catch(e){}
+  try{ h += trReviewHTML(w); }catch(e){}
   h += '<div class="section-title">' + (fresh ? 'ADDED TO TODAY' : 'LINKED TO THAT DAY') + '</div><div class="tr-card">' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Marked as a training day</span></div>' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trWorkoutsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +

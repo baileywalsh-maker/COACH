@@ -254,6 +254,7 @@ function renderDay(){
       : {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 
   const entries = loadEntries(currentDate);
+  rowIds = {d: ymd(currentDate), ids: entries.map(e => e && e.id)};
   const totK = entries.reduce((s,e)=>s+e.kcal,0);
   const totP = entries.reduce((s,e)=>s+(e.protein||0),0);
   const totC = entries.reduce((s,e)=>s+(e.carbs||0),0);

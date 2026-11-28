@@ -499,7 +499,8 @@ function microValue(m, e){
 
 // Tapping the button and swiping the whole way must do exactly the same thing,
 // so both go through here rather than each having their own copy.
-function deleteEntryAt(i){
+function deleteEntryAt(i, raw){
+  if(!raw) i = entryIdxNow(i);
   const es = loadEntries(currentDate);
   if(!(i >= 0 && i < es.length)) return;
   const item = es[i];

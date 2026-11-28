@@ -82,7 +82,19 @@ function museSyncEntryCore(e){
   if(e.micros && typeof e.micros === 'object') c.micros = Object.assign({}, e.micros);
   return c;
 }
-function museSyncEntryHash(e){ return museSyncHash(JSON.stringify(museSyncEntryCore(e))); }
+// v174: hashes ignore the order of keys, so Muse rewriting a file with the
+// same values in a different order is not a "change" (that made deleted food
+// come back). A snapshot from before still matches through the old hash.
+function museSyncCanon(o){
+  if(Array.isArray(o)) return '[' + o.map(museSyncCanon).join(',') + ']';
+  if(o && typeof o === 'object') return '{' + Object.keys(o).sort().filter(function(k){ return o[k] !== undefined; })
+    .map(function(k){ return JSON.stringify(k) + ':' + museSyncCanon(o[k]); }).join(',') + '}';
+  return JSON.stringify(o === undefined ? null : o);
+}
+function museSyncH(o){ return museSyncHash(museSyncCanon(o)); }
+function museSyncSame(o, h){ return !!h && (museSyncH(o) === h || museSyncHash(JSON.stringify(o)) === h); }
+function museSyncEntryHash(e){ return museSyncH(museSyncEntryCore(e)); }
+function museSyncEntrySame(e, h){ return !!h && (museSyncEntryHash(e) === h || museSyncHash(JSON.stringify(museSyncEntryCore(e))) === h); }
 function museSyncState(){
   var s = null;
   try{ s = JSON.parse(CS.getItem(MUSE_SYNC_STATE_KEY)); }catch(e){}
@@ -293,19 +305,19 @@ function museSyncMergeMap(l, r, s, name, bothChanged){
   Object.keys(r).forEach(function(k){ keys[k] = 1; });
   Object.keys(keys).forEach(function(k){
     var a = l[k], b = r[k], h = s[k];
-    var ha = a !== undefined ? museSyncHash(JSON.stringify(a)) : null, hb = b !== undefined ? museSyncHash(JSON.stringify(b)) : null;
+    var ha = a !== undefined ? museSyncH(a) : null, hb = b !== undefined ? museSyncH(b) : null;
     if(a !== undefined && b === undefined){
       if(!h){ out[k] = a; return; }
-      if(ha !== h){ out[k] = a; conflicts.push('Kept your ' + name(k, a) + ' \u2014 it was deleted in the synced copy.'); }
+      if(!museSyncSame(a, h)){ out[k] = a; conflicts.push('Kept your ' + name(k, a) + ' \u2014 it was deleted in the synced copy.'); }
       return;
     }
     if(b !== undefined && a === undefined){
       if(!h){ out[k] = b; return; }
-      if(hb !== h){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this phone.'); }
+      if(!museSyncSame(b, h)){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this phone.'); }
       return;
     }
     if(ha === hb){ out[k] = a; return; }
-    var ac = h && ha !== h, bc = h && hb !== h;
+    var ac = h && !museSyncSame(a, h), bc = h && !museSyncSame(b, h);
     if(ac && !bc){ out[k] = a; return; }
     if(bc && !ac){ out[k] = b; return; }
     if(!h){ out[k] = a; return; }
@@ -315,7 +327,7 @@ function museSyncMergeMap(l, r, s, name, bothChanged){
   });
   return {map: out, conflicts: conflicts};
 }
-function museSyncHashMap(m){ var o = {}; Object.keys(m || {}).forEach(function(k){ o[k] = museSyncHash(JSON.stringify(m[k])); }); return o; }
+function museSyncHashMap(m){ var o = {}; Object.keys(m || {}).sort().forEach(function(k){ o[k] = museSyncH(m[k]); }); return o; }
 function museSyncSnapOf(pack){
   var snap = {days:{}, weight:''};
   Object.keys(pack.days || {}).sort().forEach(function(ds){
@@ -325,14 +337,14 @@ function museSyncSnapOf(pack){
       if(e && e.id) entries[e.id] = museSyncEntryHash(e);
     });
     snap.days[ds] = {
-      hash: museSyncHash(JSON.stringify(day)),
+      hash: museSyncH(day),
       entries: entries,
       waterMl: day.waterMl || 0,
       complete: !!day.complete,
       training: !!day.training
     };
   });
-  snap.weight = museSyncHash(JSON.stringify(pack.weight || []));
+  snap.weight = museSyncH(pack.weight || []);
   snap.weightByDate = {};
   (pack.weight || []).forEach(function(w){ if(w && w.date) snap.weightByDate[w.date] = Number(w.kg); });
   snap.workouts = museSyncHashMap(pack.workouts);
@@ -357,16 +369,18 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
     var nm = function(x){ return String((x && x.name) || 'an item').slice(0, 40); };
     if(e.local && !e.remote){
       if(!inSnap){ merged.push(e.local); return; }                        // added here
-      if(lHash !== inSnap){ merged.push(e.local); conflicts.push('Kept your newer copy of \u201c' + nm(e.local) + '\u201d \u2014 it was deleted in the synced copy.'); return; }
+      if(!museSyncEntrySame(e.local, inSnap)){ merged.push(e.local); conflicts.push('Kept your newer copy of \u201c' + nm(e.local) + '\u201d \u2014 it was deleted in the synced copy.'); return; }
       return;                                                             // deleted over there, unchanged here
     }
     if(e.remote && !e.local){
-      if(!inSnap){ merged.push(e.remote); return; }                       // added over there
-      if(rHash !== inSnap){ merged.push(e.remote); conflicts.push('Kept the synced copy of \u201c' + nm(e.remote) + '\u201d \u2014 it was deleted on this phone.'); return; }
-      return;                                                             // deleted here, unchanged over there
+      // v174: deleted on this phone = gone, even if the synced copy was touched
+      // since (it's in Recently deleted if that was a mistake). Only something
+      // Muse added after the last sync comes in.
+      if(!inSnap) merged.push(e.remote);
+      return;
     }
     if(lHash === rHash){ merged.push(e.local); return; }
-    var lChanged = inSnap && lHash !== inSnap, rChanged = inSnap && rHash !== inSnap;
+    var lChanged = inSnap && !museSyncEntrySame(e.local, inSnap), rChanged = inSnap && !museSyncEntrySame(e.remote, inSnap);
     if(lChanged && !rChanged){ merged.push(e.local); return; }
     if(rChanged && !lChanged){ merged.push(e.remote); return; }
     if(!inSnap){ merged.push(e.local); return; }                          // both added it: same id, keep this phone's
@@ -389,20 +403,27 @@ function museSyncMerge(local, remote, snap){
   Object.keys(remote.days || {}).forEach(function(ds){ dates[ds] = 1; });
   Object.keys(dates).sort().forEach(function(ds){
     var l = (local.days || {})[ds], r = (remote.days || {})[ds], s = snap.days[ds];
-    var lHash = l ? museSyncHash(JSON.stringify(l)) : null;
-    var rHash = r ? museSyncHash(JSON.stringify(r)) : null;
+    var lHash = l ? museSyncH(l) : null;
+    var rHash = r ? museSyncH(r) : null;
     if(l && !r){
       if(!s){ days[ds] = l; return; }                                     // added here
-      if(lHash !== s.hash){ days[ds] = l; conflicts.push('Kept your ' + ds + ' \u2014 it changed here after it was deleted in the synced copy.'); return; }
+      if(!museSyncSame(l, s.hash)){ days[ds] = l; conflicts.push('Kept your ' + ds + ' \u2014 it changed here after it was deleted in the synced copy.'); return; }
       return;                                                             // deleted over there, unchanged here
     }
     if(r && !l){
       if(!s){ days[ds] = r; return; }                                     // added over there
-      if(rHash !== s.hash){ days[ds] = r; conflicts.push('Kept the synced copy of ' + ds + ' \u2014 it changed there after it was deleted on this phone.'); return; }
-      return;                                                             // deleted here, unchanged over there
+      // v174: a day emptied on this phone stays empty; only food Muse added since comes in.
+      var add = (r.entries || []).filter(function(e){ return e && e.id && !(s.entries || {})[e.id]; });
+      var rest = {};
+      if(add.length) rest.entries = add;
+      if((r.waterMl || 0) !== (s.waterMl || 0) && r.waterMl) rest.waterMl = r.waterMl;
+      if(r.complete && !s.complete) rest.complete = true;
+      if(r.training && !s.training) rest.training = true;
+      if(Object.keys(rest).length){ days[ds] = rest; conflicts.push('Kept what Muse added to ' + ds + ' after it was cleared on this phone.'); }
+      return;
     }
     if(lHash === rHash){ days[ds] = l; return; }
-    var lChanged = s && lHash !== s.hash, rChanged = s && rHash !== s.hash;
+    var lChanged = s && !museSyncSame(l, s.hash), rChanged = s && !museSyncSame(r, s.hash);
     if(lChanged && !rChanged){ days[ds] = l; return; }
     if(rChanged && !lChanged){ days[ds] = r; return; }
     if(!s){ days[ds] = l; return; }                                       // both added it: keep this phone's
@@ -827,15 +848,27 @@ async function museSyncNow(opts){
         var again = await museSyncRead(token, st);
         if(!again.pack) throw e;
         fetched = again;
-        merged = museSyncMerge(museSyncPackLocal(), again.pack, st.snapshot);
+        local = museSyncPackLocal();
+        merged = museSyncMerge(local, again.pack, st.snapshot);
       }
     }
     var sha = null;
     var beforeDays = Object.keys(local.days).length;
-    museSyncApply(merged.pack);
+    // v174: anything changed on the phone WHILE the sync was talking to GitHub
+    // (food deleted or added, a weigh-in, a set ticked) must not be overwritten
+    // by the older copy the sync started from. Merge those changes in on top;
+    // they go up on the next sync.
+    var toApply = merged.pack, later = false;
+    var nowLocal = museSyncPackLocal();
+    if(!museSyncSnapEqual(museSyncSnapOf(nowLocal), museSyncSnapOf(local))){
+      toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local)).pack;
+      later = true;
+    }
+    museSyncApply(toApply);
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
+    if(later) museSyncSoon();
     try{ renderDay(); renderStreak(); }catch(e){}
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){

@@ -432,7 +432,10 @@ function trFeedbackHTML(w){
   const pts = cmp.map(c => c.k === 'up' ? 1 : c.k === 'same' ? 0.7 : c.k === 'new' ? 0.75 : 0.35);
   const prs = w.ex.reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
   const score = Math.min(10, Math.round((pts.reduce((a, b) => a + b, 0) / pts.length * 9 + Math.min(1, prs * 0.5)) * 10) / 10);
-  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(score) + '">' + score.toFixed(1) + '<small>/10</small></b></div>';
+  // v173: missed sets and exercises cost points (up to 5).
+  const mp = trMissPenalty(w), sc = Math.max(0, Math.round((score - mp.pen) * 10) / 10);
+  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc) + '">' + sc.toFixed(1) + '<small>/10</small></b></div>';
+  if(mp.pen > 0) h += '<div class="tr-mini rx-miss-pen">−' + mp.pen.toFixed(1) + ' for ' + mp.sets + ' missed set' + (mp.sets === 1 ? '' : 's') + (mp.ex ? ' (' + mp.ex + ' exercise' + (mp.ex === 1 ? '' : 's') + ' skipped)' : '') + '</div>';
   h += '<div class="section-title">NEXT TIME</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
   h += '<div class="section-title">VS LAST TIME</div><div class="tr-card">' + cmp.map(c => {

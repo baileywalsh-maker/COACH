@@ -232,7 +232,7 @@ let editingPendingEntry = null;
 function openLoggedNumbersEdit(){
   if(editingIdx === null || editingIdx === undefined) return;
   const es = loadEntries(currentDate);
-  const e = es[editingIdx];
+  const e = es[editingNow()];
   if(!e) return;
   const per = per100From(e, true);
   if(!per){
@@ -403,7 +403,7 @@ document.getElementById('mfe-save').onclick = ()=>{
       markOverride(rec.id, was.name);
     }
     const fixed = rec ? myFoodToFood(rec) : corrected;
-    const entryIdx = editingPendingEntry;
+    const entryIdx = editingPendingEntry !== null && editingPendingEntry !== undefined && editingId ? idxOfId(editingId, editingPendingEntry) : editingPendingEntry;
     editingPending = null;
     editingPendingEntry = null;
     editingFoodId = null;

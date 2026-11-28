@@ -290,7 +290,7 @@ const TESTS = {
       out.preCounted = Math.round(es.reduce((x, e) => x + (e.kcal || 0), 0) - kBefore) === 105;
       out.preShown = trPreFoods(trActive()).some(e => e.name === 'Banana'); out.dbg = [ymd(currentDate), todayYMD(), trActive().d, es.reduce((x, e) => x + (e.kcal || 0), 0) - kBefore];
       closeSheet('add-backdrop');
-      trFinish();
+      trFinish({quick: true});
       const idx = trIdx(); const w = trLoadW(idx[0].id);
       out.saved = idx.length === 1 && w.ex[0].sets.length === 1 && !trActive();
       out.train = isTrainingDay(w.d);
@@ -369,7 +369,7 @@ const TESTS = {
       lsSet('coachcloudtoken', 'SECRET-BACKUP'); lsSet('coachfdckey', 'SECRET-USDA');
       const pr = loadProfile(); pr.sex = 'male'; pr.weight = 80; lsSet('calorieprofile', JSON.stringify(pr));
       // One finished workout and a routine.
-      trStart(null); const a = trActive(); a.name = 'Push'; a.ex = [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 90, reps: 8, done: true}]}]; a.start = Date.now() - 3600000; trSaveActive(a); trFinish();
+      trStart(null); const a = trActive(); a.name = 'Push'; a.ex = [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 90, reps: 8, done: true}]}]; a.start = Date.now() - 3600000; trSaveActive(a); trFinish({quick: true});
       try{ closeSheet('tr-fin-backdrop'); }catch(e){}
       trSave(TR_RT, [{id: 'r1', name: 'Push', ex: [{n: 'Bench Press (Barbell)', sets: 3}]}]);
       // Sync on.
@@ -1159,7 +1159,7 @@ const TESTS = {
     // A Face Pull set ranks against the new standard.
     const rk = await p.evaluate(()=>{ const d = new Date(); const start = d.getTime() - 3600e3;
       trSaveActive({id: trUid(), name: 'Pull', d: ymd(d), start, ex: [{n: 'Face Pull', sets: [{t: 'n', kg: 30, reps: 10, done: true}]}]});
-      trFinish(); try{ closeSheet('tr-fin-backdrop'); }catch(e){}
+      trFinish({quick: true}); try{ closeSheet('tr-fin-backdrop'); }catch(e){}
       const x = trRankOf('Face Pull'); return x ? {tier: x.tier, u: x.L.u} : null; });
     check('v149 ranks: a Face Pull set gets a rank', rk && rk.tier >= 0 && rk.u === 'kg', JSON.stringify(rk));
     check('v149: no errors', !p.errs.length, p.errs.join(' | '));
@@ -1277,11 +1277,14 @@ const TESTS = {
     // First-time sheet on start, then finish with feedback.
     await p.evaluate(()=>{ closeSheet('tr-rt-backdrop'); const gy = trGyms(); gy.best = {}; gy.asked = {}; trGymSave(gy); }); await p.waitForTimeout(400);
     await p.evaluate(()=>trStart('r1')); await p.waitForTimeout(900);
+    // v173: the PB check now runs at Finish (the pre-workout sheet comes up at Start); call it the way Finish does.
+    await p.evaluate(()=>{ closeSheet('tr-rev-backdrop'); }); await p.waitForTimeout(400);
+    await p.evaluate(()=>trGymAsk(trActive().ex.map(e => e.n))); await p.waitForTimeout(700);
     const ask = await p.evaluate(()=>({open: document.getElementById('tr-gym-backdrop').classList.contains('open'), rows: document.querySelectorAll('#tr-gym-body .rx-ask').length, gym: trActive().gym}));
     await p.evaluate(()=>{ document.querySelectorAll('#tr-gym-body [data-gh$=":same"]').forEach(b => b.click()); document.getElementById('tr-gym-ok').click(); }); await p.waitForTimeout(500);
     const after = await p.evaluate(()=>({again: trGymNeeds('Bench Press (Barbell)') === trGymNeeds('Bench Press (Barbell)'), rope: trGymNeeds('Triceps Rope Pushdown'), preacher: trGymNeeds('Preacher Curl (Barbell)')}));
     check('v151 first time: one sheet lists the lifts to confirm; answered ones are not asked again', ask.open && ask.rows >= 1 && ask.gym === 'g1' && !after.rope && !after.preacher, JSON.stringify([ask, after]));
-    const fin = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(s => { s.kg = 20; s.reps = 10; s.done = true; })); trSaveActive(a); trFinish();
+    const fin = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(s => { s.kg = 20; s.reps = 10; s.done = true; })); trSaveActive(a); trFinish({quick: true});
       const t = document.getElementById('tr-fin-body').textContent; const w = trLoadW(a.id); return {score: /Session score/.test(t), next: /NEXT TIME/.test(t), vs: /VS LAST TIME/.test(t), gym: w.gym}; });
     check('v151 feedback: session score, next time and vs last time on the finish screen; workout keeps its gym', fin.score && fin.next && fin.vs && fin.gym === 'g1', JSON.stringify(fin));
     check('v151: no errors', !p.errs.length, p.errs.join(' | '));
@@ -1443,7 +1446,7 @@ const TESTS = {
     check('v168 superset: live workout keeps the pair; no rest between partners, the round\'s rest after the last; normal lifts rest as before',
       r2.ss === 'AA-' && r2.r1 === 0 && r2.r2 === 90 && r2.r3 === 45 && r2.head === 1 && r2.cards === 2 && r2.straight, JSON.stringify(r2));
     const r3 = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(q => { q.kg = 10; q.reps = 10; q.done = true; })); trSaveActive(a);
-      try{ trFinish(); }catch(e){} const id = trIdx().slice(-1)[0].id; const w = trLoadW(id);
+      try{ trFinish({quick: true}); }catch(e){} const id = trIdx().slice(-1)[0].id; const w = trLoadW(id);
       trEditRoutine('ss1'); const ed = document.getElementById('tr-rt-body'); const links = ed.querySelectorAll('[data-sslink]').length, on = ed.querySelectorAll('.rx-ss.on').length;
       ed.querySelector('[data-sslink="1"]').click(); const after = trRtEdit.ex.map(e => e.ss || '-').join('');
       return {saved: w && w.ex.map(e => e.ss || '-').join(''), links, on, after};
@@ -1606,6 +1609,133 @@ const TESTS = {
     check('v166 demos: a moving silhouette for most exercises (no photos of a person); stretches keep photos', v9.n > 600 && v9.ks.bench === 'bench' && v9.ks.squat === 'squat' && v9.ks.curl === 'curl' && v9.ks.lat === 'lateral' && v9.ks.stretch === null && v9.anim && v9.moves && !v9.photos, JSON.stringify(v9));
     check('v162: Data bars in tracks; Water page reading folds away, nothing lost', v3.bars > 0 && v3.folds === 4 && v3.ids, JSON.stringify(v3));
     check('v161: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v173: pre-workout sheet after Start, finish review (energy, missed + why), PB check after finishing, machine demos.
+  async finish(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    const r1 = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      trSaveActive(null); trRestStop();
+      trSave(TR_RT, [{id: 'f1', name: 'Push', ex: [{n: 'Chest Press (Machine)', sets: 3, rest: 90}, {n: 'Triceps Pushdown', sets: 2, rest: 60}]}]);
+      const ow = {id: 'fold', name: 'Old', d: '2026-10-01', start: Date.now() - 40 * 86400000, end: Date.now() - 40 * 86400000 + 3e6, gym: 'elsewhere', ex: [{n: 'Chest Press (Machine)', sets: [{t: 'n', kg: 50, reps: 8, done: true}]}]};
+      trSave(TR_W + ow.id, ow); trSave(TR_IDX, trIdx().concat([{id: ow.id, d: ow.d, s: ow.start, n: ow.name, v: 400, k: 1, m: 50, x: ['Chest Press (Machine)']}]).sort((p, q) => p.s - q.s)); trUsageCache = null;
+      setMode('train'); trStart('f1'); await W(900);
+      const pre = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Before you lift/.test(document.getElementById('tr-rev-body').textContent) && !!document.getElementById('tr-addpre');
+      const gymAtStart = document.getElementById('tr-gym-backdrop').classList.contains('open');
+      document.getElementById('tr-pre-go').click(); await W(600);
+      const a = trActive(); a.start = Date.now() - 3000000; trSaveActive(a);
+      const fill = (ei, si) => { const x = trActive(); Object.assign(x.ex[ei].sets[si], {kg: 40, reps: 10}); trSaveActive(x); trToggleSet(ei + ':' + si); };
+      fill(0, 0); fill(0, 1); trRestStop();
+      trFinish(); await W(700);
+      const rb = document.getElementById('tr-rev-body');
+      const rev = {open: document.getElementById('tr-rev-backdrop').classList.contains('open'), en: rb.querySelectorAll('.tr-en-b').length, miss: rb.querySelectorAll('.tr-miss').length,
+        saved: trIdx().some(x => x.id === a.id)};
+      rb.querySelectorAll('.tr-en-b')[3].click();
+      rb.querySelectorAll('.tr-miss')[1].querySelectorAll('.tr-why-b')[0].click();
+      rb.querySelector('#tr-rev-save').click(); await W(900);
+      const gymAfter = document.getElementById('tr-gym-backdrop').classList.contains('open');
+      const savedDuring = trIdx().some(x => x.id === a.id);
+      if(gymAfter){ const y = document.querySelector('#tr-gym-body [data-gh$=":same"]'); if(y) y.click(); await W(100); document.getElementById('tr-gym-ok').click(); await W(900); }
+      const w = trLoadW(a.id) || {};
+      const fin = document.getElementById('tr-fin-body').textContent;
+      closeSheet('tr-fin-backdrop'); setMode('eat');
+      return {pre, gymAtStart, rev, gymAfter, savedDuring, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /ENERGY/.test(fin) && /MISSED/.test(fin) && /Out of time/.test(fin) && /missed set/.test(fin),
+        idxEn: (trIdx().find(x => x.id === a.id) || {}).en};
+    });
+    check('v173 finish: pre-workout sheet comes up right after Start; no PB check at the start', r1.pre && !r1.gymAtStart, JSON.stringify(r1));
+    check('v173 finish: Finish asks energy and why for each missed exercise before saving', r1.rev.open && r1.rev.en === 5 && r1.rev.miss === 2 && !r1.rev.saved, JSON.stringify(r1.rev));
+    check('v173 finish: PB check for a first-timer comes after the review, then it saves', r1.gymAfter && !r1.savedDuring && r1.energy === 4, JSON.stringify(r1));
+    check('v173 finish: workout keeps planned sets, what was missed and why; score marked down', r1.plan === 5 && r1.missed && r1.missed.length === 2 && r1.missed[1].all && r1.missed[1].why === 'Out of time' && r1.finTxt && r1.idxEn === 4, JSON.stringify(r1));
+    const r2 = await p.evaluate(()=>{
+      const pen = (plan, sets) => trMissPenalty({plan, missed: sets ? [{n: 'x', sets}] : []}).pen;
+      const k = n => txPattern(n);
+      return {p0: pen(10, 0), p5: pen(10, 5), max: pen(4, 4), chest: k('Chest Press (Machine)'), inc: k('Incline Chest Press (Machine)'), pec: k('Chest Fly (Machine)'), cross: k('Cable Fly Crossovers'),
+        rear: k('Rear Delt Reverse Fly (Machine)'), slc: k('Seated Leg Curl (Machine)'), gk: k('Glute Kickback (Cable)'), hack: k('Hack Squat (Machine)'), bench: k('Bench Press (Barbell)'), smith: k('Bench Press (Smith Machine)')};
+    });
+    check('v173 demos: machine presses sit upright, pec deck seated, crossovers standing; bench stays lying', r2.chest === 'chestpress' && r2.inc === 'chestpressinc' && r2.pec === 'flyseat' && r2.cross === 'flystand' &&
+      r2.rear === 'reardeltseat' && r2.slc === 'legcurlseat' && r2.gk === 'kickleg' && r2.hack === 'squat' && r2.bench === 'bench' && r2.smith === 'bench', JSON.stringify(r2));
+    check('v173 score: missed sets cost up to 5 points', r2.p0 === 0 && r2.p5 === 3 && r2.max === 5, JSON.stringify(r2));
+    // Old workouts (no energy/missed/pre) still open fine.
+    const r3 = await p.evaluate(()=>{ const w = {id: 'old1', name: 'Old', d: todayYMD(), start: Date.now() - 86400000, end: Date.now() - 86000000, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 8, done: true}]}]};
+      trSave(TR_W + w.id, w); return trReviewHTML(w) === '' && trMissPenalty(w).pen === 0; });
+    check('v173 finish: old workouts unchanged', r3, String(r3));
+    check('v173 finish: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v174: food deleted (or added, or a weigh-in) while a Muse sync is talking to GitHub must not come back.
+  async syncrace(b){
+    const s = serve(NEW); const p = await page(b, s.url, {time: '2026-11-28T11:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      // v170: a fake GitHub repo (git data API + contents API). Files are kept per commit.
+      const R = {commits: {}, head: null, n: 0, blobs: {}, puts: 0, gets: 0};
+      window.__R = R;
+      const sha1 = t => museSyncBlobSha(t);
+      R.files = () => R.head ? Object.assign({}, R.commits[R.head].files) : {};
+      R.commit = async (files, parent) => { const id = 'c' + (++R.n); for(const p in files) R.blobs[await sha1(files[p])] = files[p]; R.commits[id] = {files, parent}; return id; };
+      R.muse = async (path, fn) => { const f = R.files(); f[path] = fn(f[path]); R.head = await R.commit(f, R.head); };   // Muse edits one file
+      const real = window.fetch;
+      window.fetch = async (url, o) => {
+        url = String(url);
+        if(url.indexOf('api.github.com/repos/baileywalsh-maker/coach-sync') < 0) return real(url, o);
+        o = o || {}; const m = o.method || 'GET', body = o.body ? JSON.parse(o.body) : null;
+        const J = (x, st) => new Response(JSON.stringify(x), {status: st || 200});
+        const path = url.split('/repos/baileywalsh-maker/coach-sync')[1].split('?')[0];
+        if(path === '') return J({default_branch: 'main'});
+        if(path === '/git/ref/heads/main') return R.head ? J({object: {sha: R.head}}) : J({message: 'Git Repository is empty.'}, 409);
+        if(path.startsWith('/git/commits/') && m === 'GET') return J({tree: {sha: 't' + path.split('/').pop()}});
+        if(path.startsWith('/git/trees/') && m === 'GET'){ const c = R.commits[path.split('/').pop().slice(1)]; const tree = [];
+          for(const p in c.files) tree.push({path: p, type: 'blob', sha: await sha1(c.files[p])}); return J({tree, truncated: false}); }
+        if(path.startsWith('/git/blobs/')){ R.gets++; const t = R.blobs[path.split('/').pop()]; return t == null ? J({}, 404) : J({content: btoa(unescape(encodeURIComponent(t))), encoding: 'base64'}); }
+        if(path === '/git/trees' && m === 'POST'){ const base = R.commits[body.base_tree.slice(1)]; const f = Object.assign({}, base.files);
+          body.tree.forEach(e => { if(e.sha === null) delete f[e.path]; else f[e.path] = e.content; }); R.pending = f; return J({sha: 'pending'}, 201); }
+        if(path === '/git/commits' && m === 'POST'){ const id = await R.commit(R.pending, body.parents[0]); return J({sha: id}, 201); }
+        if(path === '/git/refs/heads/main' && m === 'PATCH'){ if(R.slow) await R.slow(); if(R.commits[body.sha].parent !== R.head) return J({message: 'not fast forward'}, 422); R.head = body.sha; R.puts++; return J({}); }
+        if(path.startsWith('/contents/') && m === 'PUT'){ const f = R.files(); f[path.slice(10)] = decodeURIComponent(escape(atob(body.content))); R.head = await R.commit(f, R.head); return J({content: {}}, 201); }
+        return J({}, 404);
+      };
+      CS.setItem('coachmusesync-token', 'tok'); museSyncSaveState({enabled: true});
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      const d = new Date(), out = {};
+      const add = n => { const es = loadEntries(d); es.push({name: n, kcal: 100, protein: 5, carbs: 10, fat: 2, meal: 'Lunch', grams: 100, at: Date.now()}); saveEntries(d, es); };
+      add('Apple test'); add('Banana test'); add('Cake test');
+      const r0 = await museSyncNow({quiet: true}); out.first = r0.ok;
+      // 1. Delete during a sync.
+      add('Dates test');
+      R.slow = async () => { const es = loadEntries(d); const i = es.findIndex(e => e.name === 'Banana test'); currentDate = d; deleteEntryAt(i); R.slow = null; };
+      const r1 = await museSyncNow({quiet: true});
+      const names = () => loadEntries(d).map(e => e.name).filter(n => / test$/.test(n)).sort().join(',');
+      out.afterRace = names();
+      await museSyncNow({quiet: true}); await museSyncNow({quiet: true});
+      out.afterMore = names();
+      out.remote = Object.keys(R.files()).filter(k => k.indexOf(ymd(d)) > 0).map(k => JSON.parse(R.files()[k])[ymd(d)].entries.map(e => e.name).filter(n => / test$/.test(n)).sort().join(','))[0];
+      // 2. Muse rewrites the day with keys in another order; the phone deletes Apple. Apple must stay gone.
+      const dayPath = Object.keys(R.files()).find(k => k.indexOf('days/') >= 0 && k.indexOf(ymd(d)) > 0);
+      await R.muse(dayPath, t => { const o = JSON.parse(t); const day = o[ymd(d)]; day.entries = day.entries.map(e => { const c = {}; Object.keys(e).reverse().forEach(k => c[k] = e[k]); return c; }); return JSON.stringify(o); });
+      { const es = loadEntries(d); currentDate = d; deleteEntryAt(es.findIndex(e => e.name === 'Apple test')); }
+      await museSyncNow({quiet: true});
+      out.reorder = names();
+      // 3. Muse adds a food: it still arrives.
+      await R.muse(dayPath, t => { const o = JSON.parse(t); o[ymd(d)].entries.push({id: 'muse1', name: 'Egg test', kcal: 70, meal: 'Lunch', grams: 50}); return JSON.stringify(o); });
+      await museSyncNow({quiet: true});
+      out.museAdd = names();
+      // 4. A weigh-in and a workout set during a sync survive.
+      add('Fig test');
+      R.slow = async () => { const wl = loadWeightLog().filter(e => e.date !== ymd(d)); wl.push({date: ymd(d), kg: 77.7}); lsSet('calorieweightlog', JSON.stringify(wl)); lsSet('coachtrain:prefs', JSON.stringify(Object.assign(trPrefs(), {raceMark: 1}))); R.slow = null; };
+      await museSyncNow({quiet: true});
+      out.weigh = (loadWeightLog().find(e => e.date === ymd(d)) || {}).kg;
+      out.pref = JSON.parse(CS.getItem('coachtrain:prefs') || '{}').raceMark;
+      await museSyncNow({quiet: true});
+      out.weighUp = JSON.parse(R.files()['coach/weight.json'] || '{}');
+      out.weighUp = JSON.stringify(out.weighUp).indexOf('77.7') >= 0;
+      return out;
+    });
+    check('v174 sync: food deleted during a sync stays deleted (here and on GitHub)', r.first && r.afterRace === 'Apple test,Cake test,Dates test' && r.afterMore === r.afterRace && r.remote === r.afterRace, JSON.stringify(r));
+    check('v174 sync: Muse reordering a file does not bring deleted food back', r.reorder === 'Cake test,Dates test', JSON.stringify(r));
+    check('v174 sync: food Muse adds still comes in', r.museAdd === 'Cake test,Dates test,Egg test', JSON.stringify(r));
+    check('v174 sync: a weigh-in or setting changed during a sync is kept and goes up next time', r.weigh === 77.7 && r.pref === 1 && r.weighUp, JSON.stringify(r));
+    check('v174 sync: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   }
 

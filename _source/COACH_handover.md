@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v172**.
+Current version: **v174**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,27 @@ Current version: **v172**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **249 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **262 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v174: deleted food coming back (sync fix + sweep)
+- Bailey: deleting recent entries, they reappear. Cause: a Muse sync took a copy of the phone's data, spent a few seconds talking to GitHub, then wrote its merged copy back over the phone, undoing anything changed meanwhile (deleted food, a weigh-in, a ticked set). Syncs run 2 s after opening, 8 s after every change, on leaving the app and on pull-to-refresh, so it hit often.
+- `museSyncNow`: before writing back, compares the phone with the copy the sync started from; anything changed since is merged on top (three-way, with that copy as the base) and goes up on the next sync.
+- Merge rules: food deleted on the phone stays deleted, even if the synced copy was touched since (only food Muse added after the last sync comes in; a day cleared on the phone keeps only what Muse added). Hashes ignore key order (`museSyncCanon`/`museSyncH`), so Muse rewriting a file isn't a "change"; old snapshots still match through the old hash (`museSyncSame`, `museSyncEntrySame`).
+- Rows, the food page and the edit sheet now find their food by id just before acting (`entryIdxNow`, `detailNow`, `editingNow`, `rowIds` set in `renderDay`), so a list that changed underneath can't delete or edit the wrong food.
+- Ships v173 too (it was built but never pushed).
+- Tests: `syncrace` suite (5 checks; 4 fail on v173's code). `routines` PB check test now calls the check the way Finish does.
+
+## v173: workout start and finish
+- Bailey's Jot ideas. `js/44f-train-finish.js` (+ CSS at the end of `05-polish-v161.css`, sheet `tr-rev-backdrop` in `50-page.html`).
+- **Start:** "Before you lift" sheet comes up right after Start (pre-workout food, add food, Start lifting). The PB check no longer runs at the start or when adding an exercise.
+- **Finish:** review sheet first: energy 1–5 (Drained…Great) and, for each exercise with sets not ticked, why (Out of time / Tired / Pain / Kit busy / On purpose). Then the first-time PB check (before saving, so "first time here" still holds), then save. `trFinish({quick:true})` saves straight away (tests).
+- Saved on the workout (new optional fields): `plan`, `missed`, `energy`, `pre` (food snapshot); index gets `en`. Shown on the finish screen and in history (`trReviewHTML`).
+- Session score: minus up to 5 for missed sets (`trMissPenalty`: missed ÷ planned × 6), with a line saying why. The "weakest group" stays data-based (unchanged, Bailey OK'd).
+- **Demos fixed:** Chest Press (Machine) was a lying bench; now seated upright presses (flat/incline/decline), pec deck seated, cable crossovers standing, machine rear delt seated facing the pad, seated leg curl seated, glute kickback (was drawn as a triceps pushdown), hack/pendulum squat as squats, decline smith as bench.
+- Tests: `finish` suite (8 checks); old `trFinish()` test calls use the quick path.
 
 ## v172: weigh-in and food "lost" after reopening
 - Bailey: logged weight + food, reopened, had to weigh in again and the food was gone; a minute later it was back. Cause: on a slow start the store (IndexedDB) took over 4 s to open, so COACH fell back to the days-old localStorage copy from the v142 move (and wrote to it). Next open, IndexedDB worked and the real data showed again.

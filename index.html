@@ -3109,6 +3109,17 @@ html.m-train #ptr .ptr-i{color:#6fb7ff;}
 .ln-skip.on .ln-box{background:#7fe0b0; border-color:#7fe0b0;}
 .ln-skip.on .ln-box::after{content:''; width:5px; height:9px; border:solid #0a0b0e; border-width:0 2.2px 2.2px 0; transform:translateY(-1px) rotate(45deg);}
 .ln-weigh.skipped .ln-skip{opacity:1 !important; pointer-events:auto !important;}
+/* v173: finish review */
+.tr-en{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.tr-en-b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.tr-en-b b{font-size:18px}.tr-en-b small{font-size:10.5px;opacity:.7}
+.tr-en-b.on{background:linear-gradient(135deg,rgba(110,231,183,.25),rgba(96,165,250,.25));border-color:rgba(110,231,183,.6)}
+.tr-why{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tr-why-b{padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;color:inherit;font:inherit;font-size:12px}
+.tr-why-b.on{background:rgba(255,138,122,.18);border-color:rgba(255,138,122,.6)}
+.rx-miss-pen{text-align:center;margin:-4px 0 8px;color:#ff8a7a}
+#tr-rev-body .save-btn{margin-top:14px}
+#tr-rev-body .tr-ghost{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -4327,6 +4338,9 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 <div class="sheet-backdrop" id="tr-rt-backdrop">
   <div class="sheet tr-sheet"><div class="sheet-handle"></div><div id="tr-rt-body"></div></div>
 </div>
+<div class="sheet-backdrop" id="tr-rev-backdrop">
+  <div class="sheet tr-sheet"><div class="sheet-handle"></div><div id="tr-rev-body"></div></div>
+</div>
 <div class="sheet-backdrop" id="tr-gym-backdrop">
   <div class="sheet tr-sheet"><div class="sheet-handle"></div><div id="tr-gym-body"></div></div>
 </div>
@@ -4345,7 +4359,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "172";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "174";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -5830,6 +5844,7 @@ function renderDay(){
       : {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 
   const entries = loadEntries(currentDate);
+  rowIds = {d: ymd(currentDate), ids: entries.map(e => e && e.id)};
   const totK = entries.reduce((s,e)=>s+e.kcal,0);
   const totP = entries.reduce((s,e)=>s+(e.protein||0),0);
   const totC = entries.reduce((s,e)=>s+(e.carbs||0),0);
@@ -7329,7 +7344,8 @@ function microValue(m, e){
 
 // Tapping the button and swiping the whole way must do exactly the same thing,
 // so both go through here rather than each having their own copy.
-function deleteEntryAt(i){
+function deleteEntryAt(i, raw){
+  if(!raw) i = entryIdxNow(i);
   const es = loadEntries(currentDate);
   if(!(i >= 0 && i < es.length)) return;
   const item = es[i];
@@ -12864,7 +12880,7 @@ function nutPer(){ return (nutCtx && nutCtx.basis === 'portion' && nutCtx.grams 
 function openNutFor(food){
   const fdOpen = document.getElementById('fooddet-backdrop').classList.contains('open');
   if(fdOpen && detailIdx !== null && detailIdx !== undefined){
-    const e = loadEntries(currentDate)[detailIdx];
+    const e = loadEntries(currentDate)[detailNow()];
     if(e){
       const per = per100From(e);
       if(!per){
@@ -13026,7 +13042,7 @@ function nutAfterChange(ctx){
   try{ renderDay(); }catch(e){}
   if(ctx && ctx.entryIdx !== null && ctx.entryIdx !== undefined &&
      document.getElementById('fooddet-backdrop').classList.contains('open')){
-    try{ openFoodDetail(ctx.entryIdx); }catch(e){}
+    try{ openFoodDetail(detailId ? detailNow() : ctx.entryIdx, true); }catch(e){}
   }
 }
 (function wireNutSheet(){
@@ -13049,7 +13065,7 @@ function nutAfterChange(ctx){
     // A photo or a lookup may have changed the food while this was open.
     if(ctx && ctx.entryIdx !== null && ctx.entryIdx !== undefined &&
        document.getElementById('fooddet-backdrop').classList.contains('open')){
-      try{ openFoodDetail(ctx.entryIdx); }catch(e){}
+      try{ openFoodDetail(detailId ? detailNow() : ctx.entryIdx, true); }catch(e){}
     }
   };
   document.getElementById('nut-save').onclick = nutSave;
@@ -19374,7 +19390,7 @@ let editingPendingEntry = null;
 function openLoggedNumbersEdit(){
   if(editingIdx === null || editingIdx === undefined) return;
   const es = loadEntries(currentDate);
-  const e = es[editingIdx];
+  const e = es[editingNow()];
   if(!e) return;
   const per = per100From(e, true);
   if(!per){
@@ -19545,7 +19561,7 @@ document.getElementById('mfe-save').onclick = ()=>{
       markOverride(rec.id, was.name);
     }
     const fixed = rec ? myFoodToFood(rec) : corrected;
-    const entryIdx = editingPendingEntry;
+    const entryIdx = editingPendingEntry !== null && editingPendingEntry !== undefined && editingId ? idxOfId(editingId, editingPendingEntry) : editingPendingEntry;
     editingPending = null;
     editingPendingEntry = null;
     editingFoodId = null;
@@ -21137,6 +21153,22 @@ function renderAdjustLog(){
 // weight we can recover the per-100g figures by dividing, which is what lets
 // the amount be changed after the fact.
 let editingIdx = null, eeMode = 'gram', eeFood = null;
+// v174: rows, the food page and the edit sheet hold a position in the day's list.
+// A sync (or anything else) can change that list while they're open, and a stale
+// position then hit the wrong food. Each one also remembers the entry's id and
+// finds it again just before acting on it.
+let editingId = null, detailId = null, rowIds = null;
+function idxOfId(id, fallback){
+  if(!id) return fallback;
+  return loadEntries(currentDate).findIndex(e => e && e.id === id);
+}
+// A row's position as drawn by the last renderDay, turned into where it is now.
+function entryIdxNow(i){
+  if(!rowIds || rowIds.d !== ymd(currentDate)) return i;
+  return idxOfId(rowIds.ids[i], i);
+}
+function editingNow(){ return (editingIdx = idxOfId(editingId, editingIdx)); }
+function detailNow(){ return (detailIdx = idxOfId(detailId, detailIdx)); }
 
 // ownOnly leaves out anything the log borrowed to fill a blank, for the
 // places that edit or save a food - so an estimate never becomes "yours".
@@ -22210,11 +22242,12 @@ function renderFoodSystems(food, boxId){
   });
 }
 
-function openFoodDetail(idx){
+function openFoodDetail(idx, raw){
+  if(!raw) idx = entryIdxNow(idx);
   const es = loadEntries(currentDate);
   const e = es[idx];
   if(!e) return;
-  detailIdx = idx;
+  detailIdx = idx; detailId = e.id || null;
 
   const grams = Number(e.grams) || 0;
   // The food as it was logged, at 100-unit basis, so the same scorer can run on
@@ -22335,7 +22368,7 @@ document.getElementById('fd-amt-save').onclick = ()=>{
   const g = fdAmtGrams();
   if(!fdAmtFood || !(g > 0)) return;
   const es = loadEntries(currentDate);
-  const e = es[detailIdx];
+  const e = es[detailNow()];
   if(!e) return;
   const useUnits = fdAmtUnits && fdAmtFood.unitGrams;
   rescaleEntry(e, fdAmtFood, g,
@@ -22344,13 +22377,13 @@ document.getElementById('fd-amt-save').onclick = ()=>{
   saveEntries(currentDate, es);
   renderDay(); renderStreak();
   // The card stays open and catches up: new calories, new score, new nutrients.
-  openFoodDetail(detailIdx);
+  openFoodDetail(detailNow(), true);
 };
 
 document.getElementById('fd-amount').onclick = ()=>{
-  const i = detailIdx;
+  const i = detailNow();
   closeSheet('fooddet-backdrop');
-  setTimeout(()=>openEntryEdit(i), HANDOFF);
+  setTimeout(()=>openEntryEdit(i, true), HANDOFF);
 };
 document.getElementById('fd-numbers').onclick = ()=>{
   // v110: one sheet for every figure, opened over this card and showing the
@@ -22358,11 +22391,12 @@ document.getElementById('fd-numbers').onclick = ()=>{
   openNutFor(null);
 };
 
-function openEntryEdit(idx){
+function openEntryEdit(idx, raw){
+  if(!raw) idx = entryIdxNow(idx);
   const es = loadEntries(currentDate);
   const e = es[idx];
   if(!e) return;
-  editingIdx = idx;
+  editingIdx = idx; editingId = e.id || null;
   eeFood = per100From(e, true);
 
   document.getElementById('ee-name').textContent = e.name;
@@ -22443,7 +22477,7 @@ function eeGrams(){
 
 function updateEePreview(){
   const es = loadEntries(currentDate);
-  const e = es[editingIdx];
+  const e = es[editingNow()];
   if(!e) return;
   if(!eeFood){
     document.getElementById('ee-kcal').textContent = fmt0(e.kcal)+' kcal';
@@ -22496,7 +22530,7 @@ document.querySelectorAll('#ee-modes .tab').forEach(t=>{
 
 document.getElementById('ee-save').onclick = ()=>{
   const es = loadEntries(currentDate);
-  const e = es[editingIdx];
+  const e = es[editingNow()];
   if(!e) return;
   const meal = (document.querySelector('[data-eemeal].active')||{dataset:{eemeal:e.meal}}).dataset.eemeal;
   e.meal = meal;
@@ -22523,10 +22557,10 @@ document.getElementById('ee-delete').onclick = ()=>{
   // use. This used to splice the array by hand, so the same food deleted from
   // in here was gone for good while the same food deleted by swiping sat in
   // Recently deleted waiting to be undone.
-  const idx = editingIdx;
+  const idx = editingNow();
   closeSheet('edit-backdrop');
-  editingIdx = null;
-  deleteEntryAt(idx);
+  editingIdx = null; editingId = null;
+  if(idx >= 0) deleteEntryAt(idx, true);
 };
 
 // ---- Swipe an entry left to reveal Delete ----
@@ -26732,7 +26766,19 @@ function museSyncEntryCore(e){
   if(e.micros && typeof e.micros === 'object') c.micros = Object.assign({}, e.micros);
   return c;
 }
-function museSyncEntryHash(e){ return museSyncHash(JSON.stringify(museSyncEntryCore(e))); }
+// v174: hashes ignore the order of keys, so Muse rewriting a file with the
+// same values in a different order is not a "change" (that made deleted food
+// come back). A snapshot from before still matches through the old hash.
+function museSyncCanon(o){
+  if(Array.isArray(o)) return '[' + o.map(museSyncCanon).join(',') + ']';
+  if(o && typeof o === 'object') return '{' + Object.keys(o).sort().filter(function(k){ return o[k] !== undefined; })
+    .map(function(k){ return JSON.stringify(k) + ':' + museSyncCanon(o[k]); }).join(',') + '}';
+  return JSON.stringify(o === undefined ? null : o);
+}
+function museSyncH(o){ return museSyncHash(museSyncCanon(o)); }
+function museSyncSame(o, h){ return !!h && (museSyncH(o) === h || museSyncHash(JSON.stringify(o)) === h); }
+function museSyncEntryHash(e){ return museSyncH(museSyncEntryCore(e)); }
+function museSyncEntrySame(e, h){ return !!h && (museSyncEntryHash(e) === h || museSyncHash(JSON.stringify(museSyncEntryCore(e))) === h); }
 function museSyncState(){
   var s = null;
   try{ s = JSON.parse(CS.getItem(MUSE_SYNC_STATE_KEY)); }catch(e){}
@@ -26943,19 +26989,19 @@ function museSyncMergeMap(l, r, s, name, bothChanged){
   Object.keys(r).forEach(function(k){ keys[k] = 1; });
   Object.keys(keys).forEach(function(k){
     var a = l[k], b = r[k], h = s[k];
-    var ha = a !== undefined ? museSyncHash(JSON.stringify(a)) : null, hb = b !== undefined ? museSyncHash(JSON.stringify(b)) : null;
+    var ha = a !== undefined ? museSyncH(a) : null, hb = b !== undefined ? museSyncH(b) : null;
     if(a !== undefined && b === undefined){
       if(!h){ out[k] = a; return; }
-      if(ha !== h){ out[k] = a; conflicts.push('Kept your ' + name(k, a) + ' \u2014 it was deleted in the synced copy.'); }
+      if(!museSyncSame(a, h)){ out[k] = a; conflicts.push('Kept your ' + name(k, a) + ' \u2014 it was deleted in the synced copy.'); }
       return;
     }
     if(b !== undefined && a === undefined){
       if(!h){ out[k] = b; return; }
-      if(hb !== h){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this phone.'); }
+      if(!museSyncSame(b, h)){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this phone.'); }
       return;
     }
     if(ha === hb){ out[k] = a; return; }
-    var ac = h && ha !== h, bc = h && hb !== h;
+    var ac = h && !museSyncSame(a, h), bc = h && !museSyncSame(b, h);
     if(ac && !bc){ out[k] = a; return; }
     if(bc && !ac){ out[k] = b; return; }
     if(!h){ out[k] = a; return; }
@@ -26965,7 +27011,7 @@ function museSyncMergeMap(l, r, s, name, bothChanged){
   });
   return {map: out, conflicts: conflicts};
 }
-function museSyncHashMap(m){ var o = {}; Object.keys(m || {}).forEach(function(k){ o[k] = museSyncHash(JSON.stringify(m[k])); }); return o; }
+function museSyncHashMap(m){ var o = {}; Object.keys(m || {}).sort().forEach(function(k){ o[k] = museSyncH(m[k]); }); return o; }
 function museSyncSnapOf(pack){
   var snap = {days:{}, weight:''};
   Object.keys(pack.days || {}).sort().forEach(function(ds){
@@ -26975,14 +27021,14 @@ function museSyncSnapOf(pack){
       if(e && e.id) entries[e.id] = museSyncEntryHash(e);
     });
     snap.days[ds] = {
-      hash: museSyncHash(JSON.stringify(day)),
+      hash: museSyncH(day),
       entries: entries,
       waterMl: day.waterMl || 0,
       complete: !!day.complete,
       training: !!day.training
     };
   });
-  snap.weight = museSyncHash(JSON.stringify(pack.weight || []));
+  snap.weight = museSyncH(pack.weight || []);
   snap.weightByDate = {};
   (pack.weight || []).forEach(function(w){ if(w && w.date) snap.weightByDate[w.date] = Number(w.kg); });
   snap.workouts = museSyncHashMap(pack.workouts);
@@ -27007,16 +27053,18 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
     var nm = function(x){ return String((x && x.name) || 'an item').slice(0, 40); };
     if(e.local && !e.remote){
       if(!inSnap){ merged.push(e.local); return; }                        // added here
-      if(lHash !== inSnap){ merged.push(e.local); conflicts.push('Kept your newer copy of \u201c' + nm(e.local) + '\u201d \u2014 it was deleted in the synced copy.'); return; }
+      if(!museSyncEntrySame(e.local, inSnap)){ merged.push(e.local); conflicts.push('Kept your newer copy of \u201c' + nm(e.local) + '\u201d \u2014 it was deleted in the synced copy.'); return; }
       return;                                                             // deleted over there, unchanged here
     }
     if(e.remote && !e.local){
-      if(!inSnap){ merged.push(e.remote); return; }                       // added over there
-      if(rHash !== inSnap){ merged.push(e.remote); conflicts.push('Kept the synced copy of \u201c' + nm(e.remote) + '\u201d \u2014 it was deleted on this phone.'); return; }
-      return;                                                             // deleted here, unchanged over there
+      // v174: deleted on this phone = gone, even if the synced copy was touched
+      // since (it's in Recently deleted if that was a mistake). Only something
+      // Muse added after the last sync comes in.
+      if(!inSnap) merged.push(e.remote);
+      return;
     }
     if(lHash === rHash){ merged.push(e.local); return; }
-    var lChanged = inSnap && lHash !== inSnap, rChanged = inSnap && rHash !== inSnap;
+    var lChanged = inSnap && !museSyncEntrySame(e.local, inSnap), rChanged = inSnap && !museSyncEntrySame(e.remote, inSnap);
     if(lChanged && !rChanged){ merged.push(e.local); return; }
     if(rChanged && !lChanged){ merged.push(e.remote); return; }
     if(!inSnap){ merged.push(e.local); return; }                          // both added it: same id, keep this phone's
@@ -27039,20 +27087,27 @@ function museSyncMerge(local, remote, snap){
   Object.keys(remote.days || {}).forEach(function(ds){ dates[ds] = 1; });
   Object.keys(dates).sort().forEach(function(ds){
     var l = (local.days || {})[ds], r = (remote.days || {})[ds], s = snap.days[ds];
-    var lHash = l ? museSyncHash(JSON.stringify(l)) : null;
-    var rHash = r ? museSyncHash(JSON.stringify(r)) : null;
+    var lHash = l ? museSyncH(l) : null;
+    var rHash = r ? museSyncH(r) : null;
     if(l && !r){
       if(!s){ days[ds] = l; return; }                                     // added here
-      if(lHash !== s.hash){ days[ds] = l; conflicts.push('Kept your ' + ds + ' \u2014 it changed here after it was deleted in the synced copy.'); return; }
+      if(!museSyncSame(l, s.hash)){ days[ds] = l; conflicts.push('Kept your ' + ds + ' \u2014 it changed here after it was deleted in the synced copy.'); return; }
       return;                                                             // deleted over there, unchanged here
     }
     if(r && !l){
       if(!s){ days[ds] = r; return; }                                     // added over there
-      if(rHash !== s.hash){ days[ds] = r; conflicts.push('Kept the synced copy of ' + ds + ' \u2014 it changed there after it was deleted on this phone.'); return; }
-      return;                                                             // deleted here, unchanged over there
+      // v174: a day emptied on this phone stays empty; only food Muse added since comes in.
+      var add = (r.entries || []).filter(function(e){ return e && e.id && !(s.entries || {})[e.id]; });
+      var rest = {};
+      if(add.length) rest.entries = add;
+      if((r.waterMl || 0) !== (s.waterMl || 0) && r.waterMl) rest.waterMl = r.waterMl;
+      if(r.complete && !s.complete) rest.complete = true;
+      if(r.training && !s.training) rest.training = true;
+      if(Object.keys(rest).length){ days[ds] = rest; conflicts.push('Kept what Muse added to ' + ds + ' after it was cleared on this phone.'); }
+      return;
     }
     if(lHash === rHash){ days[ds] = l; return; }
-    var lChanged = s && lHash !== s.hash, rChanged = s && rHash !== s.hash;
+    var lChanged = s && !museSyncSame(l, s.hash), rChanged = s && !museSyncSame(r, s.hash);
     if(lChanged && !rChanged){ days[ds] = l; return; }
     if(rChanged && !lChanged){ days[ds] = r; return; }
     if(!s){ days[ds] = l; return; }                                       // both added it: keep this phone's
@@ -27477,15 +27532,27 @@ async function museSyncNow(opts){
         var again = await museSyncRead(token, st);
         if(!again.pack) throw e;
         fetched = again;
-        merged = museSyncMerge(museSyncPackLocal(), again.pack, st.snapshot);
+        local = museSyncPackLocal();
+        merged = museSyncMerge(local, again.pack, st.snapshot);
       }
     }
     var sha = null;
     var beforeDays = Object.keys(local.days).length;
-    museSyncApply(merged.pack);
+    // v174: anything changed on the phone WHILE the sync was talking to GitHub
+    // (food deleted or added, a weigh-in, a set ticked) must not be overwritten
+    // by the older copy the sync started from. Merge those changes in on top;
+    // they go up on the next sync.
+    var toApply = merged.pack, later = false;
+    var nowLocal = museSyncPackLocal();
+    if(!museSyncSnapEqual(museSyncSnapOf(nowLocal), museSyncSnapOf(local))){
+      toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local)).pack;
+      later = true;
+    }
+    museSyncApply(toApply);
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
+    if(later) museSyncSoon();
     try{ renderDay(); renderStreak(); }catch(e){}
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
@@ -27937,8 +28004,8 @@ function trStart(rtId){
   trSaveActive(a);
   try{ buzz('big'); }catch(e){}
   trView = 'workout'; trRefresh();
-  // v151: confirm bests the first time (per gym for machines).
-  if(a.ex.length) setTimeout(() => trGymAsk(a.ex.map(e => e.n)), HANDOFF);
+  // v173: the pre-workout food comes up first. The PB check waits for Finish.
+  setTimeout(() => trPreAsk(a.id), HANDOFF);
 }
 
 function trPreFoods(a){
@@ -28207,7 +28274,6 @@ function trPickDone(){
   if(trPick.mode === 'swap') a.ex[trPick.idx] = mk(names[0]);
   else names.forEach(n => a.ex.push(mk(n)));
   trSaveActive(a); trRefresh();
-  setTimeout(() => trGymAsk(names), HANDOFF);
   setTimeout(() => { const cards = document.querySelectorAll('#view-train .tr-ex'); const c = cards[trPick.mode === 'swap' ? trPick.idx : cards.length - names.length]; if(c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80);
 }
 function trMakeExercise(name){
@@ -28226,17 +28292,34 @@ function trMake2(name, t){
 /* ---------------------------------------------------------------------
    Finish.
    --------------------------------------------------------------------- */
-function trFinish(){
+// v173: Finish asks first (energy, and why anything was missed), then the PB check
+// for first-timers, then saves. trFinish({quick: true}) saves straight away (tests).
+function trFinish(opts){
   const a = trActive(); if(!a) return;
-  // Sets you never ticked are dropped; exercises left with nothing go too.
-  const kept = a.ex.map(e => Object.assign({}, e, {sets: e.sets.filter(s => s.done)})).filter(e => e.sets.length);
-  if(!kept.length){
+  if(!a.ex.some(e => e.sets.some(s => s.done))){
     if(confirm('No sets are ticked yet. Discard this workout?')){ trSaveActive(null); trRestStop(); trRefresh(); }
     return;
   }
+  if(opts && opts.quick) return trFinishSave(opts.review || {});
+  trReviewOpen(a);
+}
+function trFinishSave(review){
+  const a = trActive(); if(!a) return;
+  review = review || {};
+  // Sets you never ticked are dropped; exercises left with nothing go too.
+  const miss = trMissedOf(a);
+  const kept = a.ex.map(e => Object.assign({}, e, {sets: e.sets.filter(s => s.done)})).filter(e => e.sets.length);
+  if(!kept.length) return;
   const w = {id: a.id, name: a.name, d: a.d, start: a.start, end: Date.now(), rt: a.rt || null, gym: a.gym || trGymCur(),
              ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
                ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr) o.pr = 1; return o; })}))};
+  // v173: what was planned and missed (with the reason you gave), your energy, and the pre-workout food.
+  w.plan = miss.plan;
+  if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
+  if(review.energy) w.energy = review.energy;
+  const pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
+    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})}));
+  if(pre.length) w.pre = pre;
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
@@ -28244,7 +28327,7 @@ function trFinish(){
   const before = {}; w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; });
   trSave(TR_W + w.id, w);
   const idx = trIdx().filter(x => x.id !== w.id);
-  idx.push({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)});
+  idx.push(Object.assign({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)}, w.energy ? {en: w.energy} : {}));
   idx.sort((p, q) => p.s - q.s);
   trSave(TR_IDX, idx);
   trSaveActive(null); trRestStop(); trUsageCache = null;
@@ -28273,6 +28356,7 @@ function trShowSummary(w, st, prs, ups, fresh){
     h += '<div class="section-title">NEW BESTS</div><div class="tr-card">' + prs.map(p => '<div class="tr-row"><span>🏆 ' + esc(p.n) + '</span><span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></span></div>').join('') + '</div>';
   }
   try{ h += trFeedbackHTML(w); }catch(e){}
+  try{ h += trReviewHTML(w); }catch(e){}
   h += '<div class="section-title">' + (fresh ? 'ADDED TO TODAY' : 'LINKED TO THAT DAY') + '</div><div class="tr-card">' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Marked as a training day</span></div>' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trWorkoutsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +
@@ -29290,7 +29374,10 @@ function trFeedbackHTML(w){
   const pts = cmp.map(c => c.k === 'up' ? 1 : c.k === 'same' ? 0.7 : c.k === 'new' ? 0.75 : 0.35);
   const prs = w.ex.reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
   const score = Math.min(10, Math.round((pts.reduce((a, b) => a + b, 0) / pts.length * 9 + Math.min(1, prs * 0.5)) * 10) / 10);
-  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(score) + '">' + score.toFixed(1) + '<small>/10</small></b></div>';
+  // v173: missed sets and exercises cost points (up to 5).
+  const mp = trMissPenalty(w), sc = Math.max(0, Math.round((score - mp.pen) * 10) / 10);
+  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc) + '">' + sc.toFixed(1) + '<small>/10</small></b></div>';
+  if(mp.pen > 0) h += '<div class="tr-mini rx-miss-pen">−' + mp.pen.toFixed(1) + ' for ' + mp.sets + ' missed set' + (mp.sets === 1 ? '' : 's') + (mp.ex ? ' (' + mp.ex + ' exercise' + (mp.ex === 1 ? '' : 's') + ' skipped)' : '') + '</div>';
   h += '<div class="section-title">NEXT TIME</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
   h += '<div class="section-title">VS LAST TIME</div><div class="tr-card">' + cmp.map(c => {
@@ -29351,6 +29438,15 @@ const TX_P = {
   incline:   {root: 'hip', at: [112, 140], kit: 'incline', a: {thigh: 95, shin: 175, torso: -48, ua: 20, fa: 20}, b: {thigh: 95, shin: 175, torso: -48, ua: 160, fa: 30}},
   fly:       {root: 'hip', at: [118, 128], kit: 'benchdb', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0, al: 1}, b: {thigh: 112, shin: 172, torso: -90, ua: 30, fa: 10, al: .3}},
   ohp:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: -3, ua: 158, fa: 4}, b: {shin: 0, thigh: 0, torso: -6, ua: 4, fa: 2}},
+  // v173: machines and cables done the way they're really done (seated presses, pec deck, standing crossovers).
+  chestpress:   {root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 205, fa: 88}, b: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90}},
+  chestpressinc:{root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -8, ua: 212, fa: 62}, b: {thigh: 90, shin: 180, torso: -8, ua: 58, fa: 56}},
+  chestpressdec:{root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 196, fa: 112}, b: {thigh: 90, shin: 180, torso: -6, ua: 122, fa: 122}},
+  flyseat:      {root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90, al: .3}, b: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90, al: 1}},
+  reardeltseat: {root: 'hip', at: [70, 150], kit: 'chestpad', a: {thigh: 90, shin: 180, torso: 4, ua: 92, fa: 90, al: 1}, b: {thigh: 90, shin: 180, torso: 4, ua: 92, fa: 90, al: .25}},
+  flystand:     {root: 'ankle', at: TX_STAND, kit: 'cablefly', a: {shin: 0, thigh: 0, torso: 12, ua: 70, fa: 80, al: .3}, b: {shin: 0, thigh: 0, torso: 12, ua: 145, fa: 150, al: 1}},
+  legcurlseat:  {root: 'hip', at: [80, 140], kit: 'seat', roller: true, rollBack: true, a: {thigh: 90, shin: 94, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 200, torso: -8, ua: 180, fa: 120}},
+  kickleg:      {root: 'ankle', at: TX_STAND, kit: 'floor', a: {shin: 0, thigh: 0, thigh2: 180, shin2: 186, torso: 34, ua: 150, fa: 120}, b: {shin: 0, thigh: 0, thigh2: 232, shin2: 222, torso: 34, ua: 150, fa: 120}},
   ohpseat:   {root: 'hip', at: [86, 150], kit: 'seatdb', a: {thigh: 90, shin: 180, torso: -3, ua: 158, fa: 4}, b: {thigh: 90, shin: 180, torso: -5, ua: 4, fa: 2}},
   lateral:   {front: true, kit: 'dbs', a: {arm: 8}, b: {arm: 86}},
   frontraise:{root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -4, ua: 88, fa: 86}},
@@ -29378,6 +29474,10 @@ const TX_P = {
 // Which movement each exercise is. Order matters: the first match wins.
 const TX_RULES = [
   [/stretch|smr|foam|circles|mobility|roll ?out the|warm ?up/, null],
+  [/incline chest press/, 'chestpressinc'], [/decline chest press/, 'chestpressdec'], [/chest press/, 'chestpress'],
+  [/rear delt reverse fly \(machine\)|reverse machine fl/, 'reardeltseat'], [/chest fly \(machine\)|pec deck|machine fl(y|ies)/, 'flyseat'],
+  [/crossover|cross over|iron cross|standing.*cable fl/, 'flystand'], [/seated leg curl/, 'legcurlseat'],
+  [/glute kickback|donkey kick|legged cable kickback/, 'kickleg'], [/hack squat|pendulum squat/, 'squat'], [/decline (smith|bench)|smith.*decline/, 'bench'],
   [/kettlebell (press|jerk)|alternating kettlebell press|anti-gravity press/, 'ohp'], [/jm press|svend|squeeze press/, 'bench'],
   [/back extension|hyperextension|superman|reverse hyper/, 'rdl'], [/farmer|suitcase|walking|^walk|stair|elliptical|step mill/, 'run'],
   [/plank|hollow|dead hang|wall sit/, 'plank'], [/treadmill|running|^run|jog|sprint|jump rope|high knee|mountain climber/, 'run'],
@@ -29471,7 +29571,7 @@ function txSide(p, t){
   const gp = txDir(wr, Math.atan2(wr[0] - el[0], -(wr[1] - el[1])) * 180 / Math.PI, 4);
   // Leg machines: the roller pad sits on the shin just above the ankle (front of the shin for extensions, behind the heel for curls).
   let roll = '';
-  if(p.roller){ const ft = foot(ank, knee), ux = (ft[0] - ank[0]) / TX_L.foot, uy = (ft[1] - ank[1]) / TX_L.foot, up = [(knee[0] - ank[0]) / TX_L.shin, (knee[1] - ank[1]) / TX_L.shin], sg = p.prone ? -1 : 1;
+  if(p.roller){ const ft = foot(ank, knee), ux = (ft[0] - ank[0]) / TX_L.foot, uy = (ft[1] - ank[1]) / TX_L.foot, up = [(knee[0] - ank[0]) / TX_L.shin, (knee[1] - ank[1]) / TX_L.shin], sg = p.prone || p.rollBack ? -1 : 1;
     roll = '<circle class="kt" cx="' + (ank[0] + up[0] * 6 + ux * 9 * sg).toFixed(1) + '" cy="' + (ank[1] + up[1] * 6 + uy * 9 * sg).toFixed(1) + '" r="6"/>'; }
   txSide.last = {ank, toe: foot(ank, knee), wr, gp, el};
   return txKit(p, {hip, sh, wr, ank}) + '<g class="sx-b">' + far + near + '</g>' + roll + txKitFront(p, {sh, wr: gp, hip, el, bar: gripAt});
@@ -29502,6 +29602,9 @@ function txKit(p, j){
     case 'pullbar': return r(40, p.hand[1] - 3, 110, 5) + r(44, p.hand[1] - 3, 5, 193 - p.hand[1]);
     case 'dipbars': return r(80, j.wr[1] + 2, 60, 5) + r(128, j.wr[1] + 2, 5, 190 - j.wr[1]);
     case 'preacher': return '<path class="kb" d="M70 116 L118 92 L122 100 L76 124 Z"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
+    case 'mseat': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(j.hip[0] - 26, j.hip[1] - 70, 8, 74) + r(j.hip[0] + 92, 40, 7, 150);
+    case 'chestpad': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(j.sh[0] + 14, j.sh[1] - 4, 8, 50) + r(j.hip[0] + 92, 40, 7, 150);
+    case 'cablefly': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="12" y2="-20"/>' + r(6, -30, 7, 220);
     case 'pad': return r(30, j.hip[1] + 9, 110, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(116, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
     case 'hipbar': return r(10, 118, 50, 8) + r(28, 126, 6, 64);
     case 'step': return r(70, 186, 50, 6);
@@ -29520,6 +29623,8 @@ function txKitFront(p, j){
     case 'hipbar': return plate(j.bar || [j.hip[0] + 2, j.hip[1] - 8], 13);
     case 'db': case 'dbs': case 'seatdb': case 'benchdb': return db(j.wr);
     case 'chestdb': return '<rect class="kt" x="' + f(j.wr[0] - 6) + '" y="' + f(j.wr[1] - 11) + '" width="12" height="22" rx="4"/>';
+    case 'mseat': case 'chestpad': return '<rect class="kt" x="' + f(j.wr[0] - 3) + '" y="' + f(j.wr[1] - 9) + '" width="6" height="18" rx="3"/>';
+    case 'cablefly': return '<rect class="kt" x="' + f(j.wr[0] - 3) + '" y="' + f(j.wr[1] - 7) + '" width="6" height="14" rx="3"/>';
     case 'cable': case 'cabletop': case 'cablerow': return '<rect class="kt" x="' + f(j.wr[0] - 12) + '" y="' + f(j.wr[1] - 2.5) + '" width="24" height="5" rx="2"/>';
   }
   return '';
@@ -29654,6 +29759,84 @@ function trSsMenu(list, ei, save){
 function trSsFromIds(ex){
   ex.forEach(e => { if(e.ssid) e.ss = '~h' + e.ssid; delete e.ssid; });
   return trSsClean(ex);
+}
+/* ---------- v173: pre-workout sheet, finish review (energy + missed), PB check after ---------- */
+const TR_ENERGY = ['Drained', 'Low', 'OK', 'Good', 'Great'];
+const TR_WHY = ['Out of time', 'Tired', 'Pain', 'Kit busy', 'On purpose'];
+
+// Right after Start: what did you eat before this? Food added here is tagged to the workout.
+function trPreAsk(id){
+  const a = trActive(); if(!a || a.id !== id) return;
+  const box = document.getElementById('tr-rev-body'); if(!box) return;
+  box.innerHTML = '<div class="sheet-title">Before you lift</div>' + trPreCard(a) +
+    '<button class="save-btn" id="tr-pre-go">Start lifting</button>';
+  box.querySelector('#tr-addpre').onclick = () => { trPreFor = a.id; closeSheet('tr-rev-backdrop'); setTimeout(() => openSheet('add-backdrop'), HANDOFF); };
+  box.querySelector('#tr-pre-go').onclick = () => closeSheet('tr-rev-backdrop');
+  openSheet('tr-rev-backdrop');
+}
+
+// Work sets planned vs ticked, and which exercises came up short.
+function trMissedOf(a){
+  let plan = 0; const list = [];
+  (a.ex || []).forEach(e => {
+    const work = (e.sets || []).filter(s => s.t !== 'w');
+    const miss = work.filter(s => !s.done).length;
+    plan += work.length;
+    if(miss) list.push({n: e.n, sets: miss, all: work.length > 0 && miss === work.length});
+  });
+  return {plan, list};
+}
+function trMissPenalty(w){
+  const m = w.missed || [], sets = m.reduce((n, x) => n + (x.sets || 0), 0), ex = m.filter(x => x.all).length;
+  if(!sets || !w.plan) return {pen: 0, sets: 0, ex: 0};
+  return {pen: Math.min(5, Math.round(sets / w.plan * 6 * 10) / 10), sets, ex};
+}
+
+function trReviewOpen(a){
+  const box = document.getElementById('tr-rev-body'); if(!box) return;
+  const miss = trMissedOf(a), rv = {energy: 0, why: {}};
+  let h = '<div class="sheet-title">How was it?</div>';
+  h += '<div class="section-title">ENERGY</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+  if(miss.list.length){
+    h += '<div class="section-title">MISSED · WHY?</div>';
+    h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
+      (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + '</span></div><div class="tr-why">' +
+      TR_WHY.map(w => '<button class="tr-why-b">' + w + '</button>').join('') + '</div></div>').join('');
+    h += '<div class="tr-mini">Missed sets lower the session score.</div>';
+  }
+  h += '<button class="save-btn" id="tr-rev-save">Save workout</button><button class="tr-ghost" id="tr-rev-back">Keep going</button>';
+  box.innerHTML = h;
+  box.querySelectorAll('.tr-en-b').forEach(b => b.onclick = () => {
+    rv.energy = Number(b.dataset.en); box.querySelectorAll('.tr-en-b').forEach(x => x.classList.toggle('on', x === b));
+  });
+  box.querySelectorAll('.tr-miss').forEach(c => { const m = miss.list[Number(c.dataset.mi)];
+    c.querySelectorAll('.tr-why-b').forEach(b => b.onclick = () => {
+      const on = !b.classList.contains('on'); c.querySelectorAll('.tr-why-b').forEach(x => x.classList.remove('on'));
+      if(on){ b.classList.add('on'); rv.why[m.n] = b.textContent; } else delete rv.why[m.n];
+    }); });
+  box.querySelector('#tr-rev-back').onclick = () => closeSheet('tr-rev-backdrop');
+  box.querySelector('#tr-rev-save').onclick = () => {
+    closeSheet('tr-rev-backdrop');
+    const names = [...new Set(a.ex.filter(e => e.sets.some(s => s.done)).map(e => e.n))];
+    // PB check for first-timers comes now, before saving (so "first time here" is still true).
+    setTimeout(() => trGymAsk(names, () => setTimeout(() => trFinishSave(rv), HANDOFF)), HANDOFF);
+  };
+  openSheet('tr-rev-backdrop');
+}
+
+// Finish screen + history: energy, missed (with reasons), pre-workout food.
+function trReviewHTML(w){
+  let h = '';
+  if(w.energy) h += '<div class="section-title">ENERGY</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
+  if(w.missed && w.missed.length) h += '<div class="section-title">MISSED</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
+    '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
+  if(w.pre && w.pre.length){
+    const k = w.pre.reduce((n, f) => n + (f.kcal || 0), 0), c = w.pre.reduce((n, f) => n + (f.carbs || 0), 0), p = w.pre.reduce((n, f) => n + (f.protein || 0), 0);
+    h += '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
+      (f.at ? new Date(f.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '') + '</span></div>').join('') +
+      '<div class="tr-pre-m"><span><b>' + fmt0(c) + ' g</b> carbs</span><span><b>' + fmt0(p) + ' g</b> protein</span><span><b>' + fmtK(k) + '</b> kcal</span></div></div>';
+  }
+  return h;
 }
 /* =====================================================================
    v160: the launch page.

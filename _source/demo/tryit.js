@@ -1,6 +1,6 @@
-// "Try v168" buttons for the demo. Edit per version.
+// "Try v174" buttons for the demo. Edit per version.
 (function(){
-  const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
+  const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
   function seed(){
     if(trIdx().length) return;
@@ -28,6 +28,13 @@
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
+    ['Start: pre-workout', go(() => { setMode('train'); trSaveActive(null); trStart('r1'); })],
+    ['Finish: review', go(() => { setMode('train'); if(!trActive()) trStart('r1'); setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive();
+      a.ex.forEach((e, i) => e.sets.forEach((s, j) => { if(i < 3 && !(i === 2 && j === 2)){ s.kg = s.kg || 40; s.reps = s.reps || 10; s.done = true; } })); trSaveActive(a); trFinish(); }, 900); })],
+    ['Demo: chest press', go(() => { setMode('train'); trOpenExercise('Chest Press (Machine)'); })],
+    ['Demo: pec deck', go(() => { setMode('train'); trOpenExercise('Chest Fly (Machine)'); })],
+    ['Demo: crossover', go(() => { setMode('train'); trOpenExercise('Cable Fly Crossovers'); })],
+    ['Demo: seated curl', go(() => { setMode('train'); trOpenExercise('Seated Leg Curl (Machine)'); })],
     ['Superset: routine', go(() => { setMode('train'); const rs = trJSON(TR_RT, []); const r = rs.find(x => x.id === 'r2'); r.ex[3].ss = 'A'; r.ex[4].ss = 'A'; trSave(TR_RT, rs); trEditRoutine('r2'); })],
     ['Superset: live', go(() => { setMode('train'); const rs = trJSON(TR_RT, []); const r = rs.find(x => x.id === 'r2'); r.ex[3].ss = 'A'; r.ex[4].ss = 'A'; trSave(TR_RT, rs);
       const g = trGyms(); r.ex.forEach(e => g.asked[e.n] = 1); trGymSave(g); trSaveActive(null); trStart('r2'); setTimeout(() => { try{ closeSheet('tr-gym-backdrop'); }catch(e){} const c = document.querySelector('.ss-h'); if(c) c.scrollIntoView({block: 'start'}); }, 900); })],

@@ -91,7 +91,7 @@ function nutPer(){ return (nutCtx && nutCtx.basis === 'portion' && nutCtx.grams 
 function openNutFor(food){
   const fdOpen = document.getElementById('fooddet-backdrop').classList.contains('open');
   if(fdOpen && detailIdx !== null && detailIdx !== undefined){
-    const e = loadEntries(currentDate)[detailIdx];
+    const e = loadEntries(currentDate)[detailNow()];
     if(e){
       const per = per100From(e);
       if(!per){
@@ -253,7 +253,7 @@ function nutAfterChange(ctx){
   try{ renderDay(); }catch(e){}
   if(ctx && ctx.entryIdx !== null && ctx.entryIdx !== undefined &&
      document.getElementById('fooddet-backdrop').classList.contains('open')){
-    try{ openFoodDetail(ctx.entryIdx); }catch(e){}
+    try{ openFoodDetail(detailId ? detailNow() : ctx.entryIdx, true); }catch(e){}
   }
 }
 (function wireNutSheet(){
@@ -276,7 +276,7 @@ function nutAfterChange(ctx){
     // A photo or a lookup may have changed the food while this was open.
     if(ctx && ctx.entryIdx !== null && ctx.entryIdx !== undefined &&
        document.getElementById('fooddet-backdrop').classList.contains('open')){
-      try{ openFoodDetail(ctx.entryIdx); }catch(e){}
+      try{ openFoodDetail(detailId ? detailNow() : ctx.entryIdx, true); }catch(e){}
     }
   };
   document.getElementById('nut-save').onclick = nutSave;

@@ -78,7 +78,7 @@ What syncs: **everything COACH saves.** Since v146 the file has five parts:
 
 - `days`: one record per date: food entries (`calorielog:`, supplements included, as entries with `"supp": true`), plain water in ml (`caloriewater:`), the complete tick (`caloriecomplete:`) and the training-day tick (`calorietrain:`).
 - `weight`: the weight log (`calorieweightlog`).
-- `workouts`: every finished workout, keyed by id. Shape: `{id, name, d: "YYYY-MM-DD", start, end (ms), rt (routine id or null), ex: [{n: exercise name, note, ss (optional superset letter, v168), sets: [{t: "n"|"w"|"d"|"f", done: true, kg, reps, km, sec, pr: 1}]}]}`. Set types are normal, warm-up, drop and failure. `kg` is per dumbbell for dumbbell lifts, added weight for bodyweight lifts and kg taken off for assisted lifts. Exercise names must match COACH's library (e.g. "Bench Press (Barbell)"), or they appear as custom exercises.
+- `workouts`: every finished workout, keyed by id. Shape: `{id, name, d: "YYYY-MM-DD", start, end (ms), rt (routine id or null), ex: [{n: exercise name, note, ss (optional superset letter, v168), sets: [{t: "n"|"w"|"d"|"f", done: true, kg, reps, km, sec, pr: 1}]}}]}], gym, plan, missed, energy, pre}`. v173 (all optional, older workouts have none): `plan` = work sets planned (warm-ups not counted); `missed: [{n, sets (how many work sets were not done), all (true = whole exercise skipped), why ("Out of time"|"Tired"|"Pain"|"Kit busy"|"On purpose", optional)}]`; `energy` 1–5 (Drained, Low, OK, Good, Great); `pre: [{name, kcal, protein, carbs, fat, at}]` = a copy of the food logged in the 3 hours before (or added from the workout). The session score loses up to 5 points for missed sets (`missed sets ÷ plan × 6`). The workout index entry may carry `en` (energy). Set types are normal, warm-up, drop and failure. `kg` is per dumbbell for dumbbell lifts, added weight for bodyweight lifts and kg taken off for assisted lifts. Exercise names must match COACH's library (e.g. "Bench Press (Barbell)"), or they appear as custom exercises.
 - `store`: every other thing COACH saves, under its own storage name, e.g. `calorieprofile` (profile), `calorietarget`, `calorietargetsnap:YYYY-MM-DD`, `coachmyfoods`, `coachlabels`, `coachsupps`, `caloriereviews`, `coachmonthreviews`, `calorieadjustlog`, `caloriesavedmeals`, `calorierecents`, `coachtrain:routines`, `coachtrain:custom` (Bailey's own exercises), `coachtrain:prefs`, `coachtrain:active` (a workout in progress), `coachtrain:mode`, plus display settings. A JSON value appears as JSON. Any other value appears as `{"__raw": "text"}`.
 - `insights` (**read-only**): worked out fresh by the phone on every sync. It holds today's targets, the hydration target, every lift's rank (Rookie → Champion, % of lifters beaten, next rank), bests per exercise, and the muscle map (Weak/Average/Strong/Champion/Not sure per muscle). Anything Muse writes here is ignored and replaced.
 
@@ -140,6 +140,12 @@ rather than guessing.
   kept if either side ticked them. The weight log merges by date; a date
   weighed on both sides keeps the phone's reading and Settings says so.
   Nothing is ever deleted silently outside that rule.
+- **v174:** food deleted on the phone stays deleted, even if you (Muse) edited
+  that entry since: to bring one back, add it as a new entry with a new `id`.
+  A day cleared on the phone keeps only entries Muse added after the last sync.
+  Key order inside a file doesn't matter (hashes are worked out with sorted
+  keys), so rewriting a file with the same values is not a change. Anything
+  changed on the phone while a sync is running is kept and goes up next sync.
 - **Conflicts with GitHub itself:** if the file changed under the phone
   (HTTP 409 on PUT), the phone re-fetches, re-merges and retries once.
 - **Failures are quiet and safe:** no token, bad token (401/403), offline,
