@@ -33,8 +33,6 @@ const TR_IMG_EXTRA = {'Knee Raise Parallel Bars': 'Knee_Hip_Raise_On_Parallel_Ba
 /* ---------- pictures ---------- */
 function trImgId(name){ const x = trEx(name); return x.img || TR_IMG_EXTRA[name] || ''; }
 function trThumb(name){
-  // v166: a silhouette held mid-rep wherever the movement is known; photos only for the rest.
-  try{ const sx = txThumbSVG(name); if(sx) return '<div class="rx-th sx-th">' + sx + '</div>'; }catch(e){}
   const id = trImgId(name);
   if(!id) return '<div class="rx-th rx-th0">' + esc(TR_EQ_ICON[trEx(name).e] || '•') + '</div>';
   return '<div class="rx-th"><img loading="lazy" alt="" src="' + TR_IMG + id + '/0.jpg" onerror="this.parentNode.classList.add(\'rx-th0\');this.remove();">' +
@@ -48,8 +46,6 @@ function trHowTo(name, box){
   fetch(TR_IMG + id + '.json').then(r => r.ok ? r.json() : null).then(j => { if(j && Array.isArray(j.instructions)){ trHowCache[id] = j.instructions; show(j.instructions); } }).catch(() => {});
 }
 function trClipHTML(name){
-  // v166: a moving silhouette instead of two photos of a person.
-  try{ const a = txAnimHTML(name); if(a){ setTimeout(txAnimate, 60); return a; } }catch(e){}
   const id = trImgId(name); if(!id) return '';
   return '<div class="rx-clip"><img src="' + TR_IMG + id + '/0.jpg" alt=""><img class="b" src="' + TR_IMG + id + '/1.jpg" alt="" onerror="this.remove()"></div>';
 }
@@ -429,13 +425,10 @@ function trFeedbackHTML(w){
     const k = was == null ? 'new' : now > was * 1.01 ? 'up' : now < was * 0.99 ? 'down' : 'same';
     return {e, x, k, dr, was};
   });
-  const pts = cmp.map(c => c.k === 'up' ? 1 : c.k === 'same' ? 0.7 : c.k === 'new' ? 0.75 : 0.35);
-  const prs = w.ex.reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
-  const score = Math.min(10, Math.round((pts.reduce((a, b) => a + b, 0) / pts.length * 9 + Math.min(1, prs * 0.5)) * 10) / 10);
-  // v173: missed sets and exercises cost points (up to 5).
-  const mp = trMissPenalty(w), sc = Math.max(0, Math.round((score - mp.pen) * 10) / 10);
-  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc) + '">' + sc.toFixed(1) + '<small>/10</small></b></div>';
-  if(mp.pen > 0) h += '<div class="tr-mini rx-miss-pen">−' + mp.pen.toFixed(1) + ' for ' + mp.sets + ' missed set' + (mp.sets === 1 ? '' : 's') + (mp.ex ? ' (' + mp.ex + ' exercise' + (mp.ex === 1 ? '' : 's') + ' skipped)' : '') + '</div>';
+  // v175: the session score, made of four plain parts so it can be checked.
+  const sc = trSessionScore(w, cmp);
+  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +
+    '<div class="rx-sparts">' + sc.parts.map(p => '<div class="rx-sp"><i style="--w:' + Math.round(p.v * 100) + '%;--c:' + trScoreCol(p.v * 10) + '"></i><b>' + p.n + '</b><span>' + esc(p.s) + '</span></div>').join('') + '</div>';
   h += '<div class="section-title">NEXT TIME</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
   h += '<div class="section-title">VS LAST TIME</div><div class="tr-card">' + cmp.map(c => {
@@ -460,6 +453,29 @@ function trFeedbackHTML(w){
   }catch(e){}
   if(bal) h += '<div class="section-title">YOUR BALANCE</div><div class="tr-card">' + bal + '</div>';
   return h;
+}
+// Session score (v175): Progress 40 (each lift vs last time: up 1, same .75, first time .75, down .4),
+// Completed 30 (work sets done of those planned), Reps 15 (work sets in 5–30), Time 15 (25–50 min;
+// over 2 h is treated as a forgotten Finish and not judged). New bests add up to 0.5.
+function trSessionScore(w, cmp){
+  const pv = cmp.length ? cmp.reduce((a, c) => a + (c.k === 'up' ? 1 : c.k === 'down' ? 0.4 : 0.75), 0) / cmp.length : 0.75;
+  const work = []; (w.ex || []).forEach(e => { const t = trEx(e.n).t; e.sets.forEach(s => { if(s.t !== 'w') work.push({s, t}); }); });
+  const done = work.length;
+  const missed = (w.missed || []).reduce((n, m) => n + (m.sets || 0), 0);
+  const plan = Math.max(done, w.plan || 0, done + missed);
+  const cv = plan ? done / plan : 1;
+  const rr = work.filter(o => o.t === 'w' || o.t === 'b' || o.t === 'a');
+  const rv = rr.length ? rr.filter(o => { const r = Number(o.s.reps) || 0; return r >= 5 && r <= 30; }).length / rr.length : 1;
+  const mins = (w.end && w.start) ? (w.end - w.start) / 60000 : 0;
+  const tv = !mins || mins > 120 ? 1 : mins < 25 ? Math.max(0.3, mins / 25) : mins <= 50 ? 1 : Math.max(0.4, 1 - (mins - 50) / 50);
+  const prs = (w.ex || []).reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
+  const raw = pv * 4 + cv * 3 + rv * 1.5 + tv * 1.5 + Math.min(0.5, prs * 0.25);
+  const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length;
+  return {score: Math.max(0, Math.min(10, Math.round(raw * 10) / 10)), prs,
+    parts: [{n: 'Progress', v: pv, s: cmp.some(c => c.k !== 'new') ? up + ' up · ' + dn + ' down' : 'first time'},
+            {n: 'Completed', v: cv, s: done + ' of ' + plan + ' sets'},
+            {n: 'Reps', v: rv, s: rr.length ? Math.round(rv * 100) + '% in 5–30' : '—'},
+            {n: 'Time', v: tv, s: mins && mins <= 120 ? Math.round(mins) + ' min' : '—'}]};
 }
 // Next-time target from this workout's own sets (set 1 rules).
 function trTargetFrom(e, w){

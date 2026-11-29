@@ -2088,6 +2088,99 @@
   .sk-cele-l{font-size:15px; color:var(--t2); line-height:1.5; margin-top:10px;}
   .sk-cele-b{margin-top:26px; height:54px; padding:0 30px; border-radius:18px; border:0; font:800 16px var(--display);
              background:linear-gradient(100deg,var(--c1),var(--c2)); color:#0a0b0e; box-shadow:0 10px 36px -8px var(--c1);}
+
+  /* =====================================================================
+     v175: Day wrapped + See you tomorrow (js/45b-day-end.js)
+     ===================================================================== */
+  .de-hero{display:flex; flex-direction:column; align-items:center; text-align:center; padding:22px 18px 18px;}
+  .de-ring{position:relative; width:168px; height:168px;}
+  .de-ring svg{position:absolute; inset:0; transform:rotate(-90deg); overflow:visible;}
+  .de-ring .bg{fill:none; stroke:rgba(255,255,255,.07); stroke-width:10;}
+  .de-ring .fg{fill:none; stroke:url(#deRingG); stroke-width:10; stroke-linecap:round; stroke-dashoffset:440; animation:lnRing 1.4s .45s var(--e) forwards; filter:drop-shadow(0 0 10px rgba(127,224,176,.35));}
+  .de-ring.gold .fg{stroke:url(#deRingGold); filter:drop-shadow(0 0 14px rgba(245,190,80,.5));}
+  .de-ring-in{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .de-ring-in b{font-family:var(--display); font-size:52px; line-height:1; font-weight:700; letter-spacing:-.03em;}
+  .de-ring-in small{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--t3); margin-top:4px;}
+  .de-ring.gold .de-ring-in b{background:linear-gradient(180deg,#fff6d8,#f7c75a); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .de-verdict{margin:16px 0 16px;}
+  .de-verdict b{display:block; font-family:var(--display); font-size:22px; font-weight:700;}
+  .de-verdict span{display:block; font-size:13.5px; color:var(--t2); margin-top:4px;}
+  .de-orbs{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%;}
+  .de-orb{position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:14px 6px 12px; border-radius:20px;
+          background:rgba(255,255,255,.035); border:.5px solid rgba(255,255,255,.07); --c:#7fe0b0; --g:rgba(127,224,176,.35);}
+  .de-orb.pro{--c:#b98fe0; --g:rgba(185,143,224,.38);} .de-orb.hq{--c:#f7c75a; --g:rgba(247,199,90,.38);}
+  .de-orb i{width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:6px;
+            border:1.5px solid rgba(255,255,255,.14); color:#0a0b0e;}
+  .de-orb i svg{width:15px; height:15px;}
+  .de-orb.on{border-color:color-mix(in srgb, var(--c) 45%, transparent); background:linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, transparent), rgba(255,255,255,.02));}
+  .de-orb.on i{background:var(--c); border-color:transparent; box-shadow:0 0 18px var(--g); animation:dePop .6s calc(.9s + var(--k,0) * .15s) cubic-bezier(.2,1.6,.4,1) both;}
+  .de-orb.pro{--k:1} .de-orb.hq{--k:2}
+  .de-orb.q i{border-style:dashed;}
+  .de-orb b{font-size:12px; color:var(--t2); font-weight:600;}
+  .de-orb span{font-family:var(--display); font-size:18px; font-weight:700;}
+  @keyframes dePop{from{transform:scale(0)}to{transform:none}}
+  .de-stats{display:flex; flex-direction:column; gap:14px; margin-top:6px;}
+  .de-stat-t{display:flex; justify-content:space-between; align-items:baseline; font-size:13px; color:var(--t2);}
+  .de-stat-t b{font-family:var(--display); font-size:17px; color:var(--text);}
+  .de-stat small{display:block; font-size:11.5px; color:var(--t3); margin-top:5px;}
+  .de-bar{height:7px; border-radius:4px; background:rgba(255,255,255,.07); margin-top:7px; overflow:hidden;}
+  .de-bar i{display:block; height:100%; width:var(--p); border-radius:4px; background:linear-gradient(90deg,#4fc2a0,#7fe0b0); transform-origin:left; animation:lnGrow 1.1s .7s var(--e) both; opacity:.75;}
+  .de-bar.pro i{background:linear-gradient(90deg,#8a6cc8,#b98fe0);} .de-bar.h2o i{background:linear-gradient(90deg,#4f8cff,#8fb4ff);} .de-bar.hq i{background:linear-gradient(90deg,#d99a3a,#f7c75a);}
+  .de-bar.ok i{opacity:1; box-shadow:0 0 12px rgba(127,224,176,.35);}
+  .de-wo{display:flex; align-items:center; gap:12px; padding:6px 0;}
+  .de-wo + .de-wo{border-top:.5px solid rgba(255,255,255,.07); padding-top:12px; margin-top:6px;}
+  .de-wo-i{width:40px; height:40px; border-radius:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#8fb4ff; background:rgba(90,140,255,.12); border:.5px solid rgba(143,180,255,.3);}
+  .de-wo-i svg{width:20px; height:20px;}
+  .de-wo b{display:block; font-size:15px;} .de-wo small{display:block; font-size:12px; color:var(--t3); margin-top:2px;}
+  .de-tip{display:flex; gap:12px; padding:9px 0; font-size:13.5px; line-height:1.45; color:var(--t2);}
+  .de-tip + .de-tip{border-top:.5px solid rgba(255,255,255,.06);}
+  .de-tip i{flex-shrink:0; width:22px; height:22px; border-radius:50%; font-style:normal; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; color:#0a0b0e; background:linear-gradient(135deg,#a9f0cf,#7fe0b0);}
+  .de-tip b{color:var(--text);}
+  .de-nut summary{list-style:none; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--t2);}
+  .de-nut summary::-webkit-details-marker{display:none;}
+  .de-nut summary i svg{width:16px; height:16px; transition:transform .3s var(--e);}
+  .de-nut[open] summary i svg{transform:rotate(90deg);}
+  .de-nut[open] summary{margin-bottom:10px;}
+  .de-foot{display:flex; flex-direction:column; align-items:center; gap:4px; background:linear-gradient(180deg,rgba(7,8,11,0),rgba(7,8,11,.92) 38%);}
+  .de-end{background:linear-gradient(120deg,#2a2f6b,#5a4bb5 50%,#8a6cc8) !important; color:#fff !important; box-shadow:0 10px 40px rgba(110,90,220,.35) !important;}
+  .de-end svg{width:24px !important; height:24px !important;}
+  .de-back{border:0; background:none; color:var(--t2); font:600 14px var(--body, system-ui); padding:10px 16px;}
+
+  /* night */
+  .ln.night{background:#05060c;}
+  .ln.night .ln-bg{opacity:.75;}
+  .ln.night .ln-bg .o1{background:radial-gradient(circle, rgba(90,75,181,.55), transparent 70%);}
+  .ln.night .ln-bg .o2{background:radial-gradient(circle, rgba(40,70,160,.5), transparent 70%);}
+  .ln.night .ln-bg .o3{background:radial-gradient(circle, rgba(138,108,200,.35), transparent 70%);}
+  .ln-in.night{align-items:center; justify-content:center; text-align:center;}
+  .de-sky{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
+  .de-sky i{position:absolute; width:var(--s); height:var(--s); border-radius:50%; background:#fff; opacity:.2; animation:deTw var(--t) var(--dl) ease-in-out infinite alternate;}
+  @keyframes deTw{to{opacity:.95; box-shadow:0 0 6px rgba(255,255,255,.8)}}
+  .de-shoot{position:absolute; top:14%; left:70%; width:110px; height:1.5px; border-radius:1px; background:linear-gradient(90deg,rgba(255,255,255,.9),transparent); transform:rotate(-24deg); opacity:0; animation:deShoot 9s 2.5s ease-in infinite;}
+  @keyframes deShoot{0%{opacity:0; transform:translate(0,0) rotate(-24deg)} 2%{opacity:1} 8%{opacity:0; transform:translate(-260px,120px) rotate(-24deg)} 100%{opacity:0; transform:translate(-260px,120px) rotate(-24deg)}}
+  .de-night{position:relative; display:flex; flex-direction:column; align-items:center; padding:0 28px; margin-top:-40px;}
+  .de-moon{width:120px; height:120px; filter:drop-shadow(0 0 30px rgba(255,236,180,.45)); animation:deFloat 7s ease-in-out infinite;}
+  .de-moon svg{width:100%; height:100%;}
+  @keyframes deFloat{50%{transform:translateY(-8px)}}
+  .de-k{margin-top:18px; font-size:12px; font-weight:800; letter-spacing:.24em; text-transform:uppercase; color:#b9a8f0;}
+  .de-h{font-family:var(--display); font-size:46px; line-height:1.02; font-weight:700; letter-spacing:-.03em; margin:10px 0 18px;
+        background:linear-gradient(180deg,#fff 20%,#cfc4ff 75%,#8f7fe0); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .de-dots{display:flex; gap:10px; margin-bottom:22px;}
+  .de-dots i{width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.12);}
+  .de-dots i.on.cal{background:#7fe0b0; box-shadow:0 0 12px rgba(127,224,176,.7);} .de-dots i.on.pro{background:#b98fe0; box-shadow:0 0 12px rgba(185,143,224,.7);} .de-dots i.on.hq{background:#f7c75a; box-shadow:0 0 12px rgba(247,199,90,.7);}
+  .de-streak{display:inline-flex; align-items:center; gap:8px; padding:9px 16px 9px 11px; border-radius:999px; border:.5px solid rgba(255,170,80,.3); background:rgba(255,170,80,.07); color:#ffc07a; font:inherit;}
+  .de-streak .sk-fl{width:20px; height:20px;} .de-streak b{font-family:var(--display); font-size:17px;} .de-streak span{font-size:13px; color:var(--t2); font-weight:600;}
+  .de-tmr{display:flex; align-items:baseline; gap:6px; margin-top:18px; font-size:12.5px; color:var(--t3);}
+  .de-tmr span{font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:11px; margin-right:4px;}
+  .de-tmr b{font-family:var(--display); font-size:16px; color:var(--t2);} .de-tmr small{margin-right:8px;}
+  .de-night-foot{position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 26px); display:flex; flex-direction:column; align-items:center; gap:8px;}
+  .de-today{display:inline-flex; align-items:center; gap:9px; height:48px; padding:0 22px; border-radius:999px; color:#e9e4ff; font:700 15px var(--body, system-ui);
+            background:rgba(255,255,255,.06); border:.5px solid rgba(207,196,255,.28); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);}
+  .de-today svg{width:17px; height:17px;}
+  .de-today:active{transform:scale(.97);}
+  .de-night-foot small{font-size:11.5px; color:var(--t3);}
+  .ln-in.night.fresh .de-moon{animation:deRise 1.2s var(--e) both, deFloat 7s 1.2s ease-in-out infinite;}
+  @keyframes deRise{from{opacity:0; transform:translateY(40px) scale(.8)}to{opacity:1; transform:none}}
   /* =====================================================================
      v120 — THE REDESIGN ("COACH redesign" canvas, approved 18 Oct).
      One layer, last in the sheet, so it wins without touching anything above
@@ -3120,6 +3213,51 @@ html.m-train #ptr .ptr-i{color:#6fb7ff;}
 .rx-miss-pen{text-align:center;margin:-4px 0 8px;color:#ff8a7a}
 #tr-rev-body .save-btn{margin-top:14px}
 #tr-rev-body .tr-ghost{width:100%;margin-top:8px}
+/* v175: PB badges */
+.pb-b{display:inline-flex; align-items:center; gap:3px; padding:2px 7px 2px 5px; border-radius:999px; vertical-align:middle;
+  background:linear-gradient(135deg,#fff1c4 0%,#f7c75a 45%,#e09a2c 100%); color:#3a2500; font:800 10px/1.15 var(--body, system-ui); letter-spacing:.06em;
+  box-shadow:0 0 0 .5px rgba(255,226,150,.8) inset, 0 2px 10px rgba(240,170,60,.35);}
+.pb-b svg{width:10px; height:10px; fill:#3a2500;}
+.tr-sn{position:relative;}
+.pb-dot{position:absolute; top:-5px; right:-5px; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,#fff1c4,#f2b740 55%,#d98a1f); box-shadow:0 0 0 2px #12151b, 0 0 12px rgba(245,185,70,.7); animation:pbPop .5s cubic-bezier(.2,1.6,.4,1) both;}
+.pb-dot svg{width:9px; height:9px; fill:#3a2500;}
+@keyframes pbPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+#view-train .tr-sets.pr, #view-train .tr-sets.done.pr{background:linear-gradient(90deg,rgba(245,185,70,.22),rgba(245,185,70,.04) 75%); box-shadow:inset 0 0 0 .5px rgba(255,214,120,.35); border-radius:12px;}
+.tr-sets.pr .tr-sn{color:#ffd77a;}
+.tr-pbrow{display:flex; align-items:center; gap:10px; padding:7px 0;}
+.tr-pbrow + .tr-pbrow{border-top:.5px solid rgba(255,255,255,.07);}
+.tr-pbrow span:not(.pb-b){flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.tr-pbrow b{font-family:var(--mono); color:#ffd77a;}
+.pb-toast{position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 12px); z-index:9500; transform:translate(-50%,-140%); opacity:0;
+  display:flex; align-items:center; gap:10px; padding:9px 16px 9px 9px; border-radius:999px; max-width:calc(100vw - 32px);
+  background:linear-gradient(135deg,rgba(60,42,8,.92),rgba(30,22,6,.92)); border:.5px solid rgba(255,214,120,.55);
+  box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 30px rgba(245,185,70,.25); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  transition:transform .45s cubic-bezier(.2,1.3,.4,1), opacity .3s;}
+.pb-toast.on{transform:translate(-50%,0); opacity:1;}
+.pb-toast-i{width:30px; height:30px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#fff1c4,#f2b740 55%,#d98a1f); box-shadow:0 0 16px rgba(245,185,70,.6);}
+.pb-toast-i svg{width:16px; height:16px; fill:#3a2500;}
+.pb-toast-t{display:flex; flex-direction:column; min-width:0;}
+.pb-toast-t small{font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#f7c75a;}
+.pb-toast-t b{font-size:14px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pb-toast-v{font-family:var(--mono); font-weight:700; color:#ffe2a0; white-space:nowrap;}
+/* v175: finish sheet */
+.tr-rv-top{text-align:center; padding:6px 0 10px;}
+.tr-rv-k{font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--accent);}
+.tr-rv-t{font-family:var(--display); font-size:26px; font-weight:700; margin:4px 0 12px; background:linear-gradient(100deg,#fff 30%,#a9f0cf 70%,#8fb4ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.tr-rv-stats{display:flex; justify-content:center; gap:8px;}
+.tr-rv-stats span{display:flex; flex-direction:column; align-items:center; min-width:72px; padding:9px 10px; border-radius:16px; background:rgba(255,255,255,.04); border:.5px solid rgba(255,255,255,.08); font-size:11px; color:var(--t3);}
+.tr-rv-stats b{font-family:var(--display); font-size:19px; color:var(--text);}
+.tr-en-b.e1.on{background:rgba(255,120,110,.18); border-color:rgba(255,120,110,.6)}
+.tr-en-b.e2.on{background:rgba(255,170,90,.18); border-color:rgba(255,170,90,.6)}
+.tr-en-b.e3.on{background:rgba(240,210,110,.16); border-color:rgba(240,210,110,.6)}
+.tr-pbq .rx-yn{margin-top:8px;}
+.tr-rv-save{margin-top:18px !important;}
+/* v175: session score parts */
+.rx-sparts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:-2px 0 6px;}
+.rx-sp{position:relative; padding:9px 11px 11px; border-radius:14px; background:rgba(255,255,255,.035); border:.5px solid rgba(255,255,255,.07); overflow:hidden; display:flex; flex-direction:column; gap:1px;}
+.rx-sp b{font-size:12.5px;} .rx-sp span{font-size:11.5px; color:var(--t3);}
+.rx-sp i{position:absolute; left:0; bottom:0; height:3px; width:var(--w); background:var(--c); border-radius:0 2px 2px 0;}
 </style>
 </head>
 <body>
@@ -4359,7 +4497,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "174";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "175";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -4396,41 +4534,82 @@ function coachData(id){
 (function(){
   var DB = 'coach-store', OS = 'kv', FLAG = 'coach:idb', DONE = '__coach_idb_done';
   var mem = new Map(), mode = 'ls', db = null, pending = new Map(), flushing = false, inflight = 0, waiters = [];
-  function settle(){ if(!inflight && !pending.size){ var w = waiters; waiters = []; w.forEach(function(f){ f(); }); } }
   function lsKeys(){ var a = []; try{ for(var i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); }catch(e){} return a; }
+  /* v175: two safety nets so food you log is food you keep.
+     1. iPhones sometimes drop the connection to IndexedDB while the app sits in
+        the background. Writes after that failed quietly: the screen (memory)
+        and Muse had the food, the store didn't, so after the app was closed it
+        was gone until a sync brought it back. Now a failed write reopens the
+        store and writes again.
+     2. Every write is also noted in localStorage (a small journal, "__cj:<key>")
+        until the store confirms it. Anything the store never confirmed is put
+        back on the next open. */
+  var JR = '__cj:', seq = 0, jseq = new Map(), reopening = false;
+  function jPut(k, v){
+    if(/^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return;   // caches: rebuilt anyway
+    var n = ++seq; jseq.set(k, n);
+    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){}
+  }
+  function jDone(batchSeq){
+    batchSeq.forEach(function(n, k){ if(jseq.get(k) === n){ jseq.delete(k); try{ localStorage.removeItem(JR + k); }catch(e){} } });
+  }
+  function jLeft(){
+    var out = [];
+    lsKeys().forEach(function(k){ if(k && k.indexOf(JR) === 0){ try{ var o = JSON.parse(localStorage.getItem(k)); out.push([k.slice(JR.length), o.v]); }catch(e){} } });
+    return out;
+  }
+  function wire(d){
+    try{ d.onclose = function(){ if(db === d){ db = null; reopen(); } }; }catch(e){}
+    try{ d.onversionchange = function(){ try{ d.close(); }catch(e){} if(db === d){ db = null; reopen(); } }; }catch(e){}
+  }
+  function reopen(){
+    if(reopening || mode !== 'idb') return;
+    reopening = true;
+    try{ if(db) db.close(); }catch(e){}
+    db = null;
+    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; queue(); },
+                      function(){ reopening = false; setTimeout(reopen, 2000); });
+  }
+  function settleAll(){ if(!inflight && !pending.size){ var w = waiters; waiters = []; w.forEach(function(f){ f(); }); } }
   function flush(){
     flushing = false;
-    if(!db || !pending.size) return;
+    if(!pending.size || window.__csHold) return;
+    if(!db){ if(mode === 'idb') reopen(); return; }
     var batch = pending; pending = new Map();
+    var bseq = new Map(); batch.forEach(function(v, k){ if(jseq.has(k)) bseq.set(k, jseq.get(k)); });
+    var over = false;
+    var back = function(){
+      if(over) return; over = true;
+      batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); });
+      reopen();
+    };
     try{
       var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS);
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
       inflight++;
-      tx.oncomplete = function(){ inflight--; settle(); };
-      tx.onerror = tx.onabort = function(){
-        inflight--;
-        // Put back anything not yet newer, and try again shortly.
-        batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); });
-        setTimeout(queue, 1500);
-      };
-    }catch(e){ batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); }); setTimeout(queue, 1500); }
+      tx.oncomplete = function(){ if(over) return; over = true; inflight--; jDone(bseq); settleAll(); };
+      tx.onerror = tx.onabort = function(){ if(over) return; inflight--; back(); };
+    }catch(e){ back(); }
   }
   function queue(){ if(!flushing){ flushing = true; Promise.resolve().then(flush); } }
   var CS = {
     getItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.getItem(k); return mem.has(k) ? mem.get(k) : null; },
-    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); queue(); },
-    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); queue(); },
+    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); queue(); },
+    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); queue(); },
     key: function(i){ if(mode === 'ls') return localStorage.key(i); var a = Array.from(mem.keys()); return i >= 0 && i < a.length ? a[i] : null; },
     keys: function(){ return mode === 'ls' ? lsKeys() : Array.from(mem.keys()); },
     get length(){ return mode === 'ls' ? localStorage.length : mem.size; },
     get mode(){ return mode; },
     flushNow: flush,
     // Resolves once everything written so far is safely in the store.
-    whenSaved: function(){ return new Promise(function(r){ waiters.push(r); flush(); settle(); }); }
+    whenSaved: function(){ return new Promise(function(r){ waiters.push(r); flush(); settleAll(); }); },
+    // Tests: drop the store's connection the way an iPhone does in the background.
+    __drop: function(){ try{ db.close(); }catch(e){} },
+    __hold: function(on){ window.__csHold = !!on; }
   };
   window.CS = CS;
   // Write anything waiting the moment the app is put away.
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); else if(pending.size) queue(); });
   window.addEventListener('pagehide', flush);
 
   // v172: on an iPhone the store can be slow to open right after the app
@@ -4541,6 +4720,15 @@ function coachData(id){
     got.delete(DONE);
     got.forEach(function(v, k){ mem.set(k, v); });
     mode = 'idb';
+    wire(db);
+    // v175: writes the store never confirmed last time (app closed or killed
+    // first) are put back from the journal and written again.
+    var left = jLeft();
+    left.forEach(function(kv){ var k = kv[0], v = kv[1];
+      if(v === null || v === undefined) mem.delete(k); else mem.set(k, String(v));
+      pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq);
+      try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v})); }catch(e){} });
+    if(left.length){ window.__coachJournal = left.length; queue(); }
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   }, function(err){
     db = null; mode = 'ls';
@@ -9041,7 +9229,9 @@ document.getElementById('day-complete').onclick = ()=>{
   if(currentView==='week') renderWeek();
   // Only on the way IN. Un-ticking a day is a correction, not a review.
   // Ticking off Sunday finishes the week, so the weekly review opens instead.
-  if(now && !showWeekEndReview(ds)) setTimeout(()=>renderDayReview(currentDate), 240);
+  // v175: the full-screen "Day wrapped" page (End day leads to See you tomorrow).
+  if(!now && ds === todayYMD() && CS.getItem('coachday:ended') === ds) CS.removeItem('coachday:ended');
+  if(now && !showWeekEndReview(ds)) setTimeout(()=>{ try{ deOpen(currentDate); }catch(e){ renderDayReview(currentDate); } }, 240);
 };
 
 document.getElementById('weigh-nudge').onclick = ()=> openWeighIn(todayYMD(), false);
@@ -9059,7 +9249,7 @@ document.querySelectorAll('[data-bdweek]').forEach(b=>{
   b.onclick = ()=> openBreakdown(specForMacro(b.dataset.bdweek), weekEntries(), {weekly:true});
 });
 
-document.getElementById('day-review-card').onclick = ()=> renderDayReview(currentDate);
+document.getElementById('day-review-card').onclick = ()=>{ try{ deOpen(currentDate); }catch(e){ renderDayReview(currentDate); } };
 
 document.getElementById('water-cog').onclick = ()=>{
   waterSettingsOpen = !waterSettingsOpen;
@@ -27184,8 +27374,11 @@ function museSyncApply(pack){
         try{ CS.removeItem(trainKey(parseYMD(ds))); }catch(e){}
       }
     });
+    // v175: only days that actually differ are written (a sync used to rewrite every day).
+    var mine = {}; try{ mine = museSyncPackLocal().days || {}; }catch(e){}
     mergedDates.forEach(function(ds){
       var day = pack.days[ds] || {}, d = parseYMD(ds);
+      if(mine[ds] && museSyncH(mine[ds]) === museSyncH(day)) return;
       var es = Array.isArray(day.entries) ? day.entries : [];
       try{ saveEntries(d, es); }catch(e){}
       try{
@@ -27211,12 +27404,16 @@ function museSyncApply(pack){
       var idx = [];
       Object.keys(ws).forEach(function(id){
         var w = ws[id]; if(!w || !w.id || !w.d || !Array.isArray(w.ex)) return;
-        try{ lsSet('coachtrain:w:' + id, JSON.stringify(w)); }catch(e){}
+        var raw = JSON.stringify(w);
+        if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){} }
         var st = (typeof trWorkoutStats === 'function') ? trWorkoutStats(w) : {vol: 0, sets: 0, mins: 0};
-        idx.push({id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(function(e){ return e.n; })});
+        var ix = {id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(function(e){ return e.n; })};
+        if(w.energy) ix.en = w.energy;
+        idx.push(ix);
       });
       idx.sort(function(a, b){ return a.s - b.s; });
-      try{ lsSet('coachtrain:idx', JSON.stringify(idx)); }catch(e){}
+      var idxRaw = JSON.stringify(idx);
+      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){} }
       try{ trUsageCache = null; TR_LIB = null; }catch(e){}
     }
   }finally{ museSyncApplying = false; }
@@ -27548,12 +27745,14 @@ async function museSyncNow(opts){
       toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local)).pack;
       later = true;
     }
-    museSyncApply(toApply);
+    // Nothing new for the phone (only ours went up)? Leave the phone alone.
+    var changedHere = !museSyncSnapEqual(museSyncSnapOf(toApply), museSyncSnapOf(nowLocal));
+    if(changedHere) museSyncApply(toApply);
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
     if(later) museSyncSoon();
-    try{ renderDay(); renderStreak(); }catch(e){}
+    if(changedHere){ try{ renderDay(); renderStreak(); if(typeof trRefresh === 'function') trRefresh(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){}
@@ -27577,7 +27776,8 @@ function museSyncSoon(){
     if(museSyncApplying) return;
     if(!museSyncEnabled() || !museSyncToken()) return;
     clearTimeout(museSyncSoonTimer);
-    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, 8000);
+    // v175: sync is for catching up, not for every tap: once things have been quiet for 30 s.
+    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || 30000);
   }catch(e){}
 }
 // Startup: paint the Settings row, sync quietly shortly after opening,
@@ -28046,7 +28246,7 @@ function trSetRow(a, ei, si, x, prev){
   const e = a.ex[ei], s = e.sets[si];
   const pv = prev[si] ? trFmtSet(prev[si], x) : '—';
   const label = s.t === 'w' ? 'W' : s.t === 'd' ? 'D' : s.t === 'f' ? 'F' : String(e.sets.slice(0, si + 1).filter(q => q.t !== 'w').length);
-  const cls = 'tr-sets' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (s.done ? ' done' : '');
+  const cls = 'tr-sets' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (s.done ? ' done' : '') + (s.pr ? ' pr' : '');
   const ph = (k) => prev[si] && prev[si][k] != null && prev[si][k] !== '' ? fmtKg(prev[si][k]) : '';
   const val = k => k === 'min' ? (s.sec ? fmtKg(Math.round(s.sec / 6) / 10) : '') : (s[k] != null && s[k] !== '' ? fmtKg(s[k]) : '');
   const inp = (k, mode, place) => '<input class="tr-in" inputmode="' + mode + '" data-in="' + ei + ':' + si + ':' + k + '" value="' + val(k) + '" placeholder="' + place + '">';
@@ -28054,7 +28254,7 @@ function trSetRow(a, ei, si, x, prev){
   if(x.t === 'c') mid = inp('km', 'decimal', ph('km') || 'km') + inp('min', 'decimal', prev[si] && prev[si].sec ? fmtKg(Math.round(prev[si].sec / 6) / 10) : 'min');
   else if(x.t === 't') mid = inp('min', 'decimal', prev[si] && prev[si].sec ? (prev[si].sec / 60).toFixed(1).replace(/\.0$/, '') : 'min');
   else mid = inp('kg', 'decimal', ph('kg') || (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg')) + inp('reps', 'numeric', ph('reps') || 'reps');
-  return '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? '<span class="tr-pr">🏆</span>' : '') + '</button><span>' + pv + '</span>' + mid +
+  return '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + pv + '</span>' + mid +
     '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div>';
 }
 function trFmtSet(s, x){
@@ -28140,7 +28340,9 @@ function trToggleSet(key){
     const doneHere = e.sets.filter((q, i) => i !== si && q.done && q.t !== 'w');
     const e1 = trE1rm(s.kg, s.reps), here = Math.max(0, ...doneHere.map(q => trE1rm(q.kg, q.reps)));
     s.pr = s.t !== 'w' && trGymHistory(e.n, a.id).length > 0 && ((e1 > 0 && e1 > b.e1 && e1 > here) || (x.t === 'b' && !s.kg && Number(s.reps) > b.reps));
-    try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(); }catch(_){}
+    // v175: one PB per lift per session: the best set holds it.
+    if(s.pr){ e.sets.forEach((q, i) => { if(i !== si) q.pr = false; }); trPBToast(e.n, s, x); }
+    try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(s.pr ? 'big' : undefined); }catch(_){}
     const rest = trSsRest(a, ei);
     if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
     else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
@@ -28317,14 +28519,15 @@ function trFinishSave(review){
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
   if(review.energy) w.energy = review.energy;
-  const pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
-    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})}));
+  let pre = [];
+  try{ if(!review.plain) pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
+    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})})); }catch(e){ pre = []; }
   if(pre.length) w.pre = pre;
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
   // Ranks before, to say which went up.
-  const before = {}; w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; });
+  const before = {}; try{ w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; }); }catch(e){}
   trSave(TR_W + w.id, w);
   const idx = trIdx().filter(x => x.id !== w.id);
   idx.push(Object.assign({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)}, w.energy ? {en: w.energy} : {}));
@@ -28334,11 +28537,12 @@ function trFinishSave(review){
   // Linked: the day becomes a training day.
   try{ if(!isTrainingDay(w.d)) setTrainingDay(w.d, true); }catch(e){}
   try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(e){}
-  const ups = []; w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); });
-  trShowSummary(w, st, prs, ups, true);
-  try{ sfx('dayDone'); buzz('big'); }catch(e){}
-  trRefresh();
+  const ups = []; try{ w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); }); }catch(e){}
+  try{ CS.flushNow(); }catch(e){}
+  try{ trRefresh(); }catch(e){}
   try{ renderDay(); }catch(e){}
+  const show = () => { try{ trShowSummary(w, st, prs, ups, true); }catch(e){} try{ sfx('dayDone'); buzz('big'); }catch(e){} };
+  if(review.delay) setTimeout(show, review.delay); else show();
 }
 function trShowSummary(w, st, prs, ups, fresh){
   const burn = trBurn(w), top = trTopUpMl(w.d);
@@ -28353,7 +28557,7 @@ function trShowSummary(w, st, prs, ups, fresh){
     h += '<div class="section-title">' + (ups.some(u => u.was >= 0) ? 'RANK UP' : 'RANKED') + '</div><div class="tr-card">' + ups.map(u => '<div class="tr-row"><span>' + esc(u.n) + '</span><span>' + trRankTag(u.r) + '</span></div>').join('') + '</div>';
   }
   if(prs.length){
-    h += '<div class="section-title">NEW BESTS</div><div class="tr-card">' + prs.map(p => '<div class="tr-row"><span>🏆 ' + esc(p.n) + '</span><span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></span></div>').join('') + '</div>';
+    h += '<div class="section-title">NEW BESTS</div><div class="tr-card">' + prs.map(p => '<div class="tr-pbrow">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
   }
   try{ h += trFeedbackHTML(w); }catch(e){}
   try{ h += trReviewHTML(w); }catch(e){}
@@ -28406,7 +28610,7 @@ function trOpenWorkout(id){
   let sets = (w.note ? '<div class="section-title">NOTE</div><div class="tr-card" style="padding:12px 16px;">' + esc(w.note) + '</div>' : '') +
     '<div class="section-title">SETS</div>';
   w.ex.forEach(e => { const x = trEx(e.n); sets += '<div class="tr-card"><div class="tr-ex-n" style="margin-bottom:6px;">' + esc(e.n) + '</div>' +
-    e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' 🏆' : '') + '</span></div>').join('') +
+    e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
   body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + '<button class="tr-ghost" id="tr-wo-del" style="border-style:solid; color:var(--danger); border-color:rgba(226,102,95,.3);">Delete workout</button>');
   body.querySelector('#tr-wo-del').onclick = () => {
@@ -28975,8 +29179,6 @@ const TR_IMG_EXTRA = {'Knee Raise Parallel Bars': 'Knee_Hip_Raise_On_Parallel_Ba
 /* ---------- pictures ---------- */
 function trImgId(name){ const x = trEx(name); return x.img || TR_IMG_EXTRA[name] || ''; }
 function trThumb(name){
-  // v166: a silhouette held mid-rep wherever the movement is known; photos only for the rest.
-  try{ const sx = txThumbSVG(name); if(sx) return '<div class="rx-th sx-th">' + sx + '</div>'; }catch(e){}
   const id = trImgId(name);
   if(!id) return '<div class="rx-th rx-th0">' + esc(TR_EQ_ICON[trEx(name).e] || '•') + '</div>';
   return '<div class="rx-th"><img loading="lazy" alt="" src="' + TR_IMG + id + '/0.jpg" onerror="this.parentNode.classList.add(\'rx-th0\');this.remove();">' +
@@ -28990,8 +29192,6 @@ function trHowTo(name, box){
   fetch(TR_IMG + id + '.json').then(r => r.ok ? r.json() : null).then(j => { if(j && Array.isArray(j.instructions)){ trHowCache[id] = j.instructions; show(j.instructions); } }).catch(() => {});
 }
 function trClipHTML(name){
-  // v166: a moving silhouette instead of two photos of a person.
-  try{ const a = txAnimHTML(name); if(a){ setTimeout(txAnimate, 60); return a; } }catch(e){}
   const id = trImgId(name); if(!id) return '';
   return '<div class="rx-clip"><img src="' + TR_IMG + id + '/0.jpg" alt=""><img class="b" src="' + TR_IMG + id + '/1.jpg" alt="" onerror="this.remove()"></div>';
 }
@@ -29371,13 +29571,10 @@ function trFeedbackHTML(w){
     const k = was == null ? 'new' : now > was * 1.01 ? 'up' : now < was * 0.99 ? 'down' : 'same';
     return {e, x, k, dr, was};
   });
-  const pts = cmp.map(c => c.k === 'up' ? 1 : c.k === 'same' ? 0.7 : c.k === 'new' ? 0.75 : 0.35);
-  const prs = w.ex.reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
-  const score = Math.min(10, Math.round((pts.reduce((a, b) => a + b, 0) / pts.length * 9 + Math.min(1, prs * 0.5)) * 10) / 10);
-  // v173: missed sets and exercises cost points (up to 5).
-  const mp = trMissPenalty(w), sc = Math.max(0, Math.round((score - mp.pen) * 10) / 10);
-  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc) + '">' + sc.toFixed(1) + '<small>/10</small></b></div>';
-  if(mp.pen > 0) h += '<div class="tr-mini rx-miss-pen">−' + mp.pen.toFixed(1) + ' for ' + mp.sets + ' missed set' + (mp.sets === 1 ? '' : 's') + (mp.ex ? ' (' + mp.ex + ' exercise' + (mp.ex === 1 ? '' : 's') + ' skipped)' : '') + '</div>';
+  // v175: the session score, made of four plain parts so it can be checked.
+  const sc = trSessionScore(w, cmp);
+  let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +
+    '<div class="rx-sparts">' + sc.parts.map(p => '<div class="rx-sp"><i style="--w:' + Math.round(p.v * 100) + '%;--c:' + trScoreCol(p.v * 10) + '"></i><b>' + p.n + '</b><span>' + esc(p.s) + '</span></div>').join('') + '</div>';
   h += '<div class="section-title">NEXT TIME</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
   h += '<div class="section-title">VS LAST TIME</div><div class="tr-card">' + cmp.map(c => {
@@ -29403,6 +29600,29 @@ function trFeedbackHTML(w){
   if(bal) h += '<div class="section-title">YOUR BALANCE</div><div class="tr-card">' + bal + '</div>';
   return h;
 }
+// Session score (v175): Progress 40 (each lift vs last time: up 1, same .75, first time .75, down .4),
+// Completed 30 (work sets done of those planned), Reps 15 (work sets in 5–30), Time 15 (25–50 min;
+// over 2 h is treated as a forgotten Finish and not judged). New bests add up to 0.5.
+function trSessionScore(w, cmp){
+  const pv = cmp.length ? cmp.reduce((a, c) => a + (c.k === 'up' ? 1 : c.k === 'down' ? 0.4 : 0.75), 0) / cmp.length : 0.75;
+  const work = []; (w.ex || []).forEach(e => { const t = trEx(e.n).t; e.sets.forEach(s => { if(s.t !== 'w') work.push({s, t}); }); });
+  const done = work.length;
+  const missed = (w.missed || []).reduce((n, m) => n + (m.sets || 0), 0);
+  const plan = Math.max(done, w.plan || 0, done + missed);
+  const cv = plan ? done / plan : 1;
+  const rr = work.filter(o => o.t === 'w' || o.t === 'b' || o.t === 'a');
+  const rv = rr.length ? rr.filter(o => { const r = Number(o.s.reps) || 0; return r >= 5 && r <= 30; }).length / rr.length : 1;
+  const mins = (w.end && w.start) ? (w.end - w.start) / 60000 : 0;
+  const tv = !mins || mins > 120 ? 1 : mins < 25 ? Math.max(0.3, mins / 25) : mins <= 50 ? 1 : Math.max(0.4, 1 - (mins - 50) / 50);
+  const prs = (w.ex || []).reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
+  const raw = pv * 4 + cv * 3 + rv * 1.5 + tv * 1.5 + Math.min(0.5, prs * 0.25);
+  const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length;
+  return {score: Math.max(0, Math.min(10, Math.round(raw * 10) / 10)), prs,
+    parts: [{n: 'Progress', v: pv, s: cmp.some(c => c.k !== 'new') ? up + ' up · ' + dn + ' down' : 'first time'},
+            {n: 'Completed', v: cv, s: done + ' of ' + plan + ' sets'},
+            {n: 'Reps', v: rv, s: rr.length ? Math.round(rv * 100) + '% in 5–30' : '—'},
+            {n: 'Time', v: tv, s: mins && mins <= 120 ? Math.round(mins) + ' min' : '—'}]};
+}
 // Next-time target from this workout's own sets (set 1 rules).
 function trTargetFrom(e, w){
   const x = trEx(e.n); const work = e.sets.filter(s => s.t !== 'w');
@@ -29412,260 +29632,6 @@ function trTargetFrom(e, w){
   if(r0 >= 12) return {a: fmtKg(kg + step) + ' kg', b: 'all ' + r0 + 's → heavier'};
   if(r0 < 6 && kg > step) return {a: fmtKg(kg - step) + ' kg', b: 'reps too low'};
   return {a: fmtKg(kg) + ' kg', b: 'beat ' + r0 + ' on set 1'};
-}
-/* =====================================================================
-   v166: exercise demos as a moving silhouette. No real person, no two-photo
-   flick: one figure with a proper body shape (tapered limbs, chest, far-side
-   limbs in shadow), posed by joint angles and eased smoothly through the rep.
-   Each exercise is sorted into a movement type by its name, equipment and
-   muscle (txPattern). Anything that doesn't fit keeps its photos.
-   Angles: 0 = straight up, 90 = forward (right), 180 = down. Side view, facing right.
-   ===================================================================== */
-const TX_L = {shin: 46, thigh: 48, torso: 58, ua: 32, fa: 29, neck: 7, head: 10.5, foot: 15};
-const TX_R = {ank: 4.2, knee: 6.4, hip: 9.5, sh: 7.2, el: 5.2, wr: 3.6, chest: 14, waist: 10.5};
-const TX_STAND = [96, 186];
-// key: {root, at, kit, a, b} plus optional far-leg angles (shin2, thigh2) for split stances, front:true for front view.
-const TX_P = {
-  squat:     {root: 'ankle', at: TX_STAND, kit: 'backbar', grip: 'back', a: {shin: 0, thigh: 0, torso: 4, ua: -150, fa: -25}, b: {shin: 30, thigh: -86, torso: 44, ua: -118, fa: 8}},
-  goblet:    {root: 'ankle', at: TX_STAND, kit: 'chestdb', grip: 'chest', a: {shin: 0, thigh: 0, torso: 2, ua: 160, fa: 20}, b: {shin: 30, thigh: -88, torso: 30, ua: 140, fa: 40}},
-  legpress:  {root: 'hip', at: [70, 150], kit: 'sled', a: {thigh: 20, shin: 150, torso: -62, ua: 150, fa: 120}, b: {thigh: 62, shin: 70, torso: -62, ua: 150, fa: 120}},
-  lunge:     {root: 'hip', at: [92, 104], kit: 'dbs', a: {thigh: 162, shin: 180, thigh2: 192, shin2: 205, torso: 0, ua: 180, fa: 180},
-              b: {thigh: 100, shin: 172, thigh2: 200, shin2: 260, torso: 2, ua: 180, fa: 180}, drop: [0, 34]},
-  hinge:     {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 20, thigh: -66, torso: 80, ua: 196, fa: 196}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}},
-  rdl:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 8, thigh: -18, torso: 78, ua: 180, fa: 180}},
-  thrust:    {root: 'hip', at: [104, 150], kit: 'hipbar', grip: 'hips', a: {thigh: 60, shin: 175, torso: -80, ua: 200, fa: 200}, b: {thigh: 90, shin: 185, torso: -96, ua: 200, fa: 200}, drop: [24, 0]},
-  bench:     {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0}, b: {thigh: 112, shin: 172, torso: -90, ua: 146, fa: 10}},
-  incline:   {root: 'hip', at: [112, 140], kit: 'incline', a: {thigh: 95, shin: 175, torso: -48, ua: 20, fa: 20}, b: {thigh: 95, shin: 175, torso: -48, ua: 160, fa: 30}},
-  fly:       {root: 'hip', at: [118, 128], kit: 'benchdb', a: {thigh: 112, shin: 172, torso: -90, ua: 0, fa: 0, al: 1}, b: {thigh: 112, shin: 172, torso: -90, ua: 30, fa: 10, al: .3}},
-  ohp:       {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 0, thigh: 0, torso: -3, ua: 158, fa: 4}, b: {shin: 0, thigh: 0, torso: -6, ua: 4, fa: 2}},
-  // v173: machines and cables done the way they're really done (seated presses, pec deck, standing crossovers).
-  chestpress:   {root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 205, fa: 88}, b: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90}},
-  chestpressinc:{root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -8, ua: 212, fa: 62}, b: {thigh: 90, shin: 180, torso: -8, ua: 58, fa: 56}},
-  chestpressdec:{root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 196, fa: 112}, b: {thigh: 90, shin: 180, torso: -6, ua: 122, fa: 122}},
-  flyseat:      {root: 'hip', at: [70, 150], kit: 'mseat', a: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90, al: .3}, b: {thigh: 90, shin: 180, torso: -6, ua: 92, fa: 90, al: 1}},
-  reardeltseat: {root: 'hip', at: [70, 150], kit: 'chestpad', a: {thigh: 90, shin: 180, torso: 4, ua: 92, fa: 90, al: 1}, b: {thigh: 90, shin: 180, torso: 4, ua: 92, fa: 90, al: .25}},
-  flystand:     {root: 'ankle', at: TX_STAND, kit: 'cablefly', a: {shin: 0, thigh: 0, torso: 12, ua: 70, fa: 80, al: .3}, b: {shin: 0, thigh: 0, torso: 12, ua: 145, fa: 150, al: 1}},
-  legcurlseat:  {root: 'hip', at: [80, 140], kit: 'seat', roller: true, rollBack: true, a: {thigh: 90, shin: 94, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 200, torso: -8, ua: 180, fa: 120}},
-  kickleg:      {root: 'ankle', at: TX_STAND, kit: 'floor', a: {shin: 0, thigh: 0, thigh2: 180, shin2: 186, torso: 34, ua: 150, fa: 120}, b: {shin: 0, thigh: 0, thigh2: 232, shin2: 222, torso: 34, ua: 150, fa: 120}},
-  ohpseat:   {root: 'hip', at: [86, 150], kit: 'seatdb', a: {thigh: 90, shin: 180, torso: -3, ua: 158, fa: 4}, b: {thigh: 90, shin: 180, torso: -5, ua: 4, fa: 2}},
-  lateral:   {front: true, kit: 'dbs', a: {arm: 8}, b: {arm: 86}},
-  frontraise:{root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -4, ua: 88, fa: 86}},
-  reardelt:  {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 10, thigh: -30, torso: 76, ua: 176, fa: 170, al: 1}, b: {shin: 10, thigh: -30, torso: 76, ua: 180, fa: 176, al: .25}},
-  rowbent:   {root: 'ankle', at: TX_STAND, kit: 'bar', a: {shin: 12, thigh: -36, torso: 72, ua: 176, fa: 176}, b: {shin: 12, thigh: -36, torso: 72, ua: 236, fa: 150}},
-  rowseat:   {root: 'hip', at: [70, 150], kit: 'cablerow', a: {thigh: 84, shin: 150, torso: 22, ua: 96, fa: 92}, b: {thigh: 84, shin: 150, torso: -6, ua: 196, fa: 96}},
-  pulldown:  {root: 'hip', at: [92, 150], kit: 'cable', a: {thigh: 90, shin: 180, torso: -6, ua: 8, fa: 4}, b: {thigh: 90, shin: 180, torso: -16, ua: 150, fa: 20}},
-  pullup:    {root: 'hip', at: [94, 106], kit: 'pullbar', hand: [100, -14],  a: {thigh: 172, shin: 242, torso: 2}, b: {thigh: 172, shin: 242, torso: 4}, drop: [0, -44]},
-  curl:      {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 176, fa: 176}, b: {shin: 0, thigh: 0, torso: -3, ua: 168, fa: 24}},
-  preacher:  {root: 'hip', at: [70, 150], kit: 'preacher', a: {thigh: 90, shin: 180, torso: 16, ua: 140, fa: 128}, b: {thigh: 90, shin: 180, torso: 16, ua: 140, fa: 30}},
-  pushdown:  {root: 'ankle', at: [86, 186], kit: 'cabletop', a: {shin: 0, thigh: 0, torso: 10, ua: 174, fa: 38}, b: {shin: 0, thigh: 0, torso: 10, ua: 174, fa: 174}},
-  ohext:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: -10, fa: -160}, b: {shin: 0, thigh: 0, torso: 0, ua: 6, fa: 8}},
-  skull:     {root: 'hip', at: [118, 128], kit: 'bench', a: {thigh: 112, shin: 172, torso: -90, ua: -12, fa: -12}, b: {thigh: 112, shin: 172, torso: -90, ua: -24, fa: -150}},
-  dip:       {root: 'hip', at: [92, 100], kit: 'dipbars', hand: [100, 101], bend: -1, a: {thigh: 186, shin: 262, torso: 4}, b: {thigh: 186, shin: 262, torso: 18}, drop: [0, 24]},
-  pushup:    {root: 'ankle', at: [6, 184], kit: 'floor', hand: [150, 188], a: {shin: 67, thigh: 67, torso: 67}, b: {shin: 79, thigh: 79, torso: 80}},
-  legext:    {root: 'hip', at: [80, 140], kit: 'seat', roller: true, a: {thigh: 90, shin: 178, torso: -8, ua: 180, fa: 120}, b: {thigh: 90, shin: 92, torso: -8, ua: 180, fa: 120}},
-  legcurl:   {root: 'hip', at: [86, 140], kit: 'pad', prone: true, roller: true, a: {thigh: 92, shin: 92, torso: -90, ua: 170, fa: 100}, b: {thigh: 92, shin: -10, torso: -90, ua: 170, fa: 100}},
-  calf:      {root: 'ankle', at: TX_STAND, kit: 'step', toe: [96, 140], a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, drop: [0, -12]},
-  crunch:    {root: 'hip', at: [92, 178], kit: 'mat', a: {thigh: 50, shin: 140, torso: -90, ua: -60, fa: -150}, b: {thigh: 50, shin: 140, torso: -40, ua: -10, fa: -140}},
-  legraise:  {root: 'hip', at: [92, 90], kit: 'pullbar', hand: [92, -30],  a: {thigh: 180, shin: 180, torso: 0}, b: {thigh: 90, shin: 92, torso: -6}},
-  plank:     {root: 'ankle', at: [14, 180], kit: 'floor', hand: [134, 188], a: {shin: 79, thigh: 79, torso: 80}, b: {shin: 80, thigh: 80, torso: 81}},
-  shrug:     {root: 'ankle', at: TX_STAND, kit: 'db', a: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, b: {shin: 0, thigh: 0, torso: 0, ua: 180, fa: 180}, sh: [0, 7]},
-  run:       {root: 'hip', at: [92, 96], kit: 'floor', a: {thigh: 140, shin: 200, thigh2: 210, shin2: 250, torso: 8, ua: 210, fa: 120}, b: {thigh: 210, shin: 250, thigh2: 140, shin2: 200, torso: 8, ua: 150, fa: 80}}
-};
-// Which movement each exercise is. Order matters: the first match wins.
-const TX_RULES = [
-  [/stretch|smr|foam|circles|mobility|roll ?out the|warm ?up/, null],
-  [/incline chest press/, 'chestpressinc'], [/decline chest press/, 'chestpressdec'], [/chest press/, 'chestpress'],
-  [/rear delt reverse fly \(machine\)|reverse machine fl/, 'reardeltseat'], [/chest fly \(machine\)|pec deck|machine fl(y|ies)/, 'flyseat'],
-  [/crossover|cross over|iron cross|standing.*cable fl/, 'flystand'], [/seated leg curl/, 'legcurlseat'],
-  [/glute kickback|donkey kick|legged cable kickback/, 'kickleg'], [/hack squat|pendulum squat/, 'squat'], [/decline (smith|bench)|smith.*decline/, 'bench'],
-  [/kettlebell (press|jerk)|alternating kettlebell press|anti-gravity press/, 'ohp'], [/jm press|svend|squeeze press/, 'bench'],
-  [/back extension|hyperextension|superman|reverse hyper/, 'rdl'], [/farmer|suitcase|walking|^walk|stair|elliptical|step mill/, 'run'],
-  [/plank|hollow|dead hang|wall sit/, 'plank'], [/treadmill|running|^run|jog|sprint|jump rope|high knee|mountain climber/, 'run'],
-  [/leg press|hack squat|sled/, 'legpress'], [/lunge|split squat|step ?up|bulgarian/, 'lunge'], [/goblet/, 'goblet'],
-  [/squat|thruster/, 'squat'], [/romanian|rdl|stiff[- ]?leg|good ?morning/, 'rdl'], [/hip thrust|glute bridge|bridge/, 'thrust'],
-  [/deadlift|rack pull|kettlebell swing|clean|snatch/, 'hinge'], [/push ?up|press ?up/, 'pushup'], [/\bdips?\b/, 'dip'],
-  [/pull ?up|chin ?up|muscle up/, 'pullup'], [/pulldown|pull down|pullover/, 'pulldown'],
-  [/hanging leg|hanging knee|leg raise|knee raise|toes to bar/, 'legraise'], [/crunch|sit ?up|ab wheel|rollout|v ?up|russian twist/, 'crunch'],
-  [/leg extension/, 'legext'], [/leg curl|hamstring curl|nordic/, 'legcurl'], [/calf/, 'calf'], [/shrug/, 'shrug'],
-  [/skull ?crusher|lying triceps|lying tricep/, 'skull'], [/overhead (triceps|tricep)|triceps extension|tricep extension|french press/, 'ohext'],
-  [/pushdown|push ?down|kickback/, 'pushdown'], [/preacher/, 'preacher'], [/curl/, 'curl'],
-  [/lateral raise|side raise|upright row/, 'lateral'], [/front raise/, 'frontraise'], [/rear delt|reverse fly|face pull|reverse pec/, 'reardelt'],
-  [/\bfly|flye|pec deck|crossover|cross over/, 'fly'], [/incline.*(press|bench)|decline.*(press|bench)/, 'incline'],
-  [/bench press|floor press|chest press|close grip press|board press/, 'bench'],
-  [/seated (cable )?row|cable row|machine row|chest supported row|t ?bar row|seal row/, 'rowseat'], [/row/, 'rowbent'],
-  [/seated.*(shoulder|overhead) press|shoulder press \((dumbbell|machine)\)|arnold/, 'ohpseat'], [/overhead press|shoulder press|military press|push press|landmine press/, 'ohp']
-];
-// Lifts that match no rule fall back on their main muscle, but only with gym kit (stretches and odd drills keep their photos).
-const TX_BY_MUSCLE = {Chest: 'bench', Shoulders: 'ohp', Biceps: 'curl', Triceps: 'pushdown', Lats: 'pulldown', 'Upper Back': 'rowbent', 'Lower Back': 'rdl',
-  Quads: 'squat', Hamstrings: 'rdl', Glutes: 'thrust', Calves: 'calf', Abs: 'crunch', Traps: 'shrug', Forearms: 'curl'};
-const TX_KIT = /^(Barbell|Dumbbell|Machine|Cable|Kettlebell|Plate|EZ Bar|Smith Machine)$/;
-const txCache = new Map();
-function txPattern(name, x){
-  if(txCache.has(name)) return txCache.get(name);
-  const n = String(name || '').toLowerCase().replace(/[-_/]+/g, ' ');
-  let out;
-  for(const r of TX_RULES) if(r[0].test(n)){ out = r[1]; break; }
-  if(out === undefined){
-    try{ x = x || trEx(name); }catch(e){}
-    out = x && TX_KIT.test(x.e) && TX_BY_MUSCLE[x.p] || null;
-  }
-  txCache.set(name, out);
-  return out;
-}
-const txRad = a => a * Math.PI / 180;
-const txDir = (p, a, l) => [p[0] + Math.sin(txRad(a)) * l, p[1] - Math.cos(txRad(a)) * l];
-function txIK(s, h, l1, l2, bend){
-  const dx = h[0] - s[0], dy = h[1] - s[1], d = Math.max(1, Math.min(Math.hypot(dx, dy), l1 + l2 - .01));
-  const a = Math.atan2(dy, dx), c = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
-  return [s[0] + Math.cos(a + bend * c) * l1, s[1] + Math.sin(a + bend * c) * l1];
-}
-// A limb as a tapered capsule: wide at one joint, narrower at the next.
-function txCap(p, q, r1, r2, cls){
-  const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, f = v => v.toFixed(1);
-  return '<g class="' + cls + '"><path d="M' + f(p[0] + nx * r1) + ' ' + f(p[1] + ny * r1) + 'L' + f(q[0] + nx * r2) + ' ' + f(q[1] + ny * r2) +
-    'L' + f(q[0] - nx * r2) + ' ' + f(q[1] - ny * r2) + 'L' + f(p[0] - nx * r1) + ' ' + f(p[1] - ny * r1) + 'Z"/>' +
-    '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + r1 + '"/><circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="' + r2 + '"/></g>';
-}
-function txPose(p, t){
-  const k = {}; Object.keys(p.a).forEach(n => k[n] = p.a[n] + (p.b[n] - p.a[n]) * t); return k;
-}
-function txSide(p, t){
-  const k = txPose(p, t), d = p.drop ? [p.drop[0] * t, p.drop[1] * t] : [0, 0];
-  let ank, knee, hip;
-  if(p.root === 'ankle'){ ank = [p.at[0] + d[0], p.at[1] + d[1]]; knee = txDir(ank, k.shin, TX_L.shin); hip = txDir(knee, k.thigh, TX_L.thigh); }
-  else { hip = [p.at[0] + d[0], p.at[1] + d[1]]; knee = txDir(hip, k.thigh, TX_L.thigh); ank = txDir(knee, k.shin, TX_L.shin); }
-  let knee2 = knee, ank2 = ank;
-  if(k.thigh2 != null){ knee2 = txDir(hip, k.thigh2, TX_L.thigh); ank2 = txDir(knee2, k.shin2, TX_L.shin); }
-  const lift = p.sh ? [p.sh[0] * t, p.sh[1] * t] : [0, 0];
-  let sh = txDir(hip, k.torso, TX_L.torso); sh = [sh[0] + lift[0], sh[1] - lift[1]];
-  const neck = txDir(sh, k.torso, TX_L.neck), head = txDir(sh, k.torso, TX_L.neck + TX_L.head);
-  let el, wr;
-  // v168: hands go where the weight really sits (bar on the back, bar on the hips, dumbbell at the chest).
-  const front = k.torso + 90 + (p.prone ? 180 : 0);
-  const gripAt = p.grip === 'back' ? txDir(txDir(sh, k.torso - 90, 6), k.torso + 180, 4) : p.grip === 'hips' ? [hip[0] + 4, hip[1] - 12] :
-    p.grip === 'chest' ? txDir(txDir(sh, k.torso + 180, 16), front, 15) : null;
-  if(p.hand){ wr = p.hand; el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.bend || (p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1)); }
-  else if(gripAt){ wr = txDir(gripAt, front + 180, 4); el = txIK(sh, wr, TX_L.ua, TX_L.fa, p.grip === 'back' ? -1 : -1); }
-  else { const al = k.al != null ? k.al : 1; el = txDir(sh, k.ua, TX_L.ua * al); wr = txDir(el, k.fa, TX_L.fa * al); }   // al < 1: the arm swings out toward you
-  // v168: feet point the way the body faces. Flat on the floor when standing on it; tucked toes when face down;
-  // otherwise square to the shin, on the front side.
-  const ang = (from, to) => Math.atan2(to[0] - from[0], -(to[1] - from[1])) * 180 / Math.PI;
-  const dif = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180);
-  const foot = (a, kn) => {
-    if(p.toe) return txDir(a, p.toe[0] + (p.toe[1] - p.toe[0]) * t, TX_L.foot);
-    const D = ang(kn, a), fy = -Math.cos(txRad(front));
-    if(a[1] >= 176 && fy < .3 && dif(D, 180) < 45) return [a[0] + (Math.sin(txRad(front)) < -.2 ? -1 : 1) * TX_L.foot, a[1] + 1.5];   // standing on it: flat
-    // Toes go to the front of the shin. Seen from this side the front of a limb is always a quarter turn
-    // anticlockwise from it (clockwise when the figure lies face down).
-    return txDir(a, D + (p.prone ? 82 : -82), TX_L.foot);
-  };
-  const off = 3.5, sh2 = [sh[0] - off, sh[1] + 1], el2 = p.hand ? txIK(sh2, [wr[0] - off, wr[1]], TX_L.ua, TX_L.fa, p.root === 'hip' && p.hand[1] < sh[1] ? -1 : 1) : [el[0] - off, el[1] + 1], wr2 = p.hand ? [wr[0] - off, wr[1]] : [wr[0] - off, wr[1] + 1];
-  const ankF = [ank[0] - off, ank[1]], kneeF = [knee[0] - off, knee[1]];
-  const far = (k.thigh2 != null ? txCap(hip, knee2, TX_R.hip, TX_R.knee, 'f') + txCap(knee2, ank2, TX_R.knee, TX_R.ank, 'f') + txCap(ank2, foot(ank2, knee2), TX_R.ank, 2.6, 'f')
-              : txCap([hip[0] - off, hip[1]], kneeF, TX_R.hip, TX_R.knee, 'f') + txCap(kneeF, ankF, TX_R.knee, TX_R.ank, 'f') + txCap(ankF, foot(ankF, kneeF), TX_R.ank, 2.6, 'f')) +
-    txCap(sh2, el2, TX_R.sh, TX_R.el, 'f') + txCap(el2, wr2, TX_R.el, TX_R.wr, 'f');
-  const near = txCap(hip, sh, TX_R.waist, TX_R.chest, 'n') + txCap(sh, neck, 4.6, 4.2, 'n') + '<circle class="n" cx="' + head[0].toFixed(1) + '" cy="' + head[1].toFixed(1) + '" r="' + TX_L.head + '"/>' +
-    txCap(hip, knee, TX_R.hip, TX_R.knee, 'n') + txCap(knee, ank, TX_R.knee, TX_R.ank, 'n') + txCap(ank, foot(ank, knee), TX_R.ank, 2.6, 'n') +
-    txCap(sh, el, TX_R.sh, TX_R.el, 'n') + txCap(el, wr, TX_R.el, TX_R.wr, 'n');
-  // The grip sits in the palm, just past the wrist.
-  const gp = txDir(wr, Math.atan2(wr[0] - el[0], -(wr[1] - el[1])) * 180 / Math.PI, 4);
-  // Leg machines: the roller pad sits on the shin just above the ankle (front of the shin for extensions, behind the heel for curls).
-  let roll = '';
-  if(p.roller){ const ft = foot(ank, knee), ux = (ft[0] - ank[0]) / TX_L.foot, uy = (ft[1] - ank[1]) / TX_L.foot, up = [(knee[0] - ank[0]) / TX_L.shin, (knee[1] - ank[1]) / TX_L.shin], sg = p.prone || p.rollBack ? -1 : 1;
-    roll = '<circle class="kt" cx="' + (ank[0] + up[0] * 6 + ux * 9 * sg).toFixed(1) + '" cy="' + (ank[1] + up[1] * 6 + uy * 9 * sg).toFixed(1) + '" r="6"/>'; }
-  txSide.last = {ank, toe: foot(ank, knee), wr, gp, el};
-  return txKit(p, {hip, sh, wr, ank}) + '<g class="sx-b">' + far + near + '</g>' + roll + txKitFront(p, {sh, wr: gp, hip, el, bar: gripAt});
-}
-function txFront(p, t){
-  const k = txPose(p, t), cx = 96, shy = 76;
-  const arm = s => { const sh = [cx + s * 15, shy], el = txDir(sh, 180 - s * k.arm, TX_L.ua), wr = txDir(el, 180 - s * (k.arm - 4), TX_L.fa);
-    return {g: txCap(sh, el, TX_R.sh, TX_R.el, 'n') + txCap(el, wr, TX_R.el, TX_R.wr, 'n'), wr}; };
-  const r = arm(1), l = arm(-1);
-  // The handle points at you in a lateral raise, so the dumbbell shows its end, held in the fist just past the wrist.
-  const db = (w, s) => { const g = txDir(w, 180 - s * (k.arm - 4), 4); return '<rect class="kt" x="' + (g[0] - 6).toFixed(1) + '" y="' + (g[1] - 6).toFixed(1) + '" width="12" height="12" rx="3.5"/><circle class="kh" cx="' + g[0].toFixed(1) + '" cy="' + g[1].toFixed(1) + '" r="2"/>'; };
-  return '<g class="sx-b">' + txCap([cx - 8, 182], [cx - 8, 140], 4.5, 7.5, 'n') + txCap([cx + 8, 182], [cx + 8, 140], 4.5, 7.5, 'n') +
-    txCap([cx - 8, 140], [cx - 9, 92], 7.5, 9, 'n') + txCap([cx + 8, 140], [cx + 9, 92], 7.5, 9, 'n') +
-    '<path class="n" d="M' + (cx - 11) + ' 132 Q' + (cx - 20) + ' 96 ' + (cx - 17) + ' 76 L' + (cx + 17) + ' 76 Q' + (cx + 20) + ' 96 ' + (cx + 11) + ' 132 Z"/>' +
-    txCap([cx, 76], [cx, 64], 4.6, 4.4, 'n') + '<circle class="n" cx="' + cx + '" cy="' + (shy - 21) + '" r="' + TX_L.head + '"/>' + r.g + l.g + '</g>' + db(r.wr, 1) + db(l.wr, -1);
-}
-// Kit drawn behind the body, and the bits held in the hands in front of it.
-function txKit(p, j){
-  const r = (x, y, w, h) => '<rect class="kb" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w + '" height="' + h + '" rx="3"/>';
-  switch(p.kit){
-    case 'bench': case 'benchdb': return r(30, j.hip[1] + 9, 100, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(104, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
-    case 'incline': return '<path class="kb" d="M60 76 L66 72 L118 150 L112 154 Z"/>' + r(100, 156, 30, 7) + r(110, 163, 6, 27);
-    case 'seat': case 'seatdb': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + (p.kit === 'seatdb' ? r(j.hip[0] - 24, j.hip[1] - 60, 7, 64) : '');
-    case 'cable': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="' + j.wr[0].toFixed(1) + '" y2="0"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
-    case 'cabletop': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="' + (j.wr[0] + 10).toFixed(1) + '" y2="0"/>';
-    case 'cablerow': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="180" y2="' + j.wr[1].toFixed(1) + '"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 50, 8) + r(150, 120, 8, 70);
-    case 'sled': return '<rect class="kb" x="' + (j.ank[0] - 3).toFixed(1) + '" y="' + (j.ank[1] - 26).toFixed(1) + '" width="7" height="44" rx="3" transform="rotate(-30 ' + j.ank[0].toFixed(1) + ' ' + j.ank[1].toFixed(1) + ')"/>';
-    case 'pullbar': return r(40, p.hand[1] - 3, 110, 5) + r(44, p.hand[1] - 3, 5, 193 - p.hand[1]);
-    case 'dipbars': return r(80, j.wr[1] + 2, 60, 5) + r(128, j.wr[1] + 2, 5, 190 - j.wr[1]);
-    case 'preacher': return '<path class="kb" d="M70 116 L118 92 L122 100 L76 124 Z"/>' + r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
-    case 'mseat': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(j.hip[0] - 26, j.hip[1] - 70, 8, 74) + r(j.hip[0] + 92, 40, 7, 150);
-    case 'chestpad': return r(j.hip[0] - 22, j.hip[1] + 9, 44, 8) + r(j.hip[0] - 3, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(j.sh[0] + 14, j.sh[1] - 4, 8, 50) + r(j.hip[0] + 92, 40, 7, 150);
-    case 'cablefly': return '<line class="kc" x1="' + j.wr[0].toFixed(1) + '" y1="' + j.wr[1].toFixed(1) + '" x2="12" y2="-20"/>' + r(6, -30, 7, 220);
-    case 'pad': return r(30, j.hip[1] + 9, 110, 8) + r(48, j.hip[1] + 17, 6, 190 - j.hip[1] - 17) + r(116, j.hip[1] + 17, 6, 190 - j.hip[1] - 17);
-    case 'hipbar': return r(10, 118, 50, 8) + r(28, 126, 6, 64);
-    case 'step': return r(70, 186, 50, 6);
-    case 'mat': return r(20, 186, 150, 4);
-  }
-  return '';
-}
-function txKitFront(p, j){
-  const f = v => v.toFixed(1);
-  const plate = (c, rr) => '<circle class="kt" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="' + rr + '"/><circle class="kh" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="2.6"/>';
-  // v168: a dumbbell seen from the side is its end: a rounded block in the hand, the handle pointing at you.
-  const db = c => '<rect class="kt" x="' + f(c[0] - 6) + '" y="' + f(c[1] - 6) + '" width="12" height="12" rx="3.5"/><circle class="kh" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="2"/>';
-  switch(p.kit){
-    case 'bar': case 'bench': case 'incline': case 'preacher': return plate(j.wr, p.kit === 'preacher' ? 10 : 13);
-    case 'backbar': return plate(j.bar || [j.sh[0] - 3, j.sh[1] + 2], 13);
-    case 'hipbar': return plate(j.bar || [j.hip[0] + 2, j.hip[1] - 8], 13);
-    case 'db': case 'dbs': case 'seatdb': case 'benchdb': return db(j.wr);
-    case 'chestdb': return '<rect class="kt" x="' + f(j.wr[0] - 6) + '" y="' + f(j.wr[1] - 11) + '" width="12" height="22" rx="4"/>';
-    case 'mseat': case 'chestpad': return '<rect class="kt" x="' + f(j.wr[0] - 3) + '" y="' + f(j.wr[1] - 9) + '" width="6" height="18" rx="3"/>';
-    case 'cablefly': return '<rect class="kt" x="' + f(j.wr[0] - 3) + '" y="' + f(j.wr[1] - 7) + '" width="6" height="14" rx="3"/>';
-    case 'cable': case 'cabletop': case 'cablerow': return '<rect class="kt" x="' + f(j.wr[0] - 12) + '" y="' + f(j.wr[1] - 2.5) + '" width="24" height="5" rx="2"/>';
-  }
-  return '';
-}
-const TX_DEF = '<defs><linearGradient id="sx-n" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="150" y2="200"><stop offset="0" stop-color="#d7e4ff"/><stop offset=".55" stop-color="#9fd8ff"/><stop offset="1" stop-color="#7fe0b0"/></linearGradient>' +
-  '<linearGradient id="sx-f" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="150" y2="200"><stop offset="0" stop-color="#4b5b7d"/><stop offset="1" stop-color="#2d6450"/></linearGradient></defs>';
-// One copy of the gradients for every figure (an id inside a hidden list item can't be borrowed by the others).
-function txDefs(){
-  if(document.getElementById('sx-defs')) return;
-  const d = document.createElement('div'); d.id = 'sx-defs'; d.setAttribute('aria-hidden', 'true');
-  d.style.cssText = 'position:absolute; width:0; height:0; overflow:hidden;';
-  d.innerHTML = '<svg width="0" height="0">' + TX_DEF + '</svg>'; document.body.appendChild(d);
-}
-function txFrame(key, t){ const p = TX_P[key]; return p.front ? txFront(p, t) : txSide(p, t); }
-function txSVG(key, t, cls){
-  txDefs();
-  return '<svg class="sx-svg ' + (cls || '') + '" viewBox="0 -34 192 234" aria-hidden="true"><line class="sx-floor" x1="8" y1="190" x2="184" y2="190"/><g class="sx-fig">' + txFrame(key, t) + '</g></svg>';
-}
-// The demo on an exercise's own page: plays on a loop, smoothly, while it's on screen.
-function txAnimHTML(name){
-  const k = txPattern(name); if(!k) return '';
-  return '<div class="sx-anim" data-sx="' + k + '">' + txSVG(k, 0) + '</div>';
-}
-// Thumbnails: the same figure, held mid-rep.
-function txThumbSVG(name){ const k = txPattern(name); return k ? txSVG(k, .6, 'th') : ''; }
-let txRaf = 0, txT0 = 0;
-function txAnimate(){
-  if(txRaf) return;
-  txT0 = performance.now();
-  const step = now => {
-    const els = Array.from(document.querySelectorAll('.sx-anim')).filter(e => e.offsetParent !== null);
-    if(!els.length){ txRaf = 0; return; }
-    let still = false; try{ still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-    els.forEach(e => {
-      const per = 2800, x = ((now - txT0) % per) / per;
-      const t = still ? .6 : (1 - Math.cos(x * Math.PI * 2)) / 2;     // there and back, eased at both ends
-      const g = e.querySelector('.sx-fig'); if(g) g.innerHTML = txFrame(e.dataset.sx, t);
-    });
-    txRaf = requestAnimationFrame(step);
-  };
-  txRaf = requestAnimationFrame(step);
 }
 /* =====================================================================
    v168: supersets. Two (or more) exercises next to each other done back to
@@ -29795,31 +29761,52 @@ function trMissPenalty(w){
 function trReviewOpen(a){
   const box = document.getElementById('tr-rev-body'); if(!box) return;
   const miss = trMissedOf(a), rv = {energy: 0, why: {}};
-  let h = '<div class="sheet-title">How was it?</div>';
-  h += '<div class="section-title">ENERGY</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+  // v175: the first-time PB question is part of this one sheet (it used to be a
+  // second sheet; closing that one left the workout running).
+  const names = [...new Set(a.ex.filter(e => e.sets.some(s => s.done)).map(e => e.n))];
+  let pbRows = [];
+  try{ pbRows = names.filter(trGymNeeds).map(n => { const rec = trBestSetEver(n); return {n, rec, mach: trMachineLike(n), how: rec ? 'same' : 'today'}; }); }catch(e){ pbRows = []; }
+  const ask = pbRows.filter(r => r.rec);
+  const st = trWorkoutStats({ex: a.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done)}))});
+  const mins = Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000));
+  let h = '<div class="tr-rv-top"><div class="tr-rv-k">Workout done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
+    '<div class="tr-rv-stats"><span><b>' + st.sets + '</b>sets</span><span><b>' + fmtK(st.vol) + '</b>kg</span><span><b>' + mins + '</b>min</span></div></div>';
+  h += '<div class="section-title">HOW WAS YOUR ENERGY?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
   if(miss.list.length){
     h += '<div class="section-title">MISSED · WHY?</div>';
     h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
-      (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + '</span></div><div class="tr-why">' +
+      (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's') + ' missed') + '</span></div><div class="tr-why">' +
       TR_WHY.map(w => '<button class="tr-why-b">' + w + '</button>').join('') + '</div></div>').join('');
-    h += '<div class="tr-mini">Missed sets lower the session score.</div>';
   }
-  h += '<button class="save-btn" id="tr-rev-save">Save workout</button><button class="tr-ghost" id="tr-rev-back">Keep going</button>';
+  if(ask.length){
+    const dd = d => d ? asDate(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';
+    h += '<div class="section-title">FIRST TIME IN COACH · YOUR PB?</div>';
+    h += ask.map((r, i) => '<div class="tr-card tr-pbq" data-pq="' + i + '"><div class="tr-row"><span>' + esc(r.n) + '</span><span class="tr-mini">' + fmtKg(r.rec.kg || 0) + ' kg × ' + r.rec.reps +
+      ' · ' + dd(r.rec.d) + (r.mach ? ' · maybe another gym' : '') + '</span></div><div class="rx-seg rx-yn"><button data-pqh="same" class="yes on">Yes, that\'s my PB</button><button data-pqh="today" class="no">No, today sets it</button></div></div>').join('');
+  }
+  h += '<button class="save-btn tr-rv-save" id="tr-rev-save">Save workout</button><button class="tr-ghost" id="tr-rev-back">Keep going</button>';
   box.innerHTML = h;
   box.querySelectorAll('.tr-en-b').forEach(b => b.onclick = () => {
-    rv.energy = Number(b.dataset.en); box.querySelectorAll('.tr-en-b').forEach(x => x.classList.toggle('on', x === b));
+    rv.energy = Number(b.dataset.en); box.querySelectorAll('.tr-en-b').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){}
   });
   box.querySelectorAll('.tr-miss').forEach(c => { const m = miss.list[Number(c.dataset.mi)];
     c.querySelectorAll('.tr-why-b').forEach(b => b.onclick = () => {
       const on = !b.classList.contains('on'); c.querySelectorAll('.tr-why-b').forEach(x => x.classList.remove('on'));
       if(on){ b.classList.add('on'); rv.why[m.n] = b.textContent; } else delete rv.why[m.n];
+      try{ tick(); }catch(e){}
     }); });
+  box.querySelectorAll('.tr-pbq').forEach(c => { const r = ask[Number(c.dataset.pq)];
+    c.querySelectorAll('[data-pqh]').forEach(b => b.onclick = () => { r.how = b.dataset.pqh; c.querySelectorAll('[data-pqh]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){} }); });
   box.querySelector('#tr-rev-back').onclick = () => closeSheet('tr-rev-backdrop');
   box.querySelector('#tr-rev-save').onclick = () => {
+    const btn = box.querySelector('#tr-rev-save'); if(btn.disabled) return; btn.disabled = true;
+    try{ if(pbRows.length) trGymCommit(pbRows); }catch(e){}
+    rv.delay = HANDOFF;
+    let ok = false;
+    try{ ok = trFinishSave(rv) !== false; }catch(e){ ok = false; }
+    // Whatever happened above, the workout must not stay running: save it plainly.
+    if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, delay: HANDOFF, plain: true}); }catch(e){} }
     closeSheet('tr-rev-backdrop');
-    const names = [...new Set(a.ex.filter(e => e.sets.some(s => s.done)).map(e => e.n))];
-    // PB check for first-timers comes now, before saving (so "first time here" is still true).
-    setTimeout(() => trGymAsk(names, () => setTimeout(() => trFinishSave(rv), HANDOFF)), HANDOFF);
   };
   openSheet('tr-rev-backdrop');
 }
@@ -29837,6 +29824,146 @@ function trReviewHTML(w){
       '<div class="tr-pre-m"><span><b>' + fmt0(c) + ' g</b> carbs</span><span><b>' + fmt0(p) + ' g</b> protein</span><span><b>' + fmtK(k) + '</b> kcal</span></div></div>';
   }
   return h;
+}
+
+/* ---------- v175: PB badges ---------- */
+const TR_STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4l1.95 3.95 4.35.63-3.15 3.07.74 4.33L8 11.33l-3.89 2.05.74-4.33L1.7 5.98l4.35-.63z"/></svg>';
+const TR_PB_DOT = '<span class="pb-dot">' + TR_STAR + '</span>';
+function trPBBadge(){ return '<span class="pb-b">' + TR_STAR + 'PB</span>'; }
+function trPBToast(n, s, x){
+  try{
+    const old = document.getElementById('pb-toast'); if(old) old.remove();
+    const el = document.createElement('div'); el.id = 'pb-toast'; el.className = 'pb-toast';
+    el.innerHTML = '<span class="pb-toast-i">' + TR_STAR + '</span><span class="pb-toast-t"><small>New PB</small><b>' + esc(n) + '</b></span><span class="pb-toast-v">' + esc(trFmtSet(s, x)) + '</span>';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('on'));
+    setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 400); }, 2600);
+  }catch(e){}
+}
+/* ---------- v175: the day, wrapped. Then "See you tomorrow". ----------
+   Ticking a day complete opens a full-screen review (same canvas as the
+   morning page). "End day" at the bottom leads to a calm night page with a
+   "Go to today" button for anything still to log or fix. Opening COACH again
+   later that day shows the night page first (if the launch page is on).
+   Saved: coachday:ended = the date ended (synced with Muse like any coach key). */
+const DAY_ENDED_KEY = 'coachday:ended';
+const DE_I = {
+  moon: '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="deMoonG" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbe8"/><stop offset=".55" stop-color="#f3e3b0"/><stop offset="1" stop-color="#c9b27a"/></radialGradient>' +
+    '<mask id="deMoonM"><rect width="64" height="64" fill="#fff"/><circle cx="43" cy="24" r="21" fill="#000"/></mask></defs>' +
+    '<circle cx="32" cy="32" r="24" fill="url(#deMoonG)" mask="url(#deMoonM)"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>'
+};
+function deEndedToday(){ return CS.getItem(DAY_ENDED_KEY) === todayYMD(); }
+
+function deOpen(d){
+  d = d || currentDate;
+  const el = lnEl(); el.classList.remove('out', 'night'); el.style.display = '';
+  document.documentElement.classList.add('ln-lock');
+  window.COACH_LAUNCH_ON = true;
+  lnState = Object.assign(lnState || {}, {page: 'wrap', after: true});
+  deWrap(d);
+}
+
+function deWrap(d){
+  const ds = ymd(d), isToday = ds === todayYMD();
+  const box = document.getElementById('ln-in');
+  const v = dayVerdict(ds), r = dayReviewData(d), t = r.targets || {};
+  let sc = null; try{ sc = dayScoreParts(ds).score; }catch(e){}
+  const date = d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  const head = v.all ? 'Every goal hit' : v.met === 2 ? 'Two of three' : v.met === 1 ? 'One of three' : 'A day logged';
+  const line = v.all ? 'Calories, protein and food quality all landed.' : v.met ? 'Close. Tomorrow\'s fixes are below.' : 'Every day logged still counts.';
+  const C = 2 * Math.PI * 70, pct = Math.max(0, Math.min(1, (sc || 0) / 100));
+  const orb = (k, on, lab, val) => '<div class="de-orb ' + k + (on ? ' on' : on === null ? ' q' : '') + '"><i>' + (on ? LN_I.tick : '') + '</i><b>' + lab + '</b><span>' + val + '</span></div>';
+  const bar = (lab, val, sub, p, cls) => '<div class="de-stat"><div class="de-stat-t"><span>' + lab + '</span><b>' + val + '</b></div><div class="de-bar ' + (cls || '') + '"><i style="--p:' + Math.round(Math.max(0, Math.min(1, p)) * 100) + '%"></i></div><small>' + sub + '</small></div>';
+
+  let h = '<div class="ln-scroll de-scroll"><div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + esc(date) + '</div>' +
+    '<h1 class="ln-hi">Day wrapped</h1></div>';
+  // hero: score ring + the three goals
+  h += '<div class="ln-card de-hero ln-rise" style="--d:1"><div class="de-ring' + (v.all ? ' gold' : '') + '"><svg viewBox="0 0 160 160"><defs><linearGradient id="deRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0b0"/><stop offset=".6" stop-color="#8fb4ff"/><stop offset="1" stop-color="#b98fe0"/></linearGradient>' +
+    '<linearGradient id="deRingGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#f7c75a"/><stop offset="1" stop-color="#e09a2c"/></linearGradient></defs>' +
+    '<circle cx="80" cy="80" r="70" class="bg"/><circle cx="80" cy="80" r="70" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - pct)).toFixed(1) + '"/></svg>' +
+    '<div class="de-ring-in"><b id="de-score" data-to="' + (sc == null ? '' : sc) + '">' + (sc == null ? '–' : '0') + '</b><small>day score</small></div></div>' +
+    '<div class="de-verdict"><b>' + head + '</b><span>' + line + '</span></div>' +
+    '<div class="de-orbs">' + orb('cal', v.cal, 'Calories', fmtK(v.kcal)) + orb('pro', v.protein, 'Protein', Math.round(v.pro) + 'g') +
+      orb('hq', v.healthKnown ? v.quality : null, 'Quality', v.healthKnown ? v.health : '–') + '</div></div>';
+  // the numbers
+  const hydP = r.hydTL > 0 ? r.hydL / r.hydTL : 0;
+  h += '<div class="ln-card ln-rise" style="--d:2"><div class="ln-lab">The numbers</div><div class="de-stats">' +
+    bar('Calories', fmtK(r.kcal), 'of ' + fmtK(t.kcal) + ' kcal', t.kcal ? r.kcal / t.kcal : 0, v.cal ? 'ok' : '') +
+    bar('Protein', Math.round(r.pro) + ' g', 'of ' + Math.round(t.protein || 0) + ' g', t.protein ? r.pro / t.protein : 0, 'pro' + (v.protein ? ' ok' : '')) +
+    bar('Hydration', r.hydL.toFixed(1) + ' L', 'of ' + r.hydTL.toFixed(1) + ' L', hydP, 'h2o' + (hydP >= 1 ? ' ok' : '')) +
+    bar('Food quality', r.food.score == null ? '–' : String(r.food.score), r.food.score == null ? 'not enough label data' : r.food.used + ' of ' + r.food.of + ' items scored', (r.food.score || 0) / 100, 'hq') +
+    '</div></div>';
+  // training
+  try{
+    const ws = trIdx().filter(x => x.d === ds).map(x => trLoadW(x.id)).filter(Boolean);
+    if(ws.length) h += '<div class="ln-card ln-rise" style="--d:3"><div class="ln-lab">Training<span>' + ws.length + ' session' + (ws.length > 1 ? 's' : '') + '</span></div>' +
+      ws.map(w => { const st = trWorkoutStats(w); return '<div class="de-wo"><span class="de-wo-i">' + DE_I.bolt + '</span><div><b>' + esc(w.name || 'Workout') + '</b><small>' + st.sets + ' sets · ' + fmtK(st.vol) + ' kg · ' + st.mins + ' min' +
+        (w.energy ? ' · energy ' + TR_ENERGY[w.energy - 1].toLowerCase() : '') + '</small></div></div>'; }).join('') + '</div>';
+    else if(isTrainingDay(d)) h += '<div class="ln-card ln-rise" style="--d:3"><div class="ln-lab">Training</div><div class="de-wo"><span class="de-wo-i">' + DE_I.bolt + '</span><div><b>Training day</b><small>ticked on the Day screen</small></div></div></div>';
+  }catch(e){}
+  // best of the day + tomorrow
+  h += '<div class="ln-card ln-rise de-best" style="--d:4" id="de-best"></div>';
+  let tips = []; try{ tips = dayReviewTips(r).slice(0, 3); }catch(e){}
+  if(tips.length) h += '<div class="ln-card ln-rise" style="--d:5"><div class="ln-lab">For tomorrow</div>' + tips.map((x, i) => '<div class="de-tip"><i>' + (i + 1) + '</i><div>' + x + '</div></div>').join('') + '</div>';
+  h += '<details class="ln-card ln-rise de-nut" style="--d:6" id="de-nut"><summary><span>Every nutrient</span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
+  h += '<div style="height:150px"></div></div>';
+  h += '<div class="ln-foot de-foot">' + (isToday ? '<button class="ln-go de-end" id="de-end"><span>End day</span>' + DE_I.moon + '</button>' : '<button class="ln-go" id="de-done"><span>Done</span>' + LN_I.arrow + '</button>') +
+    '<button class="de-back" id="de-back">' + (isToday ? 'Back to today' : 'Back') + '</button></div>';
+  box.className = 'ln-in wrap'; box.innerHTML = h;
+  box.scrollTop = 0;
+
+  // count the score up with the ring
+  const sEl = document.getElementById('de-score'), to = Number(sEl.dataset.to);
+  if(sEl.dataset.to !== ''){ const t0 = performance.now() + 450; const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1300)); sEl.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if(k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  // the heavier parts a frame later, so the page appears at once
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    try{ const bb = document.getElementById('de-best'); const bh = bestOfDayHTML(loadEntries(d)); if(bh && bb) bb.innerHTML = bh; else if(bb) bb.remove(); }catch(e){}
+  }));
+  const nut = document.getElementById('de-nut');
+  nut.addEventListener('toggle', () => {
+    if(!nut.open || nut.dataset.done) return; nut.dataset.done = '1';
+    try{ const w = nutrientWindow([d]); const inb = document.getElementById('de-nut-in'); const draw = () => { inb.innerHTML = nutrientReviewHTML(w, 'today'); wireNutrientReview(inb, w, 'today', draw); }; draw(); }catch(e){}
+  });
+  const back = () => { try{ tick(); }catch(e){} lnClose('eat'); };
+  document.getElementById('de-back').onclick = back;
+  const dn = document.getElementById('de-done'); if(dn) dn.onclick = back;
+  const end = document.getElementById('de-end');
+  if(end) end.onclick = () => {
+    lsSet(DAY_ENDED_KEY, ds);
+    try{ CS.flushNow(); }catch(e){}
+    try{ sfx('dayDone'); buzz('big'); }catch(e){}
+    end.classList.add('pressed');
+    box.classList.add('leaving');
+    setTimeout(() => deNight(true), 420);
+  };
+}
+
+function deNight(fresh){
+  lnState = Object.assign(lnState || {}, {page: 'night'});
+  const el = lnEl(); el.classList.add('night');
+  const box = document.getElementById('ln-in');
+  const sk = skProgress();
+  const tm = addDays(new Date(), 1), t = snapFor(tm);
+  let stars = '';
+  for(let i = 0; i < 46; i++) stars += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 62).toFixed(1) + '%;--s:' + (1 + Math.random() * 1.8).toFixed(1) + 'px;--t:' + (2 + Math.random() * 4).toFixed(1) + 's;--dl:-' + (Math.random() * 5).toFixed(1) + 's"></i>';
+  const v = dayVerdict(todayYMD());
+  const dot = (k, on) => '<i class="' + k + (on ? ' on' : '') + '"></i>';
+  box.className = 'ln-in night' + (fresh ? ' fresh' : '');
+  box.innerHTML = '<div class="de-sky">' + stars + '<span class="de-shoot"></span></div>' +
+    '<div class="de-night">' +
+      '<div class="de-moon ln-rise" style="--d:0">' + DE_I.moon + '</div>' +
+      '<div class="de-k ln-rise" style="--d:1">Day ended</div>' +
+      '<h1 class="de-h ln-rise" style="--d:2">See you<br>tomorrow</h1>' +
+      '<div class="de-dots ln-rise" style="--d:3">' + dot('cal', v.cal) + dot('pro', v.protein) + dot('hq', v.quality) + '</div>' +
+      '<button class="de-streak ln-rise" style="--d:4" id="de-streak">' + SK_FLAME + '<b>' + sk.n + '</b><span>day streak, locked in</span></button>' +
+      '<div class="de-tmr ln-rise" style="--d:5"><span>Tomorrow</span><b>' + fmtK(t.kcal) + '</b><small>kcal</small><b>' + Math.round(t.protein || 0) + '</b><small>g protein</small></div>' +
+    '</div>' +
+    '<div class="de-night-foot ln-rise" style="--d:6"><button class="de-today" id="de-today">' + DE_I.pen + '<span>Go to today</span></button><small>to log or fix anything, food or training</small></div>';
+  document.getElementById('de-today').onclick = () => { try{ tick(); }catch(e){} el.classList.remove('night'); lnClose('eat'); };
+  document.getElementById('de-streak').onclick = () => skOpenSheet();
 }
 /* =====================================================================
    v160: the launch page.
@@ -29928,7 +30055,8 @@ function lnEl(){
 function lnOpen(){
   const el = lnEl(); el.classList.remove('out'); el.style.display = '';
   document.documentElement.classList.add('ln-lock');
-  if(lnMorningDue()) lnMorning(); else lnChoose(false);
+  el.classList.remove('night');
+  if(lnMorningDue()) lnMorning(); else if(typeof deEndedToday === 'function' && deEndedToday()) deNight(false); else lnChoose(false);
 }
 function lnClose(mode){
   const el = document.getElementById('launch'); if(!el) return;

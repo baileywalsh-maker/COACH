@@ -457,7 +457,7 @@ function trSetRow(a, ei, si, x, prev){
   const e = a.ex[ei], s = e.sets[si];
   const pv = prev[si] ? trFmtSet(prev[si], x) : '—';
   const label = s.t === 'w' ? 'W' : s.t === 'd' ? 'D' : s.t === 'f' ? 'F' : String(e.sets.slice(0, si + 1).filter(q => q.t !== 'w').length);
-  const cls = 'tr-sets' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (s.done ? ' done' : '');
+  const cls = 'tr-sets' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (s.done ? ' done' : '') + (s.pr ? ' pr' : '');
   const ph = (k) => prev[si] && prev[si][k] != null && prev[si][k] !== '' ? fmtKg(prev[si][k]) : '';
   const val = k => k === 'min' ? (s.sec ? fmtKg(Math.round(s.sec / 6) / 10) : '') : (s[k] != null && s[k] !== '' ? fmtKg(s[k]) : '');
   const inp = (k, mode, place) => '<input class="tr-in" inputmode="' + mode + '" data-in="' + ei + ':' + si + ':' + k + '" value="' + val(k) + '" placeholder="' + place + '">';
@@ -465,7 +465,7 @@ function trSetRow(a, ei, si, x, prev){
   if(x.t === 'c') mid = inp('km', 'decimal', ph('km') || 'km') + inp('min', 'decimal', prev[si] && prev[si].sec ? fmtKg(Math.round(prev[si].sec / 6) / 10) : 'min');
   else if(x.t === 't') mid = inp('min', 'decimal', prev[si] && prev[si].sec ? (prev[si].sec / 60).toFixed(1).replace(/\.0$/, '') : 'min');
   else mid = inp('kg', 'decimal', ph('kg') || (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg')) + inp('reps', 'numeric', ph('reps') || 'reps');
-  return '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? '<span class="tr-pr">🏆</span>' : '') + '</button><span>' + pv + '</span>' + mid +
+  return '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + pv + '</span>' + mid +
     '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div>';
 }
 function trFmtSet(s, x){
@@ -551,7 +551,9 @@ function trToggleSet(key){
     const doneHere = e.sets.filter((q, i) => i !== si && q.done && q.t !== 'w');
     const e1 = trE1rm(s.kg, s.reps), here = Math.max(0, ...doneHere.map(q => trE1rm(q.kg, q.reps)));
     s.pr = s.t !== 'w' && trGymHistory(e.n, a.id).length > 0 && ((e1 > 0 && e1 > b.e1 && e1 > here) || (x.t === 'b' && !s.kg && Number(s.reps) > b.reps));
-    try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(); }catch(_){}
+    // v175: one PB per lift per session: the best set holds it.
+    if(s.pr){ e.sets.forEach((q, i) => { if(i !== si) q.pr = false; }); trPBToast(e.n, s, x); }
+    try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(s.pr ? 'big' : undefined); }catch(_){}
     const rest = trSsRest(a, ei);
     if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
     else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
@@ -728,14 +730,15 @@ function trFinishSave(review){
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
   if(review.energy) w.energy = review.energy;
-  const pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
-    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})}));
+  let pre = [];
+  try{ if(!review.plain) pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
+    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})})); }catch(e){ pre = []; }
   if(pre.length) w.pre = pre;
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
   // Ranks before, to say which went up.
-  const before = {}; w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; });
+  const before = {}; try{ w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; }); }catch(e){}
   trSave(TR_W + w.id, w);
   const idx = trIdx().filter(x => x.id !== w.id);
   idx.push(Object.assign({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)}, w.energy ? {en: w.energy} : {}));
@@ -745,11 +748,12 @@ function trFinishSave(review){
   // Linked: the day becomes a training day.
   try{ if(!isTrainingDay(w.d)) setTrainingDay(w.d, true); }catch(e){}
   try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(e){}
-  const ups = []; w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); });
-  trShowSummary(w, st, prs, ups, true);
-  try{ sfx('dayDone'); buzz('big'); }catch(e){}
-  trRefresh();
+  const ups = []; try{ w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); }); }catch(e){}
+  try{ CS.flushNow(); }catch(e){}
+  try{ trRefresh(); }catch(e){}
   try{ renderDay(); }catch(e){}
+  const show = () => { try{ trShowSummary(w, st, prs, ups, true); }catch(e){} try{ sfx('dayDone'); buzz('big'); }catch(e){} };
+  if(review.delay) setTimeout(show, review.delay); else show();
 }
 function trShowSummary(w, st, prs, ups, fresh){
   const burn = trBurn(w), top = trTopUpMl(w.d);
@@ -764,7 +768,7 @@ function trShowSummary(w, st, prs, ups, fresh){
     h += '<div class="section-title">' + (ups.some(u => u.was >= 0) ? 'RANK UP' : 'RANKED') + '</div><div class="tr-card">' + ups.map(u => '<div class="tr-row"><span>' + esc(u.n) + '</span><span>' + trRankTag(u.r) + '</span></div>').join('') + '</div>';
   }
   if(prs.length){
-    h += '<div class="section-title">NEW BESTS</div><div class="tr-card">' + prs.map(p => '<div class="tr-row"><span>🏆 ' + esc(p.n) + '</span><span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></span></div>').join('') + '</div>';
+    h += '<div class="section-title">NEW BESTS</div><div class="tr-card">' + prs.map(p => '<div class="tr-pbrow">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
   }
   try{ h += trFeedbackHTML(w); }catch(e){}
   try{ h += trReviewHTML(w); }catch(e){}
@@ -817,7 +821,7 @@ function trOpenWorkout(id){
   let sets = (w.note ? '<div class="section-title">NOTE</div><div class="tr-card" style="padding:12px 16px;">' + esc(w.note) + '</div>' : '') +
     '<div class="section-title">SETS</div>';
   w.ex.forEach(e => { const x = trEx(e.n); sets += '<div class="tr-card"><div class="tr-ex-n" style="margin-bottom:6px;">' + esc(e.n) + '</div>' +
-    e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' 🏆' : '') + '</span></div>').join('') +
+    e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
   body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + '<button class="tr-ghost" id="tr-wo-del" style="border-style:solid; color:var(--danger); border-color:rgba(226,102,95,.3);">Delete workout</button>');
   body.querySelector('#tr-wo-del').onclick = () => {

@@ -500,8 +500,11 @@ function museSyncApply(pack){
         try{ CS.removeItem(trainKey(parseYMD(ds))); }catch(e){}
       }
     });
+    // v175: only days that actually differ are written (a sync used to rewrite every day).
+    var mine = {}; try{ mine = museSyncPackLocal().days || {}; }catch(e){}
     mergedDates.forEach(function(ds){
       var day = pack.days[ds] || {}, d = parseYMD(ds);
+      if(mine[ds] && museSyncH(mine[ds]) === museSyncH(day)) return;
       var es = Array.isArray(day.entries) ? day.entries : [];
       try{ saveEntries(d, es); }catch(e){}
       try{
@@ -527,12 +530,16 @@ function museSyncApply(pack){
       var idx = [];
       Object.keys(ws).forEach(function(id){
         var w = ws[id]; if(!w || !w.id || !w.d || !Array.isArray(w.ex)) return;
-        try{ lsSet('coachtrain:w:' + id, JSON.stringify(w)); }catch(e){}
+        var raw = JSON.stringify(w);
+        if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){} }
         var st = (typeof trWorkoutStats === 'function') ? trWorkoutStats(w) : {vol: 0, sets: 0, mins: 0};
-        idx.push({id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(function(e){ return e.n; })});
+        var ix = {id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(function(e){ return e.n; })};
+        if(w.energy) ix.en = w.energy;
+        idx.push(ix);
       });
       idx.sort(function(a, b){ return a.s - b.s; });
-      try{ lsSet('coachtrain:idx', JSON.stringify(idx)); }catch(e){}
+      var idxRaw = JSON.stringify(idx);
+      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){} }
       try{ trUsageCache = null; TR_LIB = null; }catch(e){}
     }
   }finally{ museSyncApplying = false; }
@@ -864,12 +871,14 @@ async function museSyncNow(opts){
       toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local)).pack;
       later = true;
     }
-    museSyncApply(toApply);
+    // Nothing new for the phone (only ours went up)? Leave the phone alone.
+    var changedHere = !museSyncSnapEqual(museSyncSnapOf(toApply), museSyncSnapOf(nowLocal));
+    if(changedHere) museSyncApply(toApply);
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
     if(later) museSyncSoon();
-    try{ renderDay(); renderStreak(); }catch(e){}
+    if(changedHere){ try{ renderDay(); renderStreak(); if(typeof trRefresh === 'function') trRefresh(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){}
@@ -893,7 +902,8 @@ function museSyncSoon(){
     if(museSyncApplying) return;
     if(!museSyncEnabled() || !museSyncToken()) return;
     clearTimeout(museSyncSoonTimer);
-    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, 8000);
+    // v175: sync is for catching up, not for every tap: once things have been quiet for 30 s.
+    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || 30000);
   }catch(e){}
 }
 // Startup: paint the Settings row, sync quietly shortly after opening,

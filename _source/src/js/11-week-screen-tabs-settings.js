@@ -230,7 +230,9 @@ document.getElementById('day-complete').onclick = ()=>{
   if(currentView==='week') renderWeek();
   // Only on the way IN. Un-ticking a day is a correction, not a review.
   // Ticking off Sunday finishes the week, so the weekly review opens instead.
-  if(now && !showWeekEndReview(ds)) setTimeout(()=>renderDayReview(currentDate), 240);
+  // v175: the full-screen "Day wrapped" page (End day leads to See you tomorrow).
+  if(!now && ds === todayYMD() && CS.getItem('coachday:ended') === ds) CS.removeItem('coachday:ended');
+  if(now && !showWeekEndReview(ds)) setTimeout(()=>{ try{ deOpen(currentDate); }catch(e){ renderDayReview(currentDate); } }, 240);
 };
 
 document.getElementById('weigh-nudge').onclick = ()=> openWeighIn(todayYMD(), false);
@@ -248,7 +250,7 @@ document.querySelectorAll('[data-bdweek]').forEach(b=>{
   b.onclick = ()=> openBreakdown(specForMacro(b.dataset.bdweek), weekEntries(), {weekly:true});
 });
 
-document.getElementById('day-review-card').onclick = ()=> renderDayReview(currentDate);
+document.getElementById('day-review-card').onclick = ()=>{ try{ deOpen(currentDate); }catch(e){ renderDayReview(currentDate); } };
 
 document.getElementById('water-cog').onclick = ()=>{
   waterSettingsOpen = !waterSettingsOpen;

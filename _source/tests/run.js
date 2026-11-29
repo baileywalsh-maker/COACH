@@ -1239,7 +1239,7 @@ const TESTS = {
       TR_LIB = null; trUsageCache = null;
     });
     const g = await p.evaluate(()=>({
-      img: trImgId('Bench Press (Barbell)'), thumb: /sx-svg/.test(trThumb('Bench Press (Barbell)')) && /raw\.githubusercontent\.com/.test(trThumb(trLib().find(x => !txPattern(x.n) && trImgId(x.n)).n)),
+      img: trImgId('Bench Press (Barbell)'), thumb: /raw\.githubusercontent\.com/.test(trThumb('Bench Press (Barbell)')),
       ropeNeeds: trGymNeeds('Triceps Rope Pushdown'), ropeBest: trBests('Triceps Rope Pushdown').e1,
       benchNeeds: trGymNeeds('Bench Press (Barbell)'), benchBest: Math.round(trBests('Bench Press (Barbell)').e1),
       preacherNeeds: trGymNeeds('Preacher Curl (Barbell)')}));
@@ -1460,12 +1460,6 @@ const TESTS = {
       hevyImport(CSV); const w = trIdx().map(x => trLoadW(x.id)).find(w => w.name === 'SS'); return w && w.ex.map(e => e.ss || '-').join('');
     });
     check('v168 superset: Hevy\'s superset numbers come across', r4 === 'AA-', JSON.stringify(r4));
-    const r5 = await p.evaluate(()=>{ const bad = [];
-      Object.keys(TX_P).forEach(k => { if(TX_P[k].front) return; [0, .25, .5, .75, 1].forEach(t => { txSide(TX_P[k], t); const j = txSide.last;
-        if(j.toe[0] < j.ank[0] - 3 && j.toe[1] > j.ank[1] - 8) bad.push(k + '@' + t + ' foot');
-        const g = Math.hypot(j.gp[0] - j.wr[0], j.gp[1] - j.wr[1]); if(Math.abs(g - 4) > .5) bad.push(k + ' grip'); }); });
-      return bad; });
-    check('v168 demos: feet never point backwards, and weights sit in the hand', !r5.length, JSON.stringify(r5));
     check('v168 superset: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
@@ -1601,12 +1595,9 @@ const TESTS = {
       return {folds: b.querySelectorAll('details.rv-fold').length, summaryFirst: ci > -1 && (fi === -1 || ci < fi), nutrientsKept: !!document.getElementById('review-nutrients')}; });
     check('v164 reviews: summary up top, every other section folds to one line', v7.none || (v7.folds >= 5 && v7.summaryFirst && v7.nutrientsKept), JSON.stringify(v7));
     await p.evaluate(()=>closeSheet('review-backdrop'));
-    const v9 = await p.evaluate(async ()=>{ const n = trLib().filter(x => txPattern(x.n)).length;
-      const ks = {bench: txPattern('Bench Press (Barbell)'), squat: txPattern('Squat (Barbell)'), curl: txPattern('Bicep Curl (Dumbbell)'), lat: txPattern('Lateral Raise (Dumbbell)'), stretch: txPattern('Calf Stretch Hands Against Wall')};
-      setMode('train'); trOpenExercise('Squat (Barbell)'); await new Promise(r => setTimeout(r, 900));
-      const g = document.querySelector('#tr-ex-backdrop .sx-anim .sx-fig'); const f1 = g ? g.innerHTML : ''; await new Promise(r => setTimeout(r, 700)); const f2 = g ? g.innerHTML : '';
-      closeSheet('tr-ex-backdrop'); setMode('eat'); return {n, ks, anim: !!g, moves: f1 !== f2, photos: !!document.querySelector('#tr-ex-backdrop .rx-clip')}; });
-    check('v166 demos: a moving silhouette for most exercises (no photos of a person); stretches keep photos', v9.n > 600 && v9.ks.bench === 'bench' && v9.ks.squat === 'squat' && v9.ks.curl === 'curl' && v9.ks.lat === 'lateral' && v9.ks.stretch === null && v9.anim && v9.moves && !v9.photos, JSON.stringify(v9));
+    const v9 = await p.evaluate(async ()=>{ setMode('train'); trOpenExercise('Chest Press (Machine)'); await new Promise(r => setTimeout(r, 700));
+      const r = {photos: !!document.querySelector('#tr-ex-backdrop .rx-clip img'), sil: !!document.querySelector('#tr-ex-backdrop .sx-anim')}; closeSheet('tr-ex-backdrop'); setMode('eat'); return r; });
+    check('v175 demos: back to the photo loop (no silhouettes)', v9.photos && !v9.sil, JSON.stringify(v9));
     check('v162: Data bars in tracks; Water page reading folds away, nothing lost', v3.bars > 0 && v3.folds === 4 && v3.ids, JSON.stringify(v3));
     check('v161: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
@@ -1631,35 +1622,54 @@ const TESTS = {
       const rb = document.getElementById('tr-rev-body');
       const rev = {open: document.getElementById('tr-rev-backdrop').classList.contains('open'), en: rb.querySelectorAll('.tr-en-b').length, miss: rb.querySelectorAll('.tr-miss').length,
         saved: trIdx().some(x => x.id === a.id)};
+      rev.pbq = rb.querySelectorAll('.tr-pbq').length;
       rb.querySelectorAll('.tr-en-b')[3].click();
       rb.querySelectorAll('.tr-miss')[1].querySelectorAll('.tr-why-b')[0].click();
-      rb.querySelector('#tr-rev-save').click(); await W(900);
+      rb.querySelector('#tr-rev-save').click();
+      const savedNow = trIdx().some(x => x.id === a.id) && !trActive();
+      await W(900);
       const gymAfter = document.getElementById('tr-gym-backdrop').classList.contains('open');
-      const savedDuring = trIdx().some(x => x.id === a.id);
-      if(gymAfter){ const y = document.querySelector('#tr-gym-body [data-gh$=":same"]'); if(y) y.click(); await W(100); document.getElementById('tr-gym-ok').click(); await W(900); }
       const w = trLoadW(a.id) || {};
       const fin = document.getElementById('tr-fin-body').textContent;
+      const finOpen = document.getElementById('tr-fin-backdrop').classList.contains('open');
       closeSheet('tr-fin-backdrop'); setMode('eat');
-      return {pre, gymAtStart, rev, gymAfter, savedDuring, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /ENERGY/.test(fin) && /MISSED/.test(fin) && /Out of time/.test(fin) && /missed set/.test(fin),
-        idxEn: (trIdx().find(x => x.id === a.id) || {}).en};
+      return {pre, gymAtStart, rev, gymAfter, savedNow, finOpen, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /ENERGY/.test(fin) && /MISSED/.test(fin) && /Out of time/.test(fin) && /Completed/.test(fin) && /2 of 5 sets/.test(fin),
+        gymBest: !!((trGyms().best[trGymCur()] || {})['Chest Press (Machine)']), idxEn: (trIdx().find(x => x.id === a.id) || {}).en};
     });
     check('v173 finish: pre-workout sheet comes up right after Start; no PB check at the start', r1.pre && !r1.gymAtStart, JSON.stringify(r1));
     check('v173 finish: Finish asks energy and why for each missed exercise before saving', r1.rev.open && r1.rev.en === 5 && r1.rev.miss === 2 && !r1.rev.saved, JSON.stringify(r1.rev));
-    check('v173 finish: PB check for a first-timer comes after the review, then it saves', r1.gymAfter && !r1.savedDuring && r1.energy === 4, JSON.stringify(r1));
+    check('v175 finish: the PB question sits in the review sheet; Save finishes at once (no second sheet), summary shows', r1.rev.pbq === 1 && r1.savedNow && !r1.gymAfter && r1.finOpen && r1.gymBest && r1.energy === 4, JSON.stringify(r1));
     check('v173 finish: workout keeps planned sets, what was missed and why; score marked down', r1.plan === 5 && r1.missed && r1.missed.length === 2 && r1.missed[1].all && r1.missed[1].why === 'Out of time' && r1.finTxt && r1.idxEn === 4, JSON.stringify(r1));
     const r2 = await p.evaluate(()=>{
-      const pen = (plan, sets) => trMissPenalty({plan, missed: sets ? [{n: 'x', sets}] : []}).pen;
-      const k = n => txPattern(n);
-      return {p0: pen(10, 0), p5: pen(10, 5), max: pen(4, 4), chest: k('Chest Press (Machine)'), inc: k('Incline Chest Press (Machine)'), pec: k('Chest Fly (Machine)'), cross: k('Cable Fly Crossovers'),
-        rear: k('Rear Delt Reverse Fly (Machine)'), slc: k('Seated Leg Curl (Machine)'), gk: k('Glute Kickback (Cable)'), hack: k('Hack Squat (Machine)'), bench: k('Bench Press (Barbell)'), smith: k('Bench Press (Smith Machine)')};
+      const mk = (o) => Object.assign({id: 'x', start: Date.now() - 40 * 60000, end: Date.now(), ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 8, done: true}, {t: 'n', kg: 60, reps: 8, done: true}]}]}, o);
+      const full = trSessionScore(mk({plan: 2}), [{k: 'up'}]).score;
+      const half = trSessionScore(mk({plan: 4, missed: [{n: 'Bench Press (Barbell)', sets: 2}]}), [{k: 'up'}]).score;
+      const down = trSessionScore(mk({plan: 2}), [{k: 'down'}]).score;
+      const same = trSessionScore(mk({plan: 2}), [{k: 'same'}]).score;
+      const long = trSessionScore(mk({plan: 2, start: Date.now() - 5 * 3600e3}), [{k: 'same'}]).score;
+      return {full, half, down, same, long};
     });
-    check('v173 demos: machine presses sit upright, pec deck seated, crossovers standing; bench stays lying', r2.chest === 'chestpress' && r2.inc === 'chestpressinc' && r2.pec === 'flyseat' && r2.cross === 'flystand' &&
-      r2.rear === 'reardeltseat' && r2.slc === 'legcurlseat' && r2.gk === 'kickleg' && r2.hack === 'squat' && r2.bench === 'bench' && r2.smith === 'bench', JSON.stringify(r2));
-    check('v173 score: missed sets cost up to 5 points', r2.p0 === 0 && r2.p5 === 3 && r2.max === 5, JSON.stringify(r2));
+    check('v175 session score: all done + progress = 10; missed sets, going down cost points; a forgotten Finish is not judged on time',
+      r2.full === 10 && r2.half === 8.5 && r2.down < r2.same && r2.same === 9 && r2.long === r2.same, JSON.stringify(r2));
     // Old workouts (no energy/missed/pre) still open fine.
     const r3 = await p.evaluate(()=>{ const w = {id: 'old1', name: 'Old', d: todayYMD(), start: Date.now() - 86400000, end: Date.now() - 86000000, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 8, done: true}]}]};
       trSave(TR_W + w.id, w); return trReviewHTML(w) === '' && trMissPenalty(w).pen === 0; });
     check('v173 finish: old workouts unchanged', r3, String(r3));
+    const r4 = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      trSaveActive(null); setMode('train');
+      const g = trGyms(); g.asked['Bench Press (Barbell)'] = 1; trGymSave(g);
+      trSave(TR_RT, [{id: 'p1', name: 'PB', ex: [{n: 'Bench Press (Barbell)', sets: 2, rest: 90}]}]);
+      const ow = {id: 'pbold', name: 'Old', d: '2026-10-01', start: Date.now() - 50 * 86400000, end: Date.now() - 50 * 86400000 + 3e6, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 100, reps: 8, done: true}]}]};
+      trSave(TR_W + ow.id, ow); trSave(TR_IDX, trIdx().concat([{id: ow.id, d: ow.d, s: ow.start, n: 'Old', v: 800, k: 1, m: 50, x: ['Bench Press (Barbell)']}]).sort((p, q) => p.s - q.s)); trUsageCache = null;
+      trStart('p1'); await W(700); closeSheet('tr-rev-backdrop');
+      const a = trActive(); Object.assign(a.ex[0].sets[0], {kg: 200, reps: 8}); Object.assign(a.ex[0].sets[1], {kg: 210, reps: 8}); trSaveActive(a);
+      trToggleSet('0:0'); trToggleSet('0:1'); await W(300); trRestStop();
+      const x = trActive().ex[0].sets.map(s => !!s.pr).join(',');
+      const html = document.getElementById('view-train').innerHTML;
+      const r = {x, dot: (html.match(/pb-dot/g) || []).length, emoji: /🏆<\/span><\/button>/.test(html), toast: !!document.getElementById('pb-toast')};
+      trSaveActive(null); setMode('eat'); return r; });
+    check('v175 PB: one PB per lift per session (the best set), a gold star badge and a "New PB" toast', r4.x === 'false,true' && r4.dot === 1 && !r4.emoji && r4.toast, JSON.stringify(r4));
     check('v173 finish: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
@@ -1736,6 +1746,64 @@ const TESTS = {
     check('v174 sync: food Muse adds still comes in', r.museAdd === 'Cake test,Dates test,Egg test', JSON.stringify(r));
     check('v174 sync: a weigh-in or setting changed during a sync is kept and goes up next time', r.weigh === 77.7 && r.pref === 1 && r.weighUp, JSON.stringify(r));
     check('v174 sync: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v175: food logged is food kept, even when the iPhone drops the store's connection or the app is killed mid-write.
+  async keep(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    const add = n => p.evaluate(n => { const d = new Date(); const es = loadEntries(d); es.push({name: n, kcal: 100, protein: 5, carbs: 10, fat: 2, meal: 'Lunch', grams: 100, at: Date.now()}); saveEntries(d, es); renderDay(); }, n);
+    const names = () => p.evaluate(() => loadEntries(new Date()).map(e => e.name).filter(n => /^Keep/.test(n)).sort().join(','));
+    await add('Keep A');
+    await p.evaluate(() => CS.__drop());               // the store's connection goes, like an iPhone in the background
+    await add('Keep B');
+    await p.waitForTimeout(2500);
+    const reopened = await p.evaluate(() => new Promise(r => { let done = false; CS.whenSaved().then(() => { done = true; r(true); }); setTimeout(() => { if(!done) r(false); }, 6000); }));
+    await p.goto(s.url); await p.waitForTimeout(3000);
+    const n1 = await names();
+    check('v175 keep: a write after the store connection drops still lands (store reopens itself)', reopened && n1 === 'Keep A,Keep B', JSON.stringify({reopened, n1}));
+    // Killed before the store confirmed: the journal puts it back.
+    await p.evaluate(() => CS.__hold(true));
+    await add('Keep C');
+    const jr = await p.evaluate(() => Object.keys(localStorage).filter(k => k.indexOf('__cj:') === 0).length);
+    await p.goto(s.url); await p.waitForTimeout(3000);
+    const n2 = await names();
+    const j2 = await p.evaluate(async () => { await CS.whenSaved(); return {left: Object.keys(localStorage).filter(k => k.indexOf('__cj:') === 0).length, j: window.__coachJournal || 0}; });
+    check('v175 keep: food written just before the app was killed comes back on the next open', jr >= 1 && n2 === 'Keep A,Keep B,Keep C' && j2.j >= 1 && j2.left === 0, JSON.stringify({jr, n2, j2}));
+    await p.goto(s.url); await p.waitForTimeout(3000);
+    const n3 = await names();
+    check('v175 keep: confirmed writes leave nothing in the journal; data stays', n3 === 'Keep A,Keep B,Keep C', n3);
+    check('v175 keep: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v175: Day wrapped after ticking the day complete; End day leads to See you tomorrow; Go to today returns.
+  async dayend(b){
+    const s = serve(NEW); const p = await page(b, s.url, {time: '2026-11-28T21:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      currentDate = new Date(); setMode('eat'); switchView('day'); renderDay();
+      const ds = todayYMD(); setDayComplete(ds, false); renderDayComplete();
+      document.getElementById('day-complete').click(); await W(900);
+      const el = document.getElementById('launch');
+      const wrap = !!el && el.style.display !== 'none' && /Day wrapped/.test(el.textContent) && !!document.getElementById('de-end') && !!document.querySelector('.de-ring');
+      const nut = document.getElementById('de-nut'); nut.open = true; await W(300); const nutOk = document.getElementById('de-nut-in').innerHTML.length > 50;
+      document.getElementById('de-end').click(); await W(900);
+      const night = /See you/.test(el.textContent) && !!document.getElementById('de-today') && CS.getItem('coachday:ended') === ds;
+      document.getElementById('de-today').click(); await W(800);
+      const back = el.style.display === 'none' && !document.documentElement.classList.contains('ln-lock');
+      // Opening again the same evening shows the night page first.
+      window.COACH_LAUNCH_ON = true; lsSet('coachlaunch:day', ds); lnOpen(); await W(400);
+      const again = /See you/.test(el.textContent);
+      document.getElementById('de-today').click(); await W(700);
+      // Un-ticking the day clears the "ended" mark.
+      document.getElementById('day-complete').click(); await W(300);
+      const cleared = CS.getItem('coachday:ended') == null;
+      return {wrap, nutOk, night, back, again, cleared};
+    });
+    check('v175 day end: ticking the day opens Day wrapped (score ring, End day, nutrients on tap)', r.wrap && r.nutOk, JSON.stringify(r));
+    check('v175 day end: End day shows See you tomorrow; Go to today returns to the app', r.night && r.back, JSON.stringify(r));
+    check('v175 day end: opening again that evening shows the night page; un-ticking the day clears it', r.again && r.cleared, JSON.stringify(r));
+    check('v175 day end: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   }
 

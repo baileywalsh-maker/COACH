@@ -17,41 +17,82 @@
 (function(){
   var DB = 'coach-store', OS = 'kv', FLAG = 'coach:idb', DONE = '__coach_idb_done';
   var mem = new Map(), mode = 'ls', db = null, pending = new Map(), flushing = false, inflight = 0, waiters = [];
-  function settle(){ if(!inflight && !pending.size){ var w = waiters; waiters = []; w.forEach(function(f){ f(); }); } }
   function lsKeys(){ var a = []; try{ for(var i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); }catch(e){} return a; }
+  /* v175: two safety nets so food you log is food you keep.
+     1. iPhones sometimes drop the connection to IndexedDB while the app sits in
+        the background. Writes after that failed quietly: the screen (memory)
+        and Muse had the food, the store didn't, so after the app was closed it
+        was gone until a sync brought it back. Now a failed write reopens the
+        store and writes again.
+     2. Every write is also noted in localStorage (a small journal, "__cj:<key>")
+        until the store confirms it. Anything the store never confirmed is put
+        back on the next open. */
+  var JR = '__cj:', seq = 0, jseq = new Map(), reopening = false;
+  function jPut(k, v){
+    if(/^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return;   // caches: rebuilt anyway
+    var n = ++seq; jseq.set(k, n);
+    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){}
+  }
+  function jDone(batchSeq){
+    batchSeq.forEach(function(n, k){ if(jseq.get(k) === n){ jseq.delete(k); try{ localStorage.removeItem(JR + k); }catch(e){} } });
+  }
+  function jLeft(){
+    var out = [];
+    lsKeys().forEach(function(k){ if(k && k.indexOf(JR) === 0){ try{ var o = JSON.parse(localStorage.getItem(k)); out.push([k.slice(JR.length), o.v]); }catch(e){} } });
+    return out;
+  }
+  function wire(d){
+    try{ d.onclose = function(){ if(db === d){ db = null; reopen(); } }; }catch(e){}
+    try{ d.onversionchange = function(){ try{ d.close(); }catch(e){} if(db === d){ db = null; reopen(); } }; }catch(e){}
+  }
+  function reopen(){
+    if(reopening || mode !== 'idb') return;
+    reopening = true;
+    try{ if(db) db.close(); }catch(e){}
+    db = null;
+    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; queue(); },
+                      function(){ reopening = false; setTimeout(reopen, 2000); });
+  }
+  function settleAll(){ if(!inflight && !pending.size){ var w = waiters; waiters = []; w.forEach(function(f){ f(); }); } }
   function flush(){
     flushing = false;
-    if(!db || !pending.size) return;
+    if(!pending.size || window.__csHold) return;
+    if(!db){ if(mode === 'idb') reopen(); return; }
     var batch = pending; pending = new Map();
+    var bseq = new Map(); batch.forEach(function(v, k){ if(jseq.has(k)) bseq.set(k, jseq.get(k)); });
+    var over = false;
+    var back = function(){
+      if(over) return; over = true;
+      batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); });
+      reopen();
+    };
     try{
       var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS);
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
       inflight++;
-      tx.oncomplete = function(){ inflight--; settle(); };
-      tx.onerror = tx.onabort = function(){
-        inflight--;
-        // Put back anything not yet newer, and try again shortly.
-        batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); });
-        setTimeout(queue, 1500);
-      };
-    }catch(e){ batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); }); setTimeout(queue, 1500); }
+      tx.oncomplete = function(){ if(over) return; over = true; inflight--; jDone(bseq); settleAll(); };
+      tx.onerror = tx.onabort = function(){ if(over) return; inflight--; back(); };
+    }catch(e){ back(); }
   }
   function queue(){ if(!flushing){ flushing = true; Promise.resolve().then(flush); } }
   var CS = {
     getItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.getItem(k); return mem.has(k) ? mem.get(k) : null; },
-    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); queue(); },
-    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); queue(); },
+    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); queue(); },
+    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); queue(); },
     key: function(i){ if(mode === 'ls') return localStorage.key(i); var a = Array.from(mem.keys()); return i >= 0 && i < a.length ? a[i] : null; },
     keys: function(){ return mode === 'ls' ? lsKeys() : Array.from(mem.keys()); },
     get length(){ return mode === 'ls' ? localStorage.length : mem.size; },
     get mode(){ return mode; },
     flushNow: flush,
     // Resolves once everything written so far is safely in the store.
-    whenSaved: function(){ return new Promise(function(r){ waiters.push(r); flush(); settle(); }); }
+    whenSaved: function(){ return new Promise(function(r){ waiters.push(r); flush(); settleAll(); }); },
+    // Tests: drop the store's connection the way an iPhone does in the background.
+    __drop: function(){ try{ db.close(); }catch(e){} },
+    __hold: function(on){ window.__csHold = !!on; }
   };
   window.CS = CS;
   // Write anything waiting the moment the app is put away.
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); else if(pending.size) queue(); });
   window.addEventListener('pagehide', flush);
 
   // v172: on an iPhone the store can be slow to open right after the app
@@ -162,6 +203,15 @@
     got.delete(DONE);
     got.forEach(function(v, k){ mem.set(k, v); });
     mode = 'idb';
+    wire(db);
+    // v175: writes the store never confirmed last time (app closed or killed
+    // first) are put back from the journal and written again.
+    var left = jLeft();
+    left.forEach(function(kv){ var k = kv[0], v = kv[1];
+      if(v === null || v === undefined) mem.delete(k); else mem.set(k, String(v));
+      pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq);
+      try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v})); }catch(e){} });
+    if(left.length){ window.__coachJournal = left.length; queue(); }
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   }, function(err){
     db = null; mode = 'ls';

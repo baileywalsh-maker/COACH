@@ -88,7 +88,8 @@ function lnEl(){
 function lnOpen(){
   const el = lnEl(); el.classList.remove('out'); el.style.display = '';
   document.documentElement.classList.add('ln-lock');
-  if(lnMorningDue()) lnMorning(); else lnChoose(false);
+  el.classList.remove('night');
+  if(lnMorningDue()) lnMorning(); else if(typeof deEndedToday === 'function' && deEndedToday()) deNight(false); else lnChoose(false);
 }
 function lnClose(mode){
   const el = document.getElementById('launch'); if(!el) return;

@@ -140,6 +140,7 @@ rather than guessing.
   kept if either side ticked them. The weight log merges by date; a date
   weighed on both sides keeps the phone's reading and Settings says so.
   Nothing is ever deleted silently outside that rule.
+- **v175:** `coach/store/coachday_ended.json` (key `coachday:ended`) = the date Bailey pressed End day. Workouts' session score is worked out on the phone (Progress, Completed, Reps, Time); nothing new is stored for it. The phone syncs ~30 s after changes go quiet, on open, on leaving the app and on pull-to-refresh.
 - **v174:** food deleted on the phone stays deleted, even if you (Muse) edited
   that entry since: to bring one back, add it as a new entry with a new `id`.
   A day cleared on the phone keeps only entries Muse added after the last sync.
