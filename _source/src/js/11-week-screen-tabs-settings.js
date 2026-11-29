@@ -232,7 +232,12 @@ document.getElementById('day-complete').onclick = ()=>{
   // Ticking off Sunday finishes the week, so the weekly review opens instead.
   // v175: the full-screen "Day wrapped" page (End day leads to See you tomorrow).
   if(!now && ds === todayYMD() && CS.getItem('coachday:ended') === ds) CS.removeItem('coachday:ended');
-  if(now && !showWeekEndReview(ds)) setTimeout(()=>{ try{ deOpen(currentDate); }catch(e){ renderDayReview(currentDate); } }, 240);
+  // v176: a weekly (Sunday) or monthly review waiting sits beside the day as a tab.
+  if(now){
+    let wr = null; try{ wr = weekEndReview(ds); }catch(e){ wr = null; }
+    try{ renderReviewPills(); }catch(e){}
+    setTimeout(()=>{ try{ deOpen(currentDate, wr ? {week: wr} : {}); }catch(e){ if(wr){ renderReviewSheet(wr); openSheet('review-backdrop'); } else renderDayReview(currentDate); } }, 240);
+  }
 };
 
 document.getElementById('weigh-nudge').onclick = ()=> openWeighIn(todayYMD(), false);

@@ -1,4 +1,4 @@
-// "Try v175" buttons for the demo. Edit per version.
+// "Try v176" buttons for the demo. Edit per version.
 (function(){
   const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
@@ -28,6 +28,9 @@
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
+    ['Sunday: Day + Week', () => { closeAll(); setMode('eat'); deOpen(new Date(), {week: currentWeekReview()}); }],
+    ['Week wrapped', () => { closeAll(); setMode('eat'); rvOpenFull('week'); }],
+    ['Month wrapped', () => { closeAll(); setMode('eat'); rvOpenFull('month'); }],
     ['Day wrapped', () => { closeAll(); setMode('eat'); deOpen(new Date()); }],
     ['See you tomorrow', () => { closeAll(); deOpen(new Date()); deNight(true); }],
     ['Finish: review', go(() => { setMode('train'); if(!trActive()) trStart('r1'); setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive();

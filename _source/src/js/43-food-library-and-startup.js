@@ -348,7 +348,8 @@ function handleDayRollover(){
   const wr = runWeeklyReview();
   const mr = runMonthlyReview();
   try{ renderReviewPills(); }catch(e){}
-  if(mr || wr){ renderReviewSheet(mr || wr); setTimeout(()=>openSheet('review-backdrop'), 400); }
+  if(mr || wr){ setTimeout(()=>{ try{ deOpen(new Date(), {tabs: [mr ? 'month' : null, wr ? 'week' : null, 'day'].filter(Boolean), tab: mr ? 'month' : 'week', week: wr, month: mr, fresh: true}); }
+    catch(e){ renderReviewSheet(mr || wr); openSheet('review-backdrop'); } }, 400); }
   else maybePromptWeighIn();
 }
 

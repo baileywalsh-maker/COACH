@@ -1803,6 +1803,24 @@ const TESTS = {
     check('v175 day end: ticking the day opens Day wrapped (score ring, End day, nutrients on tap)', r.wrap && r.nutOk, JSON.stringify(r));
     check('v175 day end: End day shows See you tomorrow; Go to today returns to the app', r.night && r.back, JSON.stringify(r));
     check('v175 day end: opening again that evening shows the night page; un-ticking the day clears it', r.again && r.cleared, JSON.stringify(r));
+    // v176: Sunday: the weekly review waits beside the day as a tab; week and month in the same full-screen look.
+    const r2 = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      deOpen(new Date(), {week: currentWeekReview()}); await W(700);
+      const tabs = Array.from(document.querySelectorAll('[data-detab]')).map(b => b.dataset.detab).join(',');
+      document.querySelector('[data-detab="week"]').click(); await W(700);
+      const el = document.getElementById('launch');
+      const week = /Week wrapped/.test(el.textContent) && !!document.querySelector('.de-cal') && /For next week/.test(el.textContent);
+      const tp = document.getElementById('de-tips'); if(tp){ tp.open = true; await W(300); }
+      document.querySelector('[data-detab="day"]').click(); await W(500);
+      const backDay = /Day wrapped|Today so far/.test(el.textContent);
+      document.getElementById('de-back').click(); await W(600);
+      rvOpenFull('month'); await W(700);
+      const month = /Month wrapped|Not yet/.test(el.textContent) && document.querySelectorAll('[data-detab]').length === 3;
+      document.getElementById('de-back').click(); await W(600);
+      return {tabs, week, backDay, month, closed: el.style.display === 'none'};
+    });
+    check('v176 reviews: a waiting weekly review sits beside the day as a tab; week and month use the same full-screen look', r2.tabs === 'day,week' && r2.week && r2.backDay && r2.month && r2.closed, JSON.stringify(r2));
     check('v175 day end: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   }

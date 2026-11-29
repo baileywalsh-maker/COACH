@@ -283,7 +283,7 @@ document.querySelectorAll('#review-tabs .tab').forEach(t=>{
 // monthly review you dismissed was gone for good.
 document.getElementById('open-reviews').onclick = ()=>{
   closeSheet('target-backdrop');
-  setTimeout(()=>{ openSheet('review-backdrop'); afterPaint(()=>renderReviewSheet(null)); }, HANDOFF);
+  setTimeout(()=>{ try{ rvOpenFull('week'); }catch(e){ openSheet('review-backdrop'); afterPaint(()=>renderReviewSheet(null)); } }, HANDOFF);
 };
 document.getElementById('open-hist').onclick = openHistory;
 (function(){
@@ -304,7 +304,7 @@ document.getElementById('open-hist').onclick = openHistory;
 // target sheet keeps its own id and its own wiring above.
 (function(){
   const r = document.getElementById('open-reviews-row');
-  if(r) r.onclick = ()=>{ openSheet('review-backdrop'); afterPaint(()=>renderReviewSheet(null)); };
+  if(r) r.onclick = ()=>{ try{ rvOpenFull('week'); }catch(e){ openSheet('review-backdrop'); afterPaint(()=>renderReviewSheet(null)); } };
 })();
 document.querySelectorAll('#data-range .tab').forEach(t=>{
   t.onclick = ()=>{
@@ -348,8 +348,9 @@ function coachAfterLaunch(){
   const monthlyReview = runMonthlyReview();
   try{ renderReviewPills(); }catch(e){}
   if(monthlyReview || weeklyReview){
-    renderReviewSheet(monthlyReview || weeklyReview);
-    setTimeout(()=>openSheet('review-backdrop'), 500);
+    // v176: full screen, with both tabs when both landed together.
+    setTimeout(()=>{ try{ deOpen(new Date(), {tabs: [monthlyReview ? 'month' : null, weeklyReview ? 'week' : null, 'day'].filter(Boolean), tab: monthlyReview ? 'month' : 'week',
+      week: weeklyReview, month: monthlyReview, fresh: true}); }catch(e){ renderReviewSheet(monthlyReview || weeklyReview); openSheet('review-backdrop'); } }, 500);
   } else {
     maybePromptWeighIn();
   }
@@ -361,6 +362,7 @@ function coachAfterLaunch(){
     const nudgeAfterReview = ()=>{
       const bd = document.getElementById('review-backdrop');
       if(bd && bd.classList.contains('open')) return;
+      if(window.COACH_LAUNCH_ON) return;
       document.removeEventListener('click', nudgeAfterReview, true);
       setTimeout(maybePromptWeighIn, 400);
     };

@@ -295,3 +295,38 @@
   .de-night-foot small{font-size:11.5px; color:var(--t3);}
   .ln-in.night.fresh .de-moon{animation:deRise 1.2s var(--e) both, deFloat 7s 1.2s ease-in-out infinite;}
   @keyframes deRise{from{opacity:0; transform:translateY(40px) scale(.8)}to{opacity:1; transform:none}}
+
+  /* v176: Day / Week / Month switch + week and month pages */
+  .de-tabs{position:sticky; top:0; z-index:5; display:grid; grid-template-columns:repeat(var(--n),1fr); margin:0 auto 4px; width:min(100%, 330px); padding:4px; border-radius:999px;
+           background:rgba(18,20,28,.72); border:.5px solid rgba(255,255,255,.1); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 8px 24px rgba(0,0,0,.35);}
+  .de-tabs button{position:relative; z-index:1; height:36px; border:0; background:none; color:var(--t2); font:700 14px var(--body, system-ui); border-radius:999px; transition:color .25s;}
+  .de-tabs button.on{color:#0a0b0e;}
+  .de-tabs button s{position:absolute; top:7px; right:8px; width:7px; height:7px; border-radius:50%; background:#f7c75a; box-shadow:0 0 8px rgba(247,199,90,.9); animation:deTw 1.2s ease-in-out infinite alternate;}
+  .de-tab-pill{position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / var(--n)); transform:translateX(calc(100% * var(--i))); border-radius:999px;
+               background:linear-gradient(120deg,#a9f0cf,#7fe0b0 45%,#8fb4ff); box-shadow:0 4px 18px rgba(127,224,176,.35); transition:transform .35s var(--e);}
+  .de-scroll{padding-top:calc(env(safe-area-inset-top) + 10px);}
+  .de-scroll .ln-top{position:relative;}
+  .de-upd{position:absolute; right:0; bottom:6px; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:999px; border:.5px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:var(--t2); font:700 12.5px var(--body, system-ui);}
+  .de-upd svg{width:14px; height:14px;}
+  .de-p{font-size:13.5px; line-height:1.5; color:var(--t2); margin:6px 0 0;}
+  .de-cal{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px;}
+  .de-cw{text-align:center; font-size:10.5px; font-weight:700; color:var(--t3); padding-bottom:2px;}
+  .de-cd{aspect-ratio:1; border-radius:12px; border:0; display:flex; align-items:center; justify-content:center; font:700 13px var(--body, system-ui); color:var(--t2);
+         background:rgba(255,255,255,.05); animation:dePop .45s calc(.4s + var(--k,0) * .02s) cubic-bezier(.2,1.4,.4,1) both;}
+  .de-cal:not(.m) .de-cd{border-radius:14px; font-size:15px;}
+  .de-cd.good{background:linear-gradient(160deg,#a9f0cf,#5fd0a0); color:#06231a; box-shadow:0 0 14px rgba(127,224,176,.35);}
+  .de-cd.part{background:linear-gradient(160deg,#ffe3a3,#e8b04a); color:#2a1c00;}
+  .de-cd.bad{background:linear-gradient(160deg,#ff9b90,#e05a4e); color:#2a0704;}
+  .de-cd.none{background:rgba(255,255,255,.08);}
+  .de-cd.tick{background:transparent; box-shadow:inset 0 0 0 1.5px rgba(247,199,90,.7); color:#f7c75a;}
+  .de-cd.log{background:transparent; box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.18); color:var(--t3);}
+  .de-cd.fut{opacity:.25; animation:none;}
+  .de-key{display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:11.5px; color:var(--t3);}
+  .de-key span::before{content:''; display:inline-block; width:8px; height:8px; border-radius:3px; margin-right:5px; vertical-align:0;}
+  .de-key .good::before{background:#7fe0b0;} .de-key .part::before{background:#e8b04a;} .de-key .bad::before{background:#e05a4e;} .de-key .tick::before{box-shadow:inset 0 0 0 1.5px #f7c75a;}
+  .de-weight{display:flex; align-items:baseline; gap:8px; margin-top:16px; padding-top:14px; border-top:.5px solid rgba(255,255,255,.07); font-size:13px; color:var(--t2);}
+  .de-weight b{font-family:var(--display); font-size:17px; color:var(--text); white-space:nowrap;} .de-weight span{white-space:nowrap;} .de-weight small{margin-left:auto; font-size:11.5px; color:var(--t3);}
+  .de-tgt{display:flex; align-items:center; gap:10px; margin-top:6px; font-family:var(--display); font-size:20px;}
+  .de-tgt span{color:var(--t3);} .de-tgt svg{width:18px; height:18px; color:var(--t3);} .de-tgt b{color:var(--accent);}
+  .de-tip.good i{background:rgba(127,224,176,.16); color:#7fe0b0;} .de-tip.good i svg{width:12px; height:12px;}
+  .de-old{display:block; margin:6px auto 0; border:0; background:none; color:var(--t3); font:600 13px var(--body, system-ui); padding:12px;}

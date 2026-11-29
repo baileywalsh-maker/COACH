@@ -1409,8 +1409,7 @@ function renderReviewPills(){
       const month = b.dataset.rvp === 'month';
       reviewPeriod = month ? 'month' : 'week';
       const r = month ? loadMonthReviews()[0] : loadReviews()[0];
-      renderReviewSheet(r || null);
-      openSheet('review-backdrop');
+      try{ rvOpenFull(reviewPeriod, r || null); }catch(e){ renderReviewSheet(r || null); openSheet('review-backdrop'); }
     };
   });
 }
@@ -1665,6 +1664,17 @@ function reviewBodyHTML(shown, monthly){
 // Closing remarks: what went well, and what to focus on next. Every line is a
 // number from this review; nothing is said that the figures do not show.
 function reviewClosingHTML(shown){
+  const c = rvClosingLists(shown), good = c.good, focus = c.focus, word = c.word;
+  const li = a => '<ul class="rvx-list">' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  return '<div class="section-title">Closing remarks</div><div class="rvx-close">' +
+    '<h4 class="good"><i class="ti ti-check" aria-hidden="true"></i> Done well</h4>' +
+    (good.length ? li(good.slice(0, 4)) : '<p class="rvx-p">Nothing stood out yet. A full ' + word + ' of confirmed days gives this something to say.</p>') +
+    '<h4 class="focus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg> Focus next ' + word + '</h4>' +
+    (focus.length ? li(focus.slice(0, 3)) : '<p class="rvx-p">Keep doing exactly this.</p>') +
+  '</div>' + '<div id="rv-tips-slot"></div>';
+}
+// v176: the lists on their own, so the full-screen review can show them its way.
+function rvClosingLists(shown){
   const s = reviewStats(shown) || shown.stats || {};
   const n = s.nDays || 7, word = s.periodWord || 'week', goal = rvGoal();
   const logged = s.daysLogged || 0;
@@ -1696,13 +1706,7 @@ function reviewClosingHTML(shown){
   if(!s.waterDays && !s.hydDays) focus.push('Log your water — none was logged this ' + word + '.');
   if(s.avgHealth != null && s.avgHealth < 60) focus.push('Food quality averaged ' + s.avgHealth + ' — swap one processed item a day for a whole food.');
 
-  const li = a => '<ul class="rvx-list">' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
-  return '<div class="section-title">Closing remarks</div><div class="rvx-close">' +
-    '<h4 class="good"><i class="ti ti-check" aria-hidden="true"></i> Done well</h4>' +
-    (good.length ? li(good.slice(0, 4)) : '<p class="rvx-p">Nothing stood out yet. A full ' + word + ' of confirmed days gives this something to say.</p>') +
-    '<h4 class="focus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg> Focus next ' + word + '</h4>' +
-    (focus.length ? li(focus.slice(0, 3)) : '<p class="rvx-p">Keep doing exactly this.</p>') +
-  '</div>' + '<div id="rv-tips-slot"></div>';
+  return {good, focus, word};
 }
 // The detailed tips the review always had - where protein slips, which foods
 // pull quality down, what to put in instead - kept, now after the remarks.

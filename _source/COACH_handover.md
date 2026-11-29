@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v175**.
+Current version: **v176**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,16 @@ Current version: **v175**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **269 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **270 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v176: week and month reviews in the day-review look, with tabs
+- Bailey: weekly/monthly reviews should follow the daily review's theme and advice; when confirming the day with a weekly/monthly review queued, toggle between them.
+- `45b-day-end.js`: `deOpen(d, {tabs, tab, week, month, fresh})` with a sticky Day / Week / Month switch (`deTabsHTML`, gold dot on a new one); `dePeriod(monthly)` = Week/Month wrapped: avg day score ring, days on target + the measure that cost most, three goal orbs, every-day calendar coloured by verdict (unticked/unlogged outlined; tap → that day), the numbers (daily averages + weight), training, target change, Done well, For next week (numbered, like For tomorrow), backup ask when due, What to change and Every nutrient on tap, Update for stored reviews, Earlier reviews (old sheet).
+- Entry points now open it: ticking the day (Sunday adds the Week tab), review pills, the Data/target review buttons, the auto review on open/rollover (`rvOpenFull`). `rvClosingLists()` split out of `reviewClosingHTML` (old sheet unchanged, still used for history).
+- Nothing new saved. Test: 1 check in `dayend`.
 
 ## v175: food kept, finish fixed, photo demos back, day wrap
 - **Food gone after leaving the app** (back after a refresh): iPhones drop the IndexedDB connection in the background; writes then failed quietly (memory and Muse had the food, the store didn't). `51-store-loader.html`: a failed write reopens the store and writes again (`reopen`, `wire` on close/versionchange); every write is also journalled in localStorage (`__cj:<key>`) until the store confirms it, and anything unconfirmed is put back on the next open. Test hooks `CS.__drop()`, `CS.__hold()`.
