@@ -266,3 +266,44 @@ function dePeriod(monthly){
   document.getElementById('de-back').onclick = () => { try{ tick(); }catch(e){} lnClose('eat'); };
   const endB = document.getElementById('de-end'); if(endB) endB.onclick = () => deEndDay(endB, ds);
 }
+
+/* ---------- v177: weigh-in, the morning page's scale on its own ----------
+   Used for any weigh-in outside the morning page (Data screen, weight history,
+   missed days). Same tape, same save (commitWeighIn). */
+function wiOpen(ds, from){
+  const el = lnEl(); el.classList.remove('out', 'night'); el.style.display = '';
+  document.documentElement.classList.add('ln-lock');
+  window.COACH_LAUNCH_ON = true;
+  const log = loadWeightLog(), have = log.find(e => e.date === ds), before = log.filter(e => e.date < ds).slice(-1)[0];
+  const base = have ? have.kg : before ? before.kg : Number(loadProfile().weight) || 75;
+  const prevMode = typeof trMode !== 'undefined' ? trMode : 'eat';
+  lnState = Object.assign(lnState || {}, {page: 'weigh', kg: base, base: base, weigh: true, after: true});
+  const box = document.getElementById('ln-in');
+  const isToday = ds === todayYMD();
+  const date = parseYMD(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  box.className = 'ln-in morning';
+  box.innerHTML = '<div class="ln-scroll"><div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + LN_I.sun + esc(date) + '</div>' +
+    '<h1 class="ln-hi">' + (have ? 'Change weigh-in' : isToday ? 'Weigh in' : 'Missed weigh-in') + '</h1></div>' +
+    '<div class="ln-card ln-weigh ln-rise" style="--d:1"><div class="ln-lab">' + (isToday ? 'Today' : esc(prettyDate(ds))) + '<span>' + (have ? 'now ' + lnKg(have.kg) + ' kg' : 'after the loo, before food') + '</span></div>' +
+      '<div class="ln-kgrow"><button class="ln-step" data-ls="-0.1">−</button><label class="ln-kg"><input id="ln-kg" type="number" inputmode="decimal" step="0.1" value="' + lnKg(base) + '"><span>kg</span></label>' +
+      '<button class="ln-step" data-ls="0.1">+</button></div><div class="ln-delta" id="wi-delta"></div>' +
+      '<div class="ln-tape" id="ln-tape"><div class="ln-ticks" id="ln-ticks"></div></div><i class="ln-needle"></i>' + lnSpark(log) + lnGoal(base) + '</div>' +
+    '<div style="height:140px"></div></div>' +
+    '<div class="ln-foot de-foot"><button class="ln-go" id="wi-save"><span>Save weight</span>' + LN_I.tick + '</button><button class="de-back" id="wi-cancel">Cancel</button></div>';
+  const delta = () => { const d = document.getElementById('wi-delta'); if(!d) return; if(!before){ d.textContent = ''; return; }
+    const v = Math.round((lnState.kg - before.kg) * 10) / 10; d.textContent = (v === 0 ? 'Same as ' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' kg since ') + prettyDate(before.date); };
+  lnTapeWire();
+  const inp = document.getElementById('ln-kg'), tape = document.getElementById('ln-tape');
+  ['input', 'change'].forEach(ev => inp.addEventListener(ev, delta)); tape.addEventListener('scroll', () => requestAnimationFrame(delta), {passive: true});
+  document.querySelectorAll('[data-ls]').forEach(b => b.addEventListener('click', delta));
+  delta();
+  const back = () => { lnClose(prevMode); if(from === 'history') setTimeout(() => { try{ renderWeightHistory(); openSheet('whist-backdrop'); }catch(e){} }, HANDOFF); };
+  document.getElementById('wi-cancel').onclick = () => { try{ tick(); }catch(e){} back(); };
+  document.getElementById('wi-save').onclick = () => {
+    const v = lnState.kg; if(!(v > 20 && v < 400)) return;
+    if(!commitWeighIn(v, ds, true)) return;
+    try{ CS.flushNow(); sfx('dayDone'); buzz('big'); }catch(e){}
+    document.getElementById('wi-save').classList.add('pressed');
+    setTimeout(back, 250);
+  };
+}

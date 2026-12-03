@@ -96,7 +96,7 @@ const TESTS = {
     p = await page(b, s.url, {ctx, wait: 4000});
     const after = await snapStore(p);
     const today = await p.evaluate(()=>todayYMD());
-    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|cyclingretired|autobackup)/.test(k) || k === 'calorieadjustlog';
+    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|cyclingretired|autobackup|diag|tomb)/.test(k) || k === 'calorieadjustlog';
     // The estimate log rewrites today's line by design; every older line must be untouched.
     const tdeeOk = k => { if(k !== 'coachtdeelog') return false; try{ const a = JSON.parse(before[k]).filter(e => e.date !== today), c = JSON.parse(after[k]).filter(e => e.date !== today); return JSON.stringify(a) === JSON.stringify(c); }catch(e){ return false; } };
     const changed = Object.keys(after).filter(k => before[k] !== after[k] && k in before && !allowed(k) && !tdeeOk(k));
@@ -664,10 +664,10 @@ const TESTS = {
     const r = await p.evaluate(()=>{
       const today = todayYMD();
       const log = loadWeightLog().filter(e => e.date !== today); lsSet('calorieweightlog', JSON.stringify(log));
-      openWeighIn(today, true);
-      const start = document.getElementById('weighin-input').value;
-      document.querySelector('[data-wstep="0.1"]').click(); document.querySelector('[data-wstep="0.1"]').click();
-      return {start, last: log[log.length - 1].kg, after: document.getElementById('weighin-input').value};
+      openWeighIn(today, false);   // v177: the full-screen scale
+      const start = document.getElementById('ln-kg').value;
+      document.querySelector('[data-ls="0.1"]').click(); document.querySelector('[data-ls="0.1"]').click();
+      return {start, last: log[log.length - 1].kg, after: document.getElementById('ln-kg').value};
     });
     check('weighin: starts at your last weight', Number(r.start) === r.last, r.start + ' vs ' + r.last);
     check('weighin: +0.1 twice adds 0.2', Math.abs(Number(r.after) - r.last - 0.2) < 0.001, r.after);
@@ -851,12 +851,11 @@ const TESTS = {
       const ad = document.querySelector('[data-tf=adapt]');
       if(ad){ ad.click(); o.adaptOpens = vis('adapt-card'); document.querySelector('[data-tf=adapt]').click(); o.adaptCloses = !vis('adapt-card'); }
       else { o.adaptOpens = o.adaptCloses = true; }
-      document.querySelector('[data-tf=weigh]').click();
-      o.weighOpens = document.getElementById('weighin-backdrop').classList.contains('open');
-      closeSheet('weighin-backdrop');
+      // v177: no weigh-in chip any more (the morning page asks).
+      o.weighOpens = !document.querySelector('[data-tf=weigh]');
       return o;
     });
-    check('today: reminders are chips, banners gone', c.bannersHidden && /weigh/.test(c.chips) && /backup/.test(c.chips), c.chips);
+    check('today: reminders are chips, banners gone', c.bannersHidden && !/weigh/.test(c.chips) && /backup/.test(c.chips), c.chips);
     check('today: one chip for every reminder that is due', c.chips.split(',').sort().join(',') === c.due, c.chips + ' vs ' + c.due);
     check('today: chips do what the banners did', c.adaptOpens && c.adaptCloses && c.weighOpens, JSON.stringify(c));
     const pc = await p.evaluate(()=>{
@@ -968,19 +967,20 @@ const TESTS = {
       const wait = ms => new Promise(r => setTimeout(r, ms));
       currentDate = new Date(); switchView('day');
       o.slides = Array.from(document.querySelectorAll('.dv-track > .dv-slide')).map(x => x.className.replace('dv-slide ', '')).join(',');
-      o.firstIsBody = dvDefault() === 1 && bodyCard.idx === 1 && (window.CS||localStorage).getItem('coachdayview') === null;
+      o.firstIsBody = dvDefault() === 1 && bodyCard.idx === 1 && (window.CS||localStorage).getItem('coachhomeview') === null;
       const tot = fmtK(loadEntries(new Date()).reduce((a, e)=>a + e.kcal, 0));
       o.sameNumber = [document.getElementById('ring-num'), document.querySelector('.dv-body .bc-kcal .bc-num'), document.querySelector('.dv-live .bc-num'), document.querySelector('.dv-cock .bc-num')].every(x => x.textContent === tot);
       o.tiles = document.querySelectorAll('.dv-cock .dv-tile').length; o.week = document.querySelectorAll('.dv-cock .dv-week .d').length; o.canvas = !!document.querySelector('.dv-live canvas');
       const sc = bodyCard.scroller;
       const shown = i => { const r = sc.getBoundingClientRect(), q = bodyCard.slides[i].getBoundingClientRect(); return Math.abs(q.left - r.left) < 2; };
-      for(const i of [3, 0, 2]){ dvGo(i, false); await wait(250); o['at' + i] = shown(i) && bodyCard.idx === i && document.querySelector('.dv-name').textContent === dvNames()[i]; }
+      for(const i of [3, 0, 2]){ dvGo(i, false); await wait(250); o['at' + i] = shown(i) && bodyCard.idx === i; }
       // every view is one height, fits it, and nothing spills out sideways
       o.fit = bodyCard.H >= 300 && bodyCard.H <= 460 && bodyCard.slides.every(s => s.offsetHeight === bodyCard.H);
       o.spill = bodyCard.slides.slice(1).map(s => { const q = s.getBoundingClientRect(); let n = 0; s.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if(r.width && (r.bottom > q.bottom + 1 || r.right > q.right + 1)) n++; }); return n; });
-      o.offer = !!document.querySelector('.dv-set');
-      document.querySelector('.dv-set').click();
-      o.saved = (window.CS||localStorage).getItem('coachdayview') === '2' && !document.querySelector('.dv-set') && !!document.querySelector('.dv-isdef');
+      // v177: no dots or "Open on this"; the view is picked in Settings.
+      o.offer = !document.querySelector('.dv-set') && !document.querySelector('.dv-dots button');
+      renderHomeViewSetting(); document.querySelector('#st-homeview [data-hv="2"]').click();
+      o.saved = (window.CS||localStorage).getItem('coachhomeview') === '2';
       renderDay(); o.staysPut = bodyCard.idx === 2;
       o.noSideScroll = document.documentElement.scrollWidth <= innerWidth;
       // a day with food but no log times still shows the chart, and says why it is empty
@@ -992,7 +992,7 @@ const TESTS = {
     });
     check('views: Today, Body, Living day, Cockpit, all showing the same calories', dv.slides === 'dv-now,dv-body,dv-live,dv-cock' && dv.sameNumber && dv.tiles === 6 && dv.canvas, JSON.stringify(dv));
     check('views: sliding lands on each view; all one height that fits', dv.at3 && dv.at0 && dv.at2 && dv.noSideScroll && dv.fit && dv.spill.every(n => n === 0), JSON.stringify(dv));
-    check('views: opens on Body until another is chosen, the choice is saved', dv.firstIsBody && dv.offer && dv.saved && dv.staysPut, JSON.stringify(dv));
+    check('views: opens on Body until another is chosen in Settings, the choice is saved', dv.firstIsBody && dv.offer && dv.saved && dv.staysPut, JSON.stringify(dv));
     check('views: the hour-by-hour chart is always there, with a reason when empty', dv.noTimes);
     await p.reload(); await p.waitForTimeout(3000);
     const reopened = await p.evaluate(()=>({idx: bodyCard.idx, left: Math.round(bodyCard.slides[2].getBoundingClientRect().left - bodyCard.scroller.getBoundingClientRect().left)}));
@@ -1004,7 +1004,7 @@ const TESTS = {
       for(let k = 1; k <= 8; k++){ await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: bx.x + dx * k / 8, y: bx.y + dy * k / 8}]}); await p.waitForTimeout(16); }
       await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await p.waitForTimeout(500); return p.evaluate(()=>bodyCard.idx); };
     const a1 = await drag(-bx.w * 0.6, 4), a2 = await drag(bx.w * 0.6, 0), a3 = await drag(-20, 120);
-    check('views: a finger swipe changes view, an up-down drag does not', a1 === 2 && a2 === 1 && a3 === 1, [a1, a2, a3].join(','));
+    check('views (v177): a finger swipe no longer changes the Home card', a1 === 1 && a2 === 1 && a3 === 1, [a1, a2, a3].join(','));
     // v140: the loading screen waits for the warm-up, and is gone within the cap.
     await p.reload();
     const t0 = Date.now();
@@ -1730,6 +1730,11 @@ const TESTS = {
       await R.muse(dayPath, t => { const o = JSON.parse(t); o[ymd(d)].entries.push({id: 'muse1', name: 'Egg test', kcal: 70, meal: 'Lunch', grams: 50}); return JSON.stringify(o); });
       await museSyncNow({quiet: true});
       out.museAdd = names();
+      // v177: food the phone lost (not deleted on purpose) comes back from the synced copy.
+      { const k = 'calorielog:' + ymd(d); const es = JSON.parse(CS.getItem(k)).filter(e => e.name !== 'Cake test'); CS.setItem(k, JSON.stringify(es)); }
+      await museSyncNow({quiet: true});
+      out.lostBack = names();
+      out.tomb = Object.keys(JSON.parse(CS.getItem('coachtomb') || '{}')).length;
       // 4. A weigh-in and a workout set during a sync survive.
       add('Fig test');
       R.slow = async () => { const wl = loadWeightLog().filter(e => e.date !== ymd(d)); wl.push({date: ymd(d), kg: 77.7}); lsSet('calorieweightlog', JSON.stringify(wl)); lsSet('coachtrain:prefs', JSON.stringify(Object.assign(trPrefs(), {raceMark: 1}))); R.slow = null; };
@@ -1744,6 +1749,7 @@ const TESTS = {
     check('v174 sync: food deleted during a sync stays deleted (here and on GitHub)', r.first && r.afterRace === 'Apple test,Cake test,Dates test' && r.afterMore === r.afterRace && r.remote === r.afterRace, JSON.stringify(r));
     check('v174 sync: Muse reordering a file does not bring deleted food back', r.reorder === 'Cake test,Dates test', JSON.stringify(r));
     check('v174 sync: food Muse adds still comes in', r.museAdd === 'Cake test,Dates test,Egg test', JSON.stringify(r));
+    check('v177 sync: food the phone lost (not deleted) comes back; deletions are remembered', r.lostBack === 'Cake test,Dates test,Egg test' && r.tomb >= 2, JSON.stringify(r));
     check('v174 sync: a weigh-in or setting changed during a sync is kept and goes up next time', r.weigh === 77.7 && r.pref === 1 && r.weighUp, JSON.stringify(r));
     check('v174 sync: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
@@ -1822,6 +1828,48 @@ const TESTS = {
     });
     check('v176 reviews: a waiting weekly review sits beside the day as a tab; week and month use the same full-screen look', r2.tabs === 'day,week' && r2.week && r2.backDay && r2.month && r2.closed, JSON.stringify(r2));
     check('v175 day end: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v177: one weigh-in (the full-screen one), no backup nag while Muse keeps a copy, the store heals itself, Home card picked in Settings.
+  async v177(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      const out = {};
+      setMode('eat'); switchView('day'); renderDay();
+      // weigh-in
+      CS.removeItem('calorielastprompt'); maybePromptWeighIn(); await W(900);
+      out.noAuto = !document.querySelector('.sheet-backdrop.open') && document.getElementById('weigh-nudge').style.display === 'none';
+      openWeighIn(todayYMD(), false); await W(600);
+      const el = document.getElementById('launch');
+      out.full = el.style.display !== 'none' && /Weigh in|Change weigh-in/.test(el.textContent) && !document.querySelector('#weighin-backdrop.open');
+      document.getElementById('ln-kg').value = '77.3'; document.getElementById('ln-kg').dispatchEvent(new Event('change'));
+      lnState.kg = 77.3; document.getElementById('wi-save').click(); await W(1600);
+      out.saved = (loadWeightLog().find(e => e.date === todayYMD()) || {}).kg; out.closed = el.style.display === 'none';
+      // backup nag
+      CS.removeItem('coachlastbackup'); renderBackupNag(); out.nagBefore = document.getElementById('backup-nag').style.display !== 'none';
+      museSyncSaveState(Object.assign(museSyncState() || {}, {enabled: true, lastSync: new Date().toISOString()})); renderBackupNag();
+      out.nagAfter = document.getElementById('backup-nag').style.display !== 'none'; out.due = backupDue();
+      museSyncSaveState(Object.assign(museSyncState(), {enabled: false}));
+      // home card
+      out.bar = getComputedStyle(bodyCard.bar).display; out.idx = bodyCard.idx;
+      renderHomeViewSetting(); document.querySelector('#st-homeview [data-hv="3"]').click(); await W(200);
+      out.idx2 = bodyCard.idx; out.key = CS.getItem('coachhomeview');
+      document.querySelector('#st-homeview [data-hv="1"]').click();
+      // store heals: overwrite the stored copy behind the app's back, then check it's put right
+      const k = 'calorielog:' + todayYMD(), want = CS.getItem(k);
+      CS.setItem(k, want); await CS.whenSaved();
+      await new Promise(res => { const rq = indexedDB.open('coach-store', 1); rq.onsuccess = () => { const db = rq.result; const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put('[]', k); tx.oncomplete = () => { db.close(); res(); }; }; });
+      CS.setItem('coachtest:noop', '1'); CS.verifyNow(); await W(800); await CS.whenSaved();
+      out.healed = await new Promise(res => { const rq = indexedDB.open('coach-store', 1); rq.onsuccess = () => { const db = rq.result; const g = db.transaction('kv').objectStore('kv').get(k); g.onsuccess = () => { db.close(); res(g.result === want); }; }; });
+      return out;
+    });
+    check('v177 weigh-in: never pops up on its own; the Day banner is gone; manual weigh-in is the full-screen scale and saves', r.noAuto && r.full && r.saved === 77.3 && r.closed, JSON.stringify(r));
+    check('v177 backup: no "Back up" nag while Sync with Muse keeps a copy', r.nagBefore && !r.nagAfter && !r.due, JSON.stringify(r));
+    check('v177 home: Body by default, no swipe dots; the Home card is chosen in Settings', r.bar === 'none' && r.idx === 1 && r.idx2 === 3 && r.key === '3', JSON.stringify(r));
+    check('v177 store: a stored copy that differs from the screen is put right', r.healed, JSON.stringify(r));
+    check('v177: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   }
 

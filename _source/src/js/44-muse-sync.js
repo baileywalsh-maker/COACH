@@ -356,6 +356,7 @@ function museSyncSnapEqual(a, b){
   return JSON.stringify(a) === JSON.stringify(b);
 }
 // One entry's merge, Jot's rules by entry id.
+var museSyncRestored = 0;
 function museSyncMergeEntries(localEs, remoteEs, snapEntries){
   snapEntries = snapEntries || {};
   var conflicts = [], byId = {};
@@ -376,7 +377,11 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
       // v174: deleted on this phone = gone, even if the synced copy was touched
       // since (it's in Recently deleted if that was a mistake). Only something
       // Muse added after the last sync comes in.
-      if(!inSnap) merged.push(e.remote);
+      // v177: ...and food that was never deleted on purpose (no record in coachtomb)
+      // was lost by the phone, not removed: it comes back.
+      if(!inSnap){ merged.push(e.remote); return; }
+      var tb = {}; try{ tb = tombLoad(); }catch(x){}
+      if(!tb[id]){ merged.push(e.remote); museSyncRestored = (museSyncRestored || 0) + 1; }
       return;
     }
     if(lHash === rHash){ merged.push(e.local); return; }
@@ -413,7 +418,9 @@ function museSyncMerge(local, remote, snap){
     if(r && !l){
       if(!s){ days[ds] = r; return; }                                     // added over there
       // v174: a day emptied on this phone stays empty; only food Muse added since comes in.
-      var add = (r.entries || []).filter(function(e){ return e && e.id && !(s.entries || {})[e.id]; });
+      // v177: ...plus food that was lost rather than deleted (not in coachtomb).
+      var tb2 = {}; try{ tb2 = tombLoad(); }catch(x){}
+      var add = (r.entries || []).filter(function(e){ return e && e.id && (!(s.entries || {})[e.id] || !tb2[e.id]); });
       var rest = {};
       if(add.length) rest.entries = add;
       if((r.waterMl || 0) !== (s.waterMl || 0) && r.waterMl) rest.waterMl = r.waterMl;
@@ -424,7 +431,14 @@ function museSyncMerge(local, remote, snap){
     }
     if(lHash === rHash){ days[ds] = l; return; }
     var lChanged = s && !museSyncSame(l, s.hash), rChanged = s && !museSyncSame(r, s.hash);
-    if(lChanged && !rChanged){ days[ds] = l; return; }
+    if(lChanged && !rChanged){
+      // v177: changed only here, but food missing here that was never deleted on
+      // purpose (no coachtomb record) was lost by the phone: put it back.
+      var em1 = museSyncMergeEntries(l.entries, r.entries, (s && s.entries) || {});
+      if(em1.entries.length !== (l.entries || []).length){ var d1 = Object.assign({}, l); d1.entries = em1.entries; days[ds] = d1; }
+      else days[ds] = l;
+      return;
+    }
     if(rChanged && !lChanged){ days[ds] = r; return; }
     if(!s){ days[ds] = l; return; }                                       // both added it: keep this phone's
     // Changed on both sides: merge entry by entry, then the day's numbers.
@@ -846,6 +860,16 @@ async function museSyncNow(opts){
       if(!opts.quiet) alert('Already up to date');
       return {ok:true, pushed:0, pulled:0, conflicts:[]};
     }
+    museSyncRestored = 0;
+    // v177: first sync with deletion records: anything missing here that was in the last
+    // sync was deleted before records began, so count it as deleted (never bring it back).
+    if(CS.getItem('coachtomb:seeded') === null && st.snapshot && st.snapshot.days){
+      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){} var nowT = Date.now();
+      Object.keys(st.snapshot.days).forEach(function(ds){ var se = (st.snapshot.days[ds] || {}).entries || {}, ld = local.days[ds] || {}, have = {};
+        (ld.entries || []).forEach(function(e){ if(e && e.id) have[e.id] = 1; });
+        Object.keys(se).forEach(function(id){ if(!have[id]) seed[id] = nowT; }); });
+      lsSet('coachtomb', JSON.stringify(seed)); lsSet('coachtomb:seeded', '1');
+    }
     var merged = museSyncMerge(local, remote, st.snapshot);
     while(true){
       try{ await museSyncWrite(token, fetched, merged.pack); break; }
@@ -877,6 +901,8 @@ async function museSyncNow(opts){
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
+    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){} museSyncRestored = 0; }
+    try{ renderBackupNag(); }catch(e){}
     if(later) museSyncSoon();
     if(changedHere){ try{ renderDay(); renderStreak(); if(typeof trRefresh === 'function') trRefresh(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;

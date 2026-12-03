@@ -361,7 +361,8 @@ document.getElementById('apply-adaptive-btn').onclick = (e)=>{
 function maybePromptWeighIn(){
   // v172: the morning page owns the weigh-in now (with its own skip). The old sheet
   // could still pop up on top of it when the app came back to the front.
-  if(!window.__COACH_NO_LAUNCH) return;
+  // v177: never on its own any more. The morning page asks, and it has "No weigh-in today".
+  return;
   const todayStr = todayYMD();
   const log = loadWeightLog();
   if(log.some(e=>e.date===todayStr)) return;
@@ -386,6 +387,8 @@ let weighinDate = null;
 let weighinFrom = null;
 
 function openWeighIn(dateStr, auto, from){
+  // v177: the full-screen weigh-in (the morning page's scale), not the old sheet.
+  if(typeof wiOpen === 'function' && !window.__COACH_OLD_WEIGH){ try{ return wiOpen(dateStr || todayYMD(), from); }catch(e){} }
   weighinFrom = from || null;
   weighinDate = dateStr || todayYMD();
   const isToday = weighinDate === todayYMD();

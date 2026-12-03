@@ -3293,6 +3293,12 @@ html.m-train #ptr .ptr-i{color:#6fb7ff;}
 .rx-sp{position:relative; padding:9px 11px 11px; border-radius:14px; background:rgba(255,255,255,.035); border:.5px solid rgba(255,255,255,.07); overflow:hidden; display:flex; flex-direction:column; gap:1px;}
 .rx-sp b{font-size:12.5px;} .rx-sp span{font-size:11.5px; color:var(--t3);}
 .rx-sp i{position:absolute; left:0; bottom:0; height:3px; width:var(--w); background:var(--c); border-radius:0 2px 2px 0;}
+/* v177: Home card picker in Settings */
+.st-homeview{border-bottom:0 !important; padding-bottom:4px !important;}
+.st-hv{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:4px 14px 14px; border-bottom:.5px solid var(--border);}
+.st-hv button{height:36px; border-radius:12px; border:.5px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04); color:var(--text2); font:600 12.5px var(--body, system-ui);}
+.st-hv button.on{background:linear-gradient(120deg,#a9f0cf,#7fe0b0 50%,#8fb4ff); color:#0a0b0e; border-color:transparent; box-shadow:0 4px 14px rgba(127,224,176,.3);}
+#view-day .dv-bar{display:none !important;}
 </style>
 </head>
 <body>
@@ -4398,6 +4404,8 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 
     <div class="st-group-t">Display and sound</div>
     <div class="st-group">
+    <div class="st-row st-homeview"><span class="st-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 10h8l-1 6h-2v5h-2v-5H9z"/></svg></span><span class="st-l">Home card</span></div>
+    <div class="st-hv" id="st-homeview"></div>
     <label class="st-row"><span class="st-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span><span class="st-l">Protein ring</span><input type="checkbox" class="st-sw" id="pring-toggle"></label>
     <label class="st-row"><span class="st-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="st-l">Sounds</span><input type="checkbox" class="st-sw" id="sound-toggle"></label>
     <label class="st-row"><span class="st-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 8v8M21 8v8"/></svg></span><span class="st-l">Buzz when something is saved</span><input type="checkbox" class="st-sw" id="haptic-toggle"></label>
@@ -4532,7 +4540,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "176";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "177";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -4583,7 +4591,7 @@ function coachData(id){
   function jPut(k, v){
     if(/^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return;   // caches: rebuilt anyway
     var n = ++seq; jseq.set(k, n);
-    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){}
+    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){ try{ if(window.coachDiag) setTimeout(function(){ window.coachDiag('journal-full', {k: k}); }, 0); }catch(x){} }
   }
   function jDone(batchSeq){
     batchSeq.forEach(function(n, k){ if(jseq.get(k) === n){ jseq.delete(k); try{ localStorage.removeItem(JR + k); }catch(e){} } });
@@ -4602,9 +4610,39 @@ function coachData(id){
     reopening = true;
     try{ if(db) db.close(); }catch(e){}
     db = null;
-    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; queue(); },
+    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; diag('reopened'); queue(); },
                       function(){ reopening = false; setTimeout(reopen, 2000); });
   }
+  /* v177: a short log of what the store did (opened, a write failed, something had to be
+     healed), kept under coachdiag so it syncs and a missing-food report can be checked. */
+  var DIAG = 'coachdiag';
+  function diag(e, o){
+    if(mode !== 'idb') return;
+    try{ var a = JSON.parse(mem.get(DIAG) || '[]'); a.push(Object.assign({t: new Date().toISOString(), e: e}, o || {}));
+      if(a.length > 80) a = a.slice(-80); var v = JSON.stringify(a); mem.set(DIAG, v); pending.set(DIAG, v); queue(); }catch(x){}
+  }
+  window.coachDiag = diag;
+  /* v177: read back what was written this session and fix any key the store doesn't
+     hold the way the screen does. Runs when the app comes back to the front and every
+     20 s while it's open: the screen and the store can't drift apart unnoticed. */
+  var recent = new Map();
+  function noteRecent(k){ if(k === DIAG || /^coachmusesync|^__/.test(k)) return; recent.delete(k); recent.set(k, 1); if(recent.size > 200) recent.delete(recent.keys().next().value); }
+  function verify(){
+    if(mode !== 'idb' || !recent.size || window.__csHold) return;
+    if(!db){ reopen(); return; }
+    var ks = Array.from(recent.keys());
+    try{
+      var tx = db.transaction(OS, 'readonly'), st = tx.objectStore(OS), bad = [];
+      ks.forEach(function(k){ var r = st.get(k); r.onsuccess = function(){
+        if(pending.has(k)) return;
+        var want = mem.has(k) ? mem.get(k) : undefined, got = r.result;
+        if(want === undefined ? got !== undefined : got !== want){ pending.set(k, want === undefined ? null : want); bad.push(k); }
+      }; });
+      tx.oncomplete = function(){ if(bad.length){ diag('healed', {keys: bad.slice(0, 6), n: bad.length}); queue(); } };
+      tx.onerror = tx.onabort = function(){ reopen(); };
+    }catch(e){ reopen(); }
+  }
+  setInterval(function(){ if(document.visibilityState === 'visible') verify(); }, 20000);
   function settleAll(){ if(!inflight && !pending.size){ var w = waiters; waiters = []; w.forEach(function(f){ f(); }); } }
   function flush(){
     flushing = false;
@@ -4615,12 +4653,16 @@ function coachData(id){
     var over = false;
     var back = function(){
       if(over) return; over = true;
+      setTimeout(function(){ diag('write-failed', {n: batch.size}); }, 0);
       batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); });
       reopen();
     };
     try{
       var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS);
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
+      // v177: commit now rather than when the page next idles: an iPhone can freeze the
+      // app the moment it's put away, and an uncommitted write is lost with it.
+      try{ if(tx.commit) tx.commit(); }catch(e){}
       inflight++;
       tx.oncomplete = function(){ if(over) return; over = true; inflight--; jDone(bseq); settleAll(); };
       tx.onerror = tx.onabort = function(){ if(over) return; inflight--; back(); };
@@ -4629,8 +4671,8 @@ function coachData(id){
   function queue(){ if(!flushing){ flushing = true; Promise.resolve().then(flush); } }
   var CS = {
     getItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.getItem(k); return mem.has(k) ? mem.get(k) : null; },
-    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); queue(); },
-    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); queue(); },
+    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); },
+    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); },
     key: function(i){ if(mode === 'ls') return localStorage.key(i); var a = Array.from(mem.keys()); return i >= 0 && i < a.length ? a[i] : null; },
     keys: function(){ return mode === 'ls' ? lsKeys() : Array.from(mem.keys()); },
     get length(){ return mode === 'ls' ? localStorage.length : mem.size; },
@@ -4639,12 +4681,14 @@ function coachData(id){
     // Resolves once everything written so far is safely in the store.
     whenSaved: function(){ return new Promise(function(r){ waiters.push(r); flush(); settleAll(); }); },
     // Tests: drop the store's connection the way an iPhone does in the background.
+    verifyNow: function(){ verify(); },
     __drop: function(){ try{ db.close(); }catch(e){} },
     __hold: function(on){ window.__csHold = !!on; }
   };
   window.CS = CS;
   // Write anything waiting the moment the app is put away.
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); else if(pending.size) queue(); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); else { if(pending.size) queue(); setTimeout(verify, 400); } });
+  window.addEventListener('pageshow', function(ev){ if(ev.persisted) setTimeout(verify, 400); });
   window.addEventListener('pagehide', flush);
 
   // v172: on an iPhone the store can be slow to open right after the app
@@ -4764,6 +4808,8 @@ function coachData(id){
       pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq);
       try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v})); }catch(e){} });
     if(left.length){ window.__coachJournal = left.length; queue(); }
+    try{ var td = new Date(), tk = 'calorielog:' + td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
+      diag('open', {ms: Math.round(performance.now()), journal: left.length, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0}); }catch(e){}
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   }, function(err){
     db = null; mode = 'ls';
@@ -4906,11 +4952,28 @@ function loadEntriesRaw(d, raw){
   if(typeof hydrateEntry !== 'function') return es;
   return es.map(e=>{ try{ return hydrateEntry(e); }catch(err){ return e; } });
 }
+const TOMB_KEY = 'coachtomb';
+function tombLoad(){ try{ return JSON.parse(CS.getItem(TOMB_KEY)) || {}; }catch(e){ return {}; } }
+function tombNote(gone, back){
+  const t = tombLoad(); let ch = false; const now = Date.now();
+  (gone || []).forEach(id => { t[id] = now; ch = true; });
+  (back || []).forEach(id => { if(t[id]){ delete t[id]; ch = true; } });
+  if(!ch) return;
+  Object.keys(t).forEach(id => { if(now - t[id] > 90 * 86400000) delete t[id]; });
+  lsSet(TOMB_KEY, JSON.stringify(t));
+}
 function saveEntries(d, entries){
   if(typeof dehydrateEntry === 'function') entries = (entries || []).map(dehydrateEntry);
   // v144: every entry gets a stable id, and `upd` when its food changed —
   // that is what lets Sync with Muse merge this day entry by entry.
   try{ entries = museSyncStampDay(d, entries); }catch(e){}
+  // v177: remember which food was taken off on purpose (by id), so a sync can tell a
+  // deletion from food the phone lost, and put lost food back.
+  try{
+    const prev = JSON.parse(CS.getItem(dkey(d)) || '[]') || [];
+    const now = {}; entries.forEach(e => { if(e && e.id) now[e.id] = 1; });
+    tombNote(prev.filter(e => e && e.id && !now[e.id]).map(e => e.id), Object.keys(now));
+  }catch(e){}
   lsSet(dkey(d), JSON.stringify(entries));
   try{ museSyncSoon(); }catch(e){}
   // Freeze the target in force on the first day it gets used, so a later
@@ -5091,6 +5154,8 @@ function computeStreak(){
 function renderWeighNudge(){
   const el = document.getElementById('weigh-nudge');
   if(!el) return;
+  // v177: the morning page asks for the weigh-in now; no second prompt on the Day screen.
+  el.style.display = 'none'; return;
   const p = loadProfile();
   const today = todayYMD();
   const log = loadWeightLog();
@@ -9597,6 +9662,7 @@ document.getElementById('target-btn').onclick = ()=>{
   document.getElementById('pring-toggle').checked = proteinRingOn();
   document.getElementById('auto-toggle').checked = autoOn();
   document.getElementById('sound-toggle').checked = soundOn();
+  try{ renderHomeViewSetting(); }catch(e){}
   renderAdjustLog();
   const cfg = loadCycle();
   document.getElementById('cycle-toggle').checked = cfg.on;
@@ -16291,7 +16357,8 @@ document.getElementById('apply-adaptive-btn').onclick = (e)=>{
 function maybePromptWeighIn(){
   // v172: the morning page owns the weigh-in now (with its own skip). The old sheet
   // could still pop up on top of it when the app came back to the front.
-  if(!window.__COACH_NO_LAUNCH) return;
+  // v177: never on its own any more. The morning page asks, and it has "No weigh-in today".
+  return;
   const todayStr = todayYMD();
   const log = loadWeightLog();
   if(log.some(e=>e.date===todayStr)) return;
@@ -16316,6 +16383,8 @@ let weighinDate = null;
 let weighinFrom = null;
 
 function openWeighIn(dateStr, auto, from){
+  // v177: the full-screen weigh-in (the morning page's scale), not the old sheet.
+  if(typeof wiOpen === 'function' && !window.__COACH_OLD_WEIGH){ try{ return wiOpen(dateStr || todayYMD(), from); }catch(e){} }
   weighinFrom = from || null;
   weighinDate = dateStr || todayYMD();
   const isToday = weighinDate === todayYMD();
@@ -20507,7 +20576,14 @@ function daysSinceBackup(){
   const n = Math.round((parseYMD(todayYMD()) - parseYMD(last))/86400000);
   return isFinite(n) ? n : null;
 }
+// v177: Sync with Muse keeps a full copy of everything in your private GitHub repo,
+// automatically. While it is on and working, nothing needs a manual backup.
+function museKeepsCopy(){
+  try{ const st = museSyncState(); if(!st || !st.enabled || !st.lastSync) return false;
+    return (Date.now() - new Date(st.lastSync).getTime()) < BACKUP_EVERY_DAYS * 86400000; }catch(e){ return false; }
+}
 function backupDue(){
+  if(museKeepsCopy()) return false;
   const n = daysSinceBackup();
   return n === null || n >= BACKUP_EVERY_DAYS;
 }
@@ -20518,6 +20594,7 @@ function backupDue(){
 function renderBackupNag(){
   const el = document.getElementById('backup-nag');
   if(!el) return;
+  if(museKeepsCopy()){ el.style.display = 'none'; return; }
   const last = CS.getItem(LASTBACKUP_KEY);
   // Spec-correct iteration — enumerating localStorage as a plain object is not
   // guaranteed and silently returns nothing where it is not supported.
@@ -26305,7 +26382,16 @@ function dvCockpitLine(host, m){
 
 /* ---------- the slides ---------- */
 function dvNames(){ return ['Today', 'Body', 'Living day', 'Cockpit']; }
-function dvDefault(){ var v = CS.getItem('coachdayview'); v = v === null ? 1 : Number(v); return v >= 0 && v <= 3 ? v : 1; }
+// v177: the Home card shows one view, chosen in Settings (Body unless changed). No swiping.
+// New key coachhomeview, so an older "open on" choice doesn't override the Body view.
+function dvDefault(){ var v = CS.getItem('coachhomeview'); v = v === null ? 1 : Number(v); return v >= 0 && v <= 3 ? v : 1; }
+function dvSetView(i){ lsSet('coachhomeview', String(i)); if(bodyCard && bodyCard.scroller){ dvGo(i, false); } try{ renderHomeViewSetting(); }catch(e){} }
+function renderHomeViewSetting(){
+  var box = document.getElementById('st-homeview'); if(!box) return;
+  var cur = dvDefault(), names = ['Ring', 'Body', 'Living day', 'Cockpit'], order = [1, 0, 2, 3];
+  box.innerHTML = order.map(function(i){ return '<button type="button" data-hv="' + i + '" class="' + (i === cur ? 'on' : '') + '">' + names[i] + '</button>'; }).join('');
+  box.querySelectorAll('[data-hv]').forEach(function(b){ b.onclick = function(){ try{ tick(); }catch(e){} dvSetView(Number(b.dataset.hv)); }; });
+}
 function dvSetup(card){
   var bc = bodyCard, foot = document.getElementById('ring-foot');
   var now = document.createElement('div'); now.className = 'dv-slide dv-now';
@@ -26321,7 +26407,7 @@ function dvSetup(card){
   card.insertBefore(bc.scroller, foot); card.insertBefore(bc.bar, foot);
   document.getElementById('view-day').classList.add('dv-on');
   bc.idx = dvDefault();
-  dvSwipe(bc);
+  // v177: no swipe (dvSwipe kept but not wired); the view comes from Settings.
   bc.bar.addEventListener('click', function(ev){
     var d = ev.target.closest('[data-dv]');
     if(d){ dvGo(Number(d.dataset.dv), true); return; }
@@ -26403,6 +26489,7 @@ function dvFit(){
 }
 function dvBar(){
   var bc = bodyCard, def = dvDefault(), names = dvNames();
+  bc.bar.innerHTML = ''; bc.bar.style.display = 'none'; return;
   bc.bar.innerHTML = '<span class="dv-dots">' + names.map(function(n, i){ return '<button data-dv="' + i + '" class="' + (i === bc.idx ? 'on' : '') + '" aria-label="' + n + '"></button>'; }).join('') + '</span>' +
     '<span class="dv-name">' + names[bc.idx] + '</span>' +
     (bc.idx === def ? '<span class="dv-isdef">Opens here</span>' : '<button class="dv-set">Open on this</button>');
@@ -27277,6 +27364,7 @@ function museSyncSnapEqual(a, b){
   return JSON.stringify(a) === JSON.stringify(b);
 }
 // One entry's merge, Jot's rules by entry id.
+var museSyncRestored = 0;
 function museSyncMergeEntries(localEs, remoteEs, snapEntries){
   snapEntries = snapEntries || {};
   var conflicts = [], byId = {};
@@ -27297,7 +27385,11 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
       // v174: deleted on this phone = gone, even if the synced copy was touched
       // since (it's in Recently deleted if that was a mistake). Only something
       // Muse added after the last sync comes in.
-      if(!inSnap) merged.push(e.remote);
+      // v177: ...and food that was never deleted on purpose (no record in coachtomb)
+      // was lost by the phone, not removed: it comes back.
+      if(!inSnap){ merged.push(e.remote); return; }
+      var tb = {}; try{ tb = tombLoad(); }catch(x){}
+      if(!tb[id]){ merged.push(e.remote); museSyncRestored = (museSyncRestored || 0) + 1; }
       return;
     }
     if(lHash === rHash){ merged.push(e.local); return; }
@@ -27334,7 +27426,9 @@ function museSyncMerge(local, remote, snap){
     if(r && !l){
       if(!s){ days[ds] = r; return; }                                     // added over there
       // v174: a day emptied on this phone stays empty; only food Muse added since comes in.
-      var add = (r.entries || []).filter(function(e){ return e && e.id && !(s.entries || {})[e.id]; });
+      // v177: ...plus food that was lost rather than deleted (not in coachtomb).
+      var tb2 = {}; try{ tb2 = tombLoad(); }catch(x){}
+      var add = (r.entries || []).filter(function(e){ return e && e.id && (!(s.entries || {})[e.id] || !tb2[e.id]); });
       var rest = {};
       if(add.length) rest.entries = add;
       if((r.waterMl || 0) !== (s.waterMl || 0) && r.waterMl) rest.waterMl = r.waterMl;
@@ -27345,7 +27439,14 @@ function museSyncMerge(local, remote, snap){
     }
     if(lHash === rHash){ days[ds] = l; return; }
     var lChanged = s && !museSyncSame(l, s.hash), rChanged = s && !museSyncSame(r, s.hash);
-    if(lChanged && !rChanged){ days[ds] = l; return; }
+    if(lChanged && !rChanged){
+      // v177: changed only here, but food missing here that was never deleted on
+      // purpose (no coachtomb record) was lost by the phone: put it back.
+      var em1 = museSyncMergeEntries(l.entries, r.entries, (s && s.entries) || {});
+      if(em1.entries.length !== (l.entries || []).length){ var d1 = Object.assign({}, l); d1.entries = em1.entries; days[ds] = d1; }
+      else days[ds] = l;
+      return;
+    }
     if(rChanged && !lChanged){ days[ds] = r; return; }
     if(!s){ days[ds] = l; return; }                                       // both added it: keep this phone's
     // Changed on both sides: merge entry by entry, then the day's numbers.
@@ -27767,6 +27868,16 @@ async function museSyncNow(opts){
       if(!opts.quiet) alert('Already up to date');
       return {ok:true, pushed:0, pulled:0, conflicts:[]};
     }
+    museSyncRestored = 0;
+    // v177: first sync with deletion records: anything missing here that was in the last
+    // sync was deleted before records began, so count it as deleted (never bring it back).
+    if(CS.getItem('coachtomb:seeded') === null && st.snapshot && st.snapshot.days){
+      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){} var nowT = Date.now();
+      Object.keys(st.snapshot.days).forEach(function(ds){ var se = (st.snapshot.days[ds] || {}).entries || {}, ld = local.days[ds] || {}, have = {};
+        (ld.entries || []).forEach(function(e){ if(e && e.id) have[e.id] = 1; });
+        Object.keys(se).forEach(function(id){ if(!have[id]) seed[id] = nowT; }); });
+      lsSet('coachtomb', JSON.stringify(seed)); lsSet('coachtomb:seeded', '1');
+    }
     var merged = museSyncMerge(local, remote, st.snapshot);
     while(true){
       try{ await museSyncWrite(token, fetched, merged.pack); break; }
@@ -27798,6 +27909,8 @@ async function museSyncNow(opts){
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
+    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){} museSyncRestored = 0; }
+    try{ renderBackupNag(); }catch(e){}
     if(later) museSyncSoon();
     if(changedHere){ try{ renderDay(); renderStreak(); if(typeof trRefresh === 'function') trRefresh(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
@@ -30154,6 +30267,47 @@ function dePeriod(monthly){
     setTimeout(() => { openSheet('review-backdrop'); afterPaint(() => renderReviewSheet(null)); }, HANDOFF); };
   document.getElementById('de-back').onclick = () => { try{ tick(); }catch(e){} lnClose('eat'); };
   const endB = document.getElementById('de-end'); if(endB) endB.onclick = () => deEndDay(endB, ds);
+}
+
+/* ---------- v177: weigh-in, the morning page's scale on its own ----------
+   Used for any weigh-in outside the morning page (Data screen, weight history,
+   missed days). Same tape, same save (commitWeighIn). */
+function wiOpen(ds, from){
+  const el = lnEl(); el.classList.remove('out', 'night'); el.style.display = '';
+  document.documentElement.classList.add('ln-lock');
+  window.COACH_LAUNCH_ON = true;
+  const log = loadWeightLog(), have = log.find(e => e.date === ds), before = log.filter(e => e.date < ds).slice(-1)[0];
+  const base = have ? have.kg : before ? before.kg : Number(loadProfile().weight) || 75;
+  const prevMode = typeof trMode !== 'undefined' ? trMode : 'eat';
+  lnState = Object.assign(lnState || {}, {page: 'weigh', kg: base, base: base, weigh: true, after: true});
+  const box = document.getElementById('ln-in');
+  const isToday = ds === todayYMD();
+  const date = parseYMD(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  box.className = 'ln-in morning';
+  box.innerHTML = '<div class="ln-scroll"><div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + LN_I.sun + esc(date) + '</div>' +
+    '<h1 class="ln-hi">' + (have ? 'Change weigh-in' : isToday ? 'Weigh in' : 'Missed weigh-in') + '</h1></div>' +
+    '<div class="ln-card ln-weigh ln-rise" style="--d:1"><div class="ln-lab">' + (isToday ? 'Today' : esc(prettyDate(ds))) + '<span>' + (have ? 'now ' + lnKg(have.kg) + ' kg' : 'after the loo, before food') + '</span></div>' +
+      '<div class="ln-kgrow"><button class="ln-step" data-ls="-0.1">−</button><label class="ln-kg"><input id="ln-kg" type="number" inputmode="decimal" step="0.1" value="' + lnKg(base) + '"><span>kg</span></label>' +
+      '<button class="ln-step" data-ls="0.1">+</button></div><div class="ln-delta" id="wi-delta"></div>' +
+      '<div class="ln-tape" id="ln-tape"><div class="ln-ticks" id="ln-ticks"></div></div><i class="ln-needle"></i>' + lnSpark(log) + lnGoal(base) + '</div>' +
+    '<div style="height:140px"></div></div>' +
+    '<div class="ln-foot de-foot"><button class="ln-go" id="wi-save"><span>Save weight</span>' + LN_I.tick + '</button><button class="de-back" id="wi-cancel">Cancel</button></div>';
+  const delta = () => { const d = document.getElementById('wi-delta'); if(!d) return; if(!before){ d.textContent = ''; return; }
+    const v = Math.round((lnState.kg - before.kg) * 10) / 10; d.textContent = (v === 0 ? 'Same as ' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' kg since ') + prettyDate(before.date); };
+  lnTapeWire();
+  const inp = document.getElementById('ln-kg'), tape = document.getElementById('ln-tape');
+  ['input', 'change'].forEach(ev => inp.addEventListener(ev, delta)); tape.addEventListener('scroll', () => requestAnimationFrame(delta), {passive: true});
+  document.querySelectorAll('[data-ls]').forEach(b => b.addEventListener('click', delta));
+  delta();
+  const back = () => { lnClose(prevMode); if(from === 'history') setTimeout(() => { try{ renderWeightHistory(); openSheet('whist-backdrop'); }catch(e){} }, HANDOFF); };
+  document.getElementById('wi-cancel').onclick = () => { try{ tick(); }catch(e){} back(); };
+  document.getElementById('wi-save').onclick = () => {
+    const v = lnState.kg; if(!(v > 20 && v < 400)) return;
+    if(!commitWeighIn(v, ds, true)) return;
+    try{ CS.flushNow(); sfx('dayDone'); buzz('big'); }catch(e){}
+    document.getElementById('wi-save').classList.add('pressed');
+    setTimeout(back, 250);
+  };
 }
 /* =====================================================================
    v160: the launch page.

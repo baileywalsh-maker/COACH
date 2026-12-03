@@ -234,7 +234,14 @@ function daysSinceBackup(){
   const n = Math.round((parseYMD(todayYMD()) - parseYMD(last))/86400000);
   return isFinite(n) ? n : null;
 }
+// v177: Sync with Muse keeps a full copy of everything in your private GitHub repo,
+// automatically. While it is on and working, nothing needs a manual backup.
+function museKeepsCopy(){
+  try{ const st = museSyncState(); if(!st || !st.enabled || !st.lastSync) return false;
+    return (Date.now() - new Date(st.lastSync).getTime()) < BACKUP_EVERY_DAYS * 86400000; }catch(e){ return false; }
+}
 function backupDue(){
+  if(museKeepsCopy()) return false;
   const n = daysSinceBackup();
   return n === null || n >= BACKUP_EVERY_DAYS;
 }
@@ -245,6 +252,7 @@ function backupDue(){
 function renderBackupNag(){
   const el = document.getElementById('backup-nag');
   if(!el) return;
+  if(museKeepsCopy()){ el.style.display = 'none'; return; }
   const last = CS.getItem(LASTBACKUP_KEY);
   // Spec-correct iteration — enumerating localStorage as a plain object is not
   // guaranteed and silently returns nothing where it is not supported.

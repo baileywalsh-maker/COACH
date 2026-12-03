@@ -278,7 +278,16 @@ function dvCockpitLine(host, m){
 
 /* ---------- the slides ---------- */
 function dvNames(){ return ['Today', 'Body', 'Living day', 'Cockpit']; }
-function dvDefault(){ var v = CS.getItem('coachdayview'); v = v === null ? 1 : Number(v); return v >= 0 && v <= 3 ? v : 1; }
+// v177: the Home card shows one view, chosen in Settings (Body unless changed). No swiping.
+// New key coachhomeview, so an older "open on" choice doesn't override the Body view.
+function dvDefault(){ var v = CS.getItem('coachhomeview'); v = v === null ? 1 : Number(v); return v >= 0 && v <= 3 ? v : 1; }
+function dvSetView(i){ lsSet('coachhomeview', String(i)); if(bodyCard && bodyCard.scroller){ dvGo(i, false); } try{ renderHomeViewSetting(); }catch(e){} }
+function renderHomeViewSetting(){
+  var box = document.getElementById('st-homeview'); if(!box) return;
+  var cur = dvDefault(), names = ['Ring', 'Body', 'Living day', 'Cockpit'], order = [1, 0, 2, 3];
+  box.innerHTML = order.map(function(i){ return '<button type="button" data-hv="' + i + '" class="' + (i === cur ? 'on' : '') + '">' + names[i] + '</button>'; }).join('');
+  box.querySelectorAll('[data-hv]').forEach(function(b){ b.onclick = function(){ try{ tick(); }catch(e){} dvSetView(Number(b.dataset.hv)); }; });
+}
 function dvSetup(card){
   var bc = bodyCard, foot = document.getElementById('ring-foot');
   var now = document.createElement('div'); now.className = 'dv-slide dv-now';
@@ -294,7 +303,7 @@ function dvSetup(card){
   card.insertBefore(bc.scroller, foot); card.insertBefore(bc.bar, foot);
   document.getElementById('view-day').classList.add('dv-on');
   bc.idx = dvDefault();
-  dvSwipe(bc);
+  // v177: no swipe (dvSwipe kept but not wired); the view comes from Settings.
   bc.bar.addEventListener('click', function(ev){
     var d = ev.target.closest('[data-dv]');
     if(d){ dvGo(Number(d.dataset.dv), true); return; }
@@ -376,6 +385,7 @@ function dvFit(){
 }
 function dvBar(){
   var bc = bodyCard, def = dvDefault(), names = dvNames();
+  bc.bar.innerHTML = ''; bc.bar.style.display = 'none'; return;
   bc.bar.innerHTML = '<span class="dv-dots">' + names.map(function(n, i){ return '<button data-dv="' + i + '" class="' + (i === bc.idx ? 'on' : '') + '" aria-label="' + n + '"></button>'; }).join('') + '</span>' +
     '<span class="dv-name">' + names[bc.idx] + '</span>' +
     (bc.idx === def ? '<span class="dv-isdef">Opens here</span>' : '<button class="dv-set">Open on this</button>');

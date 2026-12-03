@@ -31,7 +31,7 @@
   function jPut(k, v){
     if(/^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return;   // caches: rebuilt anyway
     var n = ++seq; jseq.set(k, n);
-    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){}
+    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){ try{ if(window.coachDiag) setTimeout(function(){ window.coachDiag('journal-full', {k: k}); }, 0); }catch(x){} }
   }
   function jDone(batchSeq){
     batchSeq.forEach(function(n, k){ if(jseq.get(k) === n){ jseq.delete(k); try{ localStorage.removeItem(JR + k); }catch(e){} } });
@@ -50,9 +50,39 @@
     reopening = true;
     try{ if(db) db.close(); }catch(e){}
     db = null;
-    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; queue(); },
+    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; diag('reopened'); queue(); },
                       function(){ reopening = false; setTimeout(reopen, 2000); });
   }
+  /* v177: a short log of what the store did (opened, a write failed, something had to be
+     healed), kept under coachdiag so it syncs and a missing-food report can be checked. */
+  var DIAG = 'coachdiag';
+  function diag(e, o){
+    if(mode !== 'idb') return;
+    try{ var a = JSON.parse(mem.get(DIAG) || '[]'); a.push(Object.assign({t: new Date().toISOString(), e: e}, o || {}));
+      if(a.length > 80) a = a.slice(-80); var v = JSON.stringify(a); mem.set(DIAG, v); pending.set(DIAG, v); queue(); }catch(x){}
+  }
+  window.coachDiag = diag;
+  /* v177: read back what was written this session and fix any key the store doesn't
+     hold the way the screen does. Runs when the app comes back to the front and every
+     20 s while it's open: the screen and the store can't drift apart unnoticed. */
+  var recent = new Map();
+  function noteRecent(k){ if(k === DIAG || /^coachmusesync|^__/.test(k)) return; recent.delete(k); recent.set(k, 1); if(recent.size > 200) recent.delete(recent.keys().next().value); }
+  function verify(){
+    if(mode !== 'idb' || !recent.size || window.__csHold) return;
+    if(!db){ reopen(); return; }
+    var ks = Array.from(recent.keys());
+    try{
+      var tx = db.transaction(OS, 'readonly'), st = tx.objectStore(OS), bad = [];
+      ks.forEach(function(k){ var r = st.get(k); r.onsuccess = function(){
+        if(pending.has(k)) return;
+        var want = mem.has(k) ? mem.get(k) : undefined, got = r.result;
+        if(want === undefined ? got !== undefined : got !== want){ pending.set(k, want === undefined ? null : want); bad.push(k); }
+      }; });
+      tx.oncomplete = function(){ if(bad.length){ diag('healed', {keys: bad.slice(0, 6), n: bad.length}); queue(); } };
+      tx.onerror = tx.onabort = function(){ reopen(); };
+    }catch(e){ reopen(); }
+  }
+  setInterval(function(){ if(document.visibilityState === 'visible') verify(); }, 20000);
   function settleAll(){ if(!inflight && !pending.size){ var w = waiters; waiters = []; w.forEach(function(f){ f(); }); } }
   function flush(){
     flushing = false;
@@ -63,12 +93,16 @@
     var over = false;
     var back = function(){
       if(over) return; over = true;
+      setTimeout(function(){ diag('write-failed', {n: batch.size}); }, 0);
       batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); });
       reopen();
     };
     try{
       var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS);
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
+      // v177: commit now rather than when the page next idles: an iPhone can freeze the
+      // app the moment it's put away, and an uncommitted write is lost with it.
+      try{ if(tx.commit) tx.commit(); }catch(e){}
       inflight++;
       tx.oncomplete = function(){ if(over) return; over = true; inflight--; jDone(bseq); settleAll(); };
       tx.onerror = tx.onabort = function(){ if(over) return; inflight--; back(); };
@@ -77,8 +111,8 @@
   function queue(){ if(!flushing){ flushing = true; Promise.resolve().then(flush); } }
   var CS = {
     getItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.getItem(k); return mem.has(k) ? mem.get(k) : null; },
-    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); queue(); },
-    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); queue(); },
+    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); },
+    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); },
     key: function(i){ if(mode === 'ls') return localStorage.key(i); var a = Array.from(mem.keys()); return i >= 0 && i < a.length ? a[i] : null; },
     keys: function(){ return mode === 'ls' ? lsKeys() : Array.from(mem.keys()); },
     get length(){ return mode === 'ls' ? localStorage.length : mem.size; },
@@ -87,12 +121,14 @@
     // Resolves once everything written so far is safely in the store.
     whenSaved: function(){ return new Promise(function(r){ waiters.push(r); flush(); settleAll(); }); },
     // Tests: drop the store's connection the way an iPhone does in the background.
+    verifyNow: function(){ verify(); },
     __drop: function(){ try{ db.close(); }catch(e){} },
     __hold: function(on){ window.__csHold = !!on; }
   };
   window.CS = CS;
   // Write anything waiting the moment the app is put away.
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); else if(pending.size) queue(); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flush(); else { if(pending.size) queue(); setTimeout(verify, 400); } });
+  window.addEventListener('pageshow', function(ev){ if(ev.persisted) setTimeout(verify, 400); });
   window.addEventListener('pagehide', flush);
 
   // v172: on an iPhone the store can be slow to open right after the app
@@ -212,6 +248,8 @@
       pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq);
       try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v})); }catch(e){} });
     if(left.length){ window.__coachJournal = left.length; queue(); }
+    try{ var td = new Date(), tk = 'calorielog:' + td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
+      diag('open', {ms: Math.round(performance.now()), journal: left.length, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0}); }catch(e){}
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   }, function(err){
     db = null; mode = 'ls';

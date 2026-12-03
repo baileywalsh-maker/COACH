@@ -103,11 +103,28 @@ function loadEntriesRaw(d, raw){
   if(typeof hydrateEntry !== 'function') return es;
   return es.map(e=>{ try{ return hydrateEntry(e); }catch(err){ return e; } });
 }
+const TOMB_KEY = 'coachtomb';
+function tombLoad(){ try{ return JSON.parse(CS.getItem(TOMB_KEY)) || {}; }catch(e){ return {}; } }
+function tombNote(gone, back){
+  const t = tombLoad(); let ch = false; const now = Date.now();
+  (gone || []).forEach(id => { t[id] = now; ch = true; });
+  (back || []).forEach(id => { if(t[id]){ delete t[id]; ch = true; } });
+  if(!ch) return;
+  Object.keys(t).forEach(id => { if(now - t[id] > 90 * 86400000) delete t[id]; });
+  lsSet(TOMB_KEY, JSON.stringify(t));
+}
 function saveEntries(d, entries){
   if(typeof dehydrateEntry === 'function') entries = (entries || []).map(dehydrateEntry);
   // v144: every entry gets a stable id, and `upd` when its food changed —
   // that is what lets Sync with Muse merge this day entry by entry.
   try{ entries = museSyncStampDay(d, entries); }catch(e){}
+  // v177: remember which food was taken off on purpose (by id), so a sync can tell a
+  // deletion from food the phone lost, and put lost food back.
+  try{
+    const prev = JSON.parse(CS.getItem(dkey(d)) || '[]') || [];
+    const now = {}; entries.forEach(e => { if(e && e.id) now[e.id] = 1; });
+    tombNote(prev.filter(e => e && e.id && !now[e.id]).map(e => e.id), Object.keys(now));
+  }catch(e){}
   lsSet(dkey(d), JSON.stringify(entries));
   try{ museSyncSoon(); }catch(e){}
   // Freeze the target in force on the first day it gets used, so a later
@@ -288,6 +305,8 @@ function computeStreak(){
 function renderWeighNudge(){
   const el = document.getElementById('weigh-nudge');
   if(!el) return;
+  // v177: the morning page asks for the weigh-in now; no second prompt on the Day screen.
+  el.style.display = 'none'; return;
   const p = loadProfile();
   const today = todayYMD();
   const log = loadWeightLog();

@@ -140,6 +140,7 @@ rather than guessing.
   kept if either side ticked them. The weight log merges by date; a date
   weighed on both sides keeps the phone's reading and Settings says so.
   Nothing is ever deleted silently outside that rule.
+- **v177:** new store keys: `coachhomeview` (which view the Day screen's Home card shows: 0 ring, 1 body, 2 living day, 3 cockpit), `coachtomb` (food entry ids deleted on purpose on the phone → time; kept 90 days), `coachtomb:seeded`, `coachdiag` (the phone's last 80 storage events: opened, write failed, healed, sync-restored; read-only for you). Food missing on the phone that has **no** `coachtomb` record is treated as lost, not deleted, and the phone takes it back from the synced copy. If you delete a food yourself, just remove it from the day file as before.
 - **v175:** `coach/store/coachday_ended.json` (key `coachday:ended`) = the date Bailey pressed End day. Workouts' session score is worked out on the phone (Progress, Completed, Reps, Time); nothing new is stored for it. The phone syncs ~30 s after changes go quiet, on open, on leaving the app and on pull-to-refresh.
 - **v174:** food deleted on the phone stays deleted, even if you (Muse) edited
   that entry since: to bring one back, add it as a new entry with a new `id`.
