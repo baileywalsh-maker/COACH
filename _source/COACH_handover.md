@@ -48,7 +48,7 @@ Current version: **v178**.
 
 ## v178: time-of-day sky behind the body + mocks 11–13
 - Bailey picked idea 10 (no to 9). `bcTod(m)` in `42e-body-card.js` sets `data-tod` on the Body view (`.dv-body`) for today only: dawn 5–9, day 9–17, dusk 17–21, night (with twinkling stars); checked every 5 min. CSS at the end of `05-polish-v161.css` (`::before` glow, `::after` stars). Nothing saved.
-- Mocks on the designs page (`demo/mock_v178.js`): 11 trained muscles glow blue on the body (main muscle full, helpers soft, workout tag), 12 replay the day food by food (clock, food, level rises), 13 a body system at 100% glows gold with pulses and sparkles. "Sky:" buttons show each time of day. Waiting for Bailey's pick (and on v177 mocks 1–4).
+- Mocks 11–13 (trained muscles, replay the day, system at 100%): Bailey said no (training belongs in Train; the Eat side stays about food). Removed from the designs page. "Sky:" buttons show each time of day. v177 mocks 1–4 still waiting for his pick.
 - Test: 1 check in `v177`.
 
 ## v177: one weigh-in, no backup nag, food sticks, Home card in Settings, mocks
