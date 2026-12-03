@@ -150,6 +150,7 @@ function bcBuild(){
       mm('fat', 'Fat', fmt0(m.f), fmt0(m.t.fat), 'g', C.fat, pct(m.f, m.t.fat)) + mm('water', 'Hydration', (m.hyd.total / 1000).toFixed(1), (m.hyd.target / 1000).toFixed(1), ' L', C.water, pct(m.hyd.total, m.hyd.target)) + '</div>' +
     '<button class="bc-sys"><span><span class="n">' + s.n + '</span><span class="w">' + bcToneWord(s.pct) + (m.isToday ? ' today' : '') + ' · tap to open</span></span><span class="p" style="color:' + (s.pct === null ? 'var(--t3)' : bcTone(s.pct)) + '">' + (s.pct === null ? '–' : s.pct + '%') + '</span></button>' +
     '</div>';
+  bc.host.dataset.tod = bcTod(m);
   bc.host.querySelectorAll('.node').forEach(function(n){ n.addEventListener('click', function(){ bodyCard.sel = n.dataset.k; bcBuild(); bcDraw(performance.now()); }); });
   bc.host.querySelector('.bc-sys').onclick = function(){ try{ openSystem(bodyCard.sel, bodyCard.model.es); }catch(e){} };
   // The old controls already open the right sheets, so the new ones go through them.
@@ -160,6 +161,13 @@ function bcBuild(){
       if(old) old.click();
     }catch(e){} }; });
 }
+// v178: the sky behind the body follows the time of day (today only): dawn, day, dusk, night.
+function bcTod(m){
+  if(!m || !m.isToday) return '';
+  var h = new Date().getHours();
+  return h >= 5 && h < 9 ? 'dawn' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'dusk' : 'night';
+}
+setInterval(function(){ try{ if(bodyCard && bodyCard.host && bodyCard.model){ var t = bcTod(bodyCard.model); if(bodyCard.host.dataset.tod !== t) bodyCard.host.dataset.tod = t; } }catch(e){} }, 300000);
 // v165: what happens to the body as the day's goals land.
 //   1 of 3: a soft breathing aura.   2 of 3: the aura, a light sweeping up through you and rising bubbles.
 //   3 of 3: gold liquid, slow turning rays, a halo and orbiting sparks; a burst the moment it lands.

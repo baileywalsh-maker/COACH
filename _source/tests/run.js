@@ -1869,6 +1869,10 @@ const TESTS = {
     check('v177 backup: no "Back up" nag while Sync with Muse keeps a copy', r.nagBefore && !r.nagAfter && !r.due, JSON.stringify(r));
     check('v177 home: Body by default, no swipe dots; the Home card is chosen in Settings', r.bar === 'none' && r.idx === 1 && r.idx2 === 3 && r.key === '3', JSON.stringify(r));
     check('v177 store: a stored copy that differs from the screen is put right', r.healed, JSON.stringify(r));
+    const tod = await p.evaluate(()=>{ currentDate = new Date(); renderDay(); const t = bodyCard.host.dataset.tod, h = new Date().getHours();
+      const want = h >= 5 && h < 9 ? 'dawn' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'dusk' : 'night';
+      currentDate = addDays(new Date(), -3); renderDay(); const past = bodyCard.host.dataset.tod; currentDate = new Date(); renderDay(); return {t, want, past}; });
+    check('v178 body: the sky behind the body follows the time of day (today only)', tod.t === tod.want && tod.past === '', JSON.stringify(tod));
     check('v177: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   }
