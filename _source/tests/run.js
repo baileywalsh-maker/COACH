@@ -890,7 +890,7 @@ const TESTS = {
     check('pace: only on today, and gone once the day is ticked', pc.hiddenWhenDone && pc.hiddenOnPast);
     const sb = await p.evaluate(()=>{
       switchView('week');
-      const m = scoreboardModel(); const o = {n: m.days.length, cells: document.querySelectorAll('#wk-board .wkb-c').length, bad: []};
+      const m = scoreboardModel(); const o = {n: m.days.length, cells: document.querySelectorAll('#wk-board .wkt').length, bad: []};
       m.days.forEach(d=>{ if(d.future || d.today) return; const v = dayVerdict(d.ds);
         if(v.logged && ((d.cal === 'hit') !== v.cal || (d.protein === 'hit') !== v.protein)) o.bad.push(d.ds);
         if(v.logged && d.score !== dayScoreParts(d.ds).score) o.bad.push('score ' + d.ds); });
@@ -898,11 +898,11 @@ const TESTS = {
       o.count = m.judged === past.length && m.all === past.filter(d => dayVerdict(d.ds).all).length;
       o.todayOpen = m.days.find(d => d.today).cal === 'live';
       o.future = m.days.filter(d => d.future).every(d => d.cal === 'none' && d.score === null);
-      document.querySelector('#wk-board .wkb-c[data-i="0"]').click();
+      document.querySelector('#wk-board .wkt[data-i="0"]').click();
       o.tapGoes = currentView === 'day' && ymd(currentDate) === m.days[0].ds; currentDate = new Date();
       return o;
     });
-    check('scoreboard: boxes and scores match each day\'s verdict', sb.n === 7 && sb.cells === 28 && !sb.bad.length && sb.count, sb.bad.join(', '));
+    check('scoreboard: boxes and scores match each day\'s verdict', sb.n === 7 && sb.cells === 7 && !sb.bad.length && sb.count, sb.bad.join(', '));
     check('scoreboard: today waits, future days empty, a tap opens the day', sb.todayOpen && sb.future && sb.tapGoes, JSON.stringify(sb));
     const wp = await p.evaluate(()=>{
       const mk = (n, f) => Array.from({length: n}, (_, i) => ({date: ymd(addDays(new Date(), -(n - 1 - i) * 3)), kg: Math.round(f(i * 3 / 7) * 100) / 100}));
@@ -1872,6 +1872,19 @@ const TESTS = {
     const tod = await p.evaluate(()=>{ currentDate = new Date(); renderDay(); const t = bodyCard.host.dataset.tod, h = new Date().getHours();
       const want = h >= 5 && h < 9 ? 'dawn' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'dusk' : 'night';
       currentDate = addDays(new Date(), -3); renderDay(); const past = bodyCard.host.dataset.tod; currentDate = new Date(); renderDay(); return {t, want, past}; });
+    const v179 = await p.evaluate(async ()=>{ const W = ms => new Promise(r => setTimeout(r, ms)); const o = {};
+      setMode('eat'); currentDate = new Date(); switchView('day'); renderDay();
+      const g = [...document.querySelectorAll('#view-day .meal-group.ml-v:not(.is-empty)')];
+      o.meals = g.length; o.rings = document.querySelectorAll('#view-day .ml-v .ml-ring svg').length; o.dots = document.querySelectorAll('#view-day .ml-v .entry .ml-dot').length;
+      o.entries = document.querySelectorAll('#view-day .ml-v .entry').length; o.bars = document.querySelectorAll('#view-day .ml-v .ml-mac').length;
+      const stops = [...document.querySelectorAll('#bcg stop')].length; o.layers = stops === 6 || stops === 2; o.tides = document.querySelectorAll('#view-day .bc-tide').length;
+      switchView('week'); await W(200); o.tubes = document.querySelectorAll('#wk-board .wkt').length; o.ring = !!document.querySelector('#wk-board .wkt-bud svg');
+      o.budgetHidden = getComputedStyle(document.getElementById('budget-card')).display === 'none'; switchView('day');
+      openWaterPage(); await W(500); o.orb = !!document.querySelector('#waterpage-backdrop .wo-orb') && document.querySelectorAll('#waterpage-backdrop .wo-drops i').length > 0; closeSheet('waterpage-backdrop');
+      return o; });
+    check('v179 food log: each meal a card with a score ring, macro bar and a dot per food', v179.meals >= 3 && v179.rings >= 1 && v179.dots === v179.entries && v179.bars === v179.meals, JSON.stringify(v179));
+    check('v179 body: liquid in macro layers, a tide mark per logged meal', v179.layers && v179.tides === v179.meals, JSON.stringify(v179));
+    check('v179 week: a tube per day and the budget ring; water: the orb', v179.tubes === 7 && v179.ring && v179.budgetHidden && v179.orb, JSON.stringify(v179));
     check('v178 body: the sky behind the body follows the time of day (today only)', tod.t === tod.want && tod.past === '', JSON.stringify(tod));
     check('v177: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();

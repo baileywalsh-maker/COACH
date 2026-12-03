@@ -3312,6 +3312,86 @@ html.m-train #ptr .ptr-i{color:#6fb7ff;}
     radial-gradient(1px 1px at 88% 36%, rgba(255,255,255,.7), transparent), radial-gradient(1.2px 1.2px at 64% 22%, rgba(255,255,255,.85), transparent), radial-gradient(1px 1px at 8% 48%, rgba(255,255,255,.6), transparent),
     radial-gradient(1px 1px at 93% 58%, rgba(255,255,255,.6), transparent), radial-gradient(1.3px 1.3px at 40% 6%, #fff, transparent);}
 @keyframes todTw{from{opacity:.45}to{opacity:.95}}
+/* v179: water orb (Water page) */
+#waterpage-backdrop .wo-orb{position:relative; width:210px; height:210px; margin:8px auto 12px; border-radius:50%; overflow:hidden; isolation:isolate;
+  background:radial-gradient(circle at 35% 30%, rgba(143,180,255,.14), rgba(10,14,24,.92) 70%); box-shadow:inset 0 0 0 1px rgba(143,180,255,.28), 0 0 50px rgba(79,140,255,.2);}
+#waterpage-backdrop .wo-orb .w{position:absolute; left:-50%; width:200%; height:200%; border-radius:42%; top:var(--t); background:linear-gradient(180deg,#5aa0ff,#2f63d6); opacity:.92;
+  animation:woSpin 9s linear infinite; transition:top 1.1s cubic-bezier(.2,.8,.2,1);}
+#waterpage-backdrop .wo-orb .w2{border-radius:40%; background:rgba(150,200,255,.35); animation-duration:13s; top:calc(var(--t) - 8px);}
+#waterpage-backdrop .wo-orb.full{box-shadow:inset 0 0 0 1px rgba(127,224,176,.45), 0 0 60px rgba(79,170,255,.32);}
+@keyframes woSpin{to{transform:rotate(360deg)}}
+#waterpage-backdrop .wo-orb .n{position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-shadow:0 2px 12px rgba(0,0,0,.5);}
+#waterpage-backdrop .wo-orb .n b{font-family:var(--display); font-size:44px; line-height:1;} #waterpage-backdrop .wo-orb .n small{font-size:12.5px; color:rgba(255,255,255,.82); margin-top:4px;}
+#waterpage-backdrop .wo-drops{display:flex; justify-content:center; gap:6px; margin:2px 0 12px; flex-wrap:wrap;}
+#waterpage-backdrop .wo-drops i{width:13px; height:17px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; transform:rotate(180deg); background:rgba(143,180,255,.18);}
+#waterpage-backdrop .wo-drops i.on{background:linear-gradient(#8fb4ff,#4f8cff); box-shadow:0 0 8px rgba(79,140,255,.6);}
+#waterpage-backdrop .wo-drops i.x.on{background:linear-gradient(#a9f0cf,#5fd0a0); box-shadow:0 0 8px rgba(127,224,176,.6);}
+#waterpage-backdrop #wp-big, #waterpage-backdrop #wp-of{display:none;}
+@media (prefers-reduced-motion: reduce){ #waterpage-backdrop .wo-orb .w{animation:none;} }
+/* v179: food log, each meal its own card */
+#view-day .meal-group.ml-v{position:relative; margin:0 0 12px; padding:14px 14px 8px; border-radius:22px; overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02)); border:.5px solid rgba(255,255,255,.09);}
+#view-day .meal-group.ml-v::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--mc); opacity:.9;}
+#view-day .meal-group.ml-v .meal-head{display:flex; align-items:center; gap:10px; padding:0; margin:0; border:0; background:none;}
+#view-day .ml-v .ml-ic{width:40px; height:40px; flex-shrink:0; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:19px; color:var(--mc);
+  background:color-mix(in srgb, var(--mc) 16%, transparent); border:.5px solid color-mix(in srgb, var(--mc) 40%, transparent);}
+#view-day .ml-v .mname{flex:1; min-width:0; display:flex; flex-direction:column; font-size:16px; font-weight:700; line-height:1.2;}
+#view-day .ml-v .mname small{font-size:11.5px; font-weight:500; color:var(--text3); margin-top:2px;}
+#view-day .ml-v .mscore.ml-ring{position:relative; width:34px; height:34px; padding:0; border:0; background:none; border-radius:50%; flex-shrink:0; margin:0; box-shadow:none; min-width:0;}
+#view-day .ml-v .mscore.ml-ring svg{position:absolute; inset:0;}
+#view-day .ml-v .mscore.ml-ring span{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 11.5px var(--body, system-ui);}
+#view-day .ml-v .mscore.ml-ring.none span{color:var(--text3); border:2px solid rgba(255,255,255,.1); border-radius:50%;}
+#view-day .ml-v .mkcal{display:flex; flex-direction:column; align-items:flex-end; line-height:1.05; margin:0; color:var(--text);}
+#view-day .ml-v .mkcal b{font-family:var(--display); font-size:20px;} #view-day .ml-v .mkcal small{font-size:10.5px; color:var(--text3);}
+#view-day .ml-v .meal-add.ml-plus{width:32px; height:32px; flex-shrink:0; border-radius:50%; padding:0; margin:0; display:flex; align-items:center; justify-content:center; font-size:16px;
+  color:var(--mc); background:color-mix(in srgb, var(--mc) 12%, transparent); border:.5px solid color-mix(in srgb, var(--mc) 35%, transparent);}
+#view-day .ml-v .ml-mac{display:flex; height:5px; border-radius:3px; overflow:hidden; margin:12px 0 5px; background:rgba(255,255,255,.06);}
+#view-day .ml-v .ml-mac i{display:block; height:100%;}
+#view-day .ml-v .ml-leg{display:flex; gap:12px; font-size:11px; color:var(--text3); margin-bottom:4px;} #view-day .ml-v .ml-leg b{color:var(--text2); font-weight:700;}
+#view-day .ml-v .meal-card{background:none; border:0; border-radius:0; padding:0; margin:0; box-shadow:none;}
+#view-day .ml-v .entry-wrap{border-top:.5px solid rgba(255,255,255,.06); border-radius:0;}
+#view-day .ml-v .entry{display:flex; align-items:center; gap:10px; padding:10px 2px; background:transparent;}
+#view-day .ml-v .entry .ml-dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+#view-day .ml-v .entry .ent-l{flex:1; min-width:0;}
+#view-day .ml-v .entry .kcal{font-family:var(--mono); font-size:14px;}
+#view-day .ml-v .meal-add.ml-more{width:100%; margin:4px 0 6px; height:36px; border-radius:12px; border:.5px dashed rgba(255,255,255,.16); background:none; color:var(--text2); font:600 13px var(--body, system-ui); justify-content:center;}
+#view-day .meal-group.ml-v.is-empty{padding:0; border:0; background:none; margin-bottom:10px;}
+#view-day .meal-group.ml-v.is-empty::before{display:none;}
+#view-day .ml-v .meal-add.ml-empty{width:100%; display:flex; align-items:center; gap:11px; padding:10px 14px; border-radius:18px; border:.5px dashed rgba(255,255,255,.14); background:none; color:var(--text3); font:600 14px var(--body, system-ui); text-align:left; justify-content:flex-start; height:auto;}
+#view-day .ml-v .meal-add.ml-empty .ml-ic{width:32px; height:32px; border-radius:11px; font-size:15px;}
+#view-day .ml-v .meal-add.ml-empty .ml-pl{margin-left:auto;}
+/* v179: Week, a tube per day + the budget ring */
+#view-week #budget-card{display:none !important;}
+#wk-board .wkt-cols{display:grid; grid-template-columns:repeat(7,1fr); gap:7px; margin-top:14px;}
+#wk-board .wkt{display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; color:var(--text); font:inherit;}
+#wk-board .wkt-tube{position:relative; display:block; width:100%; height:120px; border-radius:14px; background:rgba(255,255,255,.04); border:.5px solid rgba(255,255,255,.07); overflow:hidden;}
+#wk-board .wkt.today .wkt-tube{border-color:rgba(127,224,176,.6); box-shadow:0 0 0 1px rgba(127,224,176,.22);}
+#wk-board .wkt.fut .wkt-tube{opacity:.5;}
+#wk-board .wkt-tube u{position:absolute; left:3px; right:3px; bottom:76%; height:1.5px; border-radius:1px; background:rgba(255,255,255,.32);}
+#wk-board .wkt-tube i{position:absolute; left:0; right:0; bottom:0; height:var(--h); border-radius:12px 12px 0 0; animation:wktUp 1s var(--d) cubic-bezier(.2,.8,.2,1) both;}
+#wk-board .wkt-tube i.all{background:linear-gradient(#a9f0cf,#4fc2a0);} #wk-board .wkt-tube i.two{background:linear-gradient(#ffe3a3,#e0a640);}
+#wk-board .wkt-tube i.one{background:linear-gradient(#ffb0a6,#d9574b);} #wk-board .wkt-tube i.none{background:rgba(255,255,255,.22);}
+#wk-board .wkt-tube i.live{background:linear-gradient(rgba(169,240,207,.55),rgba(79,194,160,.35)); box-shadow:inset 0 0 0 1px rgba(127,224,176,.6);}
+@keyframes wktUp{from{height:0}}
+#wk-board .wkt-tube s{position:absolute; left:50%; top:6px; width:7px; height:7px; margin-left:-3.5px; border-radius:50%; background:rgba(255,255,255,.12);}
+#wk-board .wkt-tube s.on{background:#b98fe0; box-shadow:0 0 8px #b98fe0;}
+#wk-board .wkt b{font-size:12.5px;} #wk-board .wkt small{font-size:11px; color:var(--text3); font-weight:700;}
+#wk-board .wkt-leg{display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:11px; color:var(--text3);}
+#wk-board .wkt-leg span::before{content:''; display:inline-block; width:8px; height:8px; border-radius:3px; margin-right:5px;}
+#wk-board .wkt-leg .all::before{background:#5fd0a0;} #wk-board .wkt-leg .two::before{background:#e0a640;} #wk-board .wkt-leg .one::before{background:#d9574b;} #wk-board .wkt-leg .pro::before{background:#b98fe0; border-radius:50%;}
+#wk-board .wkt-bud{display:flex; align-items:center; gap:16px; margin-top:16px; padding-top:16px; border-top:.5px solid rgba(255,255,255,.07);}
+#wk-board .wkt-bud svg{flex-shrink:0; color:var(--text);} #wk-board .wkt-bud b{display:block; font-family:var(--display); font-size:24px;}
+#wk-board .wkt-bud small{display:block; font-size:12px; color:var(--text3); line-height:1.45;} #wk-board .wkt-per{color:var(--text2);}
+/* v179: meal tide marks inside the body */
+#view-day .bc-tide line{stroke:rgba(255,255,255,.55); stroke-width:.7; stroke-dasharray:2 2;}
+#view-day .bc-tide rect{fill:rgba(255,255,255,.88);}
+#view-day .bc-tide text{fill:#0a0b0e; font:800 6.3px var(--body, system-ui); letter-spacing:.06em; text-anchor:middle;}
+#view-day .bc-tide{pointer-events:none;}
+#view-day .ml-v .meal-add.ml-more{display:none !important;}
+#view-day .ml-v .mname{text-align:left; align-items:flex-start;}
+#view-day .meal-group.ml-v{padding-bottom:4px;}
+#view-day .ml-v .meal-card .entry, #view-day .ml-v .meal-card .entry-wrap{border-left:0; border-right:0; border-bottom:0; box-shadow:none; background:transparent;}
+#view-day .ml-v .meal-card .entry-wrap:first-child{border-top:.5px solid rgba(255,255,255,.06);}
 </style>
 </head>
 <body>
@@ -4553,7 +4633,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "178";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "179";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -6248,28 +6328,43 @@ function renderDay(){
       ? '<button class="mscore '+scoreBand(ms.score).cls+'" data-msq="'+meal+'">'+ms.score+'</button>'
       : (ms && ms.of ? '<button class="mscore none" data-msq="'+meal+'" title="'+(ms.of - ms.used)+
                        ' of '+ms.of+' items need packet figures">&mdash;</button>' : '');
-    const head = '<div class="meal-head">'+
-      '<span class="mname"><i class="ti '+MEAL_ICONS[meal]+'" aria-hidden="true"></i> '+meal+msPill+'</span>'+
-      '<span class="mkcal">'+(items.length? fmtK(mk)+' kcal' : 'Nothing yet')+'</span></div>';
-
-    const body = items.length===0
-      ? '<button class="meal-add" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
-        '<i class="ti ti-plus" aria-hidden="true"></i> Add '+meal.toLowerCase()+'</button>'
-      : '<div class="meal-card">' + items.map(x=>
+    // v179: each meal its own card: colour, icon, score ring, kcal, a protein/carbs/fat bar,
+    // and a dot per food for how good it is. Same ids, data attributes and actions as before.
+    const MC = {Breakfast: '#f7c75a', Lunch: '#7fe0b0', Snack: '#ff9fb2', Dinner: '#8fb4ff'};
+    const WHEN = {Breakfast: 'Morning', Lunch: 'Midday', Snack: 'Any time', Dinner: 'Evening'};
+    const band = v => v >= 75 ? '#7fe0b0' : v >= 55 ? '#e8c25a' : '#ff8a7a';
+    const ring = (v, c) => { const C = 2 * Math.PI * 14; return '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3.5"/>' +
+      '<circle cx="17" cy="17" r="14" fill="none" stroke="' + c + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - Math.max(0, Math.min(100, v)) / 100)).toFixed(1) + '" transform="rotate(-90 17 17)"/></svg><span style="color:' + c + '">' + v + '</span>'; };
+    const msBtn = (ms && ms.score !== null)
+      ? '<button class="mscore ml-ring" data-msq="'+meal+'" aria-label="Meal score '+ms.score+'">'+ring(ms.score, band(ms.score))+'</button>'
+      : (ms && ms.of ? '<button class="mscore ml-ring none" data-msq="'+meal+'" title="'+(ms.of - ms.used)+' of '+ms.of+' items need packet figures"><span>&mdash;</span></button>' : '');
+    if(!items.length){
+      return '<div class="meal-group is-empty ml-v" style="--mc:'+MC[meal]+'" data-mealgroup="'+meal+'"><button class="meal-add ml-empty" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
+        '<span class="ml-ic"><i class="ti '+MEAL_ICONS[meal]+'" aria-hidden="true"></i></span>Add '+meal.toLowerCase()+'<i class="ti ti-plus ml-pl" aria-hidden="true"></i></button></div>';
+    }
+    const P = items.reduce((t,x)=>t+(x.e.protein||0),0), Cb = items.reduce((t,x)=>t+(x.e.carbs||0),0), F = items.reduce((t,x)=>t+(x.e.fat||0),0);
+    const tot = P*4 + Cb*4 + F*9 || 1;
+    const head = '<div class="meal-head"><span class="ml-ic"><i class="ti '+MEAL_ICONS[meal]+'" aria-hidden="true"></i></span>'+
+      '<span class="mname">'+meal+'<small>'+WHEN[meal]+' · '+items.length+' item'+(items.length > 1 ? 's' : '')+'</small></span>'+msBtn+
+      '<span class="mkcal"><b>'+fmtK(mk)+'</b><small>kcal</small></span>'+
+      '<button class="meal-add ml-plus" data-meal="'+meal+'" aria-label="Add to '+meal+'"><i class="ti ti-plus" aria-hidden="true"></i></button></div>'+
+      '<div class="ml-mac"><i style="width:'+(P*4/tot*100).toFixed(1)+'%;background:#b98fe0"></i><i style="width:'+(Cb*4/tot*100).toFixed(1)+'%;background:#e0b95f"></i><i style="width:'+(F*9/tot*100).toFixed(1)+'%;background:#7fa8e0"></i></div>'+
+      '<div class="ml-leg"><span><b>'+fmt0(P)+'g</b> protein</span><span><b>'+fmt0(Cb)+'g</b> carbs</span><span><b>'+fmt0(F)+'g</b> fat</span></div>';
+    const dot = e => { let sc = null; try{ const key = (e.id || e.name) + '|' + e.grams + '|' + e.kcal; if(!renderDay._fs) renderDay._fs = new Map();
+        if(renderDay._fs.has(key)) sc = renderDay._fs.get(key); else { const q = mealScore([e]); sc = q && q.score; if(renderDay._fs.size > 600) renderDay._fs.clear(); renderDay._fs.set(key, sc); } }catch(err){} return '<i class="ml-dot" style="background:'+(sc == null ? 'rgba(255,255,255,.2)' : band(sc))+'"></i>'; };
+    const body = '<div class="meal-card">' + items.map(x=>
           '<div class="entry-wrap">'+
           '<button class="swipe-del" data-i="'+x.i+'" aria-label="Delete '+esc(x.e.name)+'">'+
           '<i class="ti ti-trash" aria-hidden="true"></i>Delete</button>'+
-          '<div class="entry" data-edit="'+x.i+'"><div class="ent-l"><div class="name"><span class="nm">'+esc(shownName(x.e.name, x.e))+'</span>'+amountLabel(x.e)+'</div>'+
+          '<div class="entry" data-edit="'+x.i+'">'+dot(x.e)+'<div class="ent-l"><div class="name"><span class="nm">'+esc(shownName(x.e.name, x.e))+'</span>'+amountLabel(x.e)+'</div>'+
           (splitName(x.e.name, x.e).brand ? '<div class="brand-mini">'+esc(splitName(x.e.name, x.e).brand)+'</div>' : '')+'</div>'+
-          // v147: one line per food. Protein, carbs and fat live on the food's own page (tap it).
           '<div class="right"><span class="kcal">'+fmtK(x.e.kcal)+'</span>'+
           '<i class="ti ti-chevron-left hint" aria-hidden="true"></i></div></div></div>'
         ).join('')
-        + '<button class="meal-add subtle" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
-          '<i class="ti ti-plus" aria-hidden="true"></i> Add</button></div>';
-
+        + '<button class="meal-add subtle ml-more" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
+          '<i class="ti ti-plus" aria-hidden="true"></i> Add to '+meal.toLowerCase()+'</button></div>';
+    return '<div class="meal-group ml-v" style="--mc:'+MC[meal]+'" data-mealgroup="'+meal+'">'+head+body+'</div>';
     // data-mealgroup is what elementFromPoint resolves to under the finger.
-    return '<div class="meal-group'+(items.length ? '' : ' is-empty')+'" data-mealgroup="'+meal+'">'+head+body+'</div>';
   }).join('');
 
   list.querySelectorAll('[data-edit]').forEach(el=>{
@@ -21750,15 +21845,13 @@ function renderWaterPage(){
   const pct = targetMl > 0 ? ml / targetMl : 0;
 
   const hero = document.getElementById('wp-hero');
+  // v179: a glowing water orb with a moving wave, and a row of drops (one per glass). The numbers sit inside it.
   if(hero){
-    hero.innerHTML = wpBottle(pct);
-    const fill = hero.querySelector('[data-wpfill]');
-    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(fill){
-      const to = 'translateY(' + fill.getAttribute('data-wpfill') + 'px)';
-      if(still) fill.style.transform = to;
-      else requestAnimationFrame(()=>requestAnimationFrame(()=>{ fill.style.transform = to; }));
-    }
+    const g = waterSettings().glassMl || 250, want = Math.max(1, Math.round(targetMl / g)), have = Math.round(ml / g);
+    const lvl = Math.max(0, Math.min(1.04, pct));
+    hero.innerHTML = '<div class="wo-orb' + (pct >= 1 ? ' full' : '') + '" style="--t:' + (100 - lvl * 100 + 2).toFixed(1) + '%"><i class="w"></i><i class="w w2"></i>' +
+      '<div class="n"><b>' + (ml / 1000).toFixed(ml % 100 ? 2 : 1).replace(/0$/, '') + ' L</b><small>of ' + (targetMl / 1000).toFixed(1) + ' L' + (pct >= 1 ? ' · hit' : '') + '</small></div></div>' +
+      '<div class="wo-drops">' + Array.from({length: Math.max(want, have)}, (_, i) => '<i class="' + (i < have ? 'on' : '') + (i >= want ? ' x' : '') + '"></i>').join('') + '</div>';
   }
 
   const L = v => (v / 1000).toFixed(2).replace(/0$/, '');
@@ -25993,6 +26086,7 @@ function scoreboardModel(now){
                cal: 'none', protein: 'none', quality: 'none', water: 'none', score: null};
     if(!future){
       const v = dayVerdict(ds), done = isDayComplete(ds);
+      o.v = v;
       const live = isToday && !done;
       const h = hydDay(d);
       const waterHit = h.total >= h.target;
@@ -26010,23 +26104,40 @@ function scoreboardModel(now){
   }
   return {days: days, judged: judged, all: all};
 }
+// v179: one tube per day, filled by calories against the target (the line), coloured by how many of the
+// three goals landed, a dot when protein was hit, the day score under it; then the week's budget as a ring.
 function renderScoreboard(){
   const box = document.getElementById('wk-board');
   if(!box) return;
   const m = scoreboardModel();
-  const row = (label, k)=>'<span class="wkb-r">' + label + '</span>' +
-    m.days.map((d, i)=>'<button class="wkb-c ' + d[k] + '" data-i="' + i + '" aria-label="' + label + ' ' + d.ds + '"></button>').join('');
+  let spent = 0, tgt = 0; const today = new Date(); today.setHours(0,0,0,0);
+  const cols = m.days.map((d, i) => {
+    const dd = parseYMD(d.ds), t = targetForDay(dd), k = d.future ? 0 : getDailyIntake(d.ds);
+    tgt += t; if(!d.future) spent += k;
+    const v = !d.future && k ? d.v || null : null;
+    const live = d.cal === 'live';
+    const tone = d.future || !k ? '' : live ? 'live' : !v ? 'none' : v.all ? 'all' : v.met >= 2 ? 'two' : 'one';
+    const h = t ? Math.min(100, k / t * 76) : 0;
+    return '<button class="wkt' + (d.today ? ' today' : '') + (d.future ? ' fut' : '') + '" data-i="' + i + '" aria-label="' + d.ds + '">' +
+      '<span class="wkt-tube"><u></u>' + (k ? '<i class="' + tone + '" style="--h:' + h.toFixed(1) + '%;--d:' + (i * 0.06).toFixed(2) + 's"></i>' : '') +
+      (d.future ? '' : '<s class="' + (d.protein === 'hit' ? 'on' : '') + '"></s>') + '</span>' +
+      '<b>' + (d.score === null ? '–' : Math.round(d.score)) + '</b><small>' + d.letter + '</small></button>';
+  }).join('');
+  const left = tgt - spent, C = 2 * Math.PI * 30, p = Math.min(1, tgt ? spent / tgt : 0);
+  const per = (document.getElementById('budget-perday') || {}).textContent || '';
   box.innerHTML =
     '<div class="wkb-h"><span class="t">This week</span><span class="s">' +
       (m.judged ? m.all + ' of ' + m.judged + ' day' + (m.judged === 1 ? '' : 's') + ' hit all three' : 'no finished days yet') + '</span></div>' +
-    '<div class="wkb-grid"><span></span>' +
-      m.days.map(d=>'<span class="wkb-d' + (d.today ? ' today' : '') + '">' + d.letter + '</span>').join('') +
-      row('Calories', 'cal') + row('Protein', 'protein') + row('Quality', 'quality') + row('Hydration', 'water') +
-      '<span class="wkb-r">Score</span>' +
-      m.days.map(d=>'<span class="wkb-s' + (d.score === null ? ' dim' : '') + '">' + (d.score === null ? '–' : Math.round(d.score)) + '</span>').join('') +
-    '</div>' +
-    '<div class="wkb-leg"><span><i class="hit"></i>Hit</span><span><i class="miss"></i>Missed</span><span><i class="live"></i>Today, still open</span></div>';
-  box.querySelectorAll('.wkb-c').forEach(b=>{
+    '<div class="wkt-cols">' + cols + '</div>' +
+    '<div class="wkt-leg"><span class="all">All three</span><span class="two">Two</span><span class="one">One or none</span><span class="pro">Protein hit</span></div>' +
+    '<div class="wkt-bud"><svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="wktg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0b0"/><stop offset="1" stop-color="#8fb4ff"/></linearGradient></defs>' +
+      '<circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="' + (left < 0 ? '#ff8a7a' : 'url(#wktg)') + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(1) + '" transform="rotate(-90 38 38)"/>' +
+      '<text x="38" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">' + Math.round(p * 100) + '%</text></svg>' +
+      '<div><b>' + fmtK(Math.abs(left)) + ' kcal</b><small>' + (left >= 0 ? 'left in this week\'s budget' : 'over this week\'s budget') + ' · ' + fmtK(spent) + ' of ' + fmtK(tgt) + ' spent' +
+        '<br><span class="wkt-per">' + esc(per) + '</span></small></div></div>';
+  // The per-day line comes from the budget, which may draw after this.
+  setTimeout(()=>{ const el = box.querySelector('.wkt-per'), src = document.getElementById('budget-perday'); if(el && src) el.textContent = src.textContent; }, 0);
+  box.querySelectorAll('.wkt').forEach(b=>{
     b.onclick = ()=>{
       const d = m.days[Number(b.dataset.i)];
       if(d.future) return;
@@ -26246,7 +26357,7 @@ function bcBuild(){
       mm('protein', 'Protein', fmt0(m.p), fmt0(m.t.protein), 'g', C.prot, pct(m.p, m.t.protein)) + mm('carbs', 'Carbs', fmt0(m.c), fmt0(m.t.carbs), 'g', C.carb, pct(m.c, m.t.carbs)) + '</div>' +
     '<svg class="bc-fig g' + tier + (burst ? ' burst' : '') + '" viewBox="0 0 150 346" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
-      '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#3fae7d"/></linearGradient></defs>' +
+      '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1">' + bcLayers(m) + '</linearGradient></defs>' +
       '<linearGradient id="bcglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c37"/><stop offset="1" stop-color="#13161c"/></linearGradient>' +
       '<linearGradient id="bcrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(182,245,255,.6)"/><stop offset=".5" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(127,224,176,.5)"/></linearGradient></defs>' +
       // v164/v165: a glass body. The day's food fills it from the feet up; the goals hit today light it up (bcBackFX, bcGlowFX).
@@ -26261,7 +26372,7 @@ function bcBuild(){
       // The figure is two mirrored halves; the mask hides the seam where they meet, so the outline is one clean edge.
       '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="41" width="2.8" height="150" fill="#000"/></mask>' +
       '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" mask="url(#bcseam)">' + bcFigure() + '</g>' +
-      bcGlowFX(tier, gv) + nodes +
+      bcTides(m) + bcGlowFX(tier, gv) + nodes +
     '</svg>' +
     '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score</span></div>' +
       mm('fat', 'Fat', fmt0(m.f), fmt0(m.t.fat), 'g', C.fat, pct(m.f, m.t.fat)) + mm('water', 'Hydration', (m.hyd.total / 1000).toFixed(1), (m.hyd.target / 1000).toFixed(1), ' L', C.water, pct(m.hyd.total, m.hyd.target)) + '</div>' +
@@ -26277,6 +26388,31 @@ function bcBuild(){
       var old = document.querySelector('#view-day .ring-card ' + (k === 'kcal' ? '.ring[data-bdmacro="kcal"]' : '[data-bdmacro="' + k + '"]'));
       if(old) old.click();
     }catch(e){} }; });
+}
+// v179: the liquid in layers by where today's calories came from: protein on top, carbs, fat at the feet.
+function bcLayers(m){
+  var pk = (m.p || 0) * 4, ck = (m.c || 0) * 4, fk = (m.f || 0) * 9, tot = pk + ck + fk;
+  if(!(tot > 0)) return '<stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#3fae7d"/>';
+  var a = (pk / tot).toFixed(3), b = ((pk + ck) / tot).toFixed(3);
+  return '<stop offset="0" stop-color="#d4b8f7"/><stop offset="' + a + '" stop-color="#9a72d6"/><stop offset="' + a + '" stop-color="#f3d07a"/>' +
+    '<stop offset="' + b + '" stop-color="#c99a3a"/><stop offset="' + b + '" stop-color="#a5c6f2"/><stop offset="1" stop-color="#4f7cc0"/>';
+}
+// v179: a mark at the level each meal reached, named, so you can see what each meal added.
+function bcTides(m){
+  var T = (m.t && m.t.kcal) || 0; if(!T || !m.es) return '';
+  var run = 0, h = '', last = 999;
+  MEALS.forEach(function(meal){
+    var k = m.es.filter(function(e){ return !e.supp && (e.meal || 'Snack') === meal; }).reduce(function(a, e){ return a + (e.kcal || 0); }, 0);
+    if(!k) return; run += k;
+    var y = 328 - Math.min(1.2, run / T) * (328 - 62);
+    if(last - y < 11) y = last - 11;                  // never on top of the one below
+    last = y;
+    var w = meal.length * 4.1 + 10;
+    h += '<g class="bc-tide"><line x1="46" x2="104" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>' +
+      '<rect x="' + (75 - w / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" width="' + w.toFixed(1) + '" height="10" rx="5"/>' +
+      '<text x="75" y="' + (y + 2.3).toFixed(1) + '">' + meal.toUpperCase() + '</text></g>';
+  });
+  return h;
 }
 // v178: the sky behind the body follows the time of day (today only): dawn, day, dusk, night.
 function bcTod(m){

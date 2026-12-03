@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v178**.
+Current version: **v179**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,18 @@ Current version: **v178**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **277 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **280 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v179: food log, Week, water and body redesigns (Bailey said yes to all four mocks)
+- **Food log** (`03-day-strip-and-burn-log.js`, CSS end of `05-polish-v161.css`, `.ml-v`): each meal its own card with a colour stripe, icon tile, "Morning · 3 items", score ring (still `.mscore[data-msq]`), kcal, a round + (`.meal-add.ml-plus[data-meal]`), a protein/carbs/fat bar and legend, and a dot per food for its score. Same ids/data attributes, swipe-delete and edit. Empty meals are one dashed "Add …" row.
+- **Week** (`renderScoreboard` in `42c-week-scoreboard.js`): one tube per day (`.wkt[data-i]`), filled by calories against the target line, coloured all three / two / one or none, live outline today, purple dot when protein hit, score and letter below; the weekly budget as a ring with left/spent and the per-day line. The old `#budget-card` is hidden (still rendered, `renderBudget`).
+- **Water page** (`renderWaterPage`): glowing orb with a moving wave and the litres inside; a drop per glass (green past the target). `#wp-big`/`#wp-of` hidden.
+- **Body** (`bcLayers`, `bcTides` in `42e-body-card.js`): the liquid is in layers by where today's calories came from (protein top, carbs, fat at the feet; gold still takes over at 3/3); a dashed mark and label at the level each meal reached.
+- Mocks 11–13 dropped (Bailey: training stays in Train). Mock files removed from the demo.
+- Tests: 3 checks in `v177`; scoreboard test now counts tubes.
 
 ## v178: time-of-day sky behind the body + mocks 11–13
 - Bailey picked idea 10 (no to 9). `bcTod(m)` in `42e-body-card.js` sets `data-tod` on the Body view (`.dv-body`) for today only: dawn 5–9, day 9–17, dusk 17–21, night (with twinkling stars); checked every 5 min. CSS at the end of `05-polish-v161.css` (`::before` glow, `::after` stars). Nothing saved.

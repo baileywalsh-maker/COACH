@@ -68,15 +68,13 @@ function renderWaterPage(){
   const pct = targetMl > 0 ? ml / targetMl : 0;
 
   const hero = document.getElementById('wp-hero');
+  // v179: a glowing water orb with a moving wave, and a row of drops (one per glass). The numbers sit inside it.
   if(hero){
-    hero.innerHTML = wpBottle(pct);
-    const fill = hero.querySelector('[data-wpfill]');
-    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(fill){
-      const to = 'translateY(' + fill.getAttribute('data-wpfill') + 'px)';
-      if(still) fill.style.transform = to;
-      else requestAnimationFrame(()=>requestAnimationFrame(()=>{ fill.style.transform = to; }));
-    }
+    const g = waterSettings().glassMl || 250, want = Math.max(1, Math.round(targetMl / g)), have = Math.round(ml / g);
+    const lvl = Math.max(0, Math.min(1.04, pct));
+    hero.innerHTML = '<div class="wo-orb' + (pct >= 1 ? ' full' : '') + '" style="--t:' + (100 - lvl * 100 + 2).toFixed(1) + '%"><i class="w"></i><i class="w w2"></i>' +
+      '<div class="n"><b>' + (ml / 1000).toFixed(ml % 100 ? 2 : 1).replace(/0$/, '') + ' L</b><small>of ' + (targetMl / 1000).toFixed(1) + ' L' + (pct >= 1 ? ' · hit' : '') + '</small></div></div>' +
+      '<div class="wo-drops">' + Array.from({length: Math.max(want, have)}, (_, i) => '<i class="' + (i < have ? 'on' : '') + (i >= want ? ' x' : '') + '"></i>').join('') + '</div>';
   }
 
   const L = v => (v / 1000).toFixed(2).replace(/0$/, '');

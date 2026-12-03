@@ -129,7 +129,7 @@ function bcBuild(){
       mm('protein', 'Protein', fmt0(m.p), fmt0(m.t.protein), 'g', C.prot, pct(m.p, m.t.protein)) + mm('carbs', 'Carbs', fmt0(m.c), fmt0(m.t.carbs), 'g', C.carb, pct(m.c, m.t.carbs)) + '</div>' +
     '<svg class="bc-fig g' + tier + (burst ? ' burst' : '') + '" viewBox="0 0 150 346" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
-      '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#3fae7d"/></linearGradient></defs>' +
+      '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1">' + bcLayers(m) + '</linearGradient></defs>' +
       '<linearGradient id="bcglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c37"/><stop offset="1" stop-color="#13161c"/></linearGradient>' +
       '<linearGradient id="bcrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(182,245,255,.6)"/><stop offset=".5" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(127,224,176,.5)"/></linearGradient></defs>' +
       // v164/v165: a glass body. The day's food fills it from the feet up; the goals hit today light it up (bcBackFX, bcGlowFX).
@@ -144,7 +144,7 @@ function bcBuild(){
       // The figure is two mirrored halves; the mask hides the seam where they meet, so the outline is one clean edge.
       '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="41" width="2.8" height="150" fill="#000"/></mask>' +
       '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" mask="url(#bcseam)">' + bcFigure() + '</g>' +
-      bcGlowFX(tier, gv) + nodes +
+      bcTides(m) + bcGlowFX(tier, gv) + nodes +
     '</svg>' +
     '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score</span></div>' +
       mm('fat', 'Fat', fmt0(m.f), fmt0(m.t.fat), 'g', C.fat, pct(m.f, m.t.fat)) + mm('water', 'Hydration', (m.hyd.total / 1000).toFixed(1), (m.hyd.target / 1000).toFixed(1), ' L', C.water, pct(m.hyd.total, m.hyd.target)) + '</div>' +
@@ -160,6 +160,31 @@ function bcBuild(){
       var old = document.querySelector('#view-day .ring-card ' + (k === 'kcal' ? '.ring[data-bdmacro="kcal"]' : '[data-bdmacro="' + k + '"]'));
       if(old) old.click();
     }catch(e){} }; });
+}
+// v179: the liquid in layers by where today's calories came from: protein on top, carbs, fat at the feet.
+function bcLayers(m){
+  var pk = (m.p || 0) * 4, ck = (m.c || 0) * 4, fk = (m.f || 0) * 9, tot = pk + ck + fk;
+  if(!(tot > 0)) return '<stop offset="0" stop-color="#9af0c6"/><stop offset="1" stop-color="#3fae7d"/>';
+  var a = (pk / tot).toFixed(3), b = ((pk + ck) / tot).toFixed(3);
+  return '<stop offset="0" stop-color="#d4b8f7"/><stop offset="' + a + '" stop-color="#9a72d6"/><stop offset="' + a + '" stop-color="#f3d07a"/>' +
+    '<stop offset="' + b + '" stop-color="#c99a3a"/><stop offset="' + b + '" stop-color="#a5c6f2"/><stop offset="1" stop-color="#4f7cc0"/>';
+}
+// v179: a mark at the level each meal reached, named, so you can see what each meal added.
+function bcTides(m){
+  var T = (m.t && m.t.kcal) || 0; if(!T || !m.es) return '';
+  var run = 0, h = '', last = 999;
+  MEALS.forEach(function(meal){
+    var k = m.es.filter(function(e){ return !e.supp && (e.meal || 'Snack') === meal; }).reduce(function(a, e){ return a + (e.kcal || 0); }, 0);
+    if(!k) return; run += k;
+    var y = 328 - Math.min(1.2, run / T) * (328 - 62);
+    if(last - y < 11) y = last - 11;                  // never on top of the one below
+    last = y;
+    var w = meal.length * 4.1 + 10;
+    h += '<g class="bc-tide"><line x1="46" x2="104" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>' +
+      '<rect x="' + (75 - w / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" width="' + w.toFixed(1) + '" height="10" rx="5"/>' +
+      '<text x="75" y="' + (y + 2.3).toFixed(1) + '">' + meal.toUpperCase() + '</text></g>';
+  });
+  return h;
 }
 // v178: the sky behind the body follows the time of day (today only): dawn, day, dusk, night.
 function bcTod(m){

@@ -1,4 +1,4 @@
-// "Try v178" buttons for the demo. Edit per version.
+// "Try v179" buttons for the demo. Edit per version.
 (function(){
   const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
@@ -28,6 +28,10 @@
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   window.TRYIT = [
+    ['Food log', () => { setMode('eat'); switchView('day'); currentDate = new Date(); renderDay(); setTimeout(() => { const e = document.getElementById('entries'); window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 110); }, 200); }],
+    ['Week', () => { setMode('eat'); switchView('week'); window.scrollTo(0, 0); }],
+    ['Water', () => { setMode('eat'); openWaterPage(); }],
+    ['Body layers', () => { setMode('eat'); switchView('day'); currentDate = new Date(); renderDay(); window.scrollTo(0, 0); }],
     ...['dawn', 'day', 'dusk', 'night'].map(t => ['Sky: ' + t, () => { setMode('eat'); switchView('day'); window.scrollTo(0, 0); currentDate = new Date(); renderDay(); setTimeout(() => { bodyCard.host.dataset.tod = t; }, 300); }]),
     ['Sunday: Day + Week', () => { closeAll(); setMode('eat'); deOpen(new Date(), {week: currentWeekReview()}); }],
     ['Week wrapped', () => { closeAll(); setMode('eat'); rvOpenFull('week'); }],

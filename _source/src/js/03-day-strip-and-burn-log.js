@@ -357,28 +357,43 @@ function renderDay(){
       ? '<button class="mscore '+scoreBand(ms.score).cls+'" data-msq="'+meal+'">'+ms.score+'</button>'
       : (ms && ms.of ? '<button class="mscore none" data-msq="'+meal+'" title="'+(ms.of - ms.used)+
                        ' of '+ms.of+' items need packet figures">&mdash;</button>' : '');
-    const head = '<div class="meal-head">'+
-      '<span class="mname"><i class="ti '+MEAL_ICONS[meal]+'" aria-hidden="true"></i> '+meal+msPill+'</span>'+
-      '<span class="mkcal">'+(items.length? fmtK(mk)+' kcal' : 'Nothing yet')+'</span></div>';
-
-    const body = items.length===0
-      ? '<button class="meal-add" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
-        '<i class="ti ti-plus" aria-hidden="true"></i> Add '+meal.toLowerCase()+'</button>'
-      : '<div class="meal-card">' + items.map(x=>
+    // v179: each meal its own card: colour, icon, score ring, kcal, a protein/carbs/fat bar,
+    // and a dot per food for how good it is. Same ids, data attributes and actions as before.
+    const MC = {Breakfast: '#f7c75a', Lunch: '#7fe0b0', Snack: '#ff9fb2', Dinner: '#8fb4ff'};
+    const WHEN = {Breakfast: 'Morning', Lunch: 'Midday', Snack: 'Any time', Dinner: 'Evening'};
+    const band = v => v >= 75 ? '#7fe0b0' : v >= 55 ? '#e8c25a' : '#ff8a7a';
+    const ring = (v, c) => { const C = 2 * Math.PI * 14; return '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3.5"/>' +
+      '<circle cx="17" cy="17" r="14" fill="none" stroke="' + c + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - Math.max(0, Math.min(100, v)) / 100)).toFixed(1) + '" transform="rotate(-90 17 17)"/></svg><span style="color:' + c + '">' + v + '</span>'; };
+    const msBtn = (ms && ms.score !== null)
+      ? '<button class="mscore ml-ring" data-msq="'+meal+'" aria-label="Meal score '+ms.score+'">'+ring(ms.score, band(ms.score))+'</button>'
+      : (ms && ms.of ? '<button class="mscore ml-ring none" data-msq="'+meal+'" title="'+(ms.of - ms.used)+' of '+ms.of+' items need packet figures"><span>&mdash;</span></button>' : '');
+    if(!items.length){
+      return '<div class="meal-group is-empty ml-v" style="--mc:'+MC[meal]+'" data-mealgroup="'+meal+'"><button class="meal-add ml-empty" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
+        '<span class="ml-ic"><i class="ti '+MEAL_ICONS[meal]+'" aria-hidden="true"></i></span>Add '+meal.toLowerCase()+'<i class="ti ti-plus ml-pl" aria-hidden="true"></i></button></div>';
+    }
+    const P = items.reduce((t,x)=>t+(x.e.protein||0),0), Cb = items.reduce((t,x)=>t+(x.e.carbs||0),0), F = items.reduce((t,x)=>t+(x.e.fat||0),0);
+    const tot = P*4 + Cb*4 + F*9 || 1;
+    const head = '<div class="meal-head"><span class="ml-ic"><i class="ti '+MEAL_ICONS[meal]+'" aria-hidden="true"></i></span>'+
+      '<span class="mname">'+meal+'<small>'+WHEN[meal]+' · '+items.length+' item'+(items.length > 1 ? 's' : '')+'</small></span>'+msBtn+
+      '<span class="mkcal"><b>'+fmtK(mk)+'</b><small>kcal</small></span>'+
+      '<button class="meal-add ml-plus" data-meal="'+meal+'" aria-label="Add to '+meal+'"><i class="ti ti-plus" aria-hidden="true"></i></button></div>'+
+      '<div class="ml-mac"><i style="width:'+(P*4/tot*100).toFixed(1)+'%;background:#b98fe0"></i><i style="width:'+(Cb*4/tot*100).toFixed(1)+'%;background:#e0b95f"></i><i style="width:'+(F*9/tot*100).toFixed(1)+'%;background:#7fa8e0"></i></div>'+
+      '<div class="ml-leg"><span><b>'+fmt0(P)+'g</b> protein</span><span><b>'+fmt0(Cb)+'g</b> carbs</span><span><b>'+fmt0(F)+'g</b> fat</span></div>';
+    const dot = e => { let sc = null; try{ const key = (e.id || e.name) + '|' + e.grams + '|' + e.kcal; if(!renderDay._fs) renderDay._fs = new Map();
+        if(renderDay._fs.has(key)) sc = renderDay._fs.get(key); else { const q = mealScore([e]); sc = q && q.score; if(renderDay._fs.size > 600) renderDay._fs.clear(); renderDay._fs.set(key, sc); } }catch(err){} return '<i class="ml-dot" style="background:'+(sc == null ? 'rgba(255,255,255,.2)' : band(sc))+'"></i>'; };
+    const body = '<div class="meal-card">' + items.map(x=>
           '<div class="entry-wrap">'+
           '<button class="swipe-del" data-i="'+x.i+'" aria-label="Delete '+esc(x.e.name)+'">'+
           '<i class="ti ti-trash" aria-hidden="true"></i>Delete</button>'+
-          '<div class="entry" data-edit="'+x.i+'"><div class="ent-l"><div class="name"><span class="nm">'+esc(shownName(x.e.name, x.e))+'</span>'+amountLabel(x.e)+'</div>'+
+          '<div class="entry" data-edit="'+x.i+'">'+dot(x.e)+'<div class="ent-l"><div class="name"><span class="nm">'+esc(shownName(x.e.name, x.e))+'</span>'+amountLabel(x.e)+'</div>'+
           (splitName(x.e.name, x.e).brand ? '<div class="brand-mini">'+esc(splitName(x.e.name, x.e).brand)+'</div>' : '')+'</div>'+
-          // v147: one line per food. Protein, carbs and fat live on the food's own page (tap it).
           '<div class="right"><span class="kcal">'+fmtK(x.e.kcal)+'</span>'+
           '<i class="ti ti-chevron-left hint" aria-hidden="true"></i></div></div></div>'
         ).join('')
-        + '<button class="meal-add subtle" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
-          '<i class="ti ti-plus" aria-hidden="true"></i> Add</button></div>';
-
+        + '<button class="meal-add subtle ml-more" data-meal="'+meal+'" aria-label="Add to '+meal+'">'+
+          '<i class="ti ti-plus" aria-hidden="true"></i> Add to '+meal.toLowerCase()+'</button></div>';
+    return '<div class="meal-group ml-v" style="--mc:'+MC[meal]+'" data-mealgroup="'+meal+'">'+head+body+'</div>';
     // data-mealgroup is what elementFromPoint resolves to under the finger.
-    return '<div class="meal-group'+(items.length ? '' : ' is-empty')+'" data-mealgroup="'+meal+'">'+head+body+'</div>';
   }).join('');
 
   list.querySelectorAll('[data-edit]').forEach(el=>{
