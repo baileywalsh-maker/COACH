@@ -1285,7 +1285,7 @@ const TESTS = {
     const after = await p.evaluate(()=>({again: trGymNeeds('Bench Press (Barbell)') === trGymNeeds('Bench Press (Barbell)'), rope: trGymNeeds('Triceps Rope Pushdown'), preacher: trGymNeeds('Preacher Curl (Barbell)')}));
     check('v151 first time: one sheet lists the lifts to confirm; answered ones are not asked again', ask.open && ask.rows >= 1 && ask.gym === 'g1' && !after.rope && !after.preacher, JSON.stringify([ask, after]));
     const fin = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(s => { s.kg = 20; s.reps = 10; s.done = true; })); trSaveActive(a); trFinish({quick: true});
-      const t = document.getElementById('tr-fin-body').textContent; const w = trLoadW(a.id); return {score: /Session score/.test(t), next: /NEXT TIME/.test(t), vs: /VS LAST TIME/.test(t), gym: w.gym}; });
+      const t = document.getElementById('ln-in').textContent; const w = trLoadW(a.id); try{ lnClose('train'); }catch(e){} return {score: /session score/i.test(t), next: /NEXT TIME/.test(t), vs: /VS LAST TIME/.test(t), gym: w.gym}; });
     check('v151 feedback: session score, next time and vs last time on the finish screen; workout keeps its gym', fin.score && fin.next && fin.vs && fin.gym === 'g1', JSON.stringify(fin));
     check('v151: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
@@ -1630,10 +1630,12 @@ const TESTS = {
       await W(900);
       const gymAfter = document.getElementById('tr-gym-backdrop').classList.contains('open');
       const w = trLoadW(a.id) || {};
-      const fin = document.getElementById('tr-fin-body').textContent;
-      const finOpen = document.getElementById('tr-fin-backdrop').classList.contains('open');
-      closeSheet('tr-fin-backdrop'); setMode('eat');
-      return {pre, gymAtStart, rev, gymAfter, savedNow, finOpen, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /ENERGY/.test(fin) && /MISSED/.test(fin) && /Out of time/.test(fin) && /Completed/.test(fin) && /2 of 5 sets/.test(fin),
+      // v180: the summary is the full-screen "Workout wrapped".
+      const ln = document.getElementById('launch'), lin = document.getElementById('ln-in');
+      const fin = lin ? lin.textContent : '';
+      const finOpen = !!ln && ln.style.display !== 'none' && /Workout wrapped/.test(fin);
+      try{ lnClose('eat'); }catch(e){} closeSheet('tr-fin-backdrop'); setMode('eat');
+      return {pre, gymAtStart, rev, gymAfter, savedNow, finOpen, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /energy/i.test(fin) && /MISSED/.test(fin) && /Out of time/.test(fin) && /Completed/.test(fin) && /2 of 5 sets/.test(fin),
         gymBest: !!((trGyms().best[trGymCur()] || {})['Chest Press (Machine)']), idxEn: (trIdx().find(x => x.id === a.id) || {}).en};
     });
     check('v173 finish: pre-workout sheet comes up right after Start; no PB check at the start', r1.pre && !r1.gymAtStart, JSON.stringify(r1));
@@ -1778,7 +1780,100 @@ const TESTS = {
     await p.goto(s.url); await p.waitForTimeout(3000);
     const n3 = await names();
     check('v175 keep: confirmed writes leave nothing in the journal; data stays', n3 === 'Keep A,Keep B,Keep C', n3);
+    // v180: an OLD journal note (iPhones save localStorage lazily) must never replace a newer saved value.
+    await p.evaluate(async () => {
+      const k = dkey(new Date()); const es = JSON.parse(CS.getItem(k));
+      CS.setItem('coachtrain:active', JSON.stringify({id: 'jt', name: 'New', ex: [{n: 'Bench', sets: [{done: true}]}]}));
+      await CS.whenSaved();
+      const old = es.filter(e => e.name !== 'Keep C');
+      localStorage.setItem('__cj:' + k, JSON.stringify({n: 1, v: JSON.stringify(old), t: Date.now() - 600000}));
+      localStorage.setItem('__cj:coachtrain:active', JSON.stringify({n: 2, v: JSON.stringify({id: 'jt', name: 'Old', ex: [{n: 'Bench', sets: [{done: false}]}]})}));
+      const z = old.concat([{name: 'Keep Z', kcal: 1, protein: 0, carbs: 0, fat: 0, meal: 'Lunch', id: 'zzkeep'}]);
+      localStorage.setItem('__cj:calorielog:2020-01-01', JSON.stringify({n: 3, v: JSON.stringify(z)}));
+      CS.setItem('calorielog:2020-01-01', JSON.stringify(es)); await CS.whenSaved();
+      localStorage.setItem('__cj:calorielog:2020-01-01', JSON.stringify({n: 3, v: JSON.stringify(z)}));
+    });
+    await p.goto(s.url); await p.waitForTimeout(3000);
+    const n4 = await names();
+    const r4 = await p.evaluate(async () => { await CS.whenSaved(); const a = JSON.parse(CS.getItem('coachtrain:active') || 'null');
+      return {act: a && a.name, z: (JSON.parse(CS.getItem('calorielog:2020-01-01') || '[]')).map(e => e.name).filter(n => /^Keep/.test(n)).sort().join(','),
+        left: Object.keys(localStorage).filter(k => k.indexOf('__cj:') === 0).length, stale: window.__coachJournalStale || 0}; });
+    check('v180 keep: an old journal note never brings back an older day or workout (sets and supplements stay)', n4 === 'Keep A,Keep B,Keep C' && r4.act === 'New' && r4.stale >= 2 && r4.left === 0, JSON.stringify({n4, r4}));
+    check('v180 keep: an old-style note for a day still adds food the store lacks (joined, nothing lost)', r4.z === 'Keep A,Keep B,Keep C,Keep Z', JSON.stringify(r4));
     check('v175 keep: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v180: pre-workout fuel log (not in calories), fuel vs energy, Train look, sound sets.
+  async fuel(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      const out = {};
+      trSaveActive(null); trRestStop();
+      trSave(TR_RT, [{id: 'u1', name: 'Push', ex: [{n: 'Bench Press (Barbell)', sets: 2, rest: 90}]}]);
+      const today = new Date(), dk = dkey(today);
+      const es0 = loadEntries(today); es0.push({name: 'Banana test', kcal: 105, protein: 1.3, carbs: 27, fat: 0.4, meal: 'Snack', grams: 120, at: Date.now() - 50 * 60000}); saveEntries(today, es0);
+      const dayBefore = CS.getItem(dk), kBefore = loadEntries(today).reduce((n, e) => n + e.kcal, 0);
+      setMode('train'); trStart('u1'); await W(900);
+      const rb = document.getElementById('tr-rev-body');
+      out.sheet = document.getElementById('tr-rev-backdrop').classList.contains('open') && /doesn't count toward your calories/.test(rb.textContent) && rb.querySelectorAll('[data-fw]').length === 6;
+      rb.querySelector('[data-fw="90"]').click(); await W(100);
+      const chip = document.querySelector('#tr-rev-body [data-ft]'); out.todayChip = !!chip && /Banana test/.test(chip.textContent);
+      if(chip) chip.click(); await W(100);
+      // the search route: the food goes to the fuel log, never the day
+      document.getElementById('fu-search').click(); await W(400);
+      out.banner = !!document.getElementById('fuel-banner') && document.getElementById('add-backdrop').classList.contains('open');
+      addEntry({name: 'Rice cake test', kcal: 35, protein: 0.7, carbs: 7.3, fat: 0.3, meal: 'Snack', grams: 9});
+      await W(700);
+      const a = trActive();
+      out.items = (a.fuel.items || []).map(i => i.name).join(',');
+      out.ago = a.fuel.ago;
+      out.dayUntouched = CS.getItem(dk) === dayBefore && loadEntries(today).reduce((n, e) => n + e.kcal, 0) === kBefore;
+      out.backInSheet = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Rice cake test/.test(document.getElementById('tr-rev-body').textContent);
+      document.getElementById('tr-pre-go').click(); await W(500);
+      out.card = /Banana test/.test((document.getElementById('tr-addpre') || {}).textContent || '');
+      out.ring = document.querySelectorAll('#view-train .tw-ex .tw-ring').length === 1 && !!document.querySelector('#view-train .tw-ex').style.getPropertyValue('--ac');
+      const x = trActive(); x.start = Date.now() - 2400000; x.ex[0].sets.forEach(q => Object.assign(q, {kg: 60, reps: 8, done: true})); trSaveActive(x);
+      trFinish({quick: true, review: {energy: 5}}); await W(900);
+      const w = trLoadW(a.id) || {};
+      out.saved = !!w.fuel && w.fuel.items.length === 2 && w.fuel.ago === 90 && !w.pre && w.energy === 5;
+      out.dayStill = loadEntries(today).reduce((n, e) => n + e.kcal, 0) === kBefore;
+      const ln = document.getElementById('launch'); out.wrap = ln.style.display !== 'none' && /Workout wrapped/.test(document.getElementById('ln-in').textContent) && /Rice cake test/.test(document.getElementById('ln-in').textContent);
+      lnClose('train'); await W(600);
+      // the analysis: 6 more rated sessions
+      const idx = trIdx();
+      [[5, 90, 45], [5, 90, 50], [4, 90, 40], [2, 15, 10], [2, 15, 5], [3, null, 0, true]].forEach(([en, ago, c, none], i) => {
+        const id = 'fz' + i, st = Date.now() - (i + 2) * 86400000;
+        const ww = {id, name: 'Push', d: ymd(new Date(st)), start: st, end: st + 2400000, energy: en, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 8, done: true}]}],
+          fuel: none ? {items: [], none: true} : {items: [{name: i < 3 ? 'Oats test' : 'Sweets test', kcal: 200, protein: 5, carbs: c, fat: 3}], ago}};
+        trSave(TR_W + id, ww); idx.push({id, d: ww.d, s: st, n: 'Push', v: 480, k: 1, m: 40, x: ['Bench Press (Barbell)'], en});
+      });
+      idx.sort((p, q) => p.s - q.s); trSave(TR_IDX, idx); trUsageCache = null;
+      const S = trFuelStats();
+      out.stats = {n: S.n, fuelled: S.fuelled, best: S.bestWhen && S.bestWhen.k, bestN: S.bestWhen && S.bestWhen.n, oats: (S.foods.find(f => f.k === 'Oats test') || {}).n};
+      trShow('workout'); await W(300);
+      out.insCard = !!document.getElementById('fu-ins') && document.querySelectorAll('#fu-ins .fu-bar').length >= 2;
+      document.getElementById('fu-ins').click(); await W(400);
+      out.insPage = /WHEN YOU ATE/.test(document.getElementById('tr-fin-body').textContent) && document.getElementById('tr-fin-backdrop').classList.contains('open');
+      closeSheet('tr-fin-backdrop');
+      trShow('history'); await W(200); out.histEn = document.querySelectorAll('#view-train .tw-en').length >= 6 && document.querySelectorAll('#view-train .tw-h').length >= 6;
+      try{ out.museIns = !!museSyncInsights().fuelAndEnergy && museSyncInsights().fuelAndEnergy.ratedSessions >= 7; }catch(e){ out.museIns = 'err ' + e.message; }
+      // sound sets
+      setMode('eat'); document.getElementById('target-btn').click(); await W(400);
+      const sp = document.querySelectorAll('#st-soundpack [data-sp]'); out.packs = sp.length;
+      if(sp[1]) sp[1].click(); out.pack = CS.getItem('coachsoundpack');
+      try{ ['set', 'pb', 'rest', 'food', 'water', 'dayDone'].forEach(n => sfx(n)); tick(); out.sfx = true; }catch(e){ out.sfx = 'err ' + e.message; }
+      try{ closeSheet('settings-backdrop'); }catch(e){}
+      return out;
+    });
+    check('v180 fuel: Start opens the pre-workout log (when + what), saying it is not counted in calories', r.sheet && r.todayChip, JSON.stringify(r));
+    check('v180 fuel: food picked from search or today\'s log goes to the workout, the day\'s food is untouched', r.items === 'Banana test,Rice cake test' && r.ago === 90 && r.dayUntouched && r.dayStill && r.banner && r.backInSheet, JSON.stringify(r));
+    check('v180 fuel: saved on the finished workout with energy; Workout wrapped shows it', r.saved && r.wrap && r.card, JSON.stringify(r));
+    check('v180 fuel: energy vs fuel analysis groups by timing and food, with sample sizes', r.stats.n === 7 && r.stats.fuelled === 7 && r.stats.best === '1–2 h' && r.stats.bestN === 4 && r.stats.oats === 3, JSON.stringify(r.stats));
+    check('v180 fuel: Fuel and energy card + page on Train; insights go to Muse', r.insCard && r.insPage && r.museIns === true, JSON.stringify(r));
+    check('v180 Train look: area colour + set ring on live cards, energy on history', r.ring && r.histEn, JSON.stringify(r));
+    check('v180 sounds: three sound sets in Settings, choice saved, every sound plays without error', r.packs === 3 && r.pack === 'glass' && r.sfx === true, JSON.stringify(r));
+    check('v180 fuel: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
   // v175: Day wrapped after ticking the day complete; End day leads to See you tomorrow; Go to today returns.

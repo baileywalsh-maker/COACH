@@ -2,17 +2,6 @@
 const TR_ENERGY = ['Drained', 'Low', 'OK', 'Good', 'Great'];
 const TR_WHY = ['Out of time', 'Tired', 'Pain', 'Kit busy', 'On purpose'];
 
-// Right after Start: what did you eat before this? Food added here is tagged to the workout.
-function trPreAsk(id){
-  const a = trActive(); if(!a || a.id !== id) return;
-  const box = document.getElementById('tr-rev-body'); if(!box) return;
-  box.innerHTML = '<div class="sheet-title">Before you lift</div>' + trPreCard(a) +
-    '<button class="save-btn" id="tr-pre-go">Start lifting</button>';
-  box.querySelector('#tr-addpre').onclick = () => { trPreFor = a.id; closeSheet('tr-rev-backdrop'); setTimeout(() => openSheet('add-backdrop'), HANDOFF); };
-  box.querySelector('#tr-pre-go').onclick = () => closeSheet('tr-rev-backdrop');
-  openSheet('tr-rev-backdrop');
-}
-
 // Work sets planned vs ticked, and which exercises came up short.
 function trMissedOf(a){
   let plan = 0; const list = [];
@@ -89,7 +78,8 @@ function trReviewHTML(w){
   if(w.energy) h += '<div class="section-title">ENERGY</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
   if(w.missed && w.missed.length) h += '<div class="section-title">MISSED</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
     '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
-  if(w.pre && w.pre.length){
+  if(w.fuel){ try{ h += trFuelReviewHTML(w); }catch(e){} }
+  else if(w.pre && w.pre.length){
     const k = w.pre.reduce((n, f) => n + (f.kcal || 0), 0), c = w.pre.reduce((n, f) => n + (f.carbs || 0), 0), p = w.pre.reduce((n, f) => n + (f.protein || 0), 0);
     h += '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
       (f.at ? new Date(f.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '') + '</span></div>').join('') +

@@ -28,17 +28,27 @@
         until the store confirms it. Anything the store never confirmed is put
         back on the next open. */
   var JR = '__cj:', seq = 0, jseq = new Map(), reopening = false;
+  /* v180: the journal could put an OLD value back. iPhones save localStorage lazily, so
+     after the app was killed the journal still held an earlier write (say a set not yet
+     ticked, or the day before a supplement was added) that the store had long since
+     replaced, and the next open wrote it over the newer one: ticked sets and food
+     "disappeared". Every journal note now carries the time it was made, and the store
+     keeps the time of the last write it confirmed for each key (META, written in the same
+     go as the values). On open, a note is only put back if it is newer than the store. */
+  var META = '__cjt', meta = {}, jt = new Map(), lastT = 0;
+  function nowT(){ var t = Date.now(); if(t <= lastT) t = lastT + 1; lastT = t; return t; }
   function jPut(k, v){
+    var t = nowT(); jt.set(k, t);
     if(/^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return;   // caches: rebuilt anyway
     var n = ++seq; jseq.set(k, n);
-    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){ try{ if(window.coachDiag) setTimeout(function(){ window.coachDiag('journal-full', {k: k}); }, 0); }catch(x){} }
+    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v, t: t})); }catch(e){ try{ if(window.coachDiag) setTimeout(function(){ window.coachDiag('journal-full', {k: k}); }, 0); }catch(x){} }
   }
   function jDone(batchSeq){
     batchSeq.forEach(function(n, k){ if(jseq.get(k) === n){ jseq.delete(k); try{ localStorage.removeItem(JR + k); }catch(e){} } });
   }
   function jLeft(){
     var out = [];
-    lsKeys().forEach(function(k){ if(k && k.indexOf(JR) === 0){ try{ var o = JSON.parse(localStorage.getItem(k)); out.push([k.slice(JR.length), o.v]); }catch(e){} } });
+    lsKeys().forEach(function(k){ if(k && k.indexOf(JR) === 0){ try{ var o = JSON.parse(localStorage.getItem(k)); out.push([k.slice(JR.length), o.v, o.t || 0]); }catch(e){} } });
     return out;
   }
   function wire(d){
@@ -89,6 +99,7 @@
     if(!pending.size || window.__csHold) return;
     if(!db){ if(mode === 'idb') reopen(); return; }
     var batch = pending; pending = new Map();
+    var m2 = Object.assign({}, meta); batch.forEach(function(v, k){ if(k !== META) m2[k] = jt.get(k) || nowT(); });
     var bseq = new Map(); batch.forEach(function(v, k){ if(jseq.has(k)) bseq.set(k, jseq.get(k)); });
     var over = false;
     var back = function(){
@@ -100,11 +111,12 @@
     try{
       var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS);
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
+      st.put(JSON.stringify(m2), META);
       // v177: commit now rather than when the page next idles: an iPhone can freeze the
       // app the moment it's put away, and an uncommitted write is lost with it.
       try{ if(tx.commit) tx.commit(); }catch(e){}
       inflight++;
-      tx.oncomplete = function(){ if(over) return; over = true; inflight--; jDone(bseq); settleAll(); };
+      tx.oncomplete = function(){ if(over) return; over = true; inflight--; Object.keys(m2).forEach(function(k){ if(!meta[k] || m2[k] > meta[k]) meta[k] = m2[k]; }); jDone(bseq); settleAll(); };
       tx.onerror = tx.onabort = function(){ if(over) return; inflight--; back(); };
     }catch(e){ back(); }
   }
@@ -237,19 +249,41 @@
   }).then(function(got){
     try{ recoverFallback(got); }catch(e){}
     got.delete(DONE);
+    try{ meta = JSON.parse(got.get(META) || '{}') || {}; }catch(e){ meta = {}; }
+    got.delete(META);
     got.forEach(function(v, k){ mem.set(k, v); });
     mode = 'idb';
     wire(db);
     // v175: writes the store never confirmed last time (app closed or killed
     // first) are put back from the journal and written again.
-    var left = jLeft();
+    var left = [], stale = 0;
+    jLeft().forEach(function(kv){
+      var k = kv[0], v = kv[1], t = kv[2], have = mem.has(k) ? mem.get(k) : null;
+      if(have === (v == null ? null : String(v))){ try{ localStorage.removeItem(JR + k); }catch(e){} return; }   // already in the store
+      if(t){
+        if(meta[k] && meta[k] >= t){ stale++; try{ localStorage.removeItem(JR + k); }catch(e){} return; }   // the store has a newer write
+        left.push([k, v]); return;
+      }
+      // A note from before v180 (no time): never let it replace what the store holds.
+      // A day's food is joined instead (by id), so nothing logged is lost either way.
+      var dm = /^calorielog:/.test(k);
+      if(have == null){ if(v != null) left.push([k, v]); else try{ localStorage.removeItem(JR + k); }catch(e){} return; }
+      if(dm && v != null){
+        try{ var a = JSON.parse(have) || [], b = JSON.parse(v) || [], ids = {};
+          a.forEach(function(e){ if(e && e.id) ids[e.id] = 1; });
+          var more = b.filter(function(e){ return e && e.id && !ids[e.id]; });
+          if(more.length){ left.push([k, JSON.stringify(a.concat(more))]); return; } }catch(e){}
+      }
+      stale++; try{ localStorage.removeItem(JR + k); }catch(e){}
+    });
+    if(stale) window.__coachJournalStale = stale;
     left.forEach(function(kv){ var k = kv[0], v = kv[1];
       if(v === null || v === undefined) mem.delete(k); else mem.set(k, String(v));
-      pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq);
-      try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v})); }catch(e){} });
+      pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq); var t2 = nowT(); jt.set(k, t2);
+      try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v, t: t2})); }catch(e){} });
     if(left.length){ window.__coachJournal = left.length; queue(); }
     try{ var td = new Date(), tk = 'calorielog:' + td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
-      diag('open', {ms: Math.round(performance.now()), journal: left.length, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0}); }catch(e){}
+      diag('open', {ms: Math.round(performance.now()), journal: left.length, stale: stale, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0}); }catch(e){}
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   }, function(err){
     db = null; mode = 'ls';

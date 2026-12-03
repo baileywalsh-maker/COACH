@@ -389,6 +389,7 @@ function trRenderWorkout(box){
     (legs !== null && legs >= 7 ? '<div class="tx-legs">🦵 Legs last trained ' + (legs >= 999 ? 'never' : legs + ' days ago') + '</div>' : '') +
     '<div class="tr-stats3"><div><b>' + n + '</b><span>workout' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0') + '</b><span>trained</span></div></div></div>';
   h += trWeekCardHTML();
+  try{ h += trFuelCardHTML(); }catch(e){}
   const last = idx[idx.length - 1];
   if(last) h += '<div class="section-title">LAST WORKOUT</div>' + trHistCard(last);
   box.innerHTML = h;
@@ -398,6 +399,7 @@ function trRenderWorkout(box){
   box.querySelectorAll('[data-rtedit]').forEach(b => b.onclick = () => trOpenRoutine(b.dataset.rtedit));
   box.querySelector('#tr-gym').onclick = trGymMenu;
   box.querySelectorAll('[data-wo]').forEach(b => b.onclick = () => trOpenWorkout(b.dataset.wo));
+  const fi = box.querySelector('#fu-ins'); if(fi) fi.onclick = trFuelOpen;
 }
 
 function trStart(rtId){
@@ -428,23 +430,6 @@ function trPreFoods(a){
     es.forEach((e, i) => { if((e.at && e.at >= from && e.at <= a.start) || e.pw === a.id) out.push(e); });
   }catch(e){}
   return out.sort((x, y) => (x.at || 0) - (y.at || 0));
-}
-function trPreCard(a){
-  const fs = trPreFoods(a);
-  let h = '<div class="tr-card"><div class="tr-pre-h"><span>Pre-workout</span><span>last ' + trPrefs().preHours + ' hours</span></div>';
-  if(!fs.length) h += '<div class="tr-pre-none">Nothing logged before this session.</div>';
-  else {
-    let c = 0, p = 0, k = 0;
-    fs.forEach(e => { c += e.carbs || 0; p += e.protein || 0; k += e.kcal || 0;
-      const t = e.at ? new Date(e.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '';
-      h += '<div class="tr-pre-f"><span>' + esc(e.name || 'Food') + '</span><span>' + t + '</span></div>'; });
-    const first = fs.find(e => e.at);
-    const gap = first ? Math.max(0, Math.round((a.start - first.at) / 60000)) : null;
-    h += '<div class="tr-pre-m"><span><b>' + fmt0(c) + ' g</b> carbs</span><span><b>' + fmt0(p) + ' g</b> protein</span><span><b>' + fmtK(k) + '</b> kcal</span>' +
-      (gap ? '<span><b>' + fmtMins(gap) + '</b> before</span>' : '') + '</div>';
-  }
-  h += '<button class="tr-ghost sm" id="tr-addpre">' + TR_I.plus + ' Add pre-workout food</button></div>';
-  return h;
 }
 // Food added from the workout goes into the normal food log (so it counts in
 // the day's totals) and is marked as this workout's pre-workout food.
@@ -478,7 +463,7 @@ function trFmtSet(s, x){
 
 function trRenderLive(box, a){
   const st = trWorkoutStats(a);
-  let h = '<div class="tr-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
+  let h = '<div class="tr-liveh tw-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
     '<div class="tr-ls" id="tr-clock">' + fmtDur((Date.now() - a.start) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div></div>' +
     '<button class="tr-pill solid" id="tr-finish">Finish</button>' +
     // v161: how much of the session is ticked off.
@@ -488,9 +473,9 @@ function trRenderLive(box, a){
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
-    h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex' + (e.fold ? ' collapsed' : '') + trSsCls(a.ex, ei) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
+    h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex tw-ex' + (e.fold ? ' collapsed' : '') + (e.sets.length && doneN === e.sets.length ? ' all' : '') + trSsCls(a.ex, ei) + '" style="--ac:' + trAreaCol(e.n) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
       (tgt && !e.fold ? '<small class="rx-tg">' + esc(tgt.txt.replace(/^\d+ × /, '')) + (tgt.hint ? ' · ' + esc(tgt.hint.replace(/^Last: [^·]*· ?/, '')) : '') + '</small>' : '') + '</span></button>' +
-      (e.fold ? '<span class="tr-mini">' + doneN + ' / ' + e.sets.length + '</span>' : '') + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
+      trSetRing(doneN, e.sets.length) + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
       '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' Then straight on' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + (e.note ? ' Note' : ' Add note') + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
       '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>SET</span><span>PREVIOUS</span>' +
@@ -505,7 +490,7 @@ function trRenderLive(box, a){
   // Wiring.
   box.querySelector('#tr-finish').onclick = trFinish;
   box.querySelector('#tr-addex').onclick = () => trOpenPicker('add');
-  box.querySelector('#tr-addpre').onclick = () => { trPreFor = a.id; openSheet('add-backdrop'); };
+  try{ trFuelWire(box, a); }catch(e){}
   box.querySelector('#tr-discard').onclick = () => { if(confirm('Discard this workout? Nothing from it will be saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
   box.querySelector('#tr-rename').onclick = () => { const n = prompt('Workout name', a.name); if(n && n.trim()){ const b = trActive(); b.name = n.trim().slice(0, 40); trSaveActive(b); trRefresh(); } };
   box.querySelectorAll('[data-in]').forEach(inp => {
@@ -553,7 +538,7 @@ function trToggleSet(key){
     s.pr = s.t !== 'w' && trGymHistory(e.n, a.id).length > 0 && ((e1 > 0 && e1 > b.e1 && e1 > here) || (x.t === 'b' && !s.kg && Number(s.reps) > b.reps));
     // v175: one PB per lift per session: the best set holds it.
     if(s.pr){ e.sets.forEach((q, i) => { if(i !== si) q.pr = false; }); trPBToast(e.n, s, x); }
-    try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(s.pr ? 'big' : undefined); }catch(_){}
+    try{ sfx(s.pr ? 'pb' : 'set'); buzz(s.pr ? 'big' : undefined); }catch(_){}
     const rest = trSsRest(a, ei);
     if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
     else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
@@ -599,7 +584,7 @@ function trRestRender(){
   if(!r || trMode !== 'train' || !trActive()){ el.style.display = 'none'; return; }
   const draw = () => {
     const left = Math.round((r.end - Date.now()) / 1000);
-    if(left <= 0){ el.style.display = 'none'; clearInterval(trRestT); CS.removeItem('coachtrain:rest'); try{ sfx('waterGoal'); buzz('big'); }catch(e){} return; }
+    if(left <= 0){ el.style.display = 'none'; clearInterval(trRestT); CS.removeItem('coachtrain:rest'); try{ sfx('rest'); buzz('big'); }catch(e){} return; }
     el.querySelector('.tr-rest-t').textContent = fmtDur(left);
     el.querySelector('.tr-rest-bar i').style.width = Math.max(0, Math.min(100, left / r.len * 100)) + '%';
   };
@@ -730,10 +715,8 @@ function trFinishSave(review){
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
   if(review.energy) w.energy = review.energy;
-  let pre = [];
-  try{ if(!review.plain) pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
-    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})})); }catch(e){ pre = []; }
-  if(pre.length) w.pre = pre;
+  // v180: the pre-workout log (fuel) goes with the workout. It never touches the day's food.
+  if(a.fuel && ((a.fuel.items || []).length || a.fuel.none || a.fuel.ago != null)) w.fuel = a.fuel;
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
@@ -756,6 +739,8 @@ function trFinishSave(review){
   if(review.delay) setTimeout(show, review.delay); else show();
 }
 function trShowSummary(w, st, prs, ups, fresh){
+  // v180: a workout just finished gets the full-screen wrap, like the day.
+  if(fresh && !window.__COACH_OLD_FINISH){ try{ return trWrapOpen(w, st, prs, ups); }catch(e){} }
   const burn = trBurn(w), top = trTopUpMl(w.d);
   let prot = null;
   try{ if(w.d === todayYMD()){ const es = loadEntries(asDate(w.d)); const got = es.reduce((x, e) => x + (e.protein || 0), 0); prot = Math.max(0, Math.round(targetsFor(asDate(w.d)).protein - got)); } }catch(e){}
@@ -795,9 +780,10 @@ function trShowSummary(w, st, prs, ups, fresh){
 function trHistCard(w){
   // v161: a date tile, the name, three stat chips and the lifts as thumbnails.
   const d = asDate(w.d);
-  return '<button class="tr-card tr-hist tx-hist" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
+  return '<button class="tr-card tr-hist tx-hist tw-h" style="--ac:' + trAreaColOf(w.x || []) + '" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
     d.toLocaleDateString('en-GB', {month: 'short'}) + '</small></span><span class="tx-hist-b"><span class="tr-hist-h"><span>' + esc(w.n) + '</span></span>' +
-    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span></span>' +
+    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span>' +
+    (w.en ? '<span class="tw-en e' + w.en + '"><i></i>' + TR_ENERGY[w.en - 1] + '</span>' : '') + '</span>' +
     '<span class="tx-thumbs xs">' + (w.x || []).slice(0, 6).map(n => trThumb(n)).join('') + '</span></span></button>';
 }
 function trRenderHistory(box){

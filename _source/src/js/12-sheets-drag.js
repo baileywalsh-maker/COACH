@@ -98,6 +98,7 @@ document.getElementById('target-btn').onclick = ()=>{
   document.getElementById('auto-toggle').checked = autoOn();
   document.getElementById('sound-toggle').checked = soundOn();
   try{ renderHomeViewSetting(); }catch(e){}
+  try{ renderSoundPackSetting(); }catch(e){}
   renderAdjustLog();
   const cfg = loadCycle();
   document.getElementById('cycle-toggle').checked = cfg.on;

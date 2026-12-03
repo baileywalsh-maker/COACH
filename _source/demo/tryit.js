@@ -1,6 +1,7 @@
-// "Try v179" buttons for the demo. Edit per version.
+// "Try v180" buttons for the demo. Edit per version.
 (function(){
-  const closeAll = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
+  const closeAll = () => { const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
+  const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
   function seed(){
     if(trIdx().length) return;
@@ -20,6 +21,13 @@
       const w = {id: 'demo' + i, name: n, d: ymd(d), start, end, ex: ex.map(([en, kg, reps]) => ({n: en, sets: [1, 2, 3].map(k => kg ? {t: 'n', done: true, kg, reps: reps - (k === 3 ? 1 : 0)} : {t: 'n', done: true, reps: reps - k + 1})}))};
       trSave(TR_W + w.id, w); const st = trWorkoutStats(w); idx.push({id: w.id, d: w.d, s: start, n, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)});
       try{ setTrainingDay(w.d, true); }catch(e){} });
+    // v180: energy and a fuel log on each (figures from COACH's own food table).
+    const row = n => LOCAL_FOODS.find(f => f[0] === n);
+    const fi = (n, g) => { const f = row(n); const k = g / 100; return f ? {name: n, kcal: Math.round(f[1] * k), protein: Math.round(f[2] * k * 10) / 10, carbs: Math.round(f[3] * k * 10) / 10, fat: Math.round(f[4] * k * 10) / 10, grams: g} : null; };
+    const fuels = [[4, 90, [['Banana', 120], ['Porridge, made with water', 300]]], [3, 15, [['Banana', 120]]], [5, 90, [['White rice, cooked', 250], ['Chicken breast, cooked', 150]]],
+                   [2, null, null], [5, 90, [['Porridge, made with water', 300], ['Banana', 120]]], [4, 150, [['White rice, cooked', 250]]], [5, 90, [['Banana', 120], ['Porridge, made with water', 300]]]];
+    idx.forEach((ix, i) => { const w = trLoadW(ix.id); const fz = fuels[i % fuels.length]; w.energy = fz[0]; ix.en = fz[0];
+      w.fuel = fz[2] ? {items: fz[2].map(x => fi(x[0], x[1])).filter(Boolean), ago: fz[1]} : {items: [], none: true}; trSave(TR_W + w.id, w); });
     trSave(TR_IDX, idx); trUsageCache = null;
   }
   const go = fn => () => { closeAll(); seed(); setTimeout(fn, 120); };
@@ -27,7 +35,19 @@
   const morning = () => { closeAll(); CS.removeItem('coachlaunch:day'); CS.removeItem('calorielastprompt');
     lsSet('calorieweightlog', JSON.stringify(loadWeightLog().filter(e => e.date !== todayYMD())));
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
+  const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   window.TRYIT = [
+    ['Before you lift', go(() => { setMode('train'); gymOk(); trSaveActive(null); trStart('r1'); setTimeout(() => { const b = document.querySelector('#tr-rev-body [data-fw="90"]'); if(b) b.click(); setTimeout(() => { const c = document.querySelector('#tr-rev-body [data-fr]'); if(c) c.click(); }, 150); }, 700); })],
+    ['Live workout', go(() => { setMode('train'); gymOk(); if(!trActive()){ trStart('r1'); }
+      setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive(); a.fuel = a.fuel || {items: [{name: 'Banana', kcal: 107, protein: 1.3, carbs: 24, fat: 0.4, grams: 120}], ago: 90};
+        a.ex[0].sets.forEach(q => Object.assign(q, {kg: 90, reps: 8, done: true})); Object.assign(a.ex[1].sets[0], {kg: 30, reps: 10, done: true}); trSaveActive(a); trRefresh(); window.scrollTo(0, 0); }, 800); })],
+    ['Workout wrapped', go(() => { setMode('train'); gymOk(); trSaveActive(null); trStart('r1');
+      setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive(); a.start = Date.now() - 46 * 60000; a.fuel = {items: [{name: 'Banana', kcal: 107, protein: 1.3, carbs: 24, fat: 0.4, grams: 120}, {name: 'Porridge, made with water', kcal: 138, protein: 4.5, carbs: 24.3, fat: 2.4, grams: 300}], ago: 90};
+        a.ex.forEach((e, i) => e.sets.forEach((q, j) => { if(i < 4) Object.assign(q, {kg: [92.5, 32, 24, 12][i], reps: 9, done: true}); })); trSaveActive(a); trFinish({quick: true, review: {energy: 5}}); }, 800); })],
+    ['Fuel and energy', go(() => { setMode('train'); trShow('workout'); setTimeout(() => { const c = document.getElementById('fu-ins'); if(c) c.scrollIntoView({block: 'center'}); }, 300); })],
+    ['Fuel page', go(() => { setMode('train'); trShow('workout'); setTimeout(trFuelOpen, 200); })],
+    ['History', go(() => { setMode('train'); trShow('history'); window.scrollTo(0, 0); })],
+    ['Sounds', () => { closeAll(); setMode('eat'); document.getElementById('target-btn').click(); setTimeout(() => { const e = document.getElementById('st-soundpack'); if(e) e.scrollIntoView({block: 'center'}); }, 400); }],
     ['Food log', () => { setMode('eat'); switchView('day'); currentDate = new Date(); renderDay(); setTimeout(() => { const e = document.getElementById('entries'); window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 110); }, 200); }],
     ['Week', () => { setMode('eat'); switchView('week'); window.scrollTo(0, 0); }],
     ['Water', () => { setMode('eat'); openWaterPage(); }],
@@ -62,7 +82,6 @@
     ['Body ideas', go(() => { setMode('eat'); BODY_IDEAS(); })],
     ['Train: Up next', go(() => { setMode('train'); trShow('workout'); scrollTo(0, 0); })],
     ['Train: history', go(() => { setMode('train'); trShow('history'); })],
-    ['Live workout', go(() => { setMode('train'); const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); if(!trActive()) trStart('r2'); })],
     ['Your lifts', go(() => { setMode('train'); trShow('exercises'); })],
     ['Water page', () => { closeAll(); setMode('eat'); openWaterPage(); }],
     ['Data', () => { closeAll(); setMode('eat'); switchView('data'); }],

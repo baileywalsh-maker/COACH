@@ -292,6 +292,9 @@ function museSyncInsights(){
       Object.keys(S).forEach(function(k){ mm[k] = {status: TR_MU_LOOK[S[k].k].n, strongerThanPct: S[k].pct, lifts: S[k].lifts.map(function(l){ return l.n; })}; });
       o.muscles = mm;
       o.rankSource = 'Strength Level standards (strengthlevel.com) by sex and bodyweight';
+      // v180: energy (1-5, rated at Finish) against the pre-workout fuel log.
+      try{ var fs = trFuelStats(); o.fuelAndEnergy = {ratedSessions: fs.n, withFuelLog: fs.fuelled, avgEnergy: fs.base == null ? null : Math.round(fs.base * 100) / 100,
+        byWhenEaten: fs.when, byCarbs: fs.carbs, byFood: fs.foods, note: 'avg = mean energy 1-5; n = sessions. Groups under 3 sessions mean little.'}; }catch(e){}
     }
   }catch(e){}
   return o;

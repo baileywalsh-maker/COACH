@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v179**.
+Current version: **v180**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,18 @@ Current version: **v179**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **280 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **290 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v180: sets and supplements kept, pre-workout fuel log, fuel vs energy, Train look, new sounds
+- **Disappearing sets/supplements:** found in the synced history (a ticked set reverted to its 14:24 copy; a supplement vanished and came back by sync). Cause: the v175 journal could replay an OLD localStorage note over newer IndexedDB data after iOS killed the app (localStorage is saved lazily). Fix in `51-store-loader.html`: journal notes carry a time (`t`), the store keeps the last confirmed write time per key in IDB key `__cjt` (same transaction, never in `mem`, never synced); a note is put back only if newer. Old-style notes never replace stored data (day logs are joined by entry id instead). Diag `open` logs `stale`.
+- **Pre-workout fuel log** (`js/44g-train-fuel.js`): "Before you lift" sheet at Start (when: under 30 min / 30–60 / 1–2 h / 2–3 h / 3 h+ / empty stomach; what: chips from today's food in the last 4 h and foods you often have, plus Search foods). Picked foods go to `active.fuel` then `w.fuel`, never the day (`addEntry` diverts while `trFuelFor` is set; amber banner on the add sheet). Live workout shows a Pre-workout card (tap to edit). The old auto `pre` snapshot is no longer made; old workouts keep and show `pre`.
+- **Fuel and energy:** `trFuelStats()` groups rated sessions (energy 1–5) by timing, carbs and food (3+ sessions shown, 5+ "a pattern", 10+ "solid"; old `pre` workouts count). Card with bars on the Workout tab, full page (`trFuelOpen`), a tip in the Before you lift sheet and the wrap, and `insights.fuelAndEnergy` for Muse.
+- **Train look:** area colours (`TR_AREA_COL`: chest coral, back blue, legs mint, shoulders amber, arms violet) as a stripe on live exercise cards and history cards, a sets-done ring (`trSetRing`), gradient live header, energy chip on history. Finishing opens **Workout wrapped** (`trWrapOpen`, launch canvas): score ring counting up, time/kg/sets/PBs, score parts, energy + fuel, new bests, next time / vs last time / balance / missed, added to today. History still opens the sheet. `trCompare(w)` split out of `trFeedbackHTML`. Old sheet with `window.__COACH_OLD_FINISH`.
+- **Sounds:** three new softer sets (Soft default, Glass, Deep) in `39-swipe-sound-haptics.js` (`SFX_PACKS`, `SFX` is a proxy to the chosen set), picker under Sounds in Settings (`coachsoundpack`, preview on tap). New events `set`, `pb`, `rest` used by Train.
+- Tests: `fuel` suite (8), 2 in `keep`; `finish` checks the wrap.
 
 ## v179: food log, Week, water and body redesigns (Bailey said yes to all four mocks)
 - **Food log** (`03-day-strip-and-burn-log.js`, CSS end of `05-polish-v161.css`, `.ml-v`): each meal its own card with a colour stripe, icon tile, "Morning · 3 items", score ring (still `.mscore[data-msq]`), kcal, a round + (`.meal-add.ml-plus[data-meal]`), a protein/carbs/fat bar and legend, and a dot per food for its score. Same ids/data attributes, swipe-delete and edit. Empty meals are one dashed "Add …" row.

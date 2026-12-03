@@ -411,9 +411,8 @@ function trWeekCardHTML(){
 }
 
 /* ---------- workout feedback (finish screen) ---------- */
-function trFeedbackHTML(w){
+function trCompare(w){
   const lifts = w.ex.filter(e => { const t = trEx(e.n).t; return t === 'w' || t === 'b' || t === 'a'; });
-  if(!lifts.length) return '';
   const val = (sets, x) => Math.max(0, ...sets.filter(s => s.t !== 'w').map(s => x.t === 'w' ? (trE1rm(s.kg, s.reps) || 0) : (Number(s.reps) || 0)));
   const cmp = lifts.map(e => {
     const x = trEx(e.n);
@@ -425,6 +424,11 @@ function trFeedbackHTML(w){
     const k = was == null ? 'new' : now > was * 1.01 ? 'up' : now < was * 0.99 ? 'down' : 'same';
     return {e, x, k, dr, was};
   });
+  return {lifts, cmp};
+}
+function trFeedbackHTML(w){
+  const {lifts, cmp} = trCompare(w);
+  if(!lifts.length) return '';
   // v175: the session score, made of four plain parts so it can be checked.
   const sc = trSessionScore(w, cmp);
   let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +

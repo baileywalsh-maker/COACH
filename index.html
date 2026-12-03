@@ -3392,6 +3392,127 @@ html.m-train #ptr .ptr-i{color:#6fb7ff;}
 #view-day .meal-group.ml-v{padding-bottom:4px;}
 #view-day .ml-v .meal-card .entry, #view-day .ml-v .meal-card .entry-wrap{border-left:0; border-right:0; border-bottom:0; box-shadow:none; background:transparent;}
 #view-day .ml-v .meal-card .entry-wrap:first-child{border-top:.5px solid rgba(255,255,255,.06);}
+/* v180: sound set picker */
+.st-hv.st-sp{grid-template-columns:repeat(3,1fr);}
+
+/* =====================================================================
+   v180: Train in the new look (area colours, set rings, workout wrapped)
+   and the pre-workout fuel log.
+   ===================================================================== */
+#view-train .tw-ex{position:relative; overflow:hidden; background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018)); border:.5px solid rgba(255,255,255,.09);}
+#view-train .tw-ex::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--ac); opacity:.95;}
+#view-train .tw-ex.all{border-color:color-mix(in srgb, var(--ac) 45%, transparent); box-shadow:0 0 0 .5px color-mix(in srgb, var(--ac) 30%, transparent), 0 10px 30px -18px var(--ac);}
+#view-train .tw-ex .tr-ex-h{align-items:center; gap:10px;}
+#view-train .tw-ex .rx-exn .tx-th, #view-train .tw-ex .rx-exn img{border-radius:12px; box-shadow:0 0 0 1px color-mix(in srgb, var(--ac) 45%, transparent);}
+.tw-ring{position:relative; width:36px; height:36px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;}
+.tw-ring svg{position:absolute; inset:0; transform:rotate(-90deg);}
+.tw-ring .bg{fill:none; stroke:rgba(255,255,255,.08); stroke-width:3.2;}
+.tw-ring .fg{fill:none; stroke:var(--ac, #7fe0b0); stroke-width:3.2; stroke-linecap:round; transition:stroke-dashoffset .5s var(--e, ease);}
+.tw-ring b{position:relative; font:800 12px var(--display, system-ui); color:var(--text); letter-spacing:-.02em;}
+.tw-ring b small{font-size:9px; color:var(--text3); font-weight:700;}
+.tw-ring.full .fg{filter:drop-shadow(0 0 4px var(--ac));}
+#view-train .tw-ex .tr-sets.done .tr-ck.on{background:var(--ac); border-color:transparent; box-shadow:0 0 14px -2px var(--ac);}
+#view-train .tw-liveh{background:linear-gradient(135deg,rgba(143,180,255,.16),rgba(127,224,176,.08) 60%,rgba(196,155,255,.1)); border:.5px solid rgba(143,180,255,.22);}
+#view-train .tw-liveh .tr-lt{font-family:var(--display); font-size:22px;}
+#view-train .tw-liveh .tx-prog{height:5px; border-radius:5px;}
+#view-train .tw-liveh .tx-prog i{background:linear-gradient(90deg,#8fb4ff,#7fe0b0,#c49bff); box-shadow:0 0 12px rgba(127,224,176,.6);}
+/* history */
+#view-train .tw-h{position:relative; overflow:hidden;}
+#view-train .tw-h::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--ac);}
+#view-train .tw-h .tx-date{background:color-mix(in srgb, var(--ac) 14%, transparent); border-color:color-mix(in srgb, var(--ac) 40%, transparent);}
+#view-train .tw-h .tx-date b{color:var(--ac);}
+.tw-en{display:inline-flex; align-items:center; gap:5px;}
+.tw-en i{width:7px; height:7px; border-radius:50%; background:var(--enc, #9aa3b2); box-shadow:0 0 6px var(--enc, transparent);}
+.tw-en.e1{--enc:#e2665f;} .tw-en.e2{--enc:#f0a35e;} .tw-en.e3{--enc:#e0c45f;} .tw-en.e4{--enc:#8ddf9a;} .tw-en.e5{--enc:#5fe0b5;}
+/* the pre-workout sheet */
+#tr-rev-body .fu-top{display:flex; gap:12px; align-items:flex-start; margin-bottom:6px;}
+#tr-rev-body .fu-top .sheet-title{margin:0 0 3px;}
+.fu-ic{width:42px; height:42px; flex-shrink:0; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; color:#ffd27a;
+  background:radial-gradient(circle at 35% 30%,rgba(255,210,122,.28),rgba(255,160,80,.08)); border:.5px solid rgba(255,210,122,.35); box-shadow:0 0 18px -6px rgba(255,190,90,.6);}
+.fu-ic svg{width:20px; height:20px;} .fu-ic.sm{width:34px; height:34px; border-radius:11px;} .fu-ic.sm svg{width:16px; height:16px;}
+.fu-sub{font-size:12.5px; color:var(--text3); line-height:1.45;}
+.fu-lab{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--text2); margin:16px 0 8px;}
+.fu-lab span{letter-spacing:0; text-transform:none; font-weight:600; color:#ffd27a; font-size:12px;}
+.fu-when{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+.fu-when button{height:40px; border-radius:13px; border:.5px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04); color:var(--text2); font:600 12.5px var(--body, system-ui); text-align:center;}
+.fu-when button.fu-none{grid-column:span 3;}
+.fu-when button.on{background:linear-gradient(120deg,#ffe0a0,#ffc46b 55%,#ff9f6b); color:#14100a; border-color:transparent; box-shadow:0 6px 18px -8px rgba(255,180,90,.8);}
+.fu-list{border-radius:16px; background:rgba(255,255,255,.035); border:.5px solid rgba(255,255,255,.08); overflow:hidden;}
+.fu-it{display:flex; align-items:center; gap:10px; padding:10px 12px; border-top:.5px solid rgba(255,255,255,.06);}
+.fu-it:first-child{border-top:0;}
+.fu-it div{flex:1; min-width:0; display:flex; flex-direction:column;}
+.fu-it b{font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.fu-it small{font-size:11.5px; color:var(--text3); margin-top:2px;}
+.fu-it button{width:28px; height:28px; border-radius:50%; border:0; background:rgba(255,255,255,.06); color:var(--text3); display:flex; align-items:center; justify-content:center; padding:0;}
+.fu-it button svg{width:12px; height:12px;}
+.fu-empty{padding:14px; text-align:center; font-size:13px; color:var(--text3);}
+.fu-chiph{font-size:11.5px; color:var(--text3); margin:12px 0 6px; font-weight:600;}
+.fu-chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;}
+.fu-chips::-webkit-scrollbar{display:none;}
+.fu-chips button{flex-shrink:0; display:inline-flex; align-items:center; gap:5px; height:32px; padding:0 12px; border-radius:16px; border:.5px solid rgba(255,210,122,.25); background:rgba(255,210,122,.07); color:var(--text); font:600 12.5px var(--body, system-ui); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.fu-chips button svg{width:12px; height:12px; color:#ffd27a; flex-shrink:0;}
+.fu-search{width:100%; margin-top:12px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; border:.5px dashed rgba(255,255,255,.18); background:none; color:var(--text2); font:600 14px var(--body, system-ui);}
+.fu-search svg{width:16px; height:16px;}
+.fu-tip{display:flex; gap:9px; align-items:flex-start; margin-top:14px; padding:11px 13px; border-radius:14px; background:linear-gradient(120deg,rgba(255,210,122,.1),rgba(127,224,176,.06)); border:.5px solid rgba(255,210,122,.2); font-size:12.5px; line-height:1.45; color:var(--text2);}
+.fu-tip svg{width:15px; height:15px; flex-shrink:0; color:#ffd27a; margin-top:1px;}
+.fu-tip b{color:var(--text);} .fu-tip span span{color:var(--text3);}
+.fuel-banner{display:flex; align-items:center; gap:10px; margin:2px 0 10px; padding:10px 12px; border-radius:14px; background:linear-gradient(120deg,rgba(255,210,122,.14),rgba(255,160,80,.05)); border:.5px solid rgba(255,210,122,.3); color:#ffd27a;}
+.fuel-banner svg{width:18px; height:18px; flex-shrink:0;}
+.fuel-banner span{display:flex; flex-direction:column; font-size:11.5px; color:var(--text3);}
+.fuel-banner b{font-size:13.5px; color:var(--text); font-weight:700;}
+/* fuel card in the live workout */
+#view-train .fu-card{width:100%; display:flex; align-items:center; gap:12px; text-align:left; color:var(--text); background:linear-gradient(120deg,rgba(255,210,122,.08),rgba(255,255,255,.02)); border:.5px solid rgba(255,210,122,.18); padding:12px 14px;}
+.fu-card-b{flex:1; min-width:0; display:flex; flex-direction:column;}
+.fu-card-b small{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#ffd27a;}
+.fu-card-b b{font-size:14.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;}
+.fu-card-b em{font-style:normal; font-size:12px; color:var(--text3); margin-top:1px;}
+.fu-edit{font-size:12.5px; font-weight:700; color:#ffd27a; padding:6px 12px; border-radius:12px; background:rgba(255,210,122,.1);}
+/* fuel and energy card + page */
+#view-train .fu-ins{width:100%; text-align:left; color:var(--text); display:block; background:linear-gradient(150deg,rgba(255,210,122,.08),rgba(143,180,255,.05) 60%,rgba(255,255,255,.02)); border:.5px solid rgba(255,210,122,.16);}
+.fu-ins-e{font-size:13px; line-height:1.5; color:var(--text2);}
+.fu-ins-h{display:flex; align-items:center; gap:14px;}
+.fu-ins-orb{width:72px; height:72px; flex-shrink:0; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:conic-gradient(#ffc46b var(--p), rgba(255,255,255,.07) 0); position:relative;}
+.fu-ins-orb::before{content:''; position:absolute; inset:5px; border-radius:50%; background:#12151b;}
+.fu-ins-orb b, .fu-ins-orb small{position:relative;} .fu-ins-orb b{font:800 22px var(--display); line-height:1;} .fu-ins-orb small{font-size:8.5px; color:var(--text3); font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-top:3px;}
+.fu-ins-t{display:flex; flex-direction:column; min-width:0;}
+.fu-ins-t small{font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#ffd27a;}
+.fu-ins-t b{font-size:16px; font-weight:700; line-height:1.25; margin-top:3px;}
+.fu-ins-t em{font-style:normal; font-size:12px; color:var(--text3); margin-top:3px;}
+.fu-bars{display:flex; align-items:flex-end; gap:8px; height:118px; margin-top:16px; padding-top:4px;}
+.fu-bar{flex:1; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; min-width:0; position:relative;}
+.fu-bar i{width:100%; max-width:34px; height:calc(var(--h) * .62); border-radius:9px 9px 4px 4px; background:linear-gradient(180deg,#ffd27a,#ff9f6b); box-shadow:0 0 14px -4px rgba(255,180,90,.7); order:2;}
+.fu-bar b{font:800 12px var(--display); order:1;}
+.fu-bar small{order:3; font-size:9.5px; color:var(--text3); text-align:center; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
+.fu-bar s{order:4; text-decoration:none; font-size:9px; color:var(--text3); opacity:.7;}
+.fu-bar.thin{opacity:.42;}
+.fu-tab .fu-tr{display:grid; grid-template-columns:1fr 70px 30px 36px 34px; align-items:center; gap:8px; padding:7px 0; font-size:13px; border-top:.5px solid rgba(255,255,255,.06);}
+.fu-tab .fu-tr:first-child{border-top:0;}
+.fu-tab .fu-tr span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.fu-tab .fu-tr i{height:6px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden;} .fu-tab .fu-tr i em{display:block; height:100%; background:linear-gradient(90deg,#ff9f6b,#ffd27a);}
+.fu-tab .fu-tr b{font:800 13px var(--display); text-align:right;} .fu-tab .fu-tr small{font-size:11px; color:var(--text3); text-align:right;} .fu-tab .fu-tr s{text-decoration:none; font-size:10.5px; color:var(--text3); text-align:right;}
+.fu-tab .fu-tr.thin{opacity:.45;}
+.fu-how{display:flex; flex-direction:column; gap:5px; font-size:12.5px; line-height:1.5; color:var(--text2);} .fu-how b{color:var(--text);}
+/* workout wrapped (launch canvas) */
+.tw-wrap .tw-fg{stroke:url(#twRingG); filter:drop-shadow(0 0 10px rgba(143,180,255,.4));}
+.tw-wrap .de-ring.gold .tw-fg{stroke:url(#deRingGold);}
+.tw-tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:100%; margin-top:16px;}
+.tw-tile{display:flex; flex-direction:column; align-items:center; padding:11px 4px 10px; border-radius:16px; background:rgba(255,255,255,.04); border:.5px solid rgba(255,255,255,.08);}
+.tw-tile b{font:700 20px var(--display); line-height:1; letter-spacing:-.02em;} .tw-tile span{font-size:10.5px; color:var(--t3, var(--text3)); margin-top:4px; font-weight:600;}
+.tw-tile.gold{background:linear-gradient(160deg,rgba(247,199,90,.2),rgba(224,154,44,.06)); border-color:rgba(247,199,90,.4);}
+.tw-tile.gold b{background:linear-gradient(180deg,#fff6d8,#f7c75a); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.tw-ef{display:flex; gap:12px; align-items:stretch;}
+.tw-en-big{width:86px; flex-shrink:0; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 4px;
+  background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--enc, #9aa3b2) 30%, transparent), rgba(255,255,255,.02)); border:.5px solid color-mix(in srgb, var(--enc, #9aa3b2) 45%, transparent);}
+.tw-en-big b{font:800 34px var(--display); line-height:1; color:var(--enc, var(--text));} .tw-en-big small{font-size:11px; font-weight:700; color:var(--text2); margin-top:4px;}
+.tw-en-big.e1{--enc:#e2665f;} .tw-en-big.e2{--enc:#f0a35e;} .tw-en-big.e3{--enc:#e0c45f;} .tw-en-big.e4{--enc:#8ddf9a;} .tw-en-big.e5{--enc:#5fe0b5;}
+.tw-fuel{flex:1; min-width:0; display:flex; gap:10px; align-items:center; padding:10px 12px; border-radius:18px; background:rgba(255,210,122,.06); border:.5px solid rgba(255,210,122,.18);}
+.tw-fuel > div{display:flex; flex-direction:column; min-width:0;} .tw-fuel b{font-size:14px; font-weight:600; line-height:1.3;} .tw-fuel small{font-size:12px; color:var(--text3); margin-top:2px;}
+.tw-pb{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:.5px solid rgba(255,255,255,.06);} .tw-pb:first-of-type{border-top:0;}
+.tw-pb span{flex:1; min-width:0; font-size:14px;} .tw-pb b{font-family:var(--display); color:#f7c75a;}
+.tw-pbs{background:linear-gradient(160deg,rgba(247,199,90,.12),rgba(23,26,32,.62) 60%); border-color:rgba(247,199,90,.25);}
+.tw-more .section-title{margin-top:14px;} .tw-more .section-title:first-child{margin-top:0;}
+.tw-more .tr-card{background:rgba(255,255,255,.03); border:.5px solid rgba(255,255,255,.07);}
 </style>
 </head>
 <body>
@@ -4501,6 +4622,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
     <div class="st-hv" id="st-homeview"></div>
     <label class="st-row"><span class="st-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span><span class="st-l">Protein ring</span><input type="checkbox" class="st-sw" id="pring-toggle"></label>
     <label class="st-row"><span class="st-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="st-l">Sounds</span><input type="checkbox" class="st-sw" id="sound-toggle"></label>
+    <div class="st-hv st-sp" id="st-soundpack"></div>
     <label class="st-row"><span class="st-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 8v8M21 8v8"/></svg></span><span class="st-l">Buzz when something is saved</span><input type="checkbox" class="st-sw" id="haptic-toggle"></label>
     </div>
 
@@ -4633,7 +4755,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "179";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "180";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -4681,17 +4803,27 @@ function coachData(id){
         until the store confirms it. Anything the store never confirmed is put
         back on the next open. */
   var JR = '__cj:', seq = 0, jseq = new Map(), reopening = false;
+  /* v180: the journal could put an OLD value back. iPhones save localStorage lazily, so
+     after the app was killed the journal still held an earlier write (say a set not yet
+     ticked, or the day before a supplement was added) that the store had long since
+     replaced, and the next open wrote it over the newer one: ticked sets and food
+     "disappeared". Every journal note now carries the time it was made, and the store
+     keeps the time of the last write it confirmed for each key (META, written in the same
+     go as the values). On open, a note is only put back if it is newer than the store. */
+  var META = '__cjt', meta = {}, jt = new Map(), lastT = 0;
+  function nowT(){ var t = Date.now(); if(t <= lastT) t = lastT + 1; lastT = t; return t; }
   function jPut(k, v){
+    var t = nowT(); jt.set(k, t);
     if(/^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return;   // caches: rebuilt anyway
     var n = ++seq; jseq.set(k, n);
-    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v})); }catch(e){ try{ if(window.coachDiag) setTimeout(function(){ window.coachDiag('journal-full', {k: k}); }, 0); }catch(x){} }
+    try{ localStorage.setItem(JR + k, JSON.stringify({n: n, v: v, t: t})); }catch(e){ try{ if(window.coachDiag) setTimeout(function(){ window.coachDiag('journal-full', {k: k}); }, 0); }catch(x){} }
   }
   function jDone(batchSeq){
     batchSeq.forEach(function(n, k){ if(jseq.get(k) === n){ jseq.delete(k); try{ localStorage.removeItem(JR + k); }catch(e){} } });
   }
   function jLeft(){
     var out = [];
-    lsKeys().forEach(function(k){ if(k && k.indexOf(JR) === 0){ try{ var o = JSON.parse(localStorage.getItem(k)); out.push([k.slice(JR.length), o.v]); }catch(e){} } });
+    lsKeys().forEach(function(k){ if(k && k.indexOf(JR) === 0){ try{ var o = JSON.parse(localStorage.getItem(k)); out.push([k.slice(JR.length), o.v, o.t || 0]); }catch(e){} } });
     return out;
   }
   function wire(d){
@@ -4742,6 +4874,7 @@ function coachData(id){
     if(!pending.size || window.__csHold) return;
     if(!db){ if(mode === 'idb') reopen(); return; }
     var batch = pending; pending = new Map();
+    var m2 = Object.assign({}, meta); batch.forEach(function(v, k){ if(k !== META) m2[k] = jt.get(k) || nowT(); });
     var bseq = new Map(); batch.forEach(function(v, k){ if(jseq.has(k)) bseq.set(k, jseq.get(k)); });
     var over = false;
     var back = function(){
@@ -4753,11 +4886,12 @@ function coachData(id){
     try{
       var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS);
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
+      st.put(JSON.stringify(m2), META);
       // v177: commit now rather than when the page next idles: an iPhone can freeze the
       // app the moment it's put away, and an uncommitted write is lost with it.
       try{ if(tx.commit) tx.commit(); }catch(e){}
       inflight++;
-      tx.oncomplete = function(){ if(over) return; over = true; inflight--; jDone(bseq); settleAll(); };
+      tx.oncomplete = function(){ if(over) return; over = true; inflight--; Object.keys(m2).forEach(function(k){ if(!meta[k] || m2[k] > meta[k]) meta[k] = m2[k]; }); jDone(bseq); settleAll(); };
       tx.onerror = tx.onabort = function(){ if(over) return; inflight--; back(); };
     }catch(e){ back(); }
   }
@@ -4890,19 +5024,41 @@ function coachData(id){
   }).then(function(got){
     try{ recoverFallback(got); }catch(e){}
     got.delete(DONE);
+    try{ meta = JSON.parse(got.get(META) || '{}') || {}; }catch(e){ meta = {}; }
+    got.delete(META);
     got.forEach(function(v, k){ mem.set(k, v); });
     mode = 'idb';
     wire(db);
     // v175: writes the store never confirmed last time (app closed or killed
     // first) are put back from the journal and written again.
-    var left = jLeft();
+    var left = [], stale = 0;
+    jLeft().forEach(function(kv){
+      var k = kv[0], v = kv[1], t = kv[2], have = mem.has(k) ? mem.get(k) : null;
+      if(have === (v == null ? null : String(v))){ try{ localStorage.removeItem(JR + k); }catch(e){} return; }   // already in the store
+      if(t){
+        if(meta[k] && meta[k] >= t){ stale++; try{ localStorage.removeItem(JR + k); }catch(e){} return; }   // the store has a newer write
+        left.push([k, v]); return;
+      }
+      // A note from before v180 (no time): never let it replace what the store holds.
+      // A day's food is joined instead (by id), so nothing logged is lost either way.
+      var dm = /^calorielog:/.test(k);
+      if(have == null){ if(v != null) left.push([k, v]); else try{ localStorage.removeItem(JR + k); }catch(e){} return; }
+      if(dm && v != null){
+        try{ var a = JSON.parse(have) || [], b = JSON.parse(v) || [], ids = {};
+          a.forEach(function(e){ if(e && e.id) ids[e.id] = 1; });
+          var more = b.filter(function(e){ return e && e.id && !ids[e.id]; });
+          if(more.length){ left.push([k, JSON.stringify(a.concat(more))]); return; } }catch(e){}
+      }
+      stale++; try{ localStorage.removeItem(JR + k); }catch(e){}
+    });
+    if(stale) window.__coachJournalStale = stale;
     left.forEach(function(kv){ var k = kv[0], v = kv[1];
       if(v === null || v === undefined) mem.delete(k); else mem.set(k, String(v));
-      pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq);
-      try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v})); }catch(e){} });
+      pending.set(k, v === undefined ? null : v); jseq.set(k, ++seq); var t2 = nowT(); jt.set(k, t2);
+      try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v, t: t2})); }catch(e){} });
     if(left.length){ window.__coachJournal = left.length; queue(); }
     try{ var td = new Date(), tk = 'calorielog:' + td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
-      diag('open', {ms: Math.round(performance.now()), journal: left.length, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0}); }catch(e){}
+      diag('open', {ms: Math.round(performance.now()), journal: left.length, stale: stale, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0}); }catch(e){}
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   }, function(err){
     db = null; mode = 'ls';
@@ -9393,6 +9549,8 @@ function addEntry(entry){
     setTimeout(()=>{ renderBuilder(); openSheet('builder-backdrop'); }, HANDOFF);
     return;
   }
+  // v180: picked for a workout's pre-workout log: it goes there, NOT into the day's food.
+  try{ if(typeof trFuelFor !== 'undefined' && trFuelFor){ trFuelAddEntry(entry); return; } }catch(e){}
   // v137: a food logged on today keeps the time it was logged, for the pace
   // line. Logging onto another day says nothing about when it was eaten.
   if(entry && typeof entry === 'object'){
@@ -9632,6 +9790,7 @@ function closeSheet(id){
      is what the empty box is for. */
   if(id === 'add-backdrop'){
     try{ if(typeof trPreFor !== 'undefined') trPreFor = null; }catch(e){}
+    try{ if(typeof trFuelFor !== 'undefined' && trFuelFor){ const fid = trFuelFor; trFuelFor = null; trFuelBanner(false); setTimeout(() => trPreAsk(fid), HANDOFF); } }catch(e){}
     const si = document.getElementById('search-input');
     if(si) si.value = '';
     searchQ = ''; searchExtra = []; searchNote = ''; searchPending = 0; searchSeq++;
@@ -9771,6 +9930,7 @@ document.getElementById('target-btn').onclick = ()=>{
   document.getElementById('auto-toggle').checked = autoOn();
   document.getElementById('sound-toggle').checked = soundOn();
   try{ renderHomeViewSetting(); }catch(e){}
+  try{ renderSoundPackSetting(); }catch(e){}
   renderAdjustLog();
   const cfg = loadCycle();
   document.getElementById('cycle-toggle').checked = cfg.on;
@@ -23276,14 +23436,8 @@ let audioCtx = null;
 // opposite shape to a click. Sine wave through a lowpass keeps it soft.
 function tick(){
   if(!soundOn()) return;
-  // v122: Pluck, picked on the Sound Board - a small soft string, a touch
-  // different every tap. Shares the event sounds' engine (defined below).
-  try{
-    if(!sfxCtx()) return;
-    const f = sfxJ(760, .03);
-    sfxTone({f0:f, f1:f*.85, dur:.07, attack:.002, peak:.12});
-    sfxTone({f0:f*2, dur:.04, attack:.002, peak:.03});
-  }catch(e){}
+  // v180: the tap comes from the chosen sound set (Settings > Display and sound).
+  try{ if(!sfxCtx()) return; sfxPack().tap(); }catch(e){}
 }
 
 // ============================================================
@@ -23345,20 +23499,79 @@ function sfxDrop(t=0, base=700, size=1){
   const f = sfxJ(base, .18);
   sfxTone({t, f0:f, f1:f*sfxR(2.2,2.8), glide:0.045*size, dur:0.09*size, attack:0.002, peak:.32});
 }
-const SFX = {
-  water(){ sfxDrop(0, 600); sfxDrop(sfxR(.085,.11), 820, .85); },                                   // Double drip
-  waterGoal(){ for(let i=0;i<8;i++) sfxDrop(i*.06, 300 + i*85, .9); },                              // Bottle full
-  food(){ sfxBell({f:sfxJ(1180,.04), ratios:[1,2.41,3.98], amps:[.18,.08,.04], dur:.45});           // Plate
-          sfxNoiseHit({dur:.02, f0:4000, Q:.8, peak:.06}); },
-  scan(){ sfxTone({f0:1320, dur:.06, peak:.2}); sfxTone({t:.07, f0:1760, dur:.08, peak:.2}); },     // Double blip
-  del(){ sfxNoiseHit({dur:.24, f0:sfxJ(2600), f1:380, Q:1.2, peak:.22, attack:.03}); },            // Swoosh
-  undo(){ sfxTone({type:'triangle', f0:sfxJ(380), f1:900, dur:.16, peak:.22}); },                   // Blip back
-  protein(){ [523,659,784,1047].forEach((f,i)=> sfxTone({t:i*.07, type:'triangle', f0:f, dur:i===3?.45:.12, peak:.2})); }, // Level up
-  dayDone(){ [262,330,392,523].forEach((f,i)=> sfxTone({t:i*.025, type:'triangle', f0:f, dur:1.1, attack:.04, peak:.09, lp:2000})); }, // Warm chord
-  streak(){ sfxNoiseHit({dur:.45, f0:300, f1:2400, Q:.9, peak:.2, attack:.2});                      // Flame
-            for(let i=0;i<6;i++) sfxNoiseHit({t:.2+sfxR(0,.3), dur:.012, type:'highpass', f0:3500, peak:.1});
-            sfxBell({t:.38, f:1568, dur:.8}); },
+/* v180: Bailey wasn't a fan of the old sounds (bright blips and bells). Three new sets,
+   all softer, lower and shorter; picked in Settings > Display and sound (coachsoundpack).
+   Soft (default): muted wood, like a marimba heard through a wall.
+   Glass: small, clean chimes, very quiet.
+   Deep: low, round thumps and pads.
+   Each set covers every moment: tap, food, water, water goal, scan, delete, undo,
+   protein goal, day done, streak, set ticked, rest over, new PB. */
+const SOUND_PACK_KEY = 'coachsoundpack';
+function sfxWood(t, f, peak, dur){ sfxTone({t, f0:sfxJ(f, .015), dur:dur || .16, attack:.002, peak:peak, lp:1700}); sfxTone({t, f0:f*3.9, dur:.03, attack:.001, peak:peak * .12, lp:2600}); }
+function sfxChime(t, f, peak, dur){ sfxTone({t, f0:sfxJ(f, .01), dur:dur || .35, attack:.002, peak:peak}); sfxTone({t, f0:f*2.01, dur:(dur || .35) * .5, attack:.002, peak:peak * .25}); }
+function sfxThump(t, f, peak, dur){ sfxTone({t, f0:sfxJ(f * 1.6, .02), f1:f, glide:.05, dur:dur || .18, attack:.004, peak:peak, lp:700}); }
+function sfxPad(t, fs, peak, dur){ fs.forEach((f, i) => sfxTone({t:t + i * .05, type:'sine', f0:f, dur:dur, attack:.12, peak:peak, lp:1100})); }
+const SFX_PACKS = {
+  soft: {
+    tap(){ sfxTone({f0:sfxJ(430, .03), dur:.045, attack:.002, peak:.05, lp:1100}); },
+    food(){ sfxWood(0, 587, .13); sfxWood(.075, 880, .1); },
+    water(){ sfxTone({f0:sfxJ(360, .05), f1:640, glide:.06, dur:.12, attack:.003, peak:.12, lp:1200}); },
+    waterGoal(){ [392, 494, 587, 784].forEach((f, i) => sfxWood(i * .09, f, .1, .3)); },
+    scan(){ sfxWood(0, 784, .1, .1); },
+    del(){ sfxNoiseHit({dur:.18, f0:900, f1:300, Q:.8, peak:.06, attack:.03, type:'lowpass'}); },
+    undo(){ sfxWood(0, 523, .1); sfxWood(.06, 440, .08); },
+    protein(){ [523, 659, 784].forEach((f, i) => sfxWood(i * .08, f, .12, .28)); },
+    dayDone(){ sfxPad(0, [262, 330, 392], .045, 1.4); sfxWood(.05, 784, .06, .5); },
+    streak(){ [392, 523, 659, 784].forEach((f, i) => sfxWood(i * .07, f, .1, .3)); },
+    set(){ sfxWood(0, 659, .12, .14); },
+    rest(){ sfxWood(0, 784, .12, .25); sfxWood(.16, 784, .12, .35); },
+    pb(){ [523, 659, 784, 1047].forEach((f, i) => sfxWood(i * .075, f, .12, i === 3 ? .5 : .2)); }
+  },
+  glass: {
+    tap(){ sfxTone({f0:sfxJ(1500, .02), dur:.03, attack:.001, peak:.025}); },
+    food(){ sfxChime(0, 1319, .07); sfxChime(.07, 1760, .05); },
+    water(){ sfxChime(0, 1568, .06, .25); },
+    waterGoal(){ [1047, 1319, 1568, 2093].forEach((f, i) => sfxChime(i * .08, f, .06, .5)); },
+    scan(){ sfxChime(0, 1760, .06, .18); },
+    del(){ sfxNoiseHit({dur:.14, f0:3000, f1:1200, Q:1, peak:.04, attack:.02}); },
+    undo(){ sfxChime(0, 1319, .05, .2); },
+    protein(){ [1047, 1319, 1568].forEach((f, i) => sfxChime(i * .07, f, .07, .5)); },
+    dayDone(){ [784, 988, 1175, 1568].forEach((f, i) => sfxChime(i * .06, f, .045, 1.4)); },
+    streak(){ [1175, 1568, 2093].forEach((f, i) => sfxChime(i * .08, f, .06, .7)); },
+    set(){ sfxChime(0, 1568, .06, .2); },
+    rest(){ sfxChime(0, 1760, .07, .4); sfxChime(.18, 1760, .07, .6); },
+    pb(){ [1047, 1319, 1568, 2093].forEach((f, i) => sfxChime(i * .07, f, .07, i === 3 ? .9 : .3)); }
+  },
+  deep: {
+    tap(){ sfxThump(0, 140, .1, .07); },
+    food(){ sfxThump(0, 196, .2, .2); sfxThump(.08, 262, .15, .2); },
+    water(){ sfxThump(0, 220, .16, .16); },
+    waterGoal(){ sfxPad(0, [196, 247, 294], .06, 1.1); },
+    scan(){ sfxThump(0, 330, .14, .12); },
+    del(){ sfxThump(0, 110, .18, .25); },
+    undo(){ sfxThump(0, 262, .14, .15); },
+    protein(){ sfxPad(0, [262, 330, 392], .06, .9); sfxThump(0, 131, .16, .3); },
+    dayDone(){ sfxPad(0, [131, 196, 262, 330], .05, 1.8); },
+    streak(){ sfxPad(0, [196, 262, 330], .06, 1.2); sfxThump(0, 98, .18, .4); },
+    set(){ sfxThump(0, 175, .2, .16); },
+    rest(){ sfxThump(0, 262, .18, .18); sfxThump(.18, 262, .18, .25); },
+    pb(){ sfxPad(0, [262, 330, 392, 523], .06, 1.1); sfxThump(0, 131, .2, .35); }
+  }
 };
+const SOUND_PACKS = [['soft', 'Soft'], ['glass', 'Glass'], ['deep', 'Deep']];
+function sfxPackName(){ const v = CS.getItem(SOUND_PACK_KEY); return SFX_PACKS[v] ? v : 'soft'; }
+function sfxPack(){ return SFX_PACKS[sfxPackName()]; }
+function renderSoundPackSetting(){
+  const box = document.getElementById('st-soundpack'); if(!box) return;
+  const cur = sfxPackName();
+  box.innerHTML = SOUND_PACKS.map(p => '<button type="button" class="nosound' + (p[0] === cur ? ' on' : '') + '" data-sp="' + p[0] + '">' + p[1] + '</button>').join('');
+  box.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+    lsSet(SOUND_PACK_KEY, b.dataset.sp); renderSoundPackSetting();
+    // A little preview of the set: food, then a new PB.
+    try{ if(soundOn() && sfxCtx()){ const P = sfxPack(); P.food(); setTimeout(() => { try{ P.pb(); }catch(e){} }, 420); } }catch(e){}
+  });
+}
+const SFX = new Proxy({}, {get: (o, k) => { const P = sfxPack(); return P[k] ? () => P[k]() : undefined; }});
 // delay: seconds to wait, so a win can follow the sound of the thing that caused it.
 function sfx(name, delay){
   if(!soundOn() || !SFX[name]) return;
@@ -27457,6 +27670,9 @@ function museSyncInsights(){
       Object.keys(S).forEach(function(k){ mm[k] = {status: TR_MU_LOOK[S[k].k].n, strongerThanPct: S[k].pct, lifts: S[k].lifts.map(function(l){ return l.n; })}; });
       o.muscles = mm;
       o.rankSource = 'Strength Level standards (strengthlevel.com) by sex and bodyweight';
+      // v180: energy (1-5, rated at Finish) against the pre-workout fuel log.
+      try{ var fs = trFuelStats(); o.fuelAndEnergy = {ratedSessions: fs.n, withFuelLog: fs.fuelled, avgEnergy: fs.base == null ? null : Math.round(fs.base * 100) / 100,
+        byWhenEaten: fs.when, byCarbs: fs.carbs, byFood: fs.foods, note: 'avg = mean energy 1-5; n = sessions. Groups under 3 sessions mean little.'}; }catch(e){}
     }
   }catch(e){}
   return o;
@@ -28495,6 +28711,7 @@ function trRenderWorkout(box){
     (legs !== null && legs >= 7 ? '<div class="tx-legs">🦵 Legs last trained ' + (legs >= 999 ? 'never' : legs + ' days ago') + '</div>' : '') +
     '<div class="tr-stats3"><div><b>' + n + '</b><span>workout' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0') + '</b><span>trained</span></div></div></div>';
   h += trWeekCardHTML();
+  try{ h += trFuelCardHTML(); }catch(e){}
   const last = idx[idx.length - 1];
   if(last) h += '<div class="section-title">LAST WORKOUT</div>' + trHistCard(last);
   box.innerHTML = h;
@@ -28504,6 +28721,7 @@ function trRenderWorkout(box){
   box.querySelectorAll('[data-rtedit]').forEach(b => b.onclick = () => trOpenRoutine(b.dataset.rtedit));
   box.querySelector('#tr-gym').onclick = trGymMenu;
   box.querySelectorAll('[data-wo]').forEach(b => b.onclick = () => trOpenWorkout(b.dataset.wo));
+  const fi = box.querySelector('#fu-ins'); if(fi) fi.onclick = trFuelOpen;
 }
 
 function trStart(rtId){
@@ -28534,23 +28752,6 @@ function trPreFoods(a){
     es.forEach((e, i) => { if((e.at && e.at >= from && e.at <= a.start) || e.pw === a.id) out.push(e); });
   }catch(e){}
   return out.sort((x, y) => (x.at || 0) - (y.at || 0));
-}
-function trPreCard(a){
-  const fs = trPreFoods(a);
-  let h = '<div class="tr-card"><div class="tr-pre-h"><span>Pre-workout</span><span>last ' + trPrefs().preHours + ' hours</span></div>';
-  if(!fs.length) h += '<div class="tr-pre-none">Nothing logged before this session.</div>';
-  else {
-    let c = 0, p = 0, k = 0;
-    fs.forEach(e => { c += e.carbs || 0; p += e.protein || 0; k += e.kcal || 0;
-      const t = e.at ? new Date(e.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '';
-      h += '<div class="tr-pre-f"><span>' + esc(e.name || 'Food') + '</span><span>' + t + '</span></div>'; });
-    const first = fs.find(e => e.at);
-    const gap = first ? Math.max(0, Math.round((a.start - first.at) / 60000)) : null;
-    h += '<div class="tr-pre-m"><span><b>' + fmt0(c) + ' g</b> carbs</span><span><b>' + fmt0(p) + ' g</b> protein</span><span><b>' + fmtK(k) + '</b> kcal</span>' +
-      (gap ? '<span><b>' + fmtMins(gap) + '</b> before</span>' : '') + '</div>';
-  }
-  h += '<button class="tr-ghost sm" id="tr-addpre">' + TR_I.plus + ' Add pre-workout food</button></div>';
-  return h;
 }
 // Food added from the workout goes into the normal food log (so it counts in
 // the day's totals) and is marked as this workout's pre-workout food.
@@ -28584,7 +28785,7 @@ function trFmtSet(s, x){
 
 function trRenderLive(box, a){
   const st = trWorkoutStats(a);
-  let h = '<div class="tr-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
+  let h = '<div class="tr-liveh tw-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
     '<div class="tr-ls" id="tr-clock">' + fmtDur((Date.now() - a.start) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div></div>' +
     '<button class="tr-pill solid" id="tr-finish">Finish</button>' +
     // v161: how much of the session is ticked off.
@@ -28594,9 +28795,9 @@ function trRenderLive(box, a){
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
-    h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex' + (e.fold ? ' collapsed' : '') + trSsCls(a.ex, ei) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
+    h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex tw-ex' + (e.fold ? ' collapsed' : '') + (e.sets.length && doneN === e.sets.length ? ' all' : '') + trSsCls(a.ex, ei) + '" style="--ac:' + trAreaCol(e.n) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
       (tgt && !e.fold ? '<small class="rx-tg">' + esc(tgt.txt.replace(/^\d+ × /, '')) + (tgt.hint ? ' · ' + esc(tgt.hint.replace(/^Last: [^·]*· ?/, '')) : '') + '</small>' : '') + '</span></button>' +
-      (e.fold ? '<span class="tr-mini">' + doneN + ' / ' + e.sets.length + '</span>' : '') + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
+      trSetRing(doneN, e.sets.length) + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
       '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' Then straight on' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + (e.note ? ' Note' : ' Add note') + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
       '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>SET</span><span>PREVIOUS</span>' +
@@ -28611,7 +28812,7 @@ function trRenderLive(box, a){
   // Wiring.
   box.querySelector('#tr-finish').onclick = trFinish;
   box.querySelector('#tr-addex').onclick = () => trOpenPicker('add');
-  box.querySelector('#tr-addpre').onclick = () => { trPreFor = a.id; openSheet('add-backdrop'); };
+  try{ trFuelWire(box, a); }catch(e){}
   box.querySelector('#tr-discard').onclick = () => { if(confirm('Discard this workout? Nothing from it will be saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
   box.querySelector('#tr-rename').onclick = () => { const n = prompt('Workout name', a.name); if(n && n.trim()){ const b = trActive(); b.name = n.trim().slice(0, 40); trSaveActive(b); trRefresh(); } };
   box.querySelectorAll('[data-in]').forEach(inp => {
@@ -28659,7 +28860,7 @@ function trToggleSet(key){
     s.pr = s.t !== 'w' && trGymHistory(e.n, a.id).length > 0 && ((e1 > 0 && e1 > b.e1 && e1 > here) || (x.t === 'b' && !s.kg && Number(s.reps) > b.reps));
     // v175: one PB per lift per session: the best set holds it.
     if(s.pr){ e.sets.forEach((q, i) => { if(i !== si) q.pr = false; }); trPBToast(e.n, s, x); }
-    try{ if(s.pr) sfx('protein'); else sfx('scan'); buzz(s.pr ? 'big' : undefined); }catch(_){}
+    try{ sfx(s.pr ? 'pb' : 'set'); buzz(s.pr ? 'big' : undefined); }catch(_){}
     const rest = trSsRest(a, ei);
     if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
     else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
@@ -28705,7 +28906,7 @@ function trRestRender(){
   if(!r || trMode !== 'train' || !trActive()){ el.style.display = 'none'; return; }
   const draw = () => {
     const left = Math.round((r.end - Date.now()) / 1000);
-    if(left <= 0){ el.style.display = 'none'; clearInterval(trRestT); CS.removeItem('coachtrain:rest'); try{ sfx('waterGoal'); buzz('big'); }catch(e){} return; }
+    if(left <= 0){ el.style.display = 'none'; clearInterval(trRestT); CS.removeItem('coachtrain:rest'); try{ sfx('rest'); buzz('big'); }catch(e){} return; }
     el.querySelector('.tr-rest-t').textContent = fmtDur(left);
     el.querySelector('.tr-rest-bar i').style.width = Math.max(0, Math.min(100, left / r.len * 100)) + '%';
   };
@@ -28836,10 +29037,8 @@ function trFinishSave(review){
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
   if(review.energy) w.energy = review.energy;
-  let pre = [];
-  try{ if(!review.plain) pre = trPreFoods(a).map(e => ({name: e.name || 'Food', kcal: Math.round(e.kcal || 0), protein: Math.round((e.protein || 0) * 10) / 10,
-    carbs: Math.round((e.carbs || 0) * 10) / 10, fat: Math.round((e.fat || 0) * 10) / 10, ...(e.at ? {at: e.at} : {})})); }catch(e){ pre = []; }
-  if(pre.length) w.pre = pre;
+  // v180: the pre-workout log (fuel) goes with the workout. It never touches the day's food.
+  if(a.fuel && ((a.fuel.items || []).length || a.fuel.none || a.fuel.ago != null)) w.fuel = a.fuel;
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
@@ -28862,6 +29061,8 @@ function trFinishSave(review){
   if(review.delay) setTimeout(show, review.delay); else show();
 }
 function trShowSummary(w, st, prs, ups, fresh){
+  // v180: a workout just finished gets the full-screen wrap, like the day.
+  if(fresh && !window.__COACH_OLD_FINISH){ try{ return trWrapOpen(w, st, prs, ups); }catch(e){} }
   const burn = trBurn(w), top = trTopUpMl(w.d);
   let prot = null;
   try{ if(w.d === todayYMD()){ const es = loadEntries(asDate(w.d)); const got = es.reduce((x, e) => x + (e.protein || 0), 0); prot = Math.max(0, Math.round(targetsFor(asDate(w.d)).protein - got)); } }catch(e){}
@@ -28901,9 +29102,10 @@ function trShowSummary(w, st, prs, ups, fresh){
 function trHistCard(w){
   // v161: a date tile, the name, three stat chips and the lifts as thumbnails.
   const d = asDate(w.d);
-  return '<button class="tr-card tr-hist tx-hist" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
+  return '<button class="tr-card tr-hist tx-hist tw-h" style="--ac:' + trAreaColOf(w.x || []) + '" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
     d.toLocaleDateString('en-GB', {month: 'short'}) + '</small></span><span class="tx-hist-b"><span class="tr-hist-h"><span>' + esc(w.n) + '</span></span>' +
-    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span></span>' +
+    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span>' +
+    (w.en ? '<span class="tw-en e' + w.en + '"><i></i>' + TR_ENERGY[w.en - 1] + '</span>' : '') + '</span>' +
     '<span class="tx-thumbs xs">' + (w.x || []).slice(0, 6).map(n => trThumb(n)).join('') + '</span></span></button>';
 }
 function trRenderHistory(box){
@@ -29874,9 +30076,8 @@ function trWeekCardHTML(){
 }
 
 /* ---------- workout feedback (finish screen) ---------- */
-function trFeedbackHTML(w){
+function trCompare(w){
   const lifts = w.ex.filter(e => { const t = trEx(e.n).t; return t === 'w' || t === 'b' || t === 'a'; });
-  if(!lifts.length) return '';
   const val = (sets, x) => Math.max(0, ...sets.filter(s => s.t !== 'w').map(s => x.t === 'w' ? (trE1rm(s.kg, s.reps) || 0) : (Number(s.reps) || 0)));
   const cmp = lifts.map(e => {
     const x = trEx(e.n);
@@ -29888,6 +30089,11 @@ function trFeedbackHTML(w){
     const k = was == null ? 'new' : now > was * 1.01 ? 'up' : now < was * 0.99 ? 'down' : 'same';
     return {e, x, k, dr, was};
   });
+  return {lifts, cmp};
+}
+function trFeedbackHTML(w){
+  const {lifts, cmp} = trCompare(w);
+  if(!lifts.length) return '';
   // v175: the session score, made of four plain parts so it can be checked.
   const sc = trSessionScore(w, cmp);
   let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +
@@ -30047,17 +30253,6 @@ function trSsFromIds(ex){
 const TR_ENERGY = ['Drained', 'Low', 'OK', 'Good', 'Great'];
 const TR_WHY = ['Out of time', 'Tired', 'Pain', 'Kit busy', 'On purpose'];
 
-// Right after Start: what did you eat before this? Food added here is tagged to the workout.
-function trPreAsk(id){
-  const a = trActive(); if(!a || a.id !== id) return;
-  const box = document.getElementById('tr-rev-body'); if(!box) return;
-  box.innerHTML = '<div class="sheet-title">Before you lift</div>' + trPreCard(a) +
-    '<button class="save-btn" id="tr-pre-go">Start lifting</button>';
-  box.querySelector('#tr-addpre').onclick = () => { trPreFor = a.id; closeSheet('tr-rev-backdrop'); setTimeout(() => openSheet('add-backdrop'), HANDOFF); };
-  box.querySelector('#tr-pre-go').onclick = () => closeSheet('tr-rev-backdrop');
-  openSheet('tr-rev-backdrop');
-}
-
 // Work sets planned vs ticked, and which exercises came up short.
 function trMissedOf(a){
   let plan = 0; const list = [];
@@ -30134,7 +30329,8 @@ function trReviewHTML(w){
   if(w.energy) h += '<div class="section-title">ENERGY</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
   if(w.missed && w.missed.length) h += '<div class="section-title">MISSED</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
     '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
-  if(w.pre && w.pre.length){
+  if(w.fuel){ try{ h += trFuelReviewHTML(w); }catch(e){} }
+  else if(w.pre && w.pre.length){
     const k = w.pre.reduce((n, f) => n + (f.kcal || 0), 0), c = w.pre.reduce((n, f) => n + (f.carbs || 0), 0), p = w.pre.reduce((n, f) => n + (f.protein || 0), 0);
     h += '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
       (f.at ? new Date(f.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '') + '</span></div>').join('') +
@@ -30156,6 +30352,287 @@ function trPBToast(n, s, x){
     requestAnimationFrame(() => el.classList.add('on'));
     setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 400); }, 2600);
   }catch(e){}
+}
+/* ---------- v180: pre-workout fuel log + what fuels your best sessions ----------
+   Bailey: the pre-workout food should be its own clear log, entered when a workout
+   starts, that never adds to the day's calories. And the energy score given at the
+   end should be checked against it, so COACH learns which foods (and when) go with
+   good sessions.
+
+   Saved on the workout in progress (coachtrain:active) and then on the finished
+   workout (coachtrain:w:<id>) as  fuel: {items: [...], ago: minutes before, none: true?}
+     items: {name, kcal, protein, carbs, fat, grams?, unit?, code?}  (figures from the
+            food picked in COACH's own search; nothing made up)
+     ago:   when it was eaten, in minutes before the start (15, 45, 90, 150, 240)
+     none:  trained on an empty stomach
+   It is never written to a day's food (calorielog). Old workouts keep their `pre`
+   (food from the 3 hours before) and still count in the analysis.
+   ---------------------------------------------------------------------------------- */
+const TR_FUEL_WHEN = [[15, 'Under 30 min'], [45, '30–60 min'], [90, '1–2 h'], [150, '2–3 h'], [240, '3 h+']];
+let trFuelFor = null;
+
+function trFuelOf(a){ const f = a && a.fuel; return f && typeof f === 'object' ? {items: Array.isArray(f.items) ? f.items : [], ago: f.ago == null ? null : Number(f.ago), none: !!f.none} : {items: [], ago: null, none: false}; }
+function trFuelSet(id, fn){
+  const a = trActive(); if(!a || a.id !== id) return null;
+  const f = trFuelOf(a); fn(f);
+  a.fuel = {items: f.items}; if(f.ago != null) a.fuel.ago = f.ago; if(f.none) a.fuel.none = true;
+  trSaveActive(a); return a;
+}
+function trFuelSum(items){ const s = {kcal: 0, protein: 0, carbs: 0, fat: 0}; (items || []).forEach(i => { Object.keys(s).forEach(k => { s[k] += Number(i[k]) || 0; }); }); return s; }
+function trFuelWhenTxt(ago){ const w = TR_FUEL_WHEN.find(x => x[0] === ago); return w ? w[1] : ago != null ? fmtMins(ago) : ''; }
+function trFuelItem(e){
+  const r1 = v => Math.round((Number(v) || 0) * 10) / 10;
+  const o = {name: String(e.name || 'Food').slice(0, 80), kcal: Math.round(Number(e.kcal) || 0), protein: r1(e.protein), carbs: r1(e.carbs), fat: r1(e.fat)};
+  if(e.grams) o.grams = Math.round(Number(e.grams)); if(e.unit) o.unit = e.unit; if(e.code) o.code = e.code;
+  return o;
+}
+// From the food search: into the fuel log, never the day.
+function trFuelAddEntry(entry){
+  const id = trFuelFor; trFuelFor = null; trFuelBanner(false);
+  trFuelSet(id, f => { f.items.push(trFuelItem(entry)); f.none = false; });
+  try{ buzz(); sfx('food'); }catch(e){}
+  try{ closeSheet('add-backdrop'); closeSheet('scan-backdrop'); closeSheet('portion-backdrop'); }catch(e){}
+  setTimeout(() => trPreAsk(id), HANDOFF * 2);
+}
+function trFuelBanner(on){
+  const sh = document.querySelector('#add-backdrop .sheet'); if(!sh) return;
+  let b = document.getElementById('fuel-banner');
+  if(!on){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('div'); b.id = 'fuel-banner'; b.className = 'fuel-banner'; const hd = sh.querySelector('.sheet-handle'); sh.insertBefore(b, hd ? hd.nextSibling : sh.firstChild); }
+  b.innerHTML = TR_FUEL_I.bolt + '<span><b>Adding to your pre-workout log</b>Not your calories</span>';
+}
+
+// Foods you've had before a workout, most used first; plus what you logged in the Eat side in the last 4 hours.
+function trFuelRecent(){
+  const n = new Map();
+  trIdx().slice(-60).forEach(x => { const w = trLoadW(x.id); trFuelOf(w).items.forEach(i => { const k = i.name.toLowerCase(); const o = n.get(k) || {i, c: 0}; o.c++; n.set(k, o); }); });
+  return [...n.values()].sort((a, b) => b.c - a.c).map(o => o.i);
+}
+function trFuelFromToday(a){
+  const out = []; try{
+    const from = (a.start || Date.now()) - 4 * 3600000;
+    loadEntries(asDate(a.d)).forEach(e => { if(!e.supp && e.at && e.at >= from && e.at <= (a.start || Date.now()) + 600000) out.push(e); });
+  }catch(e){}
+  return out;
+}
+
+const TR_FUEL_I = {
+  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+// The sheet, right after Start (and from the Fuel card during the workout).
+function trPreAsk(id){
+  const a = trActive(); if(!a || (id && a.id !== id)) return;
+  id = a.id;
+  const box = document.getElementById('tr-rev-body'); if(!box) return;
+  const f = trFuelOf(a), sum = trFuelSum(f.items);
+  const have = new Set(f.items.map(i => i.name.toLowerCase()));
+  const today = trFuelFromToday(a).filter(e => !have.has(String(e.name).toLowerCase())).slice(0, 6);
+  const recent = trFuelRecent().filter(i => !have.has(i.name.toLowerCase()) && !today.some(e => String(e.name).toLowerCase() === i.name.toLowerCase())).slice(0, 8);
+  let h = '<div class="fu-top"><span class="fu-ic">' + TR_FUEL_I.bolt + '</span><div><div class="sheet-title">Before you lift</div>' +
+    '<div class="fu-sub">Your pre-workout log. It stays with this workout and doesn\'t count toward your calories.</div></div></div>';
+  h += '<div class="fu-lab">When did you eat?</div><div class="fu-when">' +
+    TR_FUEL_WHEN.map(w => '<button data-fw="' + w[0] + '" class="' + (!f.none && f.ago === w[0] ? 'on' : '') + '">' + w[1] + '</button>').join('') +
+    '<button data-fw="none" class="fu-none' + (f.none ? ' on' : '') + '">Nothing · empty stomach</button></div>';
+  if(!f.none){
+    h += '<div class="fu-lab">What did you have?' + (f.items.length ? '<span>' + Math.round(sum.carbs) + ' g carbs · ' + Math.round(sum.protein) + ' g protein · ' + fmtK(sum.kcal) + ' kcal</span>' : '') + '</div>';
+    h += '<div class="fu-list">' + (f.items.length ? f.items.map((i, k) => '<div class="fu-it"><div><b>' + esc(i.name) + '</b><small>' + (i.grams ? i.grams + ' g · ' : '') +
+      Math.round(i.carbs) + ' g carbs · ' + Math.round(i.protein) + ' g protein</small></div><button data-fx="' + k + '" aria-label="Remove ' + esc(i.name) + '">' + TR_FUEL_I.x + '</button></div>').join('')
+      : '<div class="fu-empty">Nothing added yet</div>') + '</div>';
+    if(today.length) h += '<div class="fu-chiph">From today\'s food</div><div class="fu-chips">' + today.map((e, k) => '<button data-ft="' + k + '">' + TR_FUEL_I.plus + esc(e.name) + '</button>').join('') + '</div>';
+    if(recent.length) h += '<div class="fu-chiph">You often have</div><div class="fu-chips">' + recent.map((e, k) => '<button data-fr="' + k + '">' + TR_FUEL_I.plus + esc(e.name) + '</button>').join('') + '</div>';
+    h += '<button class="fu-search" id="fu-search">' + TR_FUEL_I.search + '<span>Search foods</span></button>';
+  }
+  let tip = ''; try{ tip = trFuelTip(); }catch(e){}
+  if(tip) h += '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + tip + '</span></div>';
+  h += '<button class="save-btn" id="tr-pre-go">Start lifting</button>';
+  box.innerHTML = h;
+  const redraw = () => trPreAsk(id);
+  box.querySelectorAll('[data-fw]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){} trFuelSet(id, x => {
+    if(b.dataset.fw === 'none'){ x.none = !x.none; if(x.none){ x.items = []; x.ago = null; } } else { const v = Number(b.dataset.fw); x.ago = x.ago === v ? null : v; x.none = false; } }); redraw(); });
+  box.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { trFuelSet(id, x => { x.items.splice(Number(b.dataset.fx), 1); }); try{ sfx('del'); }catch(e){} redraw(); });
+  box.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { const e = today[Number(b.dataset.ft)];
+    trFuelSet(id, x => { x.items.push(trFuelItem(e)); x.none = false; if(x.ago == null && e.at) x.ago = trFuelNearest((a.start - e.at) / 60000); }); try{ sfx('food'); }catch(_){} redraw(); });
+  box.querySelectorAll('[data-fr]').forEach(b => b.onclick = () => { const e = recent[Number(b.dataset.fr)]; trFuelSet(id, x => { x.items.push(trFuelItem(e)); x.none = false; }); try{ sfx('food'); }catch(_){} redraw(); });
+  const sb = box.querySelector('#fu-search');
+  if(sb) sb.onclick = () => { trFuelFor = id; closeSheet('tr-rev-backdrop'); setTimeout(() => { openSheet('add-backdrop'); trFuelBanner(true); }, HANDOFF); };
+  box.querySelector('#tr-pre-go').onclick = () => { closeSheet('tr-rev-backdrop'); trRefresh(); };
+  if(!document.getElementById('tr-rev-backdrop').classList.contains('open')) openSheet('tr-rev-backdrop');
+}
+function trFuelNearest(m){ let best = TR_FUEL_WHEN[0][0], d = 1e9; TR_FUEL_WHEN.forEach(w => { const x = Math.abs(w[0] - m); if(x < d){ d = x; best = w[0]; } }); return best; }
+
+// The small card at the top of the live workout.
+function trPreCard(a){
+  const f = trFuelOf(a), sum = trFuelSum(f.items);
+  const txt = f.none ? 'Empty stomach' : f.items.length ? f.items.map(i => i.name).slice(0, 3).join(', ') + (f.items.length > 3 ? ' +' + (f.items.length - 3) : '') : 'Nothing logged yet';
+  const sub = f.none ? 'trained fasted' : [f.items.length ? Math.round(sum.carbs) + ' g carbs' : '', f.ago != null ? trFuelWhenTxt(f.ago) + ' before' : ''].filter(Boolean).join(' · ');
+  return '<button class="tr-card fu-card" id="tr-addpre"><span class="fu-ic sm">' + TR_FUEL_I.bolt + '</span><span class="fu-card-b"><small>Pre-workout</small><b>' + esc(txt) + '</b>' +
+    (sub ? '<em>' + esc(sub) + '</em>' : '') + '</span><span class="fu-edit">' + (f.items.length || f.none ? 'Edit' : 'Add') + '</span></button>';
+}
+function trFuelWire(box, a){ const b = box.querySelector('#tr-addpre'); if(b) b.onclick = () => trPreAsk(a.id); }
+
+// Finish screen / history.
+function trFuelReviewHTML(w){
+  const f = trFuelOf(w), sum = trFuelSum(f.items);
+  if(!f.items.length && !f.none && f.ago == null) return '';
+  return '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' +
+    (f.none ? '<div class="tr-row"><span>Empty stomach</span><span class="tr-mini">fasted</span></div>' :
+      f.items.map(i => '<div class="tr-pre-f"><span>' + esc(i.name) + '</span><span>' + Math.round(i.carbs) + ' g carbs</span></div>').join('') +
+      '<div class="tr-pre-m"><span><b>' + Math.round(sum.carbs) + ' g</b> carbs</span><span><b>' + Math.round(sum.protein) + ' g</b> protein</span><span><b>' + fmtK(sum.kcal) + '</b> kcal</span>' +
+      (f.ago != null ? '<span><b>' + trFuelWhenTxt(f.ago) + '</b> before</span>' : '') + '</div>') +
+    '<div class="tr-mini" style="margin-top:8px;">Not counted in your calories.</div></div>';
+}
+
+/* ---------- the analysis: energy (1-5) against fuel ----------
+   Each finished workout with an energy score is one data point. Grouped by when you
+   ate, how many carbs, and by food. A group needs 3+ sessions to be shown and 5+
+   to be called a pattern; under 10 sessions overall everything is an early read. */
+function trFuelSessions(){
+  const out = [];
+  trIdx().forEach(x => {
+    if(!x.en) return;
+    const w = trLoadW(x.id); if(!w || !w.energy) return;
+    let items = null, ago = null, none = false;
+    if(w.fuel){ const f = trFuelOf(w); items = f.items; ago = f.ago; none = f.none; }
+    else if(Array.isArray(w.pre)){
+      // Before v180: food from the 3 hours before, with the time it was logged.
+      items = w.pre; const ats = w.pre.map(i => i.at).filter(Boolean);
+      if(ats.length && w.start) ago = trFuelNearest((w.start - Math.max(...ats)) / 60000);
+      if(!w.pre.length) none = true;
+    }
+    if(items === null) { out.push({w, en: w.energy, known: false}); return; }
+    const s = trFuelSum(items);
+    out.push({w, en: w.energy, known: true, none: none || !items.length, ago, carbs: s.carbs, protein: s.protein, kcal: s.kcal, names: items.map(i => String(i.name))});
+  });
+  return out;
+}
+function trFuelStats(){
+  const all = trFuelSessions(), known = all.filter(s => s.known);
+  const avg = a => a.length ? a.reduce((n, s) => n + s.en, 0) / a.length : null;
+  const base = avg(all);
+  const grp = (list, keyOf, order) => { const m = new Map(); list.forEach(s => { const k = keyOf(s); if(k == null) return; (m.get(k) || m.set(k, []).get(k)).push(s); });
+    return order.filter(k => m.has(k)).map(k => ({k, n: m.get(k).length, avg: avg(m.get(k))})); };
+  const when = grp(known, s => s.none ? 'Empty stomach' : s.ago != null ? trFuelWhenTxt(s.ago) : null, ['Empty stomach'].concat(TR_FUEL_WHEN.map(w => w[1])));
+  const carbs = grp(known, s => s.none || s.carbs < 1 ? 'None' : s.carbs < 30 ? 'Under 30 g' : s.carbs < 60 ? '30–60 g' : '60 g+', ['None', 'Under 30 g', '30–60 g', '60 g+']);
+  const fm = new Map(); known.forEach(s => (s.names || []).forEach(nm => { const k = nm.toLowerCase(); const o = fm.get(k) || {k: nm, list: []}; o.list.push(s); fm.set(k, o); }));
+  const foods = [...fm.values()].filter(o => o.list.length >= 3).map(o => ({k: o.k, n: o.list.length, avg: avg(o.list)})).sort((a, b) => b.avg - a.avg);
+  const pick = list => list.filter(g => g.n >= 3).sort((a, b) => b.avg - a.avg)[0] || null;
+  return {n: all.length, fuelled: known.length, base, when, carbs, foods, bestWhen: pick(when), bestCarbs: pick(carbs)};
+}
+function trFuelConf(n){ return n >= 10 ? 'solid' : n >= 5 ? 'a pattern' : 'early read'; }
+// One line for the Before you lift sheet.
+function trFuelTip(){
+  const S = trFuelStats(); if(S.fuelled < 3) return '';
+  const b = S.bestWhen, c = S.bestCarbs; if(!b && !c) return '';
+  const parts = []; if(c) parts.push(c.k === 'None' ? 'no carbs' : c.k + ' carbs'); if(b) parts.push(b.k === 'Empty stomach' ? 'on an empty stomach' : b.k + ' before');
+  const n = Math.min(b ? b.n : 99, c ? c.n : 99);
+  return 'Your best energy so far: <b>' + esc(parts.join(', ')) + '</b> <span>(' + n + ' sessions, ' + trFuelConf(n) + ')</span>';
+}
+// The card on the Workout tab, and the full page behind it.
+function trFuelCardHTML(){
+  const S = trFuelStats();
+  if(!S.n) return '<div class="section-title">FUEL AND ENERGY</div><div class="tr-card fu-ins"><div class="fu-ins-e">Log what you eat before a workout (it comes up when you press Start) and rate your energy at the end. After a few sessions COACH shows which foods and timings go with your best workouts.</div></div>';
+  const b = S.bestWhen, c = S.bestCarbs;
+  let h = '<div class="section-title">FUEL AND ENERGY</div><button class="tr-card fu-ins" id="fu-ins">';
+  h += '<div class="fu-ins-h"><div class="fu-ins-orb" style="--p:' + Math.round((S.base || 0) / 5 * 100) + '%"><b>' + (S.base ? S.base.toFixed(1) : '–') + '</b><small>avg energy</small></div><div class="fu-ins-t">';
+  if(b || c) h += '<small>Best so far</small><b>' + esc([c ? (c.k === 'None' ? 'No carbs' : c.k + ' carbs') : '', b ? (b.k === 'Empty stomach' ? 'empty stomach' : b.k + ' before') : ''].filter(Boolean).join(' · ')) + '</b>' +
+    '<em>' + Math.min(b ? b.n : 99, c ? c.n : 99) + ' sessions · ' + trFuelConf(Math.min(b ? b.n : 99, c ? c.n : 99)) + '</em>';
+  else h += '<small>Learning</small><b>' + S.fuelled + ' of ' + S.n + ' rated sessions have a fuel log</b><em>3 in a group to compare</em>';
+  h += '</div></div>';
+  const bars = (S.when.length ? S.when : S.carbs).slice(0, 6);
+  if(bars.length) h += '<div class="fu-bars">' + bars.map(g => '<div class="fu-bar' + (g.n < 3 ? ' thin' : '') + '"><i style="--h:' + Math.round(g.avg / 5 * 100) + '%"></i><b>' + g.avg.toFixed(1) + '</b><small>' + esc(g.k.replace(' before', '')) + '</small><s>n=' + g.n + '</s></div>').join('') + '</div>';
+  h += '</button>';
+  return h;
+}
+function trFuelOpen(){
+  const S = trFuelStats();
+  const body = document.getElementById('tr-fin-body'); if(!body) return;
+  const table = (title, list, note) => '<div class="section-title">' + title + '</div><div class="tr-card fu-tab">' + (list.length ? list.map(g => {
+    const d = S.base != null ? g.avg - S.base : 0;
+    return '<div class="fu-tr' + (g.n < 3 ? ' thin' : '') + '"><span>' + esc(g.k) + '</span><i><em style="width:' + Math.round(g.avg / 5 * 100) + '%"></em></i><b>' + g.avg.toFixed(1) + '</b><small>' + (d >= 0.05 ? '+' : '') + (Math.abs(d) < 0.05 ? '±0.0' : d.toFixed(1)) + '</small><s>n=' + g.n + '</s></div>'; }).join('') : '<div class="tr-mini">Not enough yet.</div>') +
+    (note ? '<div class="tr-mini" style="margin-top:8px;">' + note + '</div>' : '') + '</div>';
+  let h = '<div class="tr-fin-t">Fuel and energy</div><div class="tr-mini" style="font-size:13px;margin-top:4px;">' + S.n + ' rated sessions · ' + S.fuelled + ' with a fuel log · average energy ' + (S.base ? S.base.toFixed(1) : '–') + ' / 5</div>';
+  h += table('WHEN YOU ATE', S.when, '');
+  h += table('CARBS BEFORE', S.carbs, '');
+  h += table('FOODS (3+ SESSIONS)', S.foods, '');
+  h += '<div class="tr-card fu-how"><b>How to read this</b><span>Each number is your average energy (1–5) in sessions with that fuel; the small figure is how far it sits from your overall average. Faded rows have under 3 sessions and mean little. Under 5 sessions is an early read, 10+ is solid. Energy also depends on sleep, stress and the session itself, so treat a gap under 0.5 as noise.</span></div>';
+  h += '<button class="save-btn" id="tr-fin-ok">Done</button>';
+  body.innerHTML = h;
+  body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
+  openSheet('tr-fin-backdrop');
+}
+
+/* ---------- v180: Train in the new look ----------
+   Each body area has a colour (like the meals on the Eat side): a stripe on exercise
+   cards and workouts, and a ring of sets done. Finishing a workout opens a full-screen
+   "Workout wrapped" on the same canvas as the day's wrap. Nothing here is saved. */
+const TR_AREA_COL = {Chest: '#ff8f7d', Back: '#8fb4ff', Legs: '#7fe0b0', Shoulders: '#f3c969', Arms: '#c49bff'};
+function trAreaCol(name){ let g = null; try{ g = trCatOf(name); }catch(e){} return TR_AREA_COL[g] || '#9aa3b2'; }
+function trAreaColOf(names){
+  const c = {}; (names || []).forEach(n => { let g = null; try{ g = trCatOf(n); }catch(e){} if(g) c[g] = (c[g] || 0) + 1; });
+  const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+  return TR_AREA_COL[top] || '#9aa3b2';
+}
+function trSetRing(done, total){
+  const C = 2 * Math.PI * 13, p = total ? done / total : 0;
+  return '<span class="tw-ring' + (total && done === total ? ' full' : '') + '"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" class="bg"/><circle cx="16" cy="16" r="13" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - p)).toFixed(1) + '"/></svg><b>' + done + '<small>/' + total + '</small></b></span>';
+}
+
+function trWrapOpen(w, st, prs, ups){
+  let sc = null; try{ sc = trSessionScore(w, trCompare(w).cmp); }catch(e){}
+  const score = sc ? sc.score : null;
+  const el = lnEl(); el.classList.remove('out', 'night'); el.style.display = '';
+  document.documentElement.classList.add('ln-lock');
+  window.COACH_LAUNCH_ON = true;
+  lnState = Object.assign(lnState || {}, {page: 'trwrap', after: true});
+  const box = document.getElementById('ln-in');
+  const date = asDate(w.d).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  const head = score == null ? 'Session logged' : score >= 8.5 ? 'Strong session' : score >= 7 ? 'Solid work' : score >= 5 ? 'Work done' : 'Showing up counts';
+  const C = 2 * Math.PI * 70, pct = Math.max(0, Math.min(1, (score || 0) / 10)), gold = score != null && score >= 9;
+  const tile = (v, l, cls) => '<div class="tw-tile ' + (cls || '') + '"><b>' + v + '</b><span>' + l + '</span></div>';
+  let h = '<div class="ln-scroll de-scroll tw-wrap" style="--ac:' + trAreaColOf(w.ex.map(e => e.n)) + '"><div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + esc(date) + '</div><h1 class="ln-hi">Workout wrapped</h1></div>';
+  h += '<div class="ln-card de-hero ln-rise" style="--d:1"><div class="de-ring' + (gold ? ' gold' : '') + '"><svg viewBox="0 0 160 160"><defs><linearGradient id="twRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb4ff"/><stop offset=".55" stop-color="#7fe0b0"/><stop offset="1" stop-color="#c49bff"/></linearGradient>' +
+    '<linearGradient id="deRingGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#f7c75a"/><stop offset="1" stop-color="#e09a2c"/></linearGradient></defs>' +
+    '<circle cx="80" cy="80" r="70" class="bg"/><circle cx="80" cy="80" r="70" class="fg tw-fg" style="stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - pct)).toFixed(1) + '"/></svg>' +
+    '<div class="de-ring-in"><b id="tw-score" data-to="' + (score == null ? '' : score) + '">' + (score == null ? '–' : '0.0') + '</b><small>session score</small></div></div>' +
+    '<div class="de-verdict"><b>' + esc(w.name || 'Workout') + ' · ' + head + '</b><span>' + (prs.length ? prs.length + ' new best' + (prs.length > 1 ? 's' : '') + ' today.' : 'Every set counts toward next time.') + '</span></div>' +
+    '<div class="tw-tiles">' + tile(st.mins, 'min') + tile(fmtK(st.vol), 'kg') + tile(st.sets, 'sets') + tile(prs.length, prs.length === 1 ? 'PB' : 'PBs', prs.length ? 'gold' : '') + '</div></div>';
+  if(sc) h += '<div class="ln-card ln-rise" style="--d:2"><div class="ln-lab">The score</div><div class="de-stats">' +
+    sc.parts.map(p => '<div class="de-stat"><div class="de-stat-t"><span>' + p.n + '</span><b>' + Math.round(p.v * 100) + '%</b></div><div class="de-bar' + (p.v >= .8 ? ' ok' : '') + '"><i style="--p:' + Math.round(p.v * 100) + '%"></i></div><small>' + esc(p.s) + '</small></div>').join('') + '</div></div>';
+  // energy + fuel, side by side with what COACH has learned
+  const f = trFuelOf(w), fs = trFuelSum(f.items);
+  const en = w.energy ? '<div class="tw-en-big e' + w.energy + '"><b>' + w.energy + '</b><small>' + TR_ENERGY[w.energy - 1] + '</small></div>' : '<div class="tw-en-big"><b>–</b><small>not rated</small></div>';
+  const fuel = f.none ? '<b>Empty stomach</b><small>trained fasted</small>' : f.items.length ? '<b>' + esc(f.items.map(i => i.name).slice(0, 3).join(', ')) + '</b><small>' + Math.round(fs.carbs) + ' g carbs' + (f.ago != null ? ' · ' + trFuelWhenTxt(f.ago) + ' before' : '') + '</small>' : '<b>No pre-workout log</b><small>add one next time at Start</small>';
+  let tip = ''; try{ tip = trFuelTip(); }catch(e){}
+  h += '<div class="ln-card ln-rise" style="--d:3"><div class="ln-lab">Energy and fuel</div><div class="tw-ef">' + en + '<div class="tw-fuel"><span class="fu-ic sm">' + TR_FUEL_I.bolt + '</span><div>' + fuel + '</div></div></div>' +
+    (tip ? '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + tip + '</span></div>' : '') + '</div>';
+  if(prs.length) h += '<div class="ln-card ln-rise tw-pbs" style="--d:4"><div class="ln-lab">New bests</div>' + prs.map(p => '<div class="tw-pb">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
+  if(ups.length) h += '<div class="ln-card ln-rise" style="--d:4"><div class="ln-lab">' + (ups.some(u => u.was >= 0) ? 'Rank up' : 'Ranked') + '</div>' + ups.map(u => '<div class="tr-row"><span>' + esc(u.n) + '</span><span>' + trRankTag(u.r) + '</span></div>').join('') + '</div>';
+  // the existing detail (next time, vs last time, balance) and the links to the day
+  let more = ''; try{ more = trFeedbackHTML(w).replace(/^<div class="rx-sess">[\s\S]*?<\/div><div class="rx-sparts">[\s\S]*?<\/div><\/div>/, ''); }catch(e){}
+  try{ const mi = trReviewHTML(Object.assign({}, w, {energy: 0, fuel: null, pre: null})); if(mi) more += mi; }catch(e){}
+  if(more) h += '<div class="ln-card ln-rise tw-more" style="--d:5">' + more + '</div>';
+  const top = trTopUpMl(w.d), burn = trBurn(w);
+  h += '<div class="ln-card ln-rise" style="--d:6"><div class="ln-lab">Added to today</div>' +
+    '<div class="de-wo"><span class="de-wo-i">' + DE_I.bolt + '</span><div><b>Training day</b><small>marked on the Day screen</small></div></div>' +
+    '<div class="de-wo"><span class="de-wo-i">' + DE_I.drop + '</span><div><b>Water +' + (top / 1000).toFixed(1) + ' L</b><small>for the time you trained</small></div></div>' +
+    (burn ? '<div class="de-wo"><span class="de-wo-i">' + TR_FUEL_I.bolt + '</span><div><b>About ' + fmtK(burn) + ' kcal burned</b><small>an estimate, not added to your target</small></div></div>' : '') + '</div>';
+  h += '<div style="height:150px"></div></div>';
+  h += '<div class="ln-foot de-foot"><button class="ln-go" id="tw-done"><span>Done</span>' + LN_I.arrow + '</button>' +
+    (!w.rt ? '<button class="de-back" id="tw-saveas">Save as a routine</button>' : '<button class="de-back" id="tw-view">See every set</button>') + '</div>';
+  box.className = 'ln-in wrap'; box.innerHTML = h; box.scrollTop = 0;
+  const sEl = document.getElementById('tw-score'), to = Number(sEl.dataset.to);
+  if(sEl.dataset.to !== ''){ const t0 = performance.now() + 450; const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1300)); sEl.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(1); if(k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  const close = () => { try{ tick(); }catch(e){} lnClose('train'); };
+  document.getElementById('tw-done').onclick = close;
+  const sa = document.getElementById('tw-saveas');
+  if(sa) sa.onclick = () => { const rts = trJSON(TR_RT, []); rts.push({id: trUid(), name: w.name, ex: w.ex.map(e => ({n: e.n, sets: e.sets.length}))}); trSave(TR_RT, rts);
+    sa.textContent = 'Saved as “' + w.name + '”'; sa.disabled = true; try{ sfx('food'); }catch(e){} };
+  const vw = document.getElementById('tw-view');
+  if(vw) vw.onclick = () => { lnClose('train'); setTimeout(() => trOpenWorkout(w.id), 560); };
 }
 /* ---------- v175: the day, wrapped. Then "See you tomorrow". ----------
    Ticking a day complete opens a full-screen review (same canvas as the

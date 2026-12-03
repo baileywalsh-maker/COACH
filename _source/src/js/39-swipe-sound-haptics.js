@@ -298,14 +298,8 @@ let audioCtx = null;
 // opposite shape to a click. Sine wave through a lowpass keeps it soft.
 function tick(){
   if(!soundOn()) return;
-  // v122: Pluck, picked on the Sound Board - a small soft string, a touch
-  // different every tap. Shares the event sounds' engine (defined below).
-  try{
-    if(!sfxCtx()) return;
-    const f = sfxJ(760, .03);
-    sfxTone({f0:f, f1:f*.85, dur:.07, attack:.002, peak:.12});
-    sfxTone({f0:f*2, dur:.04, attack:.002, peak:.03});
-  }catch(e){}
+  // v180: the tap comes from the chosen sound set (Settings > Display and sound).
+  try{ if(!sfxCtx()) return; sfxPack().tap(); }catch(e){}
 }
 
 // ============================================================
@@ -367,20 +361,79 @@ function sfxDrop(t=0, base=700, size=1){
   const f = sfxJ(base, .18);
   sfxTone({t, f0:f, f1:f*sfxR(2.2,2.8), glide:0.045*size, dur:0.09*size, attack:0.002, peak:.32});
 }
-const SFX = {
-  water(){ sfxDrop(0, 600); sfxDrop(sfxR(.085,.11), 820, .85); },                                   // Double drip
-  waterGoal(){ for(let i=0;i<8;i++) sfxDrop(i*.06, 300 + i*85, .9); },                              // Bottle full
-  food(){ sfxBell({f:sfxJ(1180,.04), ratios:[1,2.41,3.98], amps:[.18,.08,.04], dur:.45});           // Plate
-          sfxNoiseHit({dur:.02, f0:4000, Q:.8, peak:.06}); },
-  scan(){ sfxTone({f0:1320, dur:.06, peak:.2}); sfxTone({t:.07, f0:1760, dur:.08, peak:.2}); },     // Double blip
-  del(){ sfxNoiseHit({dur:.24, f0:sfxJ(2600), f1:380, Q:1.2, peak:.22, attack:.03}); },            // Swoosh
-  undo(){ sfxTone({type:'triangle', f0:sfxJ(380), f1:900, dur:.16, peak:.22}); },                   // Blip back
-  protein(){ [523,659,784,1047].forEach((f,i)=> sfxTone({t:i*.07, type:'triangle', f0:f, dur:i===3?.45:.12, peak:.2})); }, // Level up
-  dayDone(){ [262,330,392,523].forEach((f,i)=> sfxTone({t:i*.025, type:'triangle', f0:f, dur:1.1, attack:.04, peak:.09, lp:2000})); }, // Warm chord
-  streak(){ sfxNoiseHit({dur:.45, f0:300, f1:2400, Q:.9, peak:.2, attack:.2});                      // Flame
-            for(let i=0;i<6;i++) sfxNoiseHit({t:.2+sfxR(0,.3), dur:.012, type:'highpass', f0:3500, peak:.1});
-            sfxBell({t:.38, f:1568, dur:.8}); },
+/* v180: Bailey wasn't a fan of the old sounds (bright blips and bells). Three new sets,
+   all softer, lower and shorter; picked in Settings > Display and sound (coachsoundpack).
+   Soft (default): muted wood, like a marimba heard through a wall.
+   Glass: small, clean chimes, very quiet.
+   Deep: low, round thumps and pads.
+   Each set covers every moment: tap, food, water, water goal, scan, delete, undo,
+   protein goal, day done, streak, set ticked, rest over, new PB. */
+const SOUND_PACK_KEY = 'coachsoundpack';
+function sfxWood(t, f, peak, dur){ sfxTone({t, f0:sfxJ(f, .015), dur:dur || .16, attack:.002, peak:peak, lp:1700}); sfxTone({t, f0:f*3.9, dur:.03, attack:.001, peak:peak * .12, lp:2600}); }
+function sfxChime(t, f, peak, dur){ sfxTone({t, f0:sfxJ(f, .01), dur:dur || .35, attack:.002, peak:peak}); sfxTone({t, f0:f*2.01, dur:(dur || .35) * .5, attack:.002, peak:peak * .25}); }
+function sfxThump(t, f, peak, dur){ sfxTone({t, f0:sfxJ(f * 1.6, .02), f1:f, glide:.05, dur:dur || .18, attack:.004, peak:peak, lp:700}); }
+function sfxPad(t, fs, peak, dur){ fs.forEach((f, i) => sfxTone({t:t + i * .05, type:'sine', f0:f, dur:dur, attack:.12, peak:peak, lp:1100})); }
+const SFX_PACKS = {
+  soft: {
+    tap(){ sfxTone({f0:sfxJ(430, .03), dur:.045, attack:.002, peak:.05, lp:1100}); },
+    food(){ sfxWood(0, 587, .13); sfxWood(.075, 880, .1); },
+    water(){ sfxTone({f0:sfxJ(360, .05), f1:640, glide:.06, dur:.12, attack:.003, peak:.12, lp:1200}); },
+    waterGoal(){ [392, 494, 587, 784].forEach((f, i) => sfxWood(i * .09, f, .1, .3)); },
+    scan(){ sfxWood(0, 784, .1, .1); },
+    del(){ sfxNoiseHit({dur:.18, f0:900, f1:300, Q:.8, peak:.06, attack:.03, type:'lowpass'}); },
+    undo(){ sfxWood(0, 523, .1); sfxWood(.06, 440, .08); },
+    protein(){ [523, 659, 784].forEach((f, i) => sfxWood(i * .08, f, .12, .28)); },
+    dayDone(){ sfxPad(0, [262, 330, 392], .045, 1.4); sfxWood(.05, 784, .06, .5); },
+    streak(){ [392, 523, 659, 784].forEach((f, i) => sfxWood(i * .07, f, .1, .3)); },
+    set(){ sfxWood(0, 659, .12, .14); },
+    rest(){ sfxWood(0, 784, .12, .25); sfxWood(.16, 784, .12, .35); },
+    pb(){ [523, 659, 784, 1047].forEach((f, i) => sfxWood(i * .075, f, .12, i === 3 ? .5 : .2)); }
+  },
+  glass: {
+    tap(){ sfxTone({f0:sfxJ(1500, .02), dur:.03, attack:.001, peak:.025}); },
+    food(){ sfxChime(0, 1319, .07); sfxChime(.07, 1760, .05); },
+    water(){ sfxChime(0, 1568, .06, .25); },
+    waterGoal(){ [1047, 1319, 1568, 2093].forEach((f, i) => sfxChime(i * .08, f, .06, .5)); },
+    scan(){ sfxChime(0, 1760, .06, .18); },
+    del(){ sfxNoiseHit({dur:.14, f0:3000, f1:1200, Q:1, peak:.04, attack:.02}); },
+    undo(){ sfxChime(0, 1319, .05, .2); },
+    protein(){ [1047, 1319, 1568].forEach((f, i) => sfxChime(i * .07, f, .07, .5)); },
+    dayDone(){ [784, 988, 1175, 1568].forEach((f, i) => sfxChime(i * .06, f, .045, 1.4)); },
+    streak(){ [1175, 1568, 2093].forEach((f, i) => sfxChime(i * .08, f, .06, .7)); },
+    set(){ sfxChime(0, 1568, .06, .2); },
+    rest(){ sfxChime(0, 1760, .07, .4); sfxChime(.18, 1760, .07, .6); },
+    pb(){ [1047, 1319, 1568, 2093].forEach((f, i) => sfxChime(i * .07, f, .07, i === 3 ? .9 : .3)); }
+  },
+  deep: {
+    tap(){ sfxThump(0, 140, .1, .07); },
+    food(){ sfxThump(0, 196, .2, .2); sfxThump(.08, 262, .15, .2); },
+    water(){ sfxThump(0, 220, .16, .16); },
+    waterGoal(){ sfxPad(0, [196, 247, 294], .06, 1.1); },
+    scan(){ sfxThump(0, 330, .14, .12); },
+    del(){ sfxThump(0, 110, .18, .25); },
+    undo(){ sfxThump(0, 262, .14, .15); },
+    protein(){ sfxPad(0, [262, 330, 392], .06, .9); sfxThump(0, 131, .16, .3); },
+    dayDone(){ sfxPad(0, [131, 196, 262, 330], .05, 1.8); },
+    streak(){ sfxPad(0, [196, 262, 330], .06, 1.2); sfxThump(0, 98, .18, .4); },
+    set(){ sfxThump(0, 175, .2, .16); },
+    rest(){ sfxThump(0, 262, .18, .18); sfxThump(.18, 262, .18, .25); },
+    pb(){ sfxPad(0, [262, 330, 392, 523], .06, 1.1); sfxThump(0, 131, .2, .35); }
+  }
 };
+const SOUND_PACKS = [['soft', 'Soft'], ['glass', 'Glass'], ['deep', 'Deep']];
+function sfxPackName(){ const v = CS.getItem(SOUND_PACK_KEY); return SFX_PACKS[v] ? v : 'soft'; }
+function sfxPack(){ return SFX_PACKS[sfxPackName()]; }
+function renderSoundPackSetting(){
+  const box = document.getElementById('st-soundpack'); if(!box) return;
+  const cur = sfxPackName();
+  box.innerHTML = SOUND_PACKS.map(p => '<button type="button" class="nosound' + (p[0] === cur ? ' on' : '') + '" data-sp="' + p[0] + '">' + p[1] + '</button>').join('');
+  box.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+    lsSet(SOUND_PACK_KEY, b.dataset.sp); renderSoundPackSetting();
+    // A little preview of the set: food, then a new PB.
+    try{ if(soundOn() && sfxCtx()){ const P = sfxPack(); P.food(); setTimeout(() => { try{ P.pb(); }catch(e){} }, 420); } }catch(e){}
+  });
+}
+const SFX = new Proxy({}, {get: (o, k) => { const P = sfxPack(); return P[k] ? () => P[k]() : undefined; }});
 // delay: seconds to wait, so a win can follow the sound of the thing that caused it.
 function sfx(name, delay){
   if(!soundOn() || !SFX[name]) return;
