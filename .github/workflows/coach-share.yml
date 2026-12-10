@@ -23,7 +23,8 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "have=no" >> $GITHUB_OUTPUT; else echo "have=yes" >> $GITHUB_OUTPUT; fi
       - name: Note that the key is missing
         if: steps.key.outputs.have == 'no'
-        run: echo "$(date -u +%FT%TZ) waiting: no CLOUDFLARE_API_TOKEN secret in this repo yet" > share-status.txt
+        run: |
+          echo "$(date -u +%FT%TZ) waiting: no CLOUDFLARE_API_TOKEN secret in this repo yet" > share-status.txt
       - uses: actions/setup-node@v4
         if: steps.key.outputs.have == 'yes'
         with: { node-version: 20 }
