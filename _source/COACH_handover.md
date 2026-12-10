@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v185**.
+Current version: **v186**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,10 @@ Current version: **v185**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v186: layout that holds on every iPhone + the new look in every pop-up
+- Bailey: the water + button was cut off on the right. Cause: glasses past the target were added in a row that couldn't shrink, pushing the + out. `c2Water` now gives each glass row `flex: <count> 1 0` and moves the + out of the rows; CSS lets every shared row shrink (`min-width:0`), sets `appearance:none` on buttons (Safari's own button padding), sizes week circles with `min(36px, 10vw)` and the tab bar to the screen. Checked at 375 / 390 / 430 px with no overflow.
+- Sheets and pages (third block of `06-coach2.css`): sentence-case headings (`.section-title`, `.st-group-t`, `.dp-h`), one plain surface per block with no borders, 28 px sheet corners; Settings protein/carbs/fat and Profile age/height/weight/body fat as one strip with hairlines; Profile activity as a ticked list; Water page reading as a hairline list; segmented controls match the tab look; Hevy card plain.
 
 ## v185: Bailey's fixes to the new Home + set-up + trainer sharing (v183, v184 shipped together)
 - **Fixes:** hero shows kcal **eaten** again ("kcal eaten / of 2,900"); food log back to v179's separate meal cards; the time-of-day sky is masked on its own `::before/::after` (closest-side radial) so no line shows between the week strip and the body, and the numbers are no longer faded; head and neck are one outline with the body (`bcFigure`, seam mask runs the full height); double notch padding removed from `.c2-top` (`.wrap` already pads); hero numbers `clamp()` so they fit small iPhones; food rows no longer shrink on press (swipe-delete).

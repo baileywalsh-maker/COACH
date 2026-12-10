@@ -304,3 +304,67 @@ html.pt-lock body{overflow:hidden;}
 .pt-load{margin:auto; font:700 14px var(--ui); color:#7d848f;}
 .pt-in{width:100%; box-sizing:border-box; height:46px; border-radius:14px; border:0; padding:0 14px; margin:4px 0 10px; font:600 15px var(--ui); color:var(--t1); background:rgba(255,255,255,.06); outline:none;}
 #c2-under{margin-top:-22px; position:relative;}
+
+/* =====================================================================
+   v186: layout that holds on every iPhone (Safari gives buttons its own padding and
+   minimum sizes, so everything that shares a row is told it may shrink).
+   ===================================================================== */
+html.c2 button{-webkit-appearance:none; appearance:none;}
+html.c2 .wrap{max-width:100%; box-sizing:border-box;}
+html.c2 .wrap > *, html.c2 #view-day > *, html.c2 #view-week > *, html.c2 #view-data > *, html.c2 #view-train > *{min-width:0; max-width:100%;}
+html.c2 #view-day .water-card{width:100%; box-sizing:border-box; min-width:0;}
+html.c2 #view-day .c2-wl{flex:0 0 auto; min-width:64px;}
+html.c2 #view-day #water-segs{flex:1 1 0; min-width:0; display:flex; align-items:center; gap:4px;}
+html.c2 #view-day #water-segs .wsegrow{min-width:0; gap:3px; display:flex;}
+html.c2 #view-day #water-segs .wseg:not(.plus){flex:1 1 0; min-width:0; width:auto; padding:0; margin:0;}
+html.c2 #view-day #water-segs .wseg.plus{flex:0 0 40px; width:40px; min-width:40px; margin-left:6px; padding:0; display:flex; align-items:center; justify-content:center; line-height:1;}
+html.c2 .c2-week{gap:2px;} html.c2 .c2-wd{flex:1 1 0; min-width:0; width:auto;}
+html.c2 .c2-wd i{width:min(36px, 10vw); height:min(36px, 10vw);}
+html.c2 .c2-macs{gap:12px;} html.c2 .c2-mac{min-width:0;} html.c2 .c2-mac b{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+html.c2 .c2-goals{flex-wrap:wrap;}
+html.c2 #c2-tabs{max-width:min(460px, calc(100vw - 28px));}
+html.c2 .c2-tb{flex:1 1 0; min-width:0; width:auto;} html.c2 .c2-tb.c2-add{flex:0 0 54px;}
+html.c2 #entries .meal-group, html.c2 #entries .entry{min-width:0; max-width:100%;}
+
+/* =====================================================================
+   v186: the same rules in every pop-up and page (sheets): one surface per
+   block, no boxes inside boxes, sentence-case headings, the same corners.
+   ===================================================================== */
+html.c2 .sheet{border-radius:28px 28px 0 0;}
+html.c2 .sheet .sheet-title{font:800 26px/1.15 var(--display); letter-spacing:-.03em;}
+/* headings */
+html.c2 .sheet .section-title, html.c2 .st-group-t, html.c2 .sheet .dp-h, html.c2 .sheet-backdrop.pagemode .dp-h{
+  font:800 19px var(--display) !important; letter-spacing:-.02em !important; text-transform:none !important; color:var(--t1) !important; margin:26px 2px 10px !important;}
+html.c2 .sheet .section-title.add-meal-label{font-size:15px !important; margin:10px 2px 8px !important; color:var(--t2) !important;}
+/* surfaces: one level, no border */
+html.c2 .st-group, html.c2 .st-hero, html.c2 .pf-card, html.c2 .v-fold, html.c2 .sheet .tr-card{background:rgba(255,255,255,.04) !important; border:0 !important; box-shadow:none !important; border-radius:22px !important;}
+html.c2 .st-hero{background:linear-gradient(180deg, rgba(127,224,176,.08), rgba(255,255,255,.03) 70%) !important;}
+/* Settings: protein / carbs / fat as one strip with hairlines, not three boxes */
+html.c2 .st-macros{gap:0; border-top:.5px solid rgba(255,255,255,.07); padding-top:10px;}
+html.c2 .st-mac{background:none !important; border-radius:0 !important;}
+html.c2 .st-mac + .st-mac{border-left:.5px solid rgba(255,255,255,.07);}
+html.c2 .st-step{border:0; background:rgba(255,255,255,.07);}
+/* Profile: the four figures as one strip; activity as a list with a tick, not a stack of boxes */
+html.c2 .pf-tiles{gap:0;}
+html.c2 .pf-tile{background:none !important; border-radius:0 !important;}
+html.c2 .pf-tile + .pf-tile{border-left:.5px solid rgba(255,255,255,.07);}
+html.c2 .pf-tile.wide{border-left:0 !important; border-top:.5px solid rgba(255,255,255,.07); margin-top:10px; padding:12px 6px 4px;}
+html.c2 .pf-chips.col{gap:0;}
+html.c2 .pf-chips.col .pf-chip{background:none; border:0; border-radius:0; min-height:50px; padding:12px 6px;}
+html.c2 .pf-chips.col .pf-chip + .pf-chip{border-top:.5px solid rgba(255,255,255,.07);}
+html.c2 .pf-chips.col .pf-chip.on{background:none; color:var(--t1);}
+html.c2 .pf-chips.col .pf-chip.on b{color:#7fe0b0;}
+html.c2 .pf-chips.col .pf-chip.on b::after{content:'  ✓';}
+html.c2 .pf-chips:not(.col) .pf-chip{border:0; background:rgba(255,255,255,.06);}
+html.c2 .pf-chips:not(.col) .pf-chip.on{background:rgba(127,224,176,.14);}
+html.c2 #profile-results .p, html.c2 #profile-results .c, html.c2 #profile-results .f{background:none !important; border:0 !important;}
+/* Water page: the reading as one list with hairlines, not boxes */
+html.c2 .v-fold{border-radius:0 !important; background:none !important; padding:0 2px !important; margin:0 !important; border-top:.5px solid rgba(255,255,255,.08) !important;}
+html.c2 .v-fold:last-of-type{border-bottom:.5px solid rgba(255,255,255,.08) !important;}
+html.c2 .v-fold > summary{font:700 15px var(--ui); text-transform:none; letter-spacing:0; padding:16px 0;}
+/* Train: the Hevy card's button sits on the card's surface */
+html.c2 #hevy-card{background:rgba(255,255,255,.035) !important; border:0 !important;}
+/* segmented controls everywhere match the tab look */
+html.c2 .tabs{background:rgba(255,255,255,.05); border:0 !important; border-radius:14px; padding:3px;}
+html.c2 .tabs .tab{border:0 !important; border-radius:11px;}
+html.c2 .v-fold .dp-h, html.c2 .v-fold summary .dp-h{font:700 15.5px var(--ui) !important; margin:0 !important; letter-spacing:0 !important;}

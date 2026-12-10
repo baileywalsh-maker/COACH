@@ -175,6 +175,11 @@ function c2Water(){
   if(!el.firstChild){ el.innerHTML = '<b id="c2-wv">0</b><span id="c2-wo"></span>'; el.onclick = () => { const o = document.getElementById('water-open'); if(o) o.click(); }; }
   c2Roll(document.getElementById('c2-wv'), ml / 1000, n => n.toFixed(1));
   document.getElementById('c2-wo').textContent = 'of ' + (goal / 1000).toFixed(1) + ' L';
+  // v186: every glass shares the row by count (past-target glasses too) and the + sits apart, so the row
+  // can never push the + off the right edge, however much you drink.
+  const segs = document.getElementById('water-segs'); if(!segs) return;
+  segs.querySelectorAll('.wsegrow').forEach(r => { const n = r.querySelectorAll('.wseg:not(.plus)').length; r.style.flex = n ? n + ' 1 0' : '0 0 0'; r.style.display = n ? '' : 'none'; });
+  const plus = segs.querySelector('.wseg.plus'); if(plus && plus.parentNode !== segs) segs.appendChild(plus);
 }
 // Slide to finish the day (the old tick still does the work).
 function c2SlideWire(s){
