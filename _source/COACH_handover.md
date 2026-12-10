@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v181**.
+Current version: **v182**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,9 @@ Current version: **v181**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v182: the new look on Week, Insights and Train
+- CSS only (second block of `06-coach2.css`): one plain surface per block (no borders), the three week figures as one strip with hairlines, Insights tips no longer boxed inside their card, big section headings (Train's capitals turned into sentence case), Train cards plain, the Up next hero keeps its glow.
 
 ## v181: COACH 2, the new Home and feel (Bailey: yes to all of the v181 mocks)
 - `js/47-coach2.js` + `css/06-coach2.css` (last layer). `html.c2` is set unless `window.__COACH_OLD_LOOK`. Nothing new is saved; every old id still exists.
