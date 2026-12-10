@@ -58,6 +58,13 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - `coachsoundpack` (in `store`): `"soft"` (default), `"glass"` or `"deep"`, picked in Settings. Any other value means soft.
 - The phone's store keeps one extra internal record (`__cjt`, last-write times) so an old journal note can never overwrite newer data. It never syncs and Muse never sees it.
 
+## Set-up and trainer sharing (v183–v185)
+- `coachonboard:done` (in `store`): the date a new phone finished the first-time set-up. Bailey's phone never shows it (it already has a profile).
+- `calorieprofile` may now carry `name` (first name, shown to the trainer).
+- Trainer sharing: `coachpt:state` = `{trainer: {name, since} | null, pending: {name, at} | null, at}` as last seen; `coachpt:notes` = `[{id, from: "trainer"|"client", text, at, read}]` (the notes between Bailey and his trainer, newest last); `coachpt:seen` = note ids Bailey tapped "Got it" on. Read them, don't write them (the server holds the real copy).
+- `coachpt:role` is only set on a trainer's phone. The secrets `coachptkey:me` / `coachptkey:trainer` never sync and never go in a backup.
+- The trainer sees a read-only copy kept on Bailey's Cloudflare Worker `coach-share` (code in `_source/share-worker/` of the COACH repo, deployed by the "COACH trainer helper" workflow in the jot repo). Stop sharing (Settings → Your trainer) deletes it.
+
 ### Muse's app changes
 - (none yet)
 

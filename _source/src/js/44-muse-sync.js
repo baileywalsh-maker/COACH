@@ -241,7 +241,7 @@ function museSyncPackLocal(){
    the other: deleted. Changed on both: a workout keeps the newer copy, a
    store item keeps this phone's (Settings lists it).
    --------------------------------------------------------------------- */
-var MUSE_SYNC_SKIP = /^(coachmusesync|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
+var MUSE_SYNC_SKIP = /^(coachmusesync|coachptkey|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
 function museSyncStoreKey(k){ return /^(coach|calorie)/.test(k) && !MUSE_SYNC_SKIP.test(k); }
 function museSyncStoreLocal(){
   var out = {}, i, k, raw;

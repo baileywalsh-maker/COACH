@@ -1,0 +1,10 @@
+# COACH trainer sharing. Deployed by the "COACH trainer helper" workflow in the jot repo
+# (it already holds the Cloudflare key). Don't edit the id by hand.
+name = "coach-share"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "SHARE"
+id = "KV_ID_SET_BY_WORKFLOW"

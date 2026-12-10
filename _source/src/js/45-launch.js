@@ -86,6 +86,10 @@ function lnEl(){
   return el;
 }
 function lnOpen(){
+  // v184: a trainer's phone opens on the trainer view instead.
+  try{ if(typeof ptTrainerOn === 'function' && ptTrainerOn()) return; }catch(e){}
+  // v183: someone new (no profile, no food) sets up first.
+  try{ if(typeof obNeeded === 'function' && obNeeded()){ obOpen(0); return; } }catch(e){}
   const el = lnEl(); el.classList.remove('out'); el.style.display = '';
   document.documentElement.classList.add('ln-lock');
   el.classList.remove('night');

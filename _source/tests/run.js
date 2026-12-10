@@ -929,8 +929,8 @@ const TESTS = {
       const tot = loadEntries(new Date()).reduce((a, e)=>a + e.kcal, 0);
       // v181: in the new look the hero shows what's left.
       const c2 = document.documentElement.classList.contains('c2');
-      o.kcal = host.querySelector('.bc-kcal .bc-num').textContent === (c2 ? fmtK(Math.max(0, targetsFor(new Date()).kcal - tot)) : fmtK(tot));
-      o.sameAsRing = c2 || host.querySelector('.bc-kcal .bc-num').textContent === document.getElementById('ring-num').textContent;
+      o.kcal = host.querySelector('.bc-kcal .bc-num').textContent === fmtK(tot);
+      o.sameAsRing = host.querySelector('.bc-kcal .bc-num').textContent === document.getElementById('ring-num').textContent;
       o.nodes = host.querySelectorAll('.node').length;
       o.score = host.querySelector('.bc-score .bc-num').textContent === String(Math.round(dayScoreParts(todayYMD()).score));
       o.oldHidden = !!document.querySelector('.dv-now #ring-num') && !!document.querySelector('.dv-now #pace-row') && (document.documentElement.classList.contains('c2') || getComputedStyle(document.getElementById('ring-foot')).display !== 'none');
@@ -948,7 +948,7 @@ const TESTS = {
       o.fill = Math.abs((dayTargets(new Date()).kcal ? tot / dayTargets(new Date()).kcal : 0) - (bodyCard.model.kcal / bodyCard.model.t.kcal)) < 1e-9;
       // an empty past day draws without a line and without errors
       currentDate = addDays(new Date(), -200); renderDay();
-      o.empty = document.querySelector('.bc-kcal .bc-num').textContent === (document.documentElement.classList.contains('c2') ? fmtK(targetsFor(currentDate).kcal) : '0') && !document.querySelector('.dv-body .bc-chart') && document.querySelectorAll('.bc-chart').length === 1 && /Nothing logged/.test(document.querySelector('.dv-cock .bc-read').textContent);
+      o.empty = document.querySelector('.bc-kcal .bc-num').textContent === '0' && !document.querySelector('.dv-body .bc-chart') && document.querySelectorAll('.bc-chart').length === 1 && /Nothing logged/.test(document.querySelector('.dv-cock .bc-read').textContent);
       currentDate = new Date(); renderDay();
       // score fold
       const card = () => document.querySelector('#ontarget .ont-card, .ont-card.ds-folded, .ont-card');
@@ -971,7 +971,7 @@ const TESTS = {
       o.slides = Array.from(document.querySelectorAll('.dv-track > .dv-slide')).map(x => x.className.replace('dv-slide ', '')).join(',');
       o.firstIsBody = dvDefault() === 1 && bodyCard.idx === 1 && (window.CS||localStorage).getItem('coachhomeview') === null;
       const tot = fmtK(loadEntries(new Date()).reduce((a, e)=>a + e.kcal, 0));
-      o.sameNumber = [document.getElementById('ring-num'), document.documentElement.classList.contains('c2') ? null : document.querySelector('.dv-body .bc-kcal .bc-num'), document.querySelector('.dv-live .bc-num'), document.querySelector('.dv-cock .bc-num')].filter(Boolean).every(x => x.textContent === tot);
+      o.sameNumber = [document.getElementById('ring-num'), document.querySelector('.dv-body .bc-kcal .bc-num'), document.querySelector('.dv-live .bc-num'), document.querySelector('.dv-cock .bc-num')].filter(Boolean).every(x => x.textContent === tot);
       o.tiles = document.querySelectorAll('.dv-cock .dv-tile').length; o.week = document.querySelectorAll('.dv-cock .dv-week .d').length; o.canvas = !!document.querySelector('.dv-live canvas');
       const sc = bodyCard.scroller;
       const shown = i => { const r = sc.getBoundingClientRect(), q = bodyCard.slides[i].getBoundingClientRect(); return Math.abs(q.left - r.left) < 2; };
@@ -1806,6 +1806,112 @@ const TESTS = {
     check('v175 keep: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v184: trainer sharing, end to end against the real worker code (share-worker/worker.js) with a pretend KV.
+  async pt(b){
+    const s = serve(NEW);
+    const W = await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'share-worker', 'worker.js')).href);
+    const kv = new Map(), env = {SHARE: {get: async k => kv.has(k) ? kv.get(k) : null, put: async (k, v) => { kv.set(k, String(v)); }, delete: async k => { kv.delete(k); }}};
+    const route = async ctx => { await ctx.addInitScript(()=>{ window.__PT_URL = 'https://pt.test'; });
+      await ctx.route('https://pt.test/**', async rt => { const q = rt.request();
+        const res = await W.handle(new Request(q.url(), {method: q.method(), headers: {'Content-Type': 'application/json', Origin: q.headers()['origin'] || ''}, body: q.method() === 'POST' ? q.postData() : undefined}), env);
+        await rt.fulfill({status: res.status, headers: Object.fromEntries(res.headers), body: await res.text()}); }); };
+    const cctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}}); await route(cctx);
+    const c = await page(b, s.url, {ctx: cctx});
+    await c.evaluate(SEED); await c.reload(); await c.waitForTimeout(2500);
+    // client makes a code
+    const code = await c.evaluate(async ()=>{ document.getElementById('target-btn').click(); await new Promise(r => setTimeout(r, 400));
+      document.getElementById('pt-myname').value = 'Bailey'; document.querySelector('#pt-box [data-pts=start]').click(); await new Promise(r => setTimeout(r, 800));
+      return (JSON.parse(CS.getItem('coachptkey:me')) || {}).code; });
+    const shown = await c.evaluate(()=>{ const e = document.querySelector('#pt-box .pt-code b'); return e ? e.textContent.replace(/\s/g, '') : 'ERR ' + PT.err + ' ' + document.getElementById('pt-box').innerHTML.slice(0, 200); });
+    check('v184 client: Settings makes a 6-character code and shows it', /^[A-Z2-9]{6}$/.test(code) && shown === code, code + ' / ' + shown);
+    // trainer on a fresh phone: Welcome → I'm a personal trainer → name + code
+    const tctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}}); await route(tctx);
+    const t = await page(b, s.url, {ctx: tctx});
+    const t1 = await t.evaluate(async (code)=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
+      obOpen(0); await Wt(200); document.querySelector('#ln-in [data-ob=trainer]').click(); await Wt(300);
+      document.getElementById('pt-tn').value = 'Sam'; document.getElementById('pt-tc').value = code.slice(0, 3) + ' ' + code.slice(3);
+      document.getElementById('pt-tgo').click(); await Wt(900);
+      return {role: CS.getItem('coachpt:role'), waiting: /Waiting for your client/.test(document.getElementById('pt-root').textContent)}; }, code);
+    check('v184 trainer: "I\'m a personal trainer" asks for name + code, then waits to be allowed', t1.role === 'trainer' && t1.waiting, JSON.stringify(t1));
+    // client sees the request on Today and allows it
+    const c2 = await c.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
+      document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); await ptRefresh(); await Wt(300);
+      const card = document.getElementById('pt-card'), o = {req: !!card && /Sam wants to see your COACH/.test(card.textContent)};
+      card.querySelector('[data-pt=yes]').click(); await Wt(1500);
+      o.allowed = !!(PT.state && PT.state.trainer && PT.state.trainer.name === 'Sam') && !document.getElementById('pt-card');
+      o.sent = PT.snapT > 0; o.secretSafe = !museSyncStoreKey('coachptkey:me') && !museSyncStoreKey('coachptkey:trainer') && museSyncStoreKey('coachpt:notes');
+      return o; });
+    check('v184 client: the request shows on Today; Allow connects and sends the first copy', c2.req && c2.allowed && c2.sent, JSON.stringify(c2));
+    check('v184 secrets never sync (keys), notes do', c2.secretSafe, JSON.stringify(c2));
+    // trainer sees live data and sends a note
+    const t2 = await t.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
+      await ptTrainerOpen(true); await Wt(300); const root = document.getElementById('pt-root'), o = {};
+      const today = loadEntries ? null : null;
+      o.dash = /View only/.test(root.textContent) && /Last 7 days/.test(root.textContent) && root.querySelectorAll('.pt-meal').length >= 1 && /Weight/.test(root.textContent);
+      o.name = root.querySelector('.pt-top h1').textContent;
+      document.getElementById('pt-txt').value = 'More carbs before leg day.'; document.getElementById('pt-send').click(); await Wt(1200);
+      o.thread = /More carbs before leg day/.test(document.querySelector('.pt-thread').textContent);
+      // a trainer's phone never shows the app or the morning page
+      o.covers = getComputedStyle(root).display !== 'none';
+      return o; });
+    check('v184 trainer: live read-only view (today, 7 days, food, weight) and a note sent', t2.name === 'Bailey' && t2.dash && t2.thread && t2.covers, JSON.stringify(t2));
+    // client gets the note on Today, replies
+    const c3 = await c.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
+      await ptRefresh(); await Wt(300); const card = document.getElementById('pt-card'), o = {note: !!card && /More carbs before leg day/.test(card.textContent) && /Note from Sam/.test(card.textContent)};
+      card.querySelector('[data-pt=reply]').click(); await Wt(100);
+      card.querySelector('.pt-rep textarea').value = 'Will do'; card.querySelector('[data-r=send]').click(); await Wt(1200);
+      o.synced = /More carbs/.test(CS.getItem('coachpt:notes') || '');
+      const c2 = document.getElementById('pt-card'); if(c2 && c2.querySelector('[data-pt=got]')) c2.querySelector('[data-pt=got]').click(); await Wt(800);
+      o.cleared = !document.getElementById('pt-card');
+      return o; });
+    check('v184 client: the note shows on Today; Reply and Got it work; notes reach Muse', c3.note && c3.synced && c3.cleared, JSON.stringify(c3));
+    const t3 = await t.evaluate(async ()=>{ await ptTrainerOpen(true); await new Promise(r => setTimeout(r, 300)); const th = document.querySelector('.pt-thread').textContent; return {reply: /Will do/.test(th), read: /Read ✓/.test(th)}; });
+    check('v184 trainer: sees the reply and that the note was read', t3.reply && t3.read, JSON.stringify(t3));
+    // stop sharing: access and copy gone
+    const c4 = await c.evaluate(async ()=>{ document.getElementById('target-btn').click(); await new Promise(r => setTimeout(r, 400)); ptRenderSettings();
+      document.querySelector('#pt-box [data-pts=stop]').click(); await new Promise(r => setTimeout(r, 900)); return !CS.getItem('coachptkey:me'); });
+    const t4 = await t.evaluate(async ()=>{ await ptTrainerOpen(true); await new Promise(r => setTimeout(r, 300)); return /Not connected/.test(document.getElementById('pt-root').textContent); });
+    check('v184 Stop sharing removes the trainer\'s access and the copy', c4 && t4 && ![...kv.keys()].some(k => /^[sn]:/.test(k)), JSON.stringify({c4, t4, keys: [...kv.keys()]}));
+    check('v184 no errors', !c.errs.length && !t.errs.length, c.errs.concat(t.errs).join(' | '));
+    s.close(); await cctx.close(); await tctx.close();
+  },
+  // v183: first open for someone new: profile set-up.
+  async onboard(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)); const o = {};
+      o.needed = obNeeded();
+      obOpen(0); await W(300);
+      const q = sel => document.querySelector('#ln-in ' + sel);
+      o.welcome = /Welcome to COACH/.test(document.getElementById('ln-in').textContent) && !!q('[data-ob=trainer]');
+      q('[data-ob=next]').click(); await W(200);
+      q('#ob-name').value = 'Alex'; q('[data-ob=next]').click(); await W(200);
+      q('[data-goal=lose]').click(); q('[data-ob=next]').click(); await W(200);
+      q('[data-sex=female]').click(); q('[data-ob=next]').click(); await W(200);
+      o.blocked = /Add your age/.test(q('#ob-err').textContent);
+      q('#ob-age').value = '30'; q('#ob-height').value = '168'; q('#ob-weight').value = '64.5'; q('[data-ob=next]').click(); await W(200);
+      q('[data-act="1.375"]').click(); q('[data-ob=next]').click(); await W(300);
+      o.plan = /Alex, your plan is ready/.test(document.getElementById('ln-in').textContent);
+      const pl = obPlan(); o.kcal = pl.kcal;
+      // same sum as the Profile sheet: Mifflin (female) x activity x (1 - 0.20)
+      o.expect = Math.max(1200, Math.round(((10 * 64.5 + 6.25 * 168 - 5 * 30 - 161) * 1.375 * 0.8) / 10) * 10);
+      q('[data-ob=done]').click(); await W(900);
+      const pf = loadProfile();
+      o.saved = pf.name === 'Alex' && pf.sex === 'female' && pf.age === 30 && pf.height === 168 && pf.weight === 64.5 && pf.goal === 'lose' && Number(pf.activity) === 1.375;
+      o.target = targets.kcal === pl.kcal; o.weigh = loadWeightLog().some(x => x.kg === 64.5);
+      o.done = !!CS.getItem('coachonboard:done') && !obNeeded();
+      o.closed = document.getElementById('launch').style.display === 'none' || document.getElementById('launch').classList.contains('out');
+      return o;
+    });
+    check('v183 set-up: a new phone gets Welcome (with the trainer option); fields are checked', r.needed && r.welcome && r.blocked, JSON.stringify(r));
+    check('v183 set-up: name, goal, body and activity give the same plan as the Profile sheet', r.plan && r.kcal === r.expect, JSON.stringify(r));
+    check('v183 set-up: profile, weight and target saved; not shown again', r.saved && r.target && r.weigh && r.done && r.closed, JSON.stringify(r));
+    await p.evaluate(SEED); await p.reload(); await p.waitForTimeout(2500);
+    const seeded = await p.evaluate(()=>{ CS.removeItem('coachonboard:done'); return obNeeded(); });
+    check('v183 set-up: a phone with a profile or food never sees it', seeded === false, String(seeded));
+    check('v183 no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v181: COACH 2 (new look): week strip, slide to finish, supplement chips, rolling numbers, folding title.
   async c2(b){
     const s = serve(NEW); const p = await page(b, s.url);
@@ -1837,7 +1943,7 @@ const TESTS = {
       // goals + macros + rings
       o.macs = document.querySelectorAll('#c2-under .c2-mac').length === 3 && document.querySelectorAll('#c2-under .c2-goal').length === 3;
       o.rings = document.querySelectorAll('#body-panel .c2-ring').length >= 12;
-      o.hero = /left/.test(document.querySelector('#view-day .bc-kcal').textContent);
+      o.hero = /kcal eaten/.test(document.querySelector('#view-day .bc-kcal').textContent) && document.querySelector('#view-day .bc-kcal .bc-num').textContent === fmtK(loadEntries(currentDate).reduce((a, e) => a + e.kcal, 0));
       // folding title
       window.scrollTo(0, 400); await W(200);
       o.fold = document.getElementById('c2-nav').classList.contains('on') && Number(document.getElementById('c2-title').style.opacity) < .5;
@@ -1851,7 +1957,7 @@ const TESTS = {
     check('v181 new look: on by default; week strip of 7 days, tap a day to go to it', r.on && r.days === 7 && r.sel && r.moved, JSON.stringify(r));
     check('v181 slide to finish the day ticks it, and shows Day finished', r.slid && r.doneShown, JSON.stringify(r));
     check('v181 supplements as chips: tap to take, × to remove', r.chip && r.taken && r.removed, JSON.stringify(r));
-    check('v181 hero says kcal left; goals, macros and body-system rings drawn', r.hero && r.macs && r.rings, JSON.stringify(r));
+    check('v184 hero says kcal eaten; goals, macros and body-system rings drawn', r.hero && r.macs && r.rings, JSON.stringify(r));
     check('v181 motion: title folds into the glass bar; each tab keeps its scroll', r.fold && r.kept, JSON.stringify(r));
     check('v181 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();

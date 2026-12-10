@@ -99,6 +99,7 @@ document.getElementById('target-btn').onclick = ()=>{
   document.getElementById('sound-toggle').checked = soundOn();
   try{ renderHomeViewSetting(); }catch(e){}
   try{ renderSoundPackSetting(); }catch(e){}
+  try{ ptRenderSettings(); }catch(e){}
   renderAdjustLog();
   const cfg = loadCycle();
   document.getElementById('cycle-toggle').checked = cfg.on;

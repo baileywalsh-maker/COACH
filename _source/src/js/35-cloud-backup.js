@@ -269,6 +269,7 @@ function exportJSON(){
     const k = CS.key(i);
     if(!k) continue;
     if(k.indexOf('coachcloud')===0) continue;
+    if(k.indexOf('coachptkey')===0) continue;       // v184: trainer-sharing secrets never go into a backup
     if(k.indexOf('coachmusesync')===0) continue;   // v144: the Muse sync token and state never go into a backup
     if(k.indexOf('calorie')===0 || k.indexOf('coach')===0) store[k] = CS.getItem(k);
   }

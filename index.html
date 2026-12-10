@@ -3526,7 +3526,7 @@ html.c2 #nav-row{margin:0; padding:0; background:none; border:0;}
 html.c2 #tr-tabs{margin:4px 0 14px;}
 
 /* ---- large title ---- */
-.c2-top{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:calc(env(safe-area-inset-top, 0px) + 18px) 2px 4px;}
+.c2-top{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:4px 2px 4px;}  /* .wrap already pads for the notch */
 .c2-tl{min-width:0;}
 .c2-tl small{display:block; min-height:15px; font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--t3, #7d848f);}
 .c2-tl h1{margin:3px 0 0; font:800 34px/1.06 var(--display); letter-spacing:-.035em; color:var(--t1); transform-origin:left bottom; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -3559,7 +3559,7 @@ html.c2 .sheet-backdrop.open ~ #c2-tabs{opacity:0; pointer-events:none;}
 
 /* ---- motion ---- */
 html.c2 button, html.c2 [role="button"], html.c2 .c2-chip{transition:transform .45s var(--sp), opacity .2s, background-color .25s, color .25s, box-shadow .3s;}
-html.c2 button:active:not(:disabled), html.c2 [role="button"]:active, html.c2 .entry:active{transform:scale(.965); transition:transform .1s var(--ez);}
+html.c2 button:active:not(:disabled), html.c2 [role="button"]:active{transform:scale(.965); transition:transform .1s var(--ez);}
 html.c2 #c2-tabs .c2-tb:active{transform:scale(.88);}
 html.c2 .c2-in{animation:c2In .55s var(--sp);}
 @keyframes c2In{from{opacity:0; transform:translateY(14px) scale(.99);} to{opacity:1; transform:none;}}
@@ -3585,7 +3585,7 @@ html.c2 #view-day .daynav, html.c2 #view-day #week7, html.c2 #view-day #ontarget
 html.c2 #view-day .ring-card{background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-top:26px; overflow:visible;}
 html.c2 #view-day .ring-card::before, html.c2 #view-day .ring-card::after{display:none !important;}
 html.c2 #view-day .bc .bc-m, html.c2 #view-day .bc .bc-sys, html.c2 #view-day .bc .node, html.c2 #view-day .bc .bc-gd{display:none !important;}
-html.c2 #view-day .bc .bc-num{font:800 44px/1 var(--display) !important; letter-spacing:-.045em; color:var(--t1) !important;}
+html.c2 #view-day .bc .bc-num{font:800 clamp(32px, 10.5vw, 42px)/1 var(--display) !important; letter-spacing:-.045em; color:var(--t1) !important;}
 html.c2 #view-day .bc .bc-sub{font-size:13px; font-weight:600; color:#9aa1ab; margin-top:6px; line-height:1.35;}
 html.c2 #view-day .bc-kcal, html.c2 #view-day .bc-score{background:none; border:0; padding:0; text-align:inherit; display:flex; flex-direction:column;}
 html.c2 #view-day .bc-score{align-items:flex-end;}
@@ -3627,18 +3627,7 @@ html.c2 #view-day #water-segs .wseg.plus{flex:0 0 40px; height:40px; border-radi
 html.c2 #view-day .hyd-card{background:none; border:0; box-shadow:none; padding:10px 0 0; margin:0;}
 html.c2 #view-day .hyd-card *{box-shadow:none;}
 
-/* ---- the food log: one grouped list ---- */
-html.c2 #entries{border-radius:22px; background:rgba(255,255,255,.035); overflow:hidden;}
-html.c2 #entries .meal-group.ml-v{background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; padding:13px 14px 4px !important;}
-html.c2 #entries .meal-group.ml-v::before{display:none !important;}
-html.c2 #entries .meal-group + .meal-group{border-top:.5px solid rgba(255,255,255,.07) !important;}
-html.c2 #entries .ml-v .ml-ic{width:10px !important; height:10px !important; min-width:0 !important; border-radius:50% !important; background:var(--mc) !important; box-shadow:0 0 12px var(--mc); border:0 !important; padding:0 !important; flex:0 0 10px !important;}
-html.c2 #entries .ml-v .ml-ic > *{display:none !important;}
-html.c2 #entries .ml-v .ml-mac, html.c2 #entries .ml-v .ml-leg{display:none !important;}
-html.c2 #entries .ml-v .entry{background:none !important; border:0 !important; padding-left:22px !important;}
-html.c2 #entries .ml-v .entry-wrap{border:0 !important; background:none !important;}
-html.c2 #entries .ml-v .ml-empty{background:none !important; border:0 !important; color:var(--mc) !important; justify-content:flex-start !important; padding:12px 0 12px 22px !important; font-weight:700;}
-html.c2 #entries .meal-group.is-empty.ml-v{padding:2px 14px !important;}
+/* ---- the food log keeps v179's separate meal cards (Bailey, v184) ---- */
 
 /* ---- supplements: chips ---- */
 html.c2 #supp-card{background:none !important; border:0 !important; padding:0 !important; box-shadow:none !important;}
@@ -3680,11 +3669,11 @@ html.c2 #day-complete{display:none !important;}
 
 /* ---- the reminders row stays, quieter ---- */
 html.c2 #tf-row{margin:8px 0 0;}
-/* inner panels flattened */
-html.c2 #entries .ml-v .meal-card, html.c2 #entries .ml-v .ml-items{background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:4px 0 0 !important;}
-html.c2 #entries .ml-v .entry-wrap + .entry-wrap{border-top:.5px solid rgba(255,255,255,.05) !important;}
-/* the time-of-day sky fades into the page instead of sitting in a box */
-html.c2 #view-day .dv-body{border-radius:0 !important; -webkit-mask-image:radial-gradient(70% 62% at 50% 46%, #000 58%, transparent 100%); mask-image:radial-gradient(70% 62% at 50% 46%, #000 58%, transparent 100%);}
+/* v185: the time-of-day sky fades out at every edge (only the sky, not the numbers), so no line shows above the body */
+html.c2 #view-day .dv-body{background:none !important; border-radius:0 !important;}
+html.c2 #view-day .dv-body::before, html.c2 #view-day .dv-body::after{border-radius:0 !important;
+  -webkit-mask-image:radial-gradient(closest-side, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%); mask-image:radial-gradient(closest-side, #000 45%, rgba(0,0,0,.55) 72%, transparent 100%);}
+html.c2 #view-day .ring-card, html.c2 #view-day .dv-slides, html.c2 #view-day .dv-body{border:0 !important; outline:0 !important; box-shadow:none !important;}
 html.c2 #view-day .ring-card .dv-slide, html.c2 #view-day .ring-card .dv-track{background:none !important;}
 
 /* =====================================================================
@@ -3716,6 +3705,120 @@ html.c2 #tr-tabs{border:0 !important;}
 html.c2 #view-week > .section-title, html.c2 #view-data > .section-title, html.c2 #view-train .section-title{background:none !important; border-radius:0 !important;}
 html.c2 #view-train .section-title{text-transform:lowercase !important;}
 html.c2 #view-train .section-title::first-letter{text-transform:uppercase;}
+
+/* =====================================================================
+   v183: first-time set-up (on the launch canvas)
+   ===================================================================== */
+.ln-in.ob{overflow-y:auto;}
+.ob-w{position:relative; min-height:100%; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top, 0px) + 74px) 26px calc(env(safe-area-inset-bottom, 0px) + 28px); max-width:520px; margin:0 auto; width:100%; box-sizing:border-box;}
+.ob-orb{width:140px; height:140px; margin:30px auto 32px; border-radius:50%; position:relative; background:conic-gradient(from 0deg,#7fe0b0,#8fb4ff,#c49bff,#ffb86b,#7fe0b0); animation:obSpin 8s linear infinite;}
+.ob-orb::after{content:''; position:absolute; inset:10px; border-radius:50%; background:#08090c;}
+.ob-orb b{position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; font:800 24px var(--display); color:#eef0f3; animation:obSpin 8s linear infinite reverse;}
+@keyframes obSpin{to{transform:rotate(360deg);}}
+.ob-h{font:800 34px/1.1 var(--display); letter-spacing:-.035em; margin:0 0 12px; text-align:center; color:#eef0f3;}
+.ob-p{font:500 16px/1.5 var(--ui); color:#9aa1ab; text-align:center; margin:0;}
+.ob-q{font:800 28px/1.15 var(--display); letter-spacing:-.03em; margin:14px 0 6px; color:#eef0f3;}
+.ob-qs{font:500 14.5px/1.45 var(--ui); color:#9aa1ab; margin:0 0 24px;}
+.ob-foot{margin-top:auto; padding-top:24px;}
+.ob-dots{display:flex; gap:6px; justify-content:center; margin-bottom:22px;}
+.ob-dots i{width:6px; height:6px; border-radius:3px; background:rgba(255,255,255,.15); transition:width .4s var(--sp, ease);}
+.ob-dots i.on{width:22px; background:#eef0f3;}
+.ob-cta{width:100%; height:58px; border-radius:29px; border:0; font:800 16.5px var(--ui); color:#0a0b0e; background:linear-gradient(135deg,#bff3d9,#7fe0b0 55%,#8fb4ff); box-shadow:0 14px 30px -12px rgba(127,224,176,.8);}
+.ob-ghost{width:100%; height:46px; margin-top:12px; border:0; background:none; font:700 14.5px var(--ui); color:#9aa1ab;}
+.ob-back{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 22px); left:18px; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.07); color:#eef0f3; display:flex; align-items:center; justify-content:center;}
+.ob-back svg{width:20px; height:20px;}
+.ob-in{width:100%; box-sizing:border-box; height:60px; border-radius:18px; border:0; padding:0 18px; font:700 20px var(--ui); color:#eef0f3; background:rgba(255,255,255,.06); outline:none; box-shadow:inset 0 0 0 1.5px transparent; transition:box-shadow .2s;}
+.ob-in:focus{box-shadow:inset 0 0 0 1.5px #7fe0b0;}
+.ob-opt{width:100%; display:flex; align-items:center; gap:14px; padding:18px; margin-bottom:10px; border:0; border-radius:22px; text-align:left; color:#eef0f3; background:rgba(255,255,255,.045); box-shadow:inset 0 0 0 1.5px transparent; transition:box-shadow .3s, background .3s, transform .45s var(--sp, ease);}
+.ob-opt.sm{padding:14px 18px;}
+.ob-opt.on{background:rgba(127,224,176,.1); box-shadow:inset 0 0 0 1.5px #7fe0b0;}
+.ob-oi{width:46px; height:46px; flex-shrink:0; border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:22px; background:rgba(255,255,255,.06);}
+.ob-opt b{display:block; font:700 16.5px var(--ui);} .ob-opt small{display:block; font:600 13px var(--ui); color:#7d848f; margin-top:2px;}
+.ob-seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; border-radius:18px; background:rgba(255,255,255,.05); margin-bottom:14px;}
+.ob-seg button{height:46px; border:0; border-radius:14px; background:none; font:700 15px var(--ui); color:#9aa1ab;}
+.ob-seg button.on{background:#eef0f3; color:#0a0b0e;}
+.ob-nums{display:grid; gap:10px;}
+.ob-num{display:flex; align-items:center; gap:10px; height:62px; padding:0 18px; border-radius:18px; background:rgba(255,255,255,.05);}
+.ob-num span{flex:1; font:700 15px var(--ui); color:#c4c9d1;}
+.ob-num input{width:110px; text-align:right; border:0; background:none; font:800 24px var(--display); color:#eef0f3; outline:none;}
+.ob-num em{font-style:normal; font:600 13px var(--ui); color:#7d848f; width:44px;}
+.ob-err{min-height:20px; margin-top:10px; font:600 13px var(--ui); color:#ff8a7a;}
+.ob-plan{display:flex; flex-direction:column; align-items:center; margin:12px 0;}
+.ob-pr{position:relative; width:200px; height:200px;} .ob-pr svg{width:200px; height:200px; transform:rotate(-90deg);}
+.ob-arc{transition:stroke-dashoffset 1.4s var(--ez, ease) .3s; filter:drop-shadow(0 0 10px rgba(127,224,176,.4));}
+.ob-pc{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.ob-pc b{font:800 44px var(--display); letter-spacing:-.04em; color:#eef0f3;} .ob-pc span{font:700 13px var(--ui); color:#9aa1ab;}
+.ob-trio{display:grid; grid-template-columns:repeat(3,1fr); width:100%; margin-top:26px; text-align:center;}
+.ob-trio b{display:block; font:700 20px var(--display); color:#eef0f3;} .ob-trio span{font:700 12px var(--ui); color:#7d848f;}
+
+/* =====================================================================
+   v184: trainer sharing. Note card on Today, Settings block, trainer view.
+   ===================================================================== */
+.pt-note{margin:14px 0 0; padding:16px; border-radius:22px; background:linear-gradient(140deg,rgba(196,155,255,.16),rgba(143,180,255,.06)); box-shadow:inset 0 0 0 .5px rgba(196,155,255,.3); animation:c2In .6s var(--sp, ease);}
+.pt-note.pend{background:linear-gradient(140deg,rgba(127,224,176,.14),rgba(143,180,255,.06)); box-shadow:inset 0 0 0 .5px rgba(127,224,176,.3);}
+.pt-nh{display:flex; align-items:center; gap:10px;}
+.pt-nh i{width:36px; height:36px; flex-shrink:0; border-radius:50%; background:linear-gradient(135deg,#e3d2ff,#c49bff); color:#1a1030; font:800 15px var(--display); font-style:normal; display:flex; align-items:center; justify-content:center;}
+.pt-nh b{flex:1; font:700 14.5px var(--ui); color:var(--t1);} .pt-nh b small{display:block; font:600 12px var(--ui); color:#9aa1ab; margin-top:1px;}
+.pt-note p{margin:12px 0 14px; font:500 15px/1.5 var(--ui); color:#e4e6ea; white-space:pre-wrap;}
+.pt-nb{display:flex; gap:8px; margin-top:12px;} .pt-nb button{flex:1; height:42px; border-radius:14px; border:0; font:700 14px var(--ui); background:rgba(255,255,255,.08); color:var(--t1);}
+.pt-nb button.p{background:#e3d2ff; color:#1a1030;} .pt-note.pend .pt-nb button.p{background:#7fe0b0; color:#0a0b0e;}
+.pt-rep textarea{width:100%; box-sizing:border-box; margin-top:12px; border:0; border-radius:14px; padding:12px; font:500 15px var(--ui); color:var(--t1); background:rgba(0,0,0,.25); resize:none; outline:none;}
+.pt-code{display:flex; align-items:baseline; justify-content:space-between; padding:6px 0 10px;} .pt-code small{font:700 12px var(--ui); color:var(--t3);} .pt-code b{font:800 28px var(--display); letter-spacing:.12em; color:var(--t1);}
+.pt-row{display:flex; gap:8px; margin-top:10px;}
+.pt-btn{flex:1; height:44px; border-radius:14px; border:0; font:700 14px var(--ui); background:rgba(255,255,255,.07); color:var(--t1); width:100%;}
+.pt-btn.p{background:linear-gradient(135deg,#bff3d9,#7fe0b0); color:#0a0b0e;} .pt-btn.warn{color:#ff9f8f;}
+.pt-link{display:block; margin:12px auto 0; border:0; background:none; font:700 13px var(--ui); color:#9aa1ab;}
+/* trainer view */
+html.pt-lock body{overflow:hidden;}
+#pt-root{position:fixed; inset:0; z-index:9500; background:#08090c; color:#eef0f3; font-family:var(--ui);}
+.pt-sc{position:absolute; inset:0; overflow-y:auto; padding:0 16px calc(env(safe-area-inset-bottom, 0px) + 40px);}
+.pt-amb{position:absolute; inset:-10% -30% auto; height:480px; pointer-events:none; background:radial-gradient(40% 50% at 30% 30%, rgba(196,155,255,.16), transparent 70%), radial-gradient(40% 45% at 80% 20%, rgba(143,180,255,.12), transparent 70%);}
+.pt-nav{position:fixed; top:0; left:0; right:0; z-index:3; height:calc(env(safe-area-inset-top, 0px) + 48px); padding-top:env(safe-area-inset-top, 0px); display:flex; align-items:center; justify-content:center; font:700 16px var(--ui);
+  opacity:0; transform:translateY(-8px); transition:opacity .22s, transform .4s var(--sp, ease); background:rgba(10,11,14,.66); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border-bottom:.5px solid rgba(255,255,255,.08); pointer-events:none;}
+.pt-nav.on{opacity:1; transform:none;}
+.pt-top{position:relative; display:flex; align-items:flex-end; justify-content:space-between; padding:calc(env(safe-area-inset-top, 0px) + 22px) 4px 6px;}
+.pt-top small{display:block; font:800 12px var(--ui); letter-spacing:.14em; text-transform:uppercase; color:#7d848f;}
+.pt-top h1{margin:4px 0 0; font:800 34px/1.05 var(--display); letter-spacing:-.035em;}
+.pt-live{display:inline-flex; align-items:center; gap:5px; font:800 11px var(--ui); letter-spacing:.06em; color:#7fe0b0; padding-bottom:6px;}
+.pt-live i{width:6px; height:6px; border-radius:50%; background:#7fe0b0; animation:ptP 1.6s infinite;} @keyframes ptP{50%{opacity:.25}}
+.pt-ro{position:relative; margin:8px 0 0; height:34px; border-radius:17px; display:flex; align-items:center; justify-content:center; gap:7px; font:700 12.5px var(--ui); color:#c9b2f5; background:rgba(196,155,255,.1);}
+.pt-sh{position:relative; display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:28px 4px 10px;}
+.pt-sh h2{margin:0; font:800 21px var(--display); letter-spacing:-.03em;} .pt-sh span{font:600 12.5px var(--ui); color:#7d848f; text-align:right;}
+.pt-stat3{display:grid; grid-template-columns:repeat(3,1fr); padding:0 4px;} .pt-stat3 b{display:block; font:800 26px var(--display); letter-spacing:-.03em;} .pt-stat3 span{font:700 12px var(--ui); color:#7d848f;}
+.pt-wk{padding-top:0;}
+.pt-dayh{font:600 13px var(--ui); color:#9aa1ab; padding:12px 4px 10px;}
+.pt-grp{border-radius:22px; background:rgba(255,255,255,.035); overflow:hidden;}
+.pt-meal{padding:12px 14px 4px;} .pt-meal + .pt-meal{border-top:.5px solid rgba(255,255,255,.07);}
+.pt-mh{display:flex; align-items:center; gap:10px;} .pt-mh i{width:9px; height:9px; border-radius:50%;} .pt-mh b{flex:1; font:700 15px var(--ui);} .pt-mh span{font:700 14px var(--display);}
+.pt-ex{display:flex; align-items:baseline; gap:10px; padding:8px 0 8px 19px; font:500 14px var(--ui); color:#c4c9d1;} .pt-ex span{flex:1; min-width:0;} .pt-ex em{font-style:normal; color:#7d848f; font-size:12.5px; text-align:right;}
+.pt-wo{padding:12px 14px;} .pt-wo + .pt-wo{border-top:.5px solid rgba(255,255,255,.07);}
+.pt-wo summary{list-style:none; cursor:pointer;} .pt-wo summary::-webkit-details-marker{display:none;}
+.pt-wo summary b{display:block; font:700 15px var(--ui);} .pt-wo summary small{font:600 12.5px var(--ui); color:#7d848f;}
+.pt-wo .pt-ex{padding-left:0;}
+.pt-spark{position:relative;} .pt-spark svg{width:100%; height:90px;}
+.pt-compose{border-radius:22px; background:rgba(255,255,255,.045); padding:12px 14px;}
+.pt-compose textarea{width:100%; box-sizing:border-box; border:0; background:none; resize:none; outline:none; font:500 15px/1.45 var(--ui); color:#eef0f3;}
+.pt-cr{display:flex; align-items:center; gap:8px;} .pt-cr span{flex:1; font:600 12px var(--ui); color:#7d848f;}
+.pt-cr button{height:38px; padding:0 20px; border-radius:19px; border:0; background:#e3d2ff; color:#1a1030; font:800 14px var(--ui);}
+.pt-thread{margin-top:12px;} .pt-msg{padding:12px 16px;} .pt-msg + .pt-msg{border-top:.5px solid rgba(255,255,255,.07);}
+.pt-msg p{margin:0 0 4px; font:500 14.5px/1.45 var(--ui); color:#c4c9d1; white-space:pre-wrap;} .pt-msg small{font:600 12px var(--ui); color:#6b727d;}
+.pt-msg.client{background:rgba(127,224,176,.05);} .pt-msg.client p{color:#d8f5e7;}
+.pt-foot{display:flex; flex-direction:column; gap:4px; margin-top:28px;} .pt-foot button{height:44px; border:0; background:none; font:700 14px var(--ui); color:#9aa1ab;}
+.pt-foot button:first-child{background:rgba(255,255,255,.06); border-radius:14px; color:#eef0f3;}
+.pt-w{position:relative; max-width:520px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top, 0px) + 80px) 10px 20px; box-sizing:border-box;}
+.pt-q{font:800 28px/1.15 var(--display); letter-spacing:-.03em; margin:8px 0 6px;} .pt-qs{font:500 14.5px/1.5 var(--ui); color:#9aa1ab; margin:0 0 22px;}
+.pt-f{display:flex; flex-direction:column; gap:6px; margin-bottom:12px;} .pt-f span{font:700 12.5px var(--ui); color:#9aa1ab;}
+.pt-f input{height:58px; border-radius:18px; border:0; padding:0 18px; font:700 19px var(--ui); color:#eef0f3; background:rgba(255,255,255,.06); outline:none;}
+#pt-tc{letter-spacing:.18em; text-transform:uppercase; font-family:var(--display);}
+.pt-err{min-height:20px; font:600 13px var(--ui); color:#ff8a7a; margin-bottom:8px;}
+.pt-cta{margin-top:auto; height:58px; border-radius:29px; border:0; font:800 16.5px var(--ui); color:#1a1030; background:linear-gradient(135deg,#f0e6ff,#c49bff 60%,#8fb4ff); box-shadow:0 14px 30px -12px rgba(196,155,255,.8);}
+.pt-x{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 20px); right:6px; border:0; background:rgba(255,255,255,.06); height:34px; padding:0 14px; border-radius:17px; font:700 12.5px var(--ui); color:#9aa1ab;}
+.pt-x2{height:44px; border:0; background:none; font:700 14px var(--ui); color:#9aa1ab; margin-top:6px;}
+.pt-wait{text-align:center; justify-content:center;} .pt-wait .pt-cta{margin-top:24px;}
+.pt-orb{width:110px; height:110px; margin:0 auto 24px; border-radius:50%; background:conic-gradient(from 0deg,#c49bff,#8fb4ff,#7fe0b0,#c49bff); animation:obSpin 3s linear infinite; -webkit-mask:radial-gradient(circle, transparent 46px, #000 47px); mask:radial-gradient(circle, transparent 46px, #000 47px);}
+.pt-load{margin:auto; font:700 14px var(--ui); color:#7d848f;}
+.pt-in{width:100%; box-sizing:border-box; height:46px; border-radius:14px; border:0; padding:0 14px; margin:4px 0 10px; font:600 15px var(--ui); color:var(--t1); background:rgba(255,255,255,.06); outline:none;}
+#c2-under{margin-top:-22px; position:relative;}
 </style>
 </head>
 <body>
@@ -4814,6 +4917,11 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
       </details>
     </div>
 
+    <div class="st-group-t">Your trainer</div>
+    <div class="st-group st-pad">
+      <div id="pt-box"></div>
+    </div>
+
     <div class="st-group-t">Sync with Muse</div>
     <div class="st-group st-pad">
       <div id="musesync-box"></div>
@@ -4958,7 +5066,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "182";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "185";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -10144,6 +10252,7 @@ document.getElementById('target-btn').onclick = ()=>{
   document.getElementById('sound-toggle').checked = soundOn();
   try{ renderHomeViewSetting(); }catch(e){}
   try{ renderSoundPackSetting(); }catch(e){}
+  try{ ptRenderSettings(); }catch(e){}
   renderAdjustLog();
   const cfg = loadCycle();
   document.getElementById('cycle-toggle').checked = cfg.on;
@@ -21192,6 +21301,7 @@ function backupPayload(){
     const k = CS.key(i);
     if(!k) continue;
     if(k.indexOf('coachcloud')===0) continue;      // v132: your GitHub key never goes into a backup
+    if(k.indexOf('coachptkey')===0) continue;       // v184: trainer-sharing secrets never go into a backup
     if(k.indexOf('coachmusesync')===0) continue;    // v144: the Muse sync token and state never go into a backup either
     if(k.indexOf('calorie')===0 || k.indexOf('coach')===0) store[k] = CS.getItem(k);
   }
@@ -21470,6 +21580,7 @@ function exportJSON(){
     const k = CS.key(i);
     if(!k) continue;
     if(k.indexOf('coachcloud')===0) continue;
+    if(k.indexOf('coachptkey')===0) continue;       // v184: trainer-sharing secrets never go into a backup
     if(k.indexOf('coachmusesync')===0) continue;   // v144: the Muse sync token and state never go into a backup
     if(k.indexOf('calorie')===0 || k.indexOf('coach')===0) store[k] = CS.getItem(k);
   }
@@ -26676,11 +26787,12 @@ function bcTone(p){ return p === null ? 'var(--n3)' : p >= 80 ? 'var(--accent)' 
 function bcToneWord(p){ return p === null ? 'not enough data yet' : p >= 80 ? 'covered' : p >= 55 ? 'low' : 'short'; }
 function bcFigure(){
   // One half of a standing figure, drawn once and mirrored, so both sides match.
-  var half = 'M75 42 L82 42 C82 51 84 55 92 58 C103 61 110 66 112 78 C114 96 116 118 118 138 C120 152 124 166 125 180 ' +
+  // v185: the head and neck are one outline with the body (was a separate oval sitting on the neck).
+  var half = 'M75 4.5 C83.6 4.5 90.5 12.8 90.5 23 C90.5 31.2 86.6 37.6 81.2 40.6 C81.6 46 82.1 50.5 82.8 53 C84.2 56 87 57.2 92 58 C103 61 110 66 112 78 C114 96 116 118 118 138 C120 152 124 166 125 180 ' +
     'C126 188 123 193 119 193 C115 193 114 188 113 182 C111 168 108 154 106 140 C104 124 103 108 101 94 ' +
     'C100 112 98 128 97 142 C96 152 99 162 101 172 C104 198 103 226 100 250 C98 266 99 284 97 306 ' +
     'C96 316 100 322 103 328 L84 328 C85 318 85 310 84 300 C83 282 83 266 82 252 C81 228 79 206 77 186 L75 184 Z';
-  return '<ellipse cx="75" cy="23" rx="15.5" ry="18.5"/><path d="' + half + '"/><path d="' + half + '" transform="matrix(-1 0 0 1 150 0)"/>';
+  return '<path d="' + half + '"/><path d="' + half + '" transform="matrix(-1 0 0 1 150 0)"/>';
 }
 function bcModel(){
   var d = currentDate, es = loadEntries(d), t = dayTargets(d);
@@ -26781,10 +26893,7 @@ function bcBuild(){
   var tier = (gv.cal ? 1 : 0) + (gv.protein ? 1 : 0) + (gv.quality ? 1 : 0);
   bc.tiers = bc.tiers || {}; var dk = ymd(m.d), burst = bc.tiers[dk] !== undefined && tier > bc.tiers[dk]; bc.tiers[dk] = tier;
   bc.host.innerHTML = '<div class="bc">' +
-    // v181 (COACH 2): the hero says what's left, the way the mock showed it.
-    (typeof c2On === 'function' && c2On()
-      ? '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num" data-c2r="c2left">' + fmtK(Math.max(0, m.t.kcal - m.kcal)) + '</span><span class="bc-sub">' + (m.kcal > m.t.kcal ? fmtK(m.kcal - m.t.kcal) + ' over<br>' : 'kcal left<br>') + 'of ' + fmtK(m.t.kcal) + '</span></button>'
-      : '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">of ' + fmtK(m.t.kcal) + ' kcal</span></button>') +
+    '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">' + (typeof c2On === 'function' && c2On() ? 'kcal eaten<br>of ' + fmtK(m.t.kcal) : 'of ' + fmtK(m.t.kcal) + ' kcal') + '</span></button>' +
       mm('protein', 'Protein', fmt0(m.p), fmt0(m.t.protein), 'g', C.prot, pct(m.p, m.t.protein)) + mm('carbs', 'Carbs', fmt0(m.c), fmt0(m.t.carbs), 'g', C.carb, pct(m.c, m.t.carbs)) + '</div>' +
     '<svg class="bc-fig g' + tier + (burst ? ' burst' : '') + '" viewBox="0 0 150 346" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
@@ -26801,7 +26910,7 @@ function bcBuild(){
           [[62, 300, 0], [88, 280, .9], [70, 230, 1.7], [82, 190, 2.5], [56, 150, 3.2], [94, 120, .4]].map(function(b){ return '<circle class="bc-bub" cx="' + b[0] + '" cy="' + b[1] + '" r="2.2" fill="#fff" fill-opacity=".55" style="animation-delay:' + b[2] + 's"/>'; }).join('') : '') +
         '<rect class="bc-shine" x="38" y="-20" width="9" height="380" fill="#fff" fill-opacity=".06" transform="skewX(-12)"/></g>' +
       // The figure is two mirrored halves; the mask hides the seam where they meet, so the outline is one clean edge.
-      '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="41" width="2.8" height="150" fill="#000"/></mask>' +
+      '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="-5" width="2.8" height="196" fill="#000"/></mask>' +
       '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" mask="url(#bcseam)">' + bcFigure() + '</g>' +
       bcTides(m) + bcGlowFX(tier, gv) + nodes +
     '</svg>' +
@@ -27837,7 +27946,7 @@ function museSyncPackLocal(){
    the other: deleted. Changed on both: a workout keeps the newer copy, a
    store item keeps this phone's (Settings lists it).
    --------------------------------------------------------------------- */
-var MUSE_SYNC_SKIP = /^(coachmusesync|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
+var MUSE_SYNC_SKIP = /^(coachmusesync|coachptkey|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
 function museSyncStoreKey(k){ return /^(coach|calorie)/.test(k) && !MUSE_SYNC_SKIP.test(k); }
 function museSyncStoreLocal(){
   var out = {}, i, k, raw;
@@ -31249,6 +31358,10 @@ function lnEl(){
   return el;
 }
 function lnOpen(){
+  // v184: a trainer's phone opens on the trainer view instead.
+  try{ if(typeof ptTrainerOn === 'function' && ptTrainerOn()) return; }catch(e){}
+  // v183: someone new (no profile, no food) sets up first.
+  try{ if(typeof obNeeded === 'function' && obNeeded()){ obOpen(0); return; } }catch(e){}
   const el = lnEl(); el.classList.remove('out'); el.style.display = '';
   document.documentElement.classList.add('ln-lock');
   el.classList.remove('night');
@@ -31522,6 +31635,111 @@ function skCelebrate(x, days){
     if(lnMorningDue() && new Date().getHours() >= 4 && (!el || el.style.display === 'none')){ window.COACH_LAUNCH_ON = true; lnState = null; lnOpen(); }
   });
 })();
+/* ---------- v183: first open for someone new ----------
+   Anyone opening COACH from the link with nothing saved gets a short set-up on the
+   launch canvas: Welcome, name, goal, body, activity, then "Your plan is ready".
+   It writes the same profile the Profile sheet writes (calorieprofile, merged), logs
+   the weight, sets the target from the formula, and marks coachonboard:done.
+   A phone that already has a profile or any food never sees it (Bailey's never will). */
+const OB_KEY = 'coachonboard:done';
+let obS = null;
+function obNeeded(){
+  if(CS.getItem(OB_KEY)) return false;
+  const p = loadProfile(); if(p && p.age && p.weight) return false;
+  try{ if(CS.keys().some(k => /^calorielog:/.test(k))) return false; }catch(e){}
+  return true;
+}
+const OB_GOALS = [['lose', '🔥', 'Lose fat', 'About 0.5 kg a week, keep your muscle'], ['maintain', '⚖️', 'Stay where I am', 'Hold your weight and eat well'], ['build', '💪', 'Build muscle', 'A lean bulk, about 0.25 kg a week']];
+const OB_ACT = [['1.2', 'Mostly sitting', 'Desk job, little exercise'], ['1.375', 'Light', 'Exercise 1–3 times a week'], ['1.55', 'Moderate', 'Exercise 3–5 times a week'], ['1.725', 'Active', 'Exercise 6–7 times a week'], ['1.9', 'Very active', 'Physical job and training']];
+function obOpen(step){
+  obS = obS || {step: 0, name: '', goal: 'build', sex: 'male', age: '', height: '', weight: '', activity: '1.55'};
+  if(step != null) obS.step = step;
+  const el = lnEl(); el.classList.remove('out', 'night'); el.style.display = '';
+  document.documentElement.classList.add('ln-lock'); window.COACH_LAUNCH_ON = true;
+  const box = document.getElementById('ln-in'); box.className = 'ln-in ob';
+  const dots = n => '<div class="ob-dots">' + [0, 1, 2, 3, 4, 5].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>';
+  const back = '<button class="ob-back" data-ob="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>';
+  const s = obS, n = s.step;
+  let h = '';
+  if(n === 0) h = '<div class="ob-w"><div class="ob-orb"><b>C</b></div><h1 class="ob-h ln-rise" style="--d:1">Welcome to COACH</h1>' +
+    '<p class="ob-p ln-rise" style="--d:2">Food, water and training in one place. Set-up takes about a minute, and everything stays on your phone.</p>' +
+    '<div class="ob-foot ln-rise" style="--d:3">' + dots(0) + '<button class="ob-cta" data-ob="next">Create my profile</button>' +
+    '<button class="ob-ghost" data-ob="trainer">I\'m a personal trainer</button></div></div>';
+  else if(n === 1) h = '<div class="ob-w">' + back + '<div class="ob-q ln-rise" style="--d:0">What should we call you?</div><p class="ob-qs ln-rise" style="--d:1">Just your first name.</p>' +
+    '<input class="ob-in ln-rise" style="--d:2" id="ob-name" autocomplete="given-name" placeholder="Your name" value="' + esc(s.name) + '">' +
+    '<div class="ob-foot">' + dots(1) + '<button class="ob-cta" data-ob="next">Continue</button></div></div>';
+  else if(n === 2) h = '<div class="ob-w">' + back + '<div class="ob-q ln-rise" style="--d:0">What are you working toward?</div><p class="ob-qs ln-rise" style="--d:1">COACH sets your calories and protein from this. You can change it any time.</p>' +
+    OB_GOALS.map((g, i) => '<button class="ob-opt ln-rise' + (s.goal === g[0] ? ' on' : '') + '" style="--d:' + (i + 2) + '" data-goal="' + g[0] + '"><span class="ob-oi">' + g[1] + '</span><span><b>' + g[2] + '</b><small>' + g[3] + '</small></span></button>').join('') +
+    '<div class="ob-foot">' + dots(2) + '<button class="ob-cta" data-ob="next">Continue</button></div></div>';
+  else if(n === 3) h = '<div class="ob-w">' + back + '<div class="ob-q ln-rise" style="--d:0">About you</div><p class="ob-qs ln-rise" style="--d:1">Used to work out what your body burns. Kept on your phone.</p>' +
+    '<div class="ob-seg ln-rise" style="--d:2">' + [['male', 'Male'], ['female', 'Female']].map(x => '<button data-sex="' + x[0] + '" class="' + (s.sex === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="ob-nums ln-rise" style="--d:3">' + [['age', 'Age', 'years', 13, 100], ['height', 'Height', 'cm', 120, 230], ['weight', 'Weight', 'kg', 30, 300]].map(f =>
+      '<label class="ob-num"><span>' + f[1] + '</span><input id="ob-' + f[0] + '" type="number" inputmode="decimal" min="' + f[3] + '" max="' + f[4] + '" step="' + (f[0] === 'weight' ? '0.1' : '1') + '" value="' + esc(String(s[f[0]])) + '" placeholder="–"><em>' + f[2] + '</em></label>').join('') + '</div>' +
+    '<div class="ob-err" id="ob-err"></div><div class="ob-foot">' + dots(3) + '<button class="ob-cta" data-ob="next">Continue</button></div></div>';
+  else if(n === 4) h = '<div class="ob-w">' + back + '<div class="ob-q ln-rise" style="--d:0">How active are you?</div><p class="ob-qs ln-rise" style="--d:1">Count your job and your training together.</p>' +
+    OB_ACT.map((a, i) => '<button class="ob-opt sm ln-rise' + (s.activity === a[0] ? ' on' : '') + '" style="--d:' + (i + 2) + '" data-act="' + a[0] + '"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span></button>').join('') +
+    '<div class="ob-foot">' + dots(4) + '<button class="ob-cta" data-ob="next">See my plan</button></div></div>';
+  else {
+    const plan = obPlan();
+    const C = 2 * Math.PI * 86;
+    h = '<div class="ob-w">' + back + '<div class="ob-q ln-rise" style="--d:0">' + (s.name ? esc(s.name) + ', your' : 'Your') + ' plan is ready</div><p class="ob-qs ln-rise" style="--d:1">Built from your age, height, weight and how active you are. It learns from your weigh-ins as you go.</p>' +
+      '<div class="ob-plan ln-rise" style="--d:2"><div class="ob-pr"><svg viewBox="0 0 196 196"><defs><linearGradient id="obg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff3d9"/><stop offset=".6" stop-color="#7fe0b0"/><stop offset="1" stop-color="#8fb4ff"/></linearGradient></defs>' +
+      '<circle cx="98" cy="98" r="86" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12"/><circle class="ob-arc" cx="98" cy="98" r="86" fill="none" stroke="url(#obg)" stroke-width="12" stroke-linecap="round" style="stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * .18).toFixed(1) + ';stroke-dashoffset:' + C.toFixed(1) + '"/></svg>' +
+      '<div class="ob-pc"><b id="ob-kcal">0</b><span>kcal a day</span></div></div>' +
+      '<div class="ob-trio"><div><b>' + plan.protein + ' g</b><span>protein</span></div><div><b>' + plan.water + ' L</b><span>water</span></div><div><b>' + plan.pace + '</b><span>' + plan.paceL + '</span></div></div></div>' +
+      '<div class="ob-foot">' + dots(5) + '<button class="ob-cta" data-ob="done">Start using COACH</button></div></div>';
+  }
+  box.innerHTML = h; box.scrollTop = 0;
+  if(n === 5){ const k = document.getElementById('ob-kcal'), to = obPlan().kcal, t0 = performance.now() + 350;
+    const f = now => { const q = Math.max(0, Math.min(1, (now - t0) / 1200)); k.textContent = fmtK(Math.round(to * (1 - Math.pow(1 - q, 4)))); if(q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const a = box.querySelector('.ob-arc'); if(a) a.style.strokeDashoffset = a.style.getPropertyValue('--off'); })); }
+  const take = () => { const g = id => { const e = document.getElementById(id); return e ? e.value : undefined; };
+    if(n === 1) s.name = String(g('ob-name') || '').trim().slice(0, 30);
+    if(n === 3){ s.age = g('ob-age'); s.height = g('ob-height'); s.weight = g('ob-weight'); } };
+  box.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { s.goal = b.dataset.goal; box.querySelectorAll('[data-goal]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){} });
+  box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { s.activity = b.dataset.act; box.querySelectorAll('[data-act]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){} });
+  box.querySelectorAll('[data-sex]').forEach(b => b.onclick = () => { take(); s.sex = b.dataset.sex; box.querySelectorAll('[data-sex]').forEach(x => x.classList.toggle('on', x === b)); });
+  box.querySelectorAll('[data-ob]').forEach(b => b.onclick = () => {
+    const a = b.dataset.ob; take(); try{ tick(); }catch(e){}
+    if(a === 'back') return obOpen(Math.max(0, n - 1));
+    if(a === 'trainer'){ try{ return ptTrainerStart(); }catch(e){ return; } }
+    if(a === 'next'){
+      if(n === 3){ const age = Number(s.age), ht = Number(s.height), wt = Number(s.weight), er = document.getElementById('ob-err');
+        if(!(age >= 13 && age <= 100) || !(ht >= 120 && ht <= 230) || !(wt >= 30 && wt <= 300)){ if(er) er.textContent = 'Add your age, height (cm) and weight (kg).'; return; } }
+      return obOpen(n + 1);
+    }
+    if(a === 'done') obFinish();
+  });
+  const ni = document.getElementById('ob-name'); if(ni) ni.onkeydown = e => { if(e.key === 'Enter') box.querySelector('[data-ob=next]').click(); };
+}
+function obProfile(){
+  const s = obS;
+  return {name: s.name || undefined, sex: s.sex, age: Number(s.age), height: Number(s.height), weight: Number(s.weight), activity: Number(s.activity),
+    goal: s.goal, pace: 'moderate', healthFloor: typeof HEALTH_FLOOR_DEFAULT !== 'undefined' ? HEALTH_FLOOR_DEFAULT : 75,
+    proteinFloorPct: typeof PROTEIN_FLOOR_PCT_DEFAULT !== 'undefined' ? PROTEIN_FLOOR_PCT_DEFAULT : 90};
+}
+// The same sums the Profile sheet uses (bmrFor, activityFactor), shown before anything is saved.
+function obPlan(){
+  const p = obProfile();
+  const adj = {lose: -0.20, maintain: 0, build: 0.15}[p.goal] || 0;
+  let kcal = bmrFor(p) * activityFactor(p.activity) * (1 + adj);
+  kcal = Math.max(p.sex === 'female' ? 1200 : 1500, Math.round(kcal / 10) * 10);
+  const m = macrosFor(kcal);
+  const water = (Math.round(p.weight * 35 / 100) / 10).toFixed(1);
+  return {kcal, protein: Math.round(m.protein), water, pace: p.goal === 'lose' ? '−0.5' : p.goal === 'build' ? '+0.25' : '±0', paceL: 'kg a week'};
+}
+function obFinish(){
+  const p = obProfile(), prev = loadProfile(), plan = obPlan();
+  saveProfile(Object.assign({}, prev, p));
+  try{ pushWeight(p.weight); }catch(e){}
+  try{ setTargets(macrosFor(plan.kcal), 'manual', 'Set from your profile when you joined COACH.'); }catch(e){}
+  lsSet(OB_KEY, todayYMD());
+  try{ CS.setItem(LAUNCH_DAY, todayYMD()); }catch(e){}   // today's morning page would ask the same things again
+  try{ buzz('big'); sfx('dayDone'); }catch(e){}
+  obS = null;
+  lnClose('eat');
+  try{ renderDay(); }catch(e){}
+}
 /* =====================================================================
    v171: pull down to refresh. At the top of any main screen (Eat or Train),
    drag down and let go:
@@ -31848,6 +32066,278 @@ if(C2.on){
   // The day was drawn before this part loaded: draw it again in the new look.
   try{ renderDay(); }catch(e){ try{ c2AfterDay(); }catch(_){} }
 }
+/* ---------- v184: personal trainer sharing (one client, one trainer) ----------
+   The client (Bailey) makes a code in Settings > Your trainer. The trainer opens COACH,
+   taps "I'm a personal trainer", types the code and their name; the client is asked
+   to allow them. From then on the client's phone sends a read-only snapshot (last 35
+   days of food, water, scores, weight and the last 15 workouts) to a small Cloudflare
+   Worker (share-worker/), and the trainer's COACH shows it live. Trainers write notes;
+   the client sees them on Home (Got it / Reply). Stop sharing deletes the copy.
+   Keys:
+     coachptkey:me       {code, key}        client secret: never synced or backed up
+     coachptkey:trainer  {code, key, name}  trainer secret: never synced or backed up
+     coachpt:role        'trainer' on a trainer's phone (else absent)
+     coachpt:notes       the notes as last seen, so Muse can read them (synced)
+     coachpt:state       {trainer, pending, at} as last seen (synced) */
+const PT_URL = (window.__PT_URL || 'https://coach-share.bailey-walsh.workers.dev').replace(/\/$/, '');
+const PT_ME = 'coachptkey:me', PT_TR = 'coachptkey:trainer', PT_ROLE = 'coachpt:role', PT_NOTES = 'coachpt:notes', PT_STATE = 'coachpt:state';
+const PT = {state: null, snapHash: '', snapT: 0, timer: 0, busy: false, view: null};
+function ptJ(k, d){ // hoisted: safe to call before this part runs
+  try{ const v = JSON.parse(CS.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
+function ptKey(){ const a = new Uint8Array(32); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function ptPost(path, body){
+  const r = await fetch(PT_URL + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok && !j.status) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function ptAgo(t){ if(!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+
+/* ================= the client (the person being coached) ================= */
+async function ptRegister(){
+  let me = ptJ(PT_ME, null);
+  if(!me || !me.key) me = {key: ptKey()};
+  const r = await ptPost('/client/register', {key: me.key, code: me.code});
+  me.code = r.code; CS.setItem(PT_ME, JSON.stringify(me));
+  return me;
+}
+async function ptRefresh(){
+  const me = ptJ(PT_ME, null); if(!me || !me.code || PT.busy) return null;
+  PT.busy = true;
+  try{
+    const st = await ptPost('/client/state', {code: me.code, key: me.key});
+    PT.state = st;
+    lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, at: Date.now()}));
+    const notes = st.notes || []; if(JSON.stringify(notes) !== CS.getItem(PT_NOTES)) lsSet(PT_NOTES, JSON.stringify(notes));
+    if(st.trainer) await ptSendSnap(false);
+  }catch(e){ PT.err = e.message; }
+  PT.busy = false;
+  ptRenderHome(); ptRenderSettings();
+  return PT.state;
+}
+// What the trainer sees. Read-only figures worked out by the app; no secrets, no settings.
+function ptSnapshot(){
+  const today = new Date(), p = loadProfile(), days = [];
+  for(let i = 34; i >= 0; i--){
+    const d = addDays(today, -i), es = loadEntries(d); if(!es.length && i > 0) continue;
+    let v = null, sc = null; try{ v = dayVerdict(ymd(d)); }catch(e){} try{ sc = dayScoreParts(d).score; }catch(e){}
+    const sum = k => Math.round(es.filter(e => !e.supp).reduce((n, e) => n + (Number(e[k]) || 0), 0));
+    let done = false, train = false; try{ done = isDayComplete(ymd(d)); }catch(e){} try{ train = isTrainingDay(d); }catch(e){}
+    days.push({d: ymd(d), kcal: sum('kcal'), p: sum('protein'), c: sum('carbs'), f: sum('fat'), score: sc, tone: v ? v.tone : 'none', done, train,
+      water: waterMl(d), wgoal: waterGoalMl(d), t: v && v.targets ? {kcal: v.targets.kcal, protein: v.targets.protein} : null,
+      foods: es.map(e => ({n: String(e.name || '').slice(0, 60), g: e.grams ? Math.round(e.grams) : null, k: Math.round(e.kcal || 0), m: e.meal || '', s: e.supp ? 1 : 0}))});
+  }
+  let wos = []; try{ wos = trIdx().slice(-15).map(x => { const w = trLoadW(x.id); if(!w) return null;
+    return {d: w.d, name: w.name, mins: Math.round(((w.end || 0) - (w.start || 0)) / 60000), energy: w.energy || null,
+      ex: w.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done).map(s => [s.kg == null ? null : s.kg, s.reps == null ? null : s.reps])})),
+      fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null}; }).filter(Boolean); }catch(e){}
+  return {v: 1, at: Date.now(), name: p.name || 'Your client', goal: p.goal || null, targets: {kcal: targets.kcal, protein: targets.protein, carbs: targets.carbs, fat: targets.fat},
+    days, weight: loadWeightLog().slice(-90).map(x => ({d: x.date, kg: x.kg})), workouts: wos};
+}
+async function ptSendSnap(force){
+  const me = ptJ(PT_ME, null); if(!me || !me.code) return;
+  const snap = ptSnapshot(), body = JSON.stringify(Object.assign({}, snap, {at: 0}));
+  if(!force && body === PT.snapHash) return;
+  await ptPost('/client/snapshot', {code: me.code, key: me.key, data: JSON.stringify(snap)});
+  PT.snapHash = body; PT.snapT = Date.now();
+}
+// After a change: send a fresh copy within 20 s (only while a trainer is connected).
+function ptSoon(){
+  const st = ptJ(PT_STATE, {}); if(!st.trainer || ptJ(PT_ROLE, '') === 'trainer') return;
+  clearTimeout(PT.timer); PT.timer = setTimeout(() => { ptSendSnap(false).catch(() => {}); }, 20000);
+}
+function ptNotesUnread(){ return ptJ(PT_NOTES, []).filter(n => n.from === 'trainer' && !n.read && !(ptJ('coachpt:seen', []).includes(n.id))); }
+// The card at the top of Today: a trainer waiting to be allowed, or their newest note.
+function ptRenderHome(){
+  const day = document.getElementById('view-day'); if(!day) return;
+  let box = document.getElementById('pt-card');
+  const st = PT.state || ptJ(PT_STATE, {}), unread = ptNotesUnread();
+  if(!st.pending && !unread.length){ if(box) box.remove(); return; }
+  if(!box){ box = document.createElement('div'); box.id = 'pt-card'; const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
+  const ini = n => esc(String(n || 'T').trim().charAt(0).toUpperCase());
+  if(st.pending){
+    box.className = 'pt-note pend';
+    box.innerHTML = '<div class="pt-nh"><i>' + ini(st.pending.name) + '</i><b>' + esc(st.pending.name) + ' wants to see your COACH<small>View only. They can send you notes.</small></b></div>' +
+      '<div class="pt-nb"><button data-pt="no">Decline</button><button class="p" data-pt="yes">Allow</button></div>';
+  } else {
+    const n = unread[unread.length - 1], name = (st.trainer && st.trainer.name) || 'Your trainer';
+    box.className = 'pt-note';
+    box.innerHTML = '<div class="pt-nh"><i>' + ini(name) + '</i><b>Note from ' + esc(name) + '<small>your trainer · ' + ptAgo(n.at) + (unread.length > 1 ? ' · ' + unread.length + ' new' : '') + '</small></b></div>' +
+      '<p>' + esc(n.text) + '</p><div class="pt-nb"><button data-pt="reply">Reply</button><button class="p" data-pt="got">Got it</button></div>';
+  }
+  box.querySelectorAll('[data-pt]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.pt, me = ptJ(PT_ME, null); try{ tick(); }catch(e){}
+    if(a === 'yes' || a === 'no'){ b.textContent = '…'; try{ await ptPost('/client/answer', {code: me.code, key: me.key, allow: a === 'yes'}); if(a === 'yes'){ try{ sfx('protein'); }catch(e){} } }catch(e){ b.textContent = 'Try again'; return; } return ptRefresh(); }
+    if(a === 'got'){ const ids = unread.map(x => x.id); lsSet('coachpt:seen', JSON.stringify(ptJ('coachpt:seen', []).concat(ids).slice(-300)));
+      box.style.transition = 'opacity .3s, transform .45s cubic-bezier(.2,.9,.25,1.05)'; box.style.opacity = '0'; box.style.transform = 'scale(.96)';
+      setTimeout(ptRenderHome, 320); ptPost('/client/read', {code: me.code, key: me.key, ids}).then(ptRefresh).catch(() => {}); return; }
+    if(a === 'reply') ptReply();
+  });
+}
+// Reply opens a box right in the card.
+function ptReply(){
+  const box = document.getElementById('pt-card'); if(!box || box.querySelector('.pt-rep')) return;
+  const nb = box.querySelector('.pt-nb');
+  const r = document.createElement('div'); r.className = 'pt-rep';
+  r.innerHTML = '<textarea rows="2" placeholder="Write a reply…"></textarea><div class="pt-nb"><button data-r="x">Cancel</button><button class="p" data-r="send">Send</button></div>';
+  nb.replaceWith(r); const ta = r.querySelector('textarea'); ta.focus();
+  r.querySelector('[data-r=x]').onclick = () => ptRenderHome();
+  r.querySelector('[data-r=send]').onclick = async () => {
+    const t = ta.value.trim(); if(!t) return; const me = ptJ(PT_ME, null), b = r.querySelector('[data-r=send]'); b.textContent = 'Sending…';
+    try{ await ptPost('/client/note', {code: me.code, key: me.key, text: t}); try{ sfx('food'); }catch(e){} b.textContent = 'Sent ✓'; setTimeout(ptRefresh, 600); }
+    catch(e){ b.textContent = 'Try again'; }
+  };
+}
+// Settings > Your trainer.
+function ptRenderSettings(){
+  const box = document.getElementById('pt-box'); if(!box) return;
+  const me = ptJ(PT_ME, null), st = PT.state || ptJ(PT_STATE, {});
+  let h = '';
+  if(!me || !me.code){
+    h = '<p class="st-note">Let one personal trainer see your food, water, weight and workouts (view only). They can send you notes.</p>' +
+      '<input class="pt-in" id="pt-myname" placeholder="Your first name (what your trainer sees)" value="' + esc(loadProfile().name || '') + '"><button class="pt-btn p" data-pts="start">Share with a trainer</button>';
+  } else {
+    h = '<div class="pt-code"><small>Your code</small><b>' + esc(me.code.slice(0, 3) + ' ' + me.code.slice(3)) + '</b></div>';
+    if(st.trainer) h += '<p class="st-note"><b>' + esc(st.trainer.name) + '</b> can see your COACH (view only)' + (PT.snapT ? ', last sent ' + ptAgo(PT.snapT) : '') + '.</p><div class="pt-row"><button class="pt-btn" data-pts="send">Send now</button><button class="pt-btn warn" data-pts="stop">Stop sharing</button></div>';
+    else if(st.pending) h += '<p class="st-note"><b>' + esc(st.pending.name) + '</b> is waiting for you to allow them.</p><div class="pt-row"><button class="pt-btn" data-pts="no">Decline</button><button class="pt-btn p" data-pts="yes">Allow</button></div>';
+    else h += '<p class="st-note">Give this code to your trainer. They open COACH, tap <b>I\'m a personal trainer</b> and type it in. You\'ll be asked to allow them.</p><div class="pt-row"><button class="pt-btn" data-pts="check">Check for a request</button><button class="pt-btn warn" data-pts="stop">Turn off</button></div>';
+  }
+  h += '<button class="pt-link" data-pts="trainer">I\'m a personal trainer</button>';
+  if(PT.err) h += '<p class="st-note" style="color:var(--caution)">Couldn\'t reach COACH sharing just now.</p>';
+  box.innerHTML = h;
+  box.querySelectorAll('[data-pts]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.pts; try{ tick(); }catch(e){}
+    try{
+      if(a === 'start'){ const nm = (document.getElementById('pt-myname') || {}).value; if(nm && nm.trim()){ const pf = loadProfile(); pf.name = nm.trim().slice(0, 30); saveProfile(pf); }
+        b.textContent = 'Making your code…'; await ptRegister(); PT.err = ''; }
+      if(a === 'check' || a === 'send'){ if(a === 'send') await ptSendSnap(true); }
+      if(a === 'yes' || a === 'no'){ const m = ptJ(PT_ME, null); await ptPost('/client/answer', {code: m.code, key: m.key, allow: a === 'yes'}); }
+      if(a === 'stop'){ if(!confirm('Stop sharing? Your trainer loses access and the copy and notes are deleted.')) return;
+        const m = ptJ(PT_ME, null); await ptPost('/client/stop', {code: m.code, key: m.key}); CS.removeItem(PT_ME); lsSet(PT_STATE, '{}'); PT.state = null; PT.snapHash = ''; }
+      if(a === 'trainer'){ try{ closeSheet('target-backdrop'); }catch(e){} document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); return ptTrainerStart(); }
+    }catch(e){ PT.err = e.message; }
+    ptRefresh(); ptRenderSettings();
+  });
+}
+
+/* ================= the trainer ================= */
+function ptTrainerOn(){ try{ return CS.getItem('coachpt:role') === 'trainer'; }catch(e){ return false; } }
+function ptRoot(){
+  let el = document.getElementById('pt-root');
+  if(!el){ el = document.createElement('div'); el.id = 'pt-root'; document.body.appendChild(el); }
+  el.style.display = ''; document.documentElement.classList.add('pt-lock');
+  try{ const l = document.getElementById('launch'); if(l){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } }catch(e){}
+  return el;
+}
+function ptTrainerStart(){
+  lsSet(PT_ROLE, 'trainer');
+  const t = ptJ(PT_TR, null);
+  if(t && t.code) return ptTrainerOpen();
+  const el = ptRoot();
+  el.innerHTML = '<div class="pt-sc"><div class="pt-amb"></div><div class="pt-w"><button class="pt-x" data-ptx="self">Use COACH for myself</button>' +
+    '<div class="pt-q">Coach a client</div><p class="pt-qs">Ask your client for the code in their COACH (Settings → Your trainer).</p>' +
+    '<label class="pt-f"><span>Your name</span><input id="pt-tn" autocomplete="name" placeholder="e.g. Sam"></label>' +
+    '<label class="pt-f"><span>Client code</span><input id="pt-tc" autocapitalize="characters" autocomplete="off" maxlength="7" placeholder="ABC 123"></label>' +
+    '<div class="pt-err" id="pt-terr"></div><button class="pt-cta" id="pt-tgo">Ask to connect</button></div></div>';
+  el.querySelector('#pt-tgo').onclick = async () => {
+    const name = el.querySelector('#pt-tn').value.trim(), code = el.querySelector('#pt-tc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), er = el.querySelector('#pt-terr');
+    if(!name || code.length !== 6){ er.textContent = 'Add your name and the 6-character code.'; return; }
+    const tr = {code, key: ptKey(), name}; er.textContent = '';
+    try{ const r = await ptPost('/trainer/request', {code, key: tr.key, name}); if(r.error) throw new Error(r.error);
+      CS.setItem(PT_TR, JSON.stringify(tr)); ptTrainerOpen(); }
+    catch(e){ er.textContent = /no such/.test(e.message) ? 'No client has that code. Check it with them.' : /already/.test(e.message) ? 'That client already has a trainer.' : 'Couldn\'t connect: ' + e.message; }
+  };
+  ptWireX(el);
+}
+function ptWireX(el){ el.querySelectorAll('[data-ptx]').forEach(b => b.onclick = () => { const a = b.dataset.ptx;
+  if(a === 'self'){ if(!confirm('Leave the trainer view? You can come back from Settings → Your trainer.')) return; CS.removeItem(PT_ROLE); ptClose(); try{ if(typeof obNeeded === 'function' && obNeeded()) obOpen(0); }catch(e){} }
+  if(a === 'refresh') ptTrainerOpen(true);
+  if(a === 'forget'){ if(!confirm('Disconnect from this client?')) return; const t = ptJ(PT_TR, null); if(t) ptPost('/trainer/leave', {code: t.code, key: t.key}).catch(() => {}); CS.removeItem(PT_TR); ptTrainerStart(); }
+}); }
+function ptClose(){ const el = document.getElementById('pt-root'); if(el){ el.style.display = 'none'; el.innerHTML = ''; } document.documentElement.classList.remove('pt-lock'); clearTimeout(PT.poll); }
+async function ptTrainerOpen(manual){
+  const t = ptJ(PT_TR, null); if(!t) return ptTrainerStart();
+  const el = ptRoot();
+  if(!el.firstChild || manual === undefined) el.innerHTML = '<div class="pt-sc"><div class="pt-amb"></div><div class="pt-w"><div class="pt-load">Loading…</div></div></div>';
+  let r; try{ r = await ptPost('/trainer/view', {code: t.code, key: t.key}); }catch(e){ r = {status: 'error', error: e.message}; }
+  clearTimeout(PT.poll);
+  if(r.status === 'pending' || r.status === 'denied' || r.status === 'error'){
+    el.innerHTML = '<div class="pt-sc"><div class="pt-amb"></div><div class="pt-w pt-wait"><div class="pt-orb"></div><div class="pt-q">' +
+      (r.status === 'pending' ? 'Waiting for your client' : r.status === 'denied' ? 'Not connected' : 'Can\'t reach COACH sharing') + '</div><p class="pt-qs">' +
+      (r.status === 'pending' ? 'They\'ll see a request to allow you next time they open COACH. This page checks by itself.' : r.status === 'denied' ? 'Your client declined or stopped sharing.' : esc(r.error || '')) + '</p>' +
+      '<button class="pt-cta" data-ptx="refresh">Check again</button><button class="pt-x2" data-ptx="forget">Use a different code</button><button class="pt-x2" data-ptx="self">Use COACH for myself</button></div></div>';
+    ptWireX(el);
+    if(r.status === 'pending') PT.poll = setTimeout(() => { if(document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 15000);
+    return;
+  }
+  let s = null; try{ s = r.data ? JSON.parse(r.data) : null; }catch(e){}
+  PT.view = {s, at: r.at, notes: r.notes || []};
+  ptDash(el, t);
+  PT.poll = setTimeout(() => { if(!document.hidden && document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 120000);
+}
+function ptDash(el, t){
+  const V = PT.view, s = V.s, sc = el.querySelector('.pt-sc'), keep = sc ? sc.scrollTop : 0;
+  const fmt = n => n == null ? '–' : fmtK(Math.round(n));
+  const tone = x => x === 'good' ? '#7fe0b0' : x === 'part' ? '#e8c25a' : x === 'bad' ? '#ff8a7a' : 'rgba(255,255,255,.08)';
+  let h = '<div class="pt-sc"><div class="pt-amb"></div><div class="pt-nav" id="pt-nav">' + esc(s ? s.name : 'Client') + '</div>';
+  h += '<div class="pt-top"><div><small>Coach · ' + esc(t.name) + '</small><h1>' + esc(s ? s.name : 'Your client') + '</h1></div><span class="pt-live"><i></i>' + (V.at && Date.now() - V.at < 6 * 3600000 ? 'LIVE' : 'SYNCED') + '</span></div>';
+  h += '<div class="pt-ro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View only · updated ' + (V.at ? ptAgo(V.at) : 'never') + '</div>';
+  if(!s){ h += '<p class="pt-qs" style="padding:20px">Connected. Your client\'s COACH sends its first update next time they open it.</p>'; }
+  else {
+    const today = s.days.find(d => d.d === ymd(new Date())) || {kcal: 0, p: 0, score: null, foods: [], water: 0, wgoal: 0};
+    h += '<div class="pt-sh"><h2>Today</h2><span>' + new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) + '</span></div>';
+    h += '<div class="pt-stat3"><div><b>' + fmt(today.kcal) + '</b><span>of ' + fmt(s.targets.kcal) + ' kcal</span></div><div><b>' + fmt(today.p) + 'g</b><span>of ' + fmt(s.targets.protein) + 'g protein</span></div><div><b>' + (today.score == null ? '–' : today.score) + '</b><span>day score</span></div></div>';
+    const wk = []; for(let i = 6; i >= 0; i--){ const d = addDays(new Date(), -i); wk.push({d, x: s.days.find(z => z.d === ymd(d))}); }
+    h += '<div class="pt-sh"><h2>Last 7 days</h2><span>' + s.days.filter(d => d.tone === 'good').length + ' on target in 5 weeks</span></div><div class="c2-week pt-wk">' + wk.map((w, i) => '<button class="c2-wd' + (i === 6 ? ' sel' : '') + '" data-ptd="' + ymd(w.d) + '"><span>' + w.d.toLocaleDateString('en-GB', {weekday: 'narrow'}) + '</span><i style="box-shadow:inset 0 0 0 2px ' + tone(w.x && w.x.tone) + '">' + w.d.getDate() + '</i></button>').join('') + '</div>';
+    h += '<div class="pt-day" id="pt-day"></div>';
+    if(s.weight.length > 2){ const ks = s.weight.map(x => x.kg), mn = Math.min(...ks), mx = Math.max(...ks), W = 350, H2 = 80;
+      const pts = ks.map((k, i) => (i / (ks.length - 1) * W).toFixed(1) + ',' + (H2 - 6 - (k - mn) / Math.max(.1, mx - mn) * (H2 - 12)).toFixed(1)).join(' ');
+      h += '<div class="pt-sh"><h2>Weight</h2><span>' + ks[ks.length - 1].toFixed(1) + ' kg · ' + ((ks[ks.length - 1] - ks[0]) >= 0 ? '+' : '') + (ks[ks.length - 1] - ks[0]).toFixed(1) + ' over ' + s.weight.length + ' weigh-ins</span></div>' +
+        '<div class="pt-spark"><svg viewBox="0 0 350 80" preserveAspectRatio="none"><defs><linearGradient id="ptw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c49bff" stop-opacity=".35"/><stop offset="1" stop-color="#c49bff" stop-opacity="0"/></linearGradient></defs>' +
+        '<polygon points="0,80 ' + pts + ' 350,80" fill="url(#ptw)"/><polyline points="' + pts + '" fill="none" stroke="#c49bff" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>'; }
+    if(s.workouts.length){ h += '<div class="pt-sh"><h2>Training</h2><span>last ' + Math.min(5, s.workouts.length) + '</span></div><div class="pt-grp">' + s.workouts.slice(-5).reverse().map(w =>
+      '<details class="pt-wo"><summary><b>' + esc(w.name) + '</b><small>' + asDate(w.d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) + ' · ' + w.mins + ' min · ' + w.ex.length + ' exercises' + (w.energy ? ' · energy ' + w.energy + '/5' : '') + '</small></summary>' +
+        w.ex.map(e => '<div class="pt-ex"><span>' + esc(e.n) + '</span><em>' + e.sets.map(x => (x[0] == null ? '' : x[0] + '×') + (x[1] == null ? '' : x[1])).join('  ') + '</em></div>').join('') +
+        (w.fuel ? '<div class="pt-ex"><span>Pre-workout</span><em>' + (w.fuel.none ? 'empty stomach' : esc(w.fuel.items.join(', ')) + (w.fuel.ago ? ' · ' + w.fuel.ago + ' min before' : '')) + '</em></div>' : '') + '</details>').join('') + '</div>'; }
+  }
+  h += '<div class="pt-sh"><h2>Notes</h2><span>only your client can read them</span></div><div class="pt-compose"><textarea id="pt-txt" rows="3" placeholder="Write a note… they see it next time they open COACH."></textarea><div class="pt-cr"><span id="pt-cs"></span><button id="pt-send">Send</button></div></div>';
+  if(V.notes.length) h += '<div class="pt-grp pt-thread">' + V.notes.slice().reverse().map(n => '<div class="pt-msg ' + n.from + '"><p>' + esc(n.text) + '</p><small>' + (n.from === 'trainer' ? 'You · ' : esc(s ? s.name : 'Client') + ' · ') + ptAgo(n.at) + (n.from === 'trainer' ? (n.read ? ' · Read ✓' : ' · Sent') : '') + '</small></div>').join('') + '</div>';
+  h += '<div class="pt-foot"><button data-ptx="refresh">Refresh</button><button data-ptx="forget">Disconnect</button><button data-ptx="self">Use COACH for myself</button></div></div>';
+  el.innerHTML = h;
+  const sc2 = el.querySelector('.pt-sc'); sc2.scrollTop = keep;
+  const nav = el.querySelector('#pt-nav'); sc2.addEventListener('scroll', () => nav.classList.toggle('on', sc2.scrollTop > 60), {passive: true});
+  const showDay = ds => { const box = el.querySelector('#pt-day'); if(!box || !s) return; const x = s.days.find(d => d.d === ds);
+    el.querySelectorAll('[data-ptd]').forEach(b => b.classList.toggle('sel', b.dataset.ptd === ds));
+    if(!x || !x.foods.length){ box.innerHTML = '<div class="pt-grp"><div class="pt-ex"><span>Nothing logged</span><em></em></div></div>'; return; }
+    const meals = ['Breakfast', 'Lunch', 'Snack', 'Dinner'], MC = {Breakfast: '#f7c75a', Lunch: '#7fe0b0', Snack: '#ff9fb2', Dinner: '#8fb4ff'};
+    box.innerHTML = '<div class="pt-dayh">' + fmt(x.kcal) + ' kcal · ' + x.p + 'g protein · ' + (x.water / 1000).toFixed(1) + ' L water' + (x.done ? ' · finished ✓' : '') + (x.train ? ' · training day' : '') + '</div><div class="pt-grp">' +
+      meals.map(m => { const f = x.foods.filter(z => z.m === m && !z.s); if(!f.length) return '';
+        return '<div class="pt-meal"><div class="pt-mh"><i style="background:' + MC[m] + '"></i><b>' + m + '</b><span>' + fmt(f.reduce((n, z) => n + z.k, 0)) + ' kcal</span></div>' + f.map(z => '<div class="pt-ex"><span>' + esc(z.n) + (z.g ? ' <em>' + z.g + 'g</em>' : '') + '</span><em>' + z.k + '</em></div>').join('') + '</div>'; }).join('') +
+      (x.foods.some(z => z.s) ? '<div class="pt-meal"><div class="pt-mh"><i style="background:#c49bff"></i><b>Supplements</b><span></span></div><div class="pt-ex"><span>' + esc(x.foods.filter(z => z.s).map(z => z.n).join(', ')) + '</span><em></em></div></div>' : '') + '</div>';
+  };
+  el.querySelectorAll('[data-ptd]').forEach(b => b.onclick = () => showDay(b.dataset.ptd));
+  if(s) showDay(ymd(new Date()));
+  el.querySelector('#pt-send').onclick = async () => {
+    const ta = el.querySelector('#pt-txt'), txt = ta.value.trim(), cs = el.querySelector('#pt-cs'); if(!txt) return;
+    cs.textContent = 'Sending…';
+    try{ await ptPost('/trainer/note', {code: t.code, key: t.key, text: txt}); ta.value = ''; try{ sfx('food'); }catch(e){} ptTrainerOpen(true); }
+    catch(e){ cs.textContent = 'Not sent: ' + e.message; }
+  };
+  ptWireX(el);
+}
+
+/* ================= start-up ================= */
+(function ptInit(){
+  if(ptTrainerOn()){ setTimeout(() => ptTrainerOpen(), 0); return; }
+  try{ ptRenderSettings(); ptRenderHome(); }catch(e){}
+  if(ptJ(PT_ME, null)){
+    setTimeout(() => ptRefresh(), 2500);
+    setInterval(() => { if(!document.hidden) ptRefresh(); }, 180000);
+    document.addEventListener('visibilitychange', () => { if(!document.hidden) ptRefresh(); });
+  }
+  // Sends a fresh copy after changes (renderDay runs after every change to the day).
+  const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); try{ ptSoon(); ptRenderHome(); }catch(e){} return r; };
+})();
 </script>
 <script>COACH_BOOT();</script>
 </body>

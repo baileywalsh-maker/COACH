@@ -20,11 +20,12 @@ function bcTone(p){ return p === null ? 'var(--n3)' : p >= 80 ? 'var(--accent)' 
 function bcToneWord(p){ return p === null ? 'not enough data yet' : p >= 80 ? 'covered' : p >= 55 ? 'low' : 'short'; }
 function bcFigure(){
   // One half of a standing figure, drawn once and mirrored, so both sides match.
-  var half = 'M75 42 L82 42 C82 51 84 55 92 58 C103 61 110 66 112 78 C114 96 116 118 118 138 C120 152 124 166 125 180 ' +
+  // v185: the head and neck are one outline with the body (was a separate oval sitting on the neck).
+  var half = 'M75 4.5 C83.6 4.5 90.5 12.8 90.5 23 C90.5 31.2 86.6 37.6 81.2 40.6 C81.6 46 82.1 50.5 82.8 53 C84.2 56 87 57.2 92 58 C103 61 110 66 112 78 C114 96 116 118 118 138 C120 152 124 166 125 180 ' +
     'C126 188 123 193 119 193 C115 193 114 188 113 182 C111 168 108 154 106 140 C104 124 103 108 101 94 ' +
     'C100 112 98 128 97 142 C96 152 99 162 101 172 C104 198 103 226 100 250 C98 266 99 284 97 306 ' +
     'C96 316 100 322 103 328 L84 328 C85 318 85 310 84 300 C83 282 83 266 82 252 C81 228 79 206 77 186 L75 184 Z';
-  return '<ellipse cx="75" cy="23" rx="15.5" ry="18.5"/><path d="' + half + '"/><path d="' + half + '" transform="matrix(-1 0 0 1 150 0)"/>';
+  return '<path d="' + half + '"/><path d="' + half + '" transform="matrix(-1 0 0 1 150 0)"/>';
 }
 function bcModel(){
   var d = currentDate, es = loadEntries(d), t = dayTargets(d);
@@ -125,10 +126,7 @@ function bcBuild(){
   var tier = (gv.cal ? 1 : 0) + (gv.protein ? 1 : 0) + (gv.quality ? 1 : 0);
   bc.tiers = bc.tiers || {}; var dk = ymd(m.d), burst = bc.tiers[dk] !== undefined && tier > bc.tiers[dk]; bc.tiers[dk] = tier;
   bc.host.innerHTML = '<div class="bc">' +
-    // v181 (COACH 2): the hero says what's left, the way the mock showed it.
-    (typeof c2On === 'function' && c2On()
-      ? '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num" data-c2r="c2left">' + fmtK(Math.max(0, m.t.kcal - m.kcal)) + '</span><span class="bc-sub">' + (m.kcal > m.t.kcal ? fmtK(m.kcal - m.t.kcal) + ' over<br>' : 'kcal left<br>') + 'of ' + fmtK(m.t.kcal) + '</span></button>'
-      : '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">of ' + fmtK(m.t.kcal) + ' kcal</span></button>') +
+    '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">' + (typeof c2On === 'function' && c2On() ? 'kcal eaten<br>of ' + fmtK(m.t.kcal) : 'of ' + fmtK(m.t.kcal) + ' kcal') + '</span></button>' +
       mm('protein', 'Protein', fmt0(m.p), fmt0(m.t.protein), 'g', C.prot, pct(m.p, m.t.protein)) + mm('carbs', 'Carbs', fmt0(m.c), fmt0(m.t.carbs), 'g', C.carb, pct(m.c, m.t.carbs)) + '</div>' +
     '<svg class="bc-fig g' + tier + (burst ? ' burst' : '') + '" viewBox="0 0 150 346" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
@@ -145,7 +143,7 @@ function bcBuild(){
           [[62, 300, 0], [88, 280, .9], [70, 230, 1.7], [82, 190, 2.5], [56, 150, 3.2], [94, 120, .4]].map(function(b){ return '<circle class="bc-bub" cx="' + b[0] + '" cy="' + b[1] + '" r="2.2" fill="#fff" fill-opacity=".55" style="animation-delay:' + b[2] + 's"/>'; }).join('') : '') +
         '<rect class="bc-shine" x="38" y="-20" width="9" height="380" fill="#fff" fill-opacity=".06" transform="skewX(-12)"/></g>' +
       // The figure is two mirrored halves; the mask hides the seam where they meet, so the outline is one clean edge.
-      '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="41" width="2.8" height="150" fill="#000"/></mask>' +
+      '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="-5" width="2.8" height="196" fill="#000"/></mask>' +
       '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" mask="url(#bcseam)">' + bcFigure() + '</g>' +
       bcTides(m) + bcGlowFX(tier, gv) + nodes +
     '</svg>' +
