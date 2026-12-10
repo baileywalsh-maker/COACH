@@ -1,5 +1,4 @@
-# COACH trainer sharing. Deployed by the "COACH trainer helper" workflow in the jot repo
-# (it already holds the Cloudflare key). Don't edit the id by hand.
+# COACH trainer sharing. Deployed by .github/workflows/coach-share.yml. Don't edit the id by hand.
 name = "coach-share"
 main = "worker.js"
 compatibility_date = "2024-11-01"

@@ -63,7 +63,7 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - `calorieprofile` may now carry `name` (first name, shown to the trainer).
 - Trainer sharing: `coachpt:state` = `{trainer: {name, since} | null, pending: {name, at} | null, at}` as last seen; `coachpt:notes` = `[{id, from: "trainer"|"client", text, at, read}]` (the notes between Bailey and his trainer, newest last); `coachpt:seen` = note ids Bailey tapped "Got it" on. Read them, don't write them (the server holds the real copy).
 - `coachpt:role` is only set on a trainer's phone. The secrets `coachptkey:me` / `coachptkey:trainer` never sync and never go in a backup.
-- The trainer sees a read-only copy kept on Bailey's Cloudflare Worker `coach-share` (code in `_source/share-worker/` of the COACH repo, deployed by the "COACH trainer helper" workflow in the jot repo). Stop sharing (Settings → Your trainer) deletes it.
+- The trainer sees a read-only copy kept on Bailey's Cloudflare Worker `coach-share` (code in `_source/share-worker/` of the COACH repo, deployed by `.github/workflows/coach-share.yml` in the COACH repo). Stop sharing (Settings → Your trainer) deletes it.
 
 ### Muse's app changes
 - (none yet)
