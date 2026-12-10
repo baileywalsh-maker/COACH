@@ -1,6 +1,6 @@
-// "Try v180" buttons for the demo. Edit per version.
+// "Try v181" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
-  const closeAll = () => { const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
+  const closeAll = () => { try{ M181.hide(); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
   function seed(){
@@ -37,6 +37,13 @@
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   window.TRYIT = [
+    ['Mock: new Home', () => { closeAll(); setMode('eat'); M181.show('home'); }],
+    ['Mock: coach note', () => { closeAll(); setMode('eat'); M181.show('home', true); }],
+    ['Mock: welcome', () => { closeAll(); M181.show('welcome', 0); }],
+    ['Mock: your goal', () => { closeAll(); M181.show('welcome', 1); }],
+    ['Mock: your plan', () => { closeAll(); M181.show('welcome', 2); }],
+    ['Mock: coach view', () => { closeAll(); M181.show('coach'); }],
+    ['Back to the app', () => closeAll()],
     ['Before you lift', go(() => { setMode('train'); gymOk(); trSaveActive(null); trStart('r1'); setTimeout(() => { const b = document.querySelector('#tr-rev-body [data-fw="90"]'); if(b) b.click(); setTimeout(() => { const c = document.querySelector('#tr-rev-body [data-fr]'); if(c) c.click(); }, 150); }, 700); })],
     ['Live workout', go(() => { setMode('train'); gymOk(); if(!trActive()){ trStart('r1'); }
       setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive(); a.fuel = a.fuel || {items: [{name: 'Banana', kcal: 107, protein: 1.3, carbs: 24, fat: 0.4, grams: 120}], ago: 90};
