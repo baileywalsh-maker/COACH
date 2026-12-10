@@ -192,8 +192,9 @@ function c2SlideWire(s){
     if(ok) setTimeout(() => { try{ buzz('big'); }catch(e){} const dc = document.getElementById('day-complete'); if(dc) dc.click(); k.style.transform = ''; tr.style.setProperty('--p', 0); }, 260); };
   const start = x => { x0 = x; dx = 0; max = tr.clientWidth - k.offsetWidth - 10; k.style.transition = 'none'; };
   const move = x => { if(x0 === null) return; dx = Math.max(0, Math.min(max, x - x0)); k.style.transform = 'translateX(' + dx + 'px)'; tr.style.setProperty('--p', (dx / max).toFixed(3)); };
-  k.addEventListener('touchstart', e => start(e.touches[0].clientX), {passive: true});
-  k.addEventListener('touchmove', e => move(e.touches[0].clientX), {passive: true});
+  // v187: the knob owns the finger: the page doesn't scroll, swipe days or pull to refresh under it.
+  k.addEventListener('touchstart', e => { e.stopPropagation(); start(e.touches[0].clientX); }, {passive: true});
+  k.addEventListener('touchmove', e => { e.stopPropagation(); if(e.cancelable) e.preventDefault(); move(e.touches[0].clientX); }, {passive: false});
   k.addEventListener('touchend', () => end(dx > max * .82));
   k.addEventListener('mousedown', e => { start(e.clientX); const mm = ev => move(ev.clientX), mu = () => { removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); end(dx > max * .82); }; addEventListener('mousemove', mm); addEventListener('mouseup', mu); });
   // A tap on the knob (or Enter) does it too, so it never has to be a drag.

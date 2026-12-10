@@ -1932,6 +1932,20 @@ const TESTS = {
       try{ lnClose('eat'); }catch(e){} document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); await W(500);
       o.doneShown = document.getElementById('c2-slide').classList.contains('done') === isDayComplete(ymd(currentDate));
       if(isDayComplete(ymd(currentDate))){ document.querySelector('.c2-sl-done').click(); await W(400); try{ lnClose('eat'); }catch(e){} }
+      // v187: dragging the knob doesn't move the page (day swipe) and is not a page scroll
+      try{
+        const k = document.querySelector('.c2-sl-k'), r0 = k.getBoundingClientRect(), vd = document.getElementById('view-day');
+        const T = (x) => new Touch({identifier: 7, target: k, clientX: x, clientY: r0.top + 20});
+        k.dispatchEvent(new TouchEvent('touchstart', {touches: [T(r0.left + 20)], changedTouches: [T(r0.left + 20)], bubbles: true, cancelable: true}));
+        const mv = new TouchEvent('touchmove', {touches: [T(r0.left + 140)], changedTouches: [T(r0.left + 140)], bubbles: true, cancelable: true});
+        k.dispatchEvent(mv);
+        o.still = !vd.style.transform && mv.defaultPrevented && /translateX\(1\d\d/.test(k.style.transform);
+        k.dispatchEvent(new TouchEvent('touchend', {touches: [], changedTouches: [T(r0.left + 140)], bubbles: true, cancelable: true}));
+        await W(600); o.notDone = !isDayComplete(ymd(currentDate));
+      }catch(e){ o.still = 'err ' + e.message; }
+      // v187: the body outline is one path (no join at the top of the head)
+      o.outline = document.querySelectorAll('#view-day .bc-svg g[stroke="url(#bcrim)"] path').length === 1 || document.querySelectorAll('#view-day g[stroke="url(#bcrim)"] path').length === 1;
+      o.glass = parseFloat((getComputedStyle(document.getElementById('c2-tabs')).backgroundColor.match(/[\d.]+(?=\))/) || [1])[0]) < .5;
       // supplements as chips
       saveSupps([{name: 'Creatine test', nutr: {'vitamin-d': 10}}]);
       renderDay(); await W(200);
@@ -1956,6 +1970,8 @@ const TESTS = {
     });
     check('v181 new look: on by default; week strip of 7 days, tap a day to go to it', r.on && r.days === 7 && r.sel && r.moved, JSON.stringify(r));
     check('v181 slide to finish the day ticks it, and shows Day finished', r.slid && r.doneShown, JSON.stringify(r));
+    check('v187 slide: dragging the knob holds the page still; a short drag does not finish', r.still === true && r.notDone, JSON.stringify(r));
+    check('v187 body outline is one unbroken line; tab bar is see-through glass', r.outline && r.glass, JSON.stringify(r));
     check('v181 supplements as chips: tap to take, × to remove', r.chip && r.taken && r.removed, JSON.stringify(r));
     check('v184 hero says kcal eaten; goals, macros and body-system rings drawn', r.hero && r.macs && r.rings, JSON.stringify(r));
     check('v181 motion: title folds into the glass bar; each tab keeps its scroll', r.fold && r.kept, JSON.stringify(r));

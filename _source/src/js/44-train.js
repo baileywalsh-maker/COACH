@@ -1092,7 +1092,7 @@ function trMuscleMap(){
   const side = (paths, label, dx) => {
     // v163: a lit figure (rim light, floor shadow), muscles with depth and a glow by tier.
     let g = '<g transform="translate(' + dx + ' 0)"><ellipse cx="75" cy="338" rx="46" ry="6" fill="url(#trmu-floor)"/>' +
-      '<g fill="url(#trmu-skin)" stroke="url(#trmu-rim)" stroke-width="1.4" stroke-linejoin="round">' + fig + '</g>';
+      '<g fill="url(#trmu-skin)" stroke="url(#trmu-skin)" stroke-width="0.8">' + fig + '</g><g fill="none" stroke="url(#trmu-rim)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">' + (typeof bcOutline === 'function' ? bcOutline() : fig) + '</g>';
     Object.keys(paths).forEach(reg => {
       const s = S[reg] || {k: 'none'}, L = TR_MU_LOOK[s.k];
       const one = '<path d="' + paths[reg] + '"/>', two = '<path d="' + paths[reg] + '" transform="matrix(-1 0 0 1 150 0)"/>';

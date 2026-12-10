@@ -254,3 +254,6 @@ larger amount, token never in a backup. Full suite:
 4. To change a routine, edit `coach/store/coachtrain_routines.json` (`{"coachtrain:routines": [...]}`): `[{id, name, ex: [{n, sets, rest, ss}]}]` (`rest` and `ss` optional; to make a superset give neighbouring exercises the same `ss` letter).
 5. Write that one file back with its `sha`. If GitHub says it changed, fetch again and redo the edit.
 6. The phone picks it up when COACH is next opened, or after Sync now. Ranks, the muscle map and history update by themselves.
+
+## v186–v187: look only
+Layout, glass tab bar, body outline, slide gesture. Nothing new is saved and no synced data changed.

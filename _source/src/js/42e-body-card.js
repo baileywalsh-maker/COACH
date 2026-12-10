@@ -27,6 +27,26 @@ function bcFigure(){
     'C96 316 100 322 103 328 L84 328 C85 318 85 310 84 300 C83 282 83 266 82 252 C81 228 79 206 77 186 L75 184 Z';
   return '<path d="' + half + '"/><path d="' + half + '" transform="matrix(-1 0 0 1 150 0)"/>';
 }
+// v187: the outline as two open halves (no closing line down the middle), so the stroke runs
+// unbroken over the top of the head and through the crotch. Fills still use bcFigure().
+function bcOutline(){
+  // One continuous path: the right half, then the mirrored left half run backwards,
+  // so the see-through rim never overlaps itself (no bright dot) and never breaks.
+  var d = bcFigure().match(/d="([^"]+)"/)[1].replace(/\s*Z\s*$/, '');
+  var segs = [], cur = null;
+  d.replace(/([MCL])([^MCL]*)/g, function(_, c, n){
+    var v = n.trim().split(/[\s,]+/).map(Number), pts = [];
+    for(var i = 0; i < v.length; i += 2) pts.push([v[i], v[i + 1]]);
+    if(c === 'M') cur = pts[0]; else { segs.push({c: c, from: cur, pts: pts}); cur = pts[pts.length - 1]; }
+  });
+  var f = function(p){ return (150 - p[0]) + ' ' + p[1]; }, out = d;
+  for(var i = segs.length - 1; i >= 0; i--){
+    var s = segs[i];
+    out += s.c === 'C' ? ' C' + f(s.pts[1]) + ' ' + f(s.pts[0]) + ' ' + f(s.from) : ' L' + f(s.from);
+  }
+  return '<path d="' + out + ' Z"/>';
+}
+
 function bcModel(){
   var d = currentDate, es = loadEntries(d), t = dayTargets(d);
   var sum = function(k){ return es.reduce(function(a, e){ return a + (Number(e[k]) || 0); }, 0); };
@@ -135,7 +155,7 @@ function bcBuild(){
       '<linearGradient id="bcrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(182,245,255,.6)"/><stop offset=".5" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(127,224,176,.5)"/></linearGradient></defs>' +
       // v164/v165: a glass body. The day's food fills it from the feet up; the goals hit today light it up (bcBackFX, bcGlowFX).
       bcBackFX(tier) +
-      '<g fill="url(#bcglass)">' + bcFigure() + '</g>' +
+      '<g fill="url(#bcglass)" stroke="url(#bcglass)" stroke-width="0.8">' + bcFigure() + '</g>' +
       '<linearGradient id="bcgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffd36b"/><stop offset="1" stop-color="#5fd3a0"/></linearGradient>' +
       '<linearGradient id="bcsweep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '<g mask="url(#bcm)"><path class="liq" fill="url(#' + (tier >= 3 ? 'bcgold' : 'bcg') + ')" fill-opacity=".85"/><path class="liq2" fill="#fff" fill-opacity=".10"/>' +
@@ -143,8 +163,7 @@ function bcBuild(){
           [[62, 300, 0], [88, 280, .9], [70, 230, 1.7], [82, 190, 2.5], [56, 150, 3.2], [94, 120, .4]].map(function(b){ return '<circle class="bc-bub" cx="' + b[0] + '" cy="' + b[1] + '" r="2.2" fill="#fff" fill-opacity=".55" style="animation-delay:' + b[2] + 's"/>'; }).join('') : '') +
         '<rect class="bc-shine" x="38" y="-20" width="9" height="380" fill="#fff" fill-opacity=".06" transform="skewX(-12)"/></g>' +
       // The figure is two mirrored halves; the mask hides the seam where they meet, so the outline is one clean edge.
-      '<mask id="bcseam"><rect x="-20" y="-20" width="190" height="380" fill="#fff"/><rect x="73.6" y="-5" width="2.8" height="196" fill="#000"/></mask>' +
-      '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" mask="url(#bcseam)">' + bcFigure() + '</g>' +
+            '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">' + bcOutline() + '</g>' +
       bcTides(m) + bcGlowFX(tier, gv) + nodes +
     '</svg>' +
     '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score' + (typeof c2On === 'function' && c2On() && m.score !== null ? '<br>' + (m.score >= 85 ? 'strong day' : m.score >= 70 ? 'good day' : m.score >= 55 ? 'fair day' : 'building') : '') + '</span></div>' +

@@ -30,7 +30,7 @@
   const hide = () => { el.classList.remove('spin'); el.style.transition = 'transform .25s ease, opacity .25s ease'; 
     shift(0, 'transform .25s ease'); show(0); setTimeout(() => { el.style.transition = ''; shift(0); moving = []; }, 260); };
   const blocked = t => !!(document.querySelector('.sheet-backdrop.open') || document.getElementById('launch') && document.getElementById('launch').offsetParent ||
-    (document.getElementById('boot-splash') && !document.getElementById('boot-splash').dataset.gone) || (t && t.closest && t.closest('.dv-slides, .recents-row, input, textarea, select')));
+    (document.getElementById('boot-splash') && !document.getElementById('boot-splash').dataset.gone) || (t && t.closest && t.closest('.dv-slides, .c2-slide, .recents-row, input, textarea, select')));
 
   document.addEventListener('touchstart', e => {
     if(busy || e.touches.length !== 1 || window.scrollY > 0 || blocked(e.target)){ y0 = null; return; }

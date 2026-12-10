@@ -166,7 +166,7 @@ function markTrainingDays(){
     if(e.touches.length!==1) return;
     // Anything that owns its own horizontal gesture handles it alone. Without
     // this, swiping a row to delete ALSO dragged the whole day sideways.
-    skip = !!e.target.closest('.entry-wrap, .recents-row, .quick-portions, .hr-bar, .dv-slides');
+    skip = !!e.target.closest('.entry-wrap, .recents-row, .quick-portions, .hr-bar, .dv-slides, .c2-slide, #c2-week');
     if(skip || openSwipe){ x0=null; return; }
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; locked=null;
   }, {passive:true});
