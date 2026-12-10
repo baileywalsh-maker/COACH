@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v180**.
+Current version: **v181**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,18 @@ Current version: **v180**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **290 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **296 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v181: COACH 2, the new Home and feel (Bailey: yes to all of the v181 mocks)
+- `js/47-coach2.js` + `css/06-coach2.css` (last layer). `html.c2` is set unless `window.__COACH_OLD_LOOK`. Nothing new is saved; every old id still exists.
+- **Large title** (`#c2-top`: kicker + `#c2-title`, streak/profile/settings moved into `#c2-me`) folds into a glass bar (`#c2-nav`) on scroll. Old header, Eat/Train switch, Day/Week/Data tabs and the Add/Scan buttons are hidden.
+- **Floating tab bar** `#c2-tabs`: Today, Week, + (Add food), Train, Insights (`c2Go`); tapping the tab you're on scrolls to the top (and back to today); each tab keeps its scroll (`C2.scroll`).
+- **Day:** week strip (`#c2-week`, 7 day circles coloured by verdict, tap a day, swipe a week); the body hero on the page (no frame, sky fades out with a mask; shows kcal left and the day score, nodes and inner boxes hidden; moved down 26 px); goals + protein/carbs/fat row (`#c2-under`); section headings (`.c2-sh`); water on one line (`#c2-wl` + glasses + "+"); food as one grouped list; supplements as chips (`renderSupps` c2 branch); body systems as rings (`c2Ring` in `renderBody`); Slide to finish the day (`#c2-slide`, clicks the old `#day-complete`).
+- **Motion:** buttons shrink on press with a spring, sheets/pages on the iOS curve, tab changes rise in (`.c2-in`), numbers roll (`c2Roll`), reduced-motion respected. `renderDay`/`renderWater` are wrapped to redraw the new parts.
+- Tests: `c2` suite (6); `tidy` header/tab checks rewritten for the tab bar; body card checks expect kcal left.
 
 ## v180: sets and supplements kept, pre-workout fuel log, fuel vs energy, Train look, new sounds
 - **Disappearing sets/supplements:** found in the synced history (a ticked set reverted to its 14:24 copy; a supplement vanished and came back by sync). Cause: the v175 journal could replay an OLD localStorage note over newer IndexedDB data after iOS killed the app (localStorage is saved lazily). Fix in `51-store-loader.html`: journal notes carry a time (`t`), the store keeps the last confirmed write time per key in IDB key `__cjt` (same transaction, never in `mem`, never synced); a note is put back only if newer. Old-style notes never replace stored data (day logs are joined by entry id instead). Diag `open` logs `stale`.

@@ -125,7 +125,10 @@ function bcBuild(){
   var tier = (gv.cal ? 1 : 0) + (gv.protein ? 1 : 0) + (gv.quality ? 1 : 0);
   bc.tiers = bc.tiers || {}; var dk = ymd(m.d), burst = bc.tiers[dk] !== undefined && tier > bc.tiers[dk]; bc.tiers[dk] = tier;
   bc.host.innerHTML = '<div class="bc">' +
-    '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">of ' + fmtK(m.t.kcal) + ' kcal</span></button>' +
+    // v181 (COACH 2): the hero says what's left, the way the mock showed it.
+    (typeof c2On === 'function' && c2On()
+      ? '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num" data-c2r="c2left">' + fmtK(Math.max(0, m.t.kcal - m.kcal)) + '</span><span class="bc-sub">' + (m.kcal > m.t.kcal ? fmtK(m.kcal - m.t.kcal) + ' over<br>' : 'kcal left<br>') + 'of ' + fmtK(m.t.kcal) + '</span></button>'
+      : '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">of ' + fmtK(m.t.kcal) + ' kcal</span></button>') +
       mm('protein', 'Protein', fmt0(m.p), fmt0(m.t.protein), 'g', C.prot, pct(m.p, m.t.protein)) + mm('carbs', 'Carbs', fmt0(m.c), fmt0(m.t.carbs), 'g', C.carb, pct(m.c, m.t.carbs)) + '</div>' +
     '<svg class="bc-fig g' + tier + (burst ? ' burst' : '') + '" viewBox="0 0 150 346" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
       '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
@@ -146,7 +149,7 @@ function bcBuild(){
       '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" mask="url(#bcseam)">' + bcFigure() + '</g>' +
       bcTides(m) + bcGlowFX(tier, gv) + nodes +
     '</svg>' +
-    '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score</span></div>' +
+    '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score' + (typeof c2On === 'function' && c2On() && m.score !== null ? '<br>' + (m.score >= 85 ? 'strong day' : m.score >= 70 ? 'good day' : m.score >= 55 ? 'fair day' : 'building') : '') + '</span></div>' +
       mm('fat', 'Fat', fmt0(m.f), fmt0(m.t.fat), 'g', C.fat, pct(m.f, m.t.fat)) + mm('water', 'Hydration', (m.hyd.total / 1000).toFixed(1), (m.hyd.target / 1000).toFixed(1), ' L', C.water, pct(m.hyd.total, m.hyd.target)) + '</div>' +
     '<button class="bc-sys"><span><span class="n">' + s.n + '</span><span class="w">' + bcToneWord(s.pct) + (m.isToday ? ' today' : '') + ' · tap to open</span></span><span class="p" style="color:' + (s.pct === null ? 'var(--t3)' : bcTone(s.pct)) + '">' + (s.pct === null ? '–' : s.pct + '%') + '</span></button>' +
     '</div>';

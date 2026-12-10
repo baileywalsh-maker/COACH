@@ -927,11 +927,13 @@ const TESTS = {
       const host = document.querySelector('#view-day .ring-card .dv-body');
       o.one = document.querySelectorAll('.dv-body').length === 1 && document.querySelectorAll('.dv-slides').length === 1;
       const tot = loadEntries(new Date()).reduce((a, e)=>a + e.kcal, 0);
-      o.kcal = host.querySelector('.bc-kcal .bc-num').textContent === fmtK(tot);
-      o.sameAsRing = host.querySelector('.bc-kcal .bc-num').textContent === document.getElementById('ring-num').textContent;
+      // v181: in the new look the hero shows what's left.
+      const c2 = document.documentElement.classList.contains('c2');
+      o.kcal = host.querySelector('.bc-kcal .bc-num').textContent === (c2 ? fmtK(Math.max(0, targetsFor(new Date()).kcal - tot)) : fmtK(tot));
+      o.sameAsRing = c2 || host.querySelector('.bc-kcal .bc-num').textContent === document.getElementById('ring-num').textContent;
       o.nodes = host.querySelectorAll('.node').length;
       o.score = host.querySelector('.bc-score .bc-num').textContent === String(Math.round(dayScoreParts(todayYMD()).score));
-      o.oldHidden = !!document.querySelector('.dv-now #ring-num') && !!document.querySelector('.dv-now #pace-row') && getComputedStyle(document.getElementById('ring-foot')).display !== 'none';
+      o.oldHidden = !!document.querySelector('.dv-now #ring-num') && !!document.querySelector('.dv-now #pace-row') && (document.documentElement.classList.contains('c2') || getComputedStyle(document.getElementById('ring-foot')).display !== 'none');
       // a dot selects a system and the bar opens its page
       const n = host.querySelector('.node[data-k="bones"]'); n.dispatchEvent(new MouseEvent('click', {bubbles: true}));
       o.sel = document.querySelector('.bc-sys .n').textContent === SYSTEMS.find(x => x.k === 'bones').n;
@@ -946,7 +948,7 @@ const TESTS = {
       o.fill = Math.abs((dayTargets(new Date()).kcal ? tot / dayTargets(new Date()).kcal : 0) - (bodyCard.model.kcal / bodyCard.model.t.kcal)) < 1e-9;
       // an empty past day draws without a line and without errors
       currentDate = addDays(new Date(), -200); renderDay();
-      o.empty = document.querySelector('.bc-kcal .bc-num').textContent === '0' && !document.querySelector('.dv-body .bc-chart') && document.querySelectorAll('.bc-chart').length === 1 && /Nothing logged/.test(document.querySelector('.dv-cock .bc-read').textContent);
+      o.empty = document.querySelector('.bc-kcal .bc-num').textContent === (document.documentElement.classList.contains('c2') ? fmtK(targetsFor(currentDate).kcal) : '0') && !document.querySelector('.dv-body .bc-chart') && document.querySelectorAll('.bc-chart').length === 1 && /Nothing logged/.test(document.querySelector('.dv-cock .bc-read').textContent);
       currentDate = new Date(); renderDay();
       // score fold
       const card = () => document.querySelector('#ontarget .ont-card, .ont-card.ds-folded, .ont-card');
@@ -969,7 +971,7 @@ const TESTS = {
       o.slides = Array.from(document.querySelectorAll('.dv-track > .dv-slide')).map(x => x.className.replace('dv-slide ', '')).join(',');
       o.firstIsBody = dvDefault() === 1 && bodyCard.idx === 1 && (window.CS||localStorage).getItem('coachhomeview') === null;
       const tot = fmtK(loadEntries(new Date()).reduce((a, e)=>a + e.kcal, 0));
-      o.sameNumber = [document.getElementById('ring-num'), document.querySelector('.dv-body .bc-kcal .bc-num'), document.querySelector('.dv-live .bc-num'), document.querySelector('.dv-cock .bc-num')].every(x => x.textContent === tot);
+      o.sameNumber = [document.getElementById('ring-num'), document.documentElement.classList.contains('c2') ? null : document.querySelector('.dv-body .bc-kcal .bc-num'), document.querySelector('.dv-live .bc-num'), document.querySelector('.dv-cock .bc-num')].filter(Boolean).every(x => x.textContent === tot);
       o.tiles = document.querySelectorAll('.dv-cock .dv-tile').length; o.week = document.querySelectorAll('.dv-cock .dv-week .d').length; o.canvas = !!document.querySelector('.dv-live canvas');
       const sc = bodyCard.scroller;
       const shown = i => { const r = sc.getBoundingClientRect(), q = bodyCard.slides[i].getBoundingClientRect(); return Math.abs(q.left - r.left) < 2; };
@@ -1021,24 +1023,25 @@ const TESTS = {
     await p.evaluate(SEED);
     await p.evaluate(()=>{ const d = new Date(); const es = loadEntries(d); es.push({name: 'Greek yogurt', brand: 'Fage', grams: 170, kcal: 163, protein: 17, carbs: 6, fat: 8, meal: 'Snack'}); es.push({name: 'Extra Mature Cheddar & Caramelised Red Onion Chutney Sourdough Toastie with a Side Salad', grams: 250, kcal: 612, protein: 25, carbs: 50, fat: 30, meal: 'Snack'}); saveEntries(d, es); });
     await p.reload(); await p.waitForTimeout(3000);
-    const h = await p.evaluate(()=>{ const w = document.querySelector('header .wordmark').getBoundingClientRect(), hd = document.querySelector('header').getBoundingClientRect();
-      return {off: Math.abs((w.left + w.width / 2) - (hd.left + hd.width / 2)), swInHeader: !!document.querySelector('header #mode-sw'), swInRow: !!document.querySelector('#nav-row #mode-sw'),
-        above: document.getElementById('mode-sw').getBoundingClientRect().bottom <= document.getElementById('eat-tabs').getBoundingClientRect().top,
-        full: Math.abs(document.getElementById('mode-sw').getBoundingClientRect().width - document.getElementById('eat-tabs').getBoundingClientRect().width) < 2,
-        words: [...document.querySelectorAll('#mode-sw .mode-b')].map(b => b.textContent.trim()).join('|')}; });
+    // v181: large title + floating tab bar replace the old header and tab rows.
+    const h = await p.evaluate(()=>{ const t = document.getElementById('c2-tabs'), tb = t && t.getBoundingClientRect();
+      return {title: (document.getElementById('c2-title') || {}).textContent, tabs: t ? [...t.querySelectorAll('[data-c2t]')].map(b => b.dataset.c2t).join('|') : '',
+        bottom: tb && tb.bottom <= innerHeight && tb.top > innerHeight - 120, fixed: t && getComputedStyle(t).position === 'fixed', oldHidden: getComputedStyle(document.getElementById('eat-tabs')).display === 'none',
+        moved: !!document.querySelector('#c2-me #profile-btn') && !!document.querySelector('#c2-me #target-btn') && !!document.querySelector('#c2-me #streak-badge')}; });
     const lg = await p.evaluate(()=>{ const row = [...document.querySelectorAll('#view-day .entry')].find(e => /Toastie/.test(e.textContent)); if(!row) return {none: true};
       const k = row.querySelector('.kcal').getBoundingClientRect(), r = row.getBoundingClientRect(), nm = row.querySelector('.nm'), amt = row.querySelector('.name > span:not(.nm)').getBoundingClientRect();
       return {kRight: k.right, rowRight: r.right, vw: innerWidth, cut: nm.scrollWidth > nm.clientWidth, amtIn: amt.right <= k.left}; });
     check('v169 day: a long food name shortens with … and its amount and kcal stay on screen', !lg.none && lg.kRight <= lg.rowRight && lg.rowRight <= lg.vw && lg.cut && lg.amtIn, JSON.stringify(lg));
-    check('v148 header: COACH centred; Eat | Train on its own full-width row above the tabs', h.off < 2 && !h.swInHeader && h.swInRow && h.above && h.full && h.words === 'Eat|Train', JSON.stringify(h));
+    check('v181 header: large title, buttons moved; floating tab bar Today/Week/+/Train/Insights at the bottom', h.title === 'Today' && h.tabs === 'today|week|add|train|data' && h.bottom && h.fixed && h.oldHidden && h.moved, JSON.stringify(h));
     await p.evaluate(()=>document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} })); await p.waitForTimeout(400);
-    await p.click('#mode-sw .mode-b[data-mode=train]'); await p.waitForTimeout(400);
-    const tr = await p.evaluate(()=>({tabs: getComputedStyle(document.getElementById('tr-tabs')).display !== 'none', eat: getComputedStyle(document.getElementById('eat-tabs')).display === 'none',
-      view: document.getElementById('view-train').style.display === '', off: (()=>{ const w = document.querySelector('header .wordmark').getBoundingClientRect(); return Math.abs(w.left + w.width / 2 - document.querySelector('header').getBoundingClientRect().left - document.querySelector('header').getBoundingClientRect().width / 2); })(),
-      fits: document.documentElement.scrollWidth <= innerWidth}));
-    await p.click('#mode-sw .mode-b[data-mode=eat]'); await p.waitForTimeout(400);
-    const back = await p.evaluate(()=>document.getElementById('view-day').style.display === '' && getComputedStyle(document.getElementById('eat-tabs')).display !== 'none');
-    check('v147 switch: Train and back to Eat from the tab row, no sideways scroll', tr.tabs && tr.eat && tr.view && tr.off < 2 && tr.fits && back, JSON.stringify(tr) + ' back=' + back);
+    await p.click('#c2-tabs [data-c2t=train]'); await p.waitForTimeout(500);
+    const tr = await p.evaluate(()=>({tabs: getComputedStyle(document.getElementById('tr-tabs')).display !== 'none', view: document.getElementById('view-train').style.display === '',
+      title: document.getElementById('c2-title').textContent, on: document.querySelector('#c2-tabs .on').dataset.c2t, fits: document.documentElement.scrollWidth <= innerWidth}));
+    await p.click('#c2-tabs [data-c2t=week]'); await p.waitForTimeout(500);
+    const wk = await p.evaluate(()=>document.getElementById('view-week').style.display !== 'none' && document.getElementById('c2-title').textContent === 'Week');
+    await p.click('#c2-tabs [data-c2t=today]'); await p.waitForTimeout(500);
+    const back = await p.evaluate(()=>document.getElementById('view-day').style.display === '' && document.getElementById('c2-title').textContent === 'Today');
+    check('v181 tabs: Train, Week and back to Today from the tab bar, no sideways scroll', tr.tabs && tr.view && tr.title === 'Train' && tr.on === 'train' && tr.fits && wk && back, JSON.stringify(tr) + ' week=' + wk + ' back=' + back);
     const m = await p.evaluate(()=>[...document.querySelectorAll('#view-day .meal-group[data-mealgroup]:not(.is-empty)')].map(g => { const a = g.querySelector('.meal-add').getBoundingClientRect(), hd = g.querySelector('.meal-head').getBoundingClientRect(), k = g.querySelector('.mkcal').getBoundingClientRect();
       return {inHead: a.top >= hd.top - 6 && a.bottom <= hd.bottom + 6, clear: a.left >= k.right}; }));
     check('v147 meals: "+ Add" sits in each meal header, clear of the kcal', m.length >= 3 && m.every(x => x.inHead && x.clear), JSON.stringify(m));
@@ -1059,7 +1062,7 @@ const TESTS = {
     check('v147 food rows: tapping a food shows its protein, carbs and fat', mac.open && /Protein \d+g. Carbs \d+g. Fat \d+g/.test(mac.t), JSON.stringify(mac));
     const g = await p.evaluate(()=>{ const c = [...document.querySelectorAll('#view-day .sysgrid .sysc')]; return {n: c.length, cols: new Set(c.map(x => Math.round(x.getBoundingClientRect().left))).size,
       ss: c.some(x => x.querySelector('.ss') && getComputedStyle(x.querySelector('.ss')).display !== 'none'), fits: document.documentElement.scrollWidth <= innerWidth}; });
-    check('v147 body systems: 3 columns, no "nutrients visible" line, nothing spills sideways', g.n >= 12 && g.cols === 3 && !g.ss && g.fits, JSON.stringify(g));
+    check('v181 body systems: rings in 4 columns, no "nutrients visible" line, nothing spills sideways', g.n >= 12 && g.cols === 4 && !g.ss && g.fits, JSON.stringify(g));
     check('v147: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
@@ -1801,6 +1804,56 @@ const TESTS = {
     check('v180 keep: an old journal note never brings back an older day or workout (sets and supplements stay)', n4 === 'Keep A,Keep B,Keep C' && r4.act === 'New' && r4.stale >= 2 && r4.left === 0, JSON.stringify({n4, r4}));
     check('v180 keep: an old-style note for a day still adds food the store lacks (joined, nothing lost)', r4.z === 'Keep A,Keep B,Keep C,Keep Z', JSON.stringify(r4));
     check('v175 keep: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v181: COACH 2 (new look): week strip, slide to finish, supplement chips, rolling numbers, folding title.
+  async c2(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED); await p.reload(); await p.waitForTimeout(3000);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)); const o = {};
+      o.on = document.documentElement.classList.contains('c2');
+      const days = [...document.querySelectorAll('#c2-week [data-c2d]')];
+      o.days = days.length; o.sel = !!document.querySelector('#c2-week .sel.today');
+      days[4].click(); await W(300);
+      o.moved = ymd(currentDate) === days[4].dataset.c2d && document.getElementById('c2-title').textContent !== 'Today';
+      document.querySelector('#c2-tabs [data-c2t=today]').click(); await W(200);
+      currentDate = new Date(); renderDay(); await W(200);
+      // slide (tap on the knob does it too)
+      const was = isDayComplete(ymd(currentDate));
+      document.querySelector('.c2-sl-k').click(); await W(700);
+      o.slid = isDayComplete(ymd(currentDate)) !== was;
+      try{ lnClose('eat'); }catch(e){} document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); await W(500);
+      o.doneShown = document.getElementById('c2-slide').classList.contains('done') === isDayComplete(ymd(currentDate));
+      if(isDayComplete(ymd(currentDate))){ document.querySelector('.c2-sl-done').click(); await W(400); try{ lnClose('eat'); }catch(e){} }
+      // supplements as chips
+      saveSupps([{name: 'Creatine test', nutr: {'vitamin-d': 10}}]);
+      renderDay(); await W(200);
+      const chip = [...document.querySelectorAll('#supp-card .c2-chip')].find(c => /Creatine test/.test(c.textContent));
+      o.chip = !!chip; if(chip) chip.click(); await W(300);
+      o.taken = loadEntries(currentDate).some(e => e.supp && e.name === 'Creatine test') && !!document.querySelector('#supp-card .c2-chip.on');
+      const del = document.querySelector('#supp-card .c2-chip.on .sp-del'); if(del) del.click(); await W(300);
+      o.removed = !loadEntries(currentDate).some(e => e.supp && e.name === 'Creatine test');
+      // goals + macros + rings
+      o.macs = document.querySelectorAll('#c2-under .c2-mac').length === 3 && document.querySelectorAll('#c2-under .c2-goal').length === 3;
+      o.rings = document.querySelectorAll('#body-panel .c2-ring').length >= 12;
+      o.hero = /left/.test(document.querySelector('#view-day .bc-kcal').textContent);
+      // folding title
+      window.scrollTo(0, 400); await W(200);
+      o.fold = document.getElementById('c2-nav').classList.contains('on') && Number(document.getElementById('c2-title').style.opacity) < .5;
+      // scroll kept per tab
+      document.querySelector('#c2-tabs [data-c2t=week]').click(); await W(300);
+      document.querySelector('#c2-tabs [data-c2t=today]').click(); await W(400);
+      o.kept = Math.abs(window.scrollY - 400) < 60;
+      window.scrollTo(0, 0);
+      return o;
+    });
+    check('v181 new look: on by default; week strip of 7 days, tap a day to go to it', r.on && r.days === 7 && r.sel && r.moved, JSON.stringify(r));
+    check('v181 slide to finish the day ticks it, and shows Day finished', r.slid && r.doneShown, JSON.stringify(r));
+    check('v181 supplements as chips: tap to take, × to remove', r.chip && r.taken && r.removed, JSON.stringify(r));
+    check('v181 hero says kcal left; goals, macros and body-system rings drawn', r.hero && r.macs && r.rings, JSON.stringify(r));
+    check('v181 motion: title folds into the glass bar; each tab keeps its scroll', r.fold && r.kept, JSON.stringify(r));
+    check('v181 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
   // v180: pre-workout fuel log (not in calories), fuel vs energy, Train look, sound sets.

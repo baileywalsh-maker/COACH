@@ -553,6 +553,8 @@ function renderBody(entries){
     const w = trust ? (st.pct === null ? 0 : Math.min(100, st.pct)) : st.coverage * 100;
     const col = trust ? SYS_COL[tone] : 'var(--border)';
     return '<button class="sysc'+(trust ? '' : ' dim')+'" data-sys="'+esc(st.sys.k)+'">'+
+      (typeof c2On === 'function' && c2On() ? c2Ring(trust ? (st.pct || 0) : 0, trust ? SYS_COL[tone] : 'rgba(255,255,255,.12)') +
+        '<b class="c2-rn">'+(trust && st.pct !== null ? st.pct : '–')+'</b>' : '')+
       '<div class="si">'+st.sys.ico+'</div>'+
       '<div class="sn">'+esc(st.sys.n)+'</div>'+
       '<div class="ss">'+st.seen.length+' of '+st.total+' nutrients visible</div>'+

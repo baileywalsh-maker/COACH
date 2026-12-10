@@ -6,6 +6,7 @@ css/03b-train.css
 css/03c-launch.css
 css/04-redesign-v120.css
 css/05-polish-v161.css
+css/06-coach2.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
@@ -66,4 +67,5 @@ js/44g-train-fuel.js
 js/45b-day-end.js
 js/45-launch.js
 js/46-pull-refresh.js
+js/47-coach2.js
 99-tail.html

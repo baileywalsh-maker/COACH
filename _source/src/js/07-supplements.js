@@ -69,6 +69,16 @@ function renderSupps(entries){
   const all = entries.map((e, i) => ({e, i})).filter(x => x.e.supp);
   const taken = new Set(all.map(x => x.e.name));
   const mine = loadSupps().filter(s => !taken.has(s.name)).slice(0, 6);
+  // v181 (COACH 2): one row of chips. Taken ones are lit (× to remove), yours are one tap to add.
+  if(typeof c2On === 'function' && c2On()){
+    box.innerHTML = '<div class="c2-chips">' + all.map(x => '<span class="c2-chip on"><span>✓ ' + esc(x.e.name) + '</span><button type="button" class="sp-del" data-sdel="' + x.i + '" aria-label="Remove ' + esc(x.e.name) + '">×</button></span>').join('') +
+      mine.map((s, j) => '<button type="button" class="c2-chip" data-smine="' + j + '">+ ' + esc(s.name) + '</button>').join('') +
+      '<button type="button" class="c2-chip ghost" data-supp-open="1">' + (all.length || mine.length ? 'Other…' : '+ Add a supplement') + '</button></div>';
+    box.querySelectorAll('[data-sdel]').forEach(b => { b.onclick = ()=> deleteEntryAt(Number(b.dataset.sdel)); });
+    box.querySelectorAll('[data-supp-open]').forEach(b => { b.onclick = ()=> openSuppSheet(); });
+    box.querySelectorAll('[data-smine]').forEach(b => { b.onclick = ()=>{ const s = mine[Number(b.dataset.smine)]; logSupplement(s.name, s.nutr); }; });
+    return;
+  }
   let html = '<div class="meal-head"><span class="mname">Supplements</span><span class="mkcal">' +
     (all.length ? all.length + ' taken' : 'None yet') + '</span></div>';
   if(all.length){
