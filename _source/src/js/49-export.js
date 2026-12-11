@@ -393,13 +393,17 @@ function exReportCSS(){
   '.xr-tstats{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);}.xr-tstats>div:nth-child(4){border-left:0;}.xr-tstats>div:nth-child(n+4){border-top:1px solid var(--hair);}.xr-cell{min-height:40px;padding:5px 6px;}.xr-cell span{font-size:14px;}}' +
   '@media print{@page{size:A4;margin:0;}.xr-pg{box-shadow:none;border-radius:0;max-width:none;margin:0;height:296mm;overflow:hidden;break-after:page;}.xr-pg.flow{height:auto;min-height:296mm;overflow:visible;}.xr-pg:last-child{break-after:auto;}.xr-in{padding-bottom:48px;}.xr-ft{position:absolute;left:0;right:0;bottom:0;background:#fff;}}';
 }
+// v192: food or training, a period or one workout.
+function exHTMLFor(m){ return m.what === 'train' ? (m.one ? trxOneHTML(m) : trxReportHTML(m)) : exReportHTML(m); }
+function exCSSFor(){ return exReportCSS() + (typeof trxCSS === 'function' ? trxCSS() : ''); }
+function exBaseFor(m){ return m.what === 'train' ? trxFileBase(m) : exFileBase(m); }
 // The same report as a file of its own (fonts included), for sharing.
 function exReportFile(m){
   let fonts = '';
   try{ [].forEach.call(document.styleSheets, sh => { let rules = []; try{ rules = sh.cssRules || []; }catch(e){}
     [].forEach.call(rules, ru => { if(ru.type === 5 && /Manrope/.test(ru.cssText)) fonts += ru.cssText; }); }); }catch(e){}
   return '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COACH · ' + exEsc(m.r.title) + ' · ' + exEsc(m.r.label) + '</title><style>' + fonts +
-    'body{margin:0;background:#1a1d23;padding:18px 12px;}@media print{body{background:#fff;padding:0;}}' + exReportCSS() + '</style></head><body>' + exReportHTML(m) + '</body></html>';
+    'body{margin:0;background:#1a1d23;padding:18px 12px;}@media print{body{background:#fff;padding:0;}}' + exCSSFor() + '</style></head><body>' + exHTMLFor(m) + '</body></html>';
 }
 
 // ---- the share card (canvas) ----
@@ -496,7 +500,7 @@ function exToast(t){ try{ if(typeof showToast === 'function'){ showToast(t); ret
 // ---- the export page ----
 function exOpen(opt){
   opt = opt || {};
-  EX.kind = opt.kind || EX.kind || 'week'; EX.off = opt.off || 0;
+  EX.kind = opt.kind || EX.kind || 'week'; EX.off = opt.off || 0; EX.what = opt.what || (opt.wid ? 'train' : 'food'); EX.wid = opt.wid || null;
   let root = document.getElementById('ex-root');
   if(!root){ root = document.createElement('div'); root.id = 'ex-root'; root.className = 'ex'; document.body.appendChild(root); }
   root.innerHTML = '<div class="ex-pane ex-pick"><div class="ex-bar"><button class="ex-ib" id="ex-close" aria-label="Close">' + EX_I.x + '</button><b>Export</b><span></span></div><div class="ex-scroll" id="ex-pick-in"></div></div>' +
@@ -507,55 +511,66 @@ function exOpen(opt){
   root.querySelector('#ex-close').onclick = exClose;
   root.querySelector('#ex-vback').onclick = () => root.classList.remove('viewing');
   root.querySelector('#ex-pdf').onclick = exPrint;
-  root.querySelector('#ex-vshare').onclick = () => { const m = EX.model; exShare(new Blob([exReportFile(m)], {type: 'text/html'}), exFileBase(m) + '.html', m.r.title); };
+  root.querySelector('#ex-vshare').onclick = () => { const m = EX.model; exShare(new Blob([exReportFile(m)], {type: 'text/html'}), exBaseFor(m) + '.html', m.r.title); };
   exDraw();
 }
 function exClose(){ const root = document.getElementById('ex-root'); if(!root) return; root.classList.remove('open'); document.documentElement.classList.remove('ex-on'); setTimeout(() => { if(!root.classList.contains('open')) root.remove(); }, 420); }
 function exDraw(){
   const box = document.getElementById('ex-pick-in'); if(!box) return;
-  const r = exRange(EX.kind, EX.off), m = exModel(r); EX.model = m;
-  const steps = EX.kind === 'week' || EX.kind === 'month';
+  const one = !!EX.wid, train = one || EX.what === 'train';
+  const r = one ? null : exRange(EX.kind, EX.off);
+  const m = one ? trxOneModel(EX.wid) : train ? trxModel(r) : exModel(r); if(!m) return exClose();
+  EX.model = m;
+  const steps = !one && (EX.kind === 'week' || EX.kind === 'month');
   const kinds = [['week', 'Week'], ['month', 'Month'], ['90', '90 days'], ['all', 'Everything']];
   const row = (id, ic, t, s) => '<button class="ex-row" id="' + id + '"><i class="ex-ic">' + ic + '</i><span><b>' + t + '</b><small>' + s + '</small></span><em>' + EX_I.next + '</em></button>';
-  box.innerHTML = '<h1 class="ex-h">Export</h1><p class="ex-sub">Pick a period, then how you want it.</p>' +
+  const count = train ? m.t.n + ' session' + (m.t.n === 1 ? '' : 's') : m.logged + ' day' + (m.logged === 1 ? '' : 's') + ' logged';
+  let h = '<h1 class="ex-h">' + (one ? 'Export workout' : 'Export') + '</h1><p class="ex-sub">' + (one ? exEsc(m.r.label) : 'Pick what and when, then how you want it.') + '</p>';
+  if(!one) h += '<div class="ex-seg ex-what">' + [['food', 'Food'], ['train', 'Training']].map(k => '<button data-exw="' + k[0] + '" class="' + (k[0] === (train ? 'train' : 'food') ? 'on' : '') + '">' + k[1] + '</button>').join('') + '</div>' +
     '<div class="ex-seg">' + kinds.map(k => '<button data-exk="' + k[0] + '" class="' + (k[0] === EX.kind ? 'on' : '') + '">' + k[1] + '</button>').join('') + '</div>' +
     '<div class="ex-step">' + (steps ? '<button class="ex-ib" id="ex-prev" aria-label="Earlier">' + EX_I.back + '</button>' : '<span></span>') +
-      '<div><b>' + exEsc(r.label) + '</b><small>' + exEsc(r.when) + ' · ' + m.logged + ' day' + (m.logged === 1 ? '' : 's') + ' logged</small></div>' +
-      (steps ? '<button class="ex-ib" id="ex-next" aria-label="Later"' + (EX.off === 0 ? ' disabled' : '') + '>' + EX_I.next + '</button>' : '<span></span>') + '</div>' +
-    '<div class="ex-prev"><canvas id="ex-cv" width="1080" height="1350"></canvas></div>' +
-    '<div class="ex-list">' + row('ex-rep', EX_I.doc, 'Report', 'Three clean pages: overview, your days, day by day. Save as a PDF.') +
-      row('ex-img', EX_I.img, 'Share card', 'The picture above, for your story, Notes or your trainer.') +
-      row('ex-csv', EX_I.tab, 'Spreadsheet', 'One row a day. Opens in Numbers, Excel or Google Sheets.') + '</div>' +
-    '<button class="ex-link" id="ex-food">' + EX_I.out + '<span>Every food logged in this period (CSV)</span></button><div style="height:40px"></div>';
+      '<div><b>' + exEsc(r.label) + '</b><small>' + exEsc(r.when) + ' · ' + count + '</small></div>' +
+      (steps ? '<button class="ex-ib" id="ex-next" aria-label="Later"' + (EX.off === 0 ? ' disabled' : '') + '>' + EX_I.next + '</button>' : '<span></span>') + '</div>';
+  h += '<div class="ex-prev"><canvas id="ex-cv" width="1080" height="1350"></canvas></div><div class="ex-list">' +
+    (one ? row('ex-rep', EX_I.doc, 'Report', 'Every set, PBs, how it felt and what you ate before. Save as a PDF.')
+      : train ? row('ex-rep', EX_I.doc, 'Report', 'Overview, sessions and lifts, then every set. Save as a PDF.')
+      : row('ex-rep', EX_I.doc, 'Report', 'Three clean pages: overview, your days, day by day. Save as a PDF.')) +
+    row('ex-img', EX_I.img, 'Share card', 'The picture above, for your story, Notes or your trainer.') +
+    (train ? row('ex-csv', EX_I.tab, 'Spreadsheet', 'One row a set. Opens in Numbers, Excel or Google Sheets.') : row('ex-csv', EX_I.tab, 'Spreadsheet', 'One row a day. Opens in Numbers, Excel or Google Sheets.')) + '</div>' +
+    (one ? '' : '<button class="ex-link" id="ex-food">' + EX_I.out + '<span>' + (train ? 'One row a session (CSV)' : 'Every food logged in this period (CSV)') + '</span></button>') + '<div style="height:40px"></div>';
+  box.innerHTML = h;
+  box.querySelectorAll('[data-exw]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){} EX.what = b.dataset.exw; exDraw(); });
   box.querySelectorAll('[data-exk]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){} EX.kind = b.dataset.exk; EX.off = 0; exDraw(); });
   const pv = box.querySelector('#ex-prev'), nx = box.querySelector('#ex-next');
   if(pv) pv.onclick = () => { try{ tick(); }catch(e){} EX.off++; exDraw(); };
   if(nx) nx.onclick = () => { if(EX.off > 0){ try{ tick(); }catch(e){} EX.off--; exDraw(); } };
   box.querySelector('#ex-rep').onclick = exViewReport;
-  box.querySelector('#ex-img').onclick = async () => { const cv = await exCard(EX.model); cv.toBlob(b => { if(b) exShare(b, exFileBase(EX.model) + '.png', EX.model.r.title); }, 'image/png'); };
-  box.querySelector('#ex-csv').onclick = () => exShare(new Blob([exDaysCSV(EX.model)], {type: 'text/csv'}), exFileBase(EX.model) + '-days.csv', EX.model.r.title);
-  box.querySelector('#ex-food').onclick = () => exShare(new Blob([exFoodsCSV(EX.model)], {type: 'text/csv'}), exFileBase(EX.model) + '-food.csv', EX.model.r.title);
-  exCard(m, box.querySelector('#ex-cv'));
+  const card = (mm, cv) => mm.what === 'train' ? trxCard(mm, cv) : exCard(mm, cv);
+  box.querySelector('#ex-img').onclick = async () => { const cv = await card(EX.model); cv.toBlob(b => { if(b) exShare(b, exBaseFor(EX.model) + '.png', EX.model.r.title); }, 'image/png'); };
+  box.querySelector('#ex-csv').onclick = () => exShare(new Blob([train ? trxSetsCSV(EX.model) : exDaysCSV(EX.model)], {type: 'text/csv'}), exBaseFor(EX.model) + (train ? '-sets.csv' : '-days.csv'), EX.model.r.title);
+  const fl = box.querySelector('#ex-food');
+  if(fl) fl.onclick = () => exShare(new Blob([train ? trxSessionsCSV(EX.model) : exFoodsCSV(EX.model)], {type: 'text/csv'}), exBaseFor(EX.model) + (train ? '-sessions.csv' : '-food.csv'), EX.model.r.title);
+  card(m, box.querySelector('#ex-cv'));
 }
 function exViewReport(){
   const root = document.getElementById('ex-root'), m = EX.model; if(!root || !m) return;
-  if(!document.getElementById('ex-css')){ const st = document.createElement('style'); st.id = 'ex-css'; st.textContent = exReportCSS(); document.head.appendChild(st); }
-  root.querySelector('#ex-vtitle').textContent = m.r.title;
-  const p = root.querySelector('#ex-paper'); p.innerHTML = exReportHTML(m); p.scrollTop = 0;
+  if(!document.getElementById('ex-css')){ const st = document.createElement('style'); st.id = 'ex-css'; st.textContent = exCSSFor(); document.head.appendChild(st); }
+  root.querySelector('#ex-vtitle').textContent = m.what === 'train' ? (m.one ? 'Workout report' : 'Training report') : m.r.title;
+  const p = root.querySelector('#ex-paper'); p.innerHTML = exHTMLFor(m); p.scrollTop = 0;
   root.classList.add('viewing');
 }
 // Print just the report: iPhone's print sheet has "Save to Files" (a real PDF).
 function exPrint(){
   const m = EX.model; if(!m) return;
-  if(!document.getElementById('ex-css')){ const st = document.createElement('style'); st.id = 'ex-css'; st.textContent = exReportCSS(); document.head.appendChild(st); }
+  if(!document.getElementById('ex-css')){ const st = document.createElement('style'); st.id = 'ex-css'; st.textContent = exCSSFor(); document.head.appendChild(st); }
   let pr = document.getElementById('ex-print');
   if(!pr){ pr = document.createElement('div'); pr.id = 'ex-print'; document.body.appendChild(pr); }
-  pr.innerHTML = exReportHTML(m);
-  const t0 = document.title; document.title = exFileBase(m);
+  pr.innerHTML = exHTMLFor(m);
+  const t0 = document.title; document.title = exBaseFor(m);
   document.documentElement.classList.add('ex-printing');
   const done = () => { document.documentElement.classList.remove('ex-printing'); document.title = t0; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
-  try{ window.print(); }catch(e){ done(); exShare(new Blob([exReportFile(m)], {type: 'text/html'}), exFileBase(m) + '.html', m.r.title); }
+  try{ window.print(); }catch(e){ done(); exShare(new Blob([exReportFile(m)], {type: 'text/html'}), exBaseFor(m) + '.html', m.r.title); }
   setTimeout(() => { if(!window.matchMedia || !window.matchMedia('print').matches) done(); }, 60000);
 }
 

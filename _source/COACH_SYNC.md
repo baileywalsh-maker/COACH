@@ -268,3 +268,6 @@ Report / share card / spreadsheet export of any week, month, 90 days or everythi
 
 ## v191: workout times
 - A finished workout's `start` and `end` (ms) can now be edited on the phone (History → the workout → Times), and the finish time can be set at Finish. Same fields as before; the list's minutes follow. Muse may correct them the same way (keep `end` after `start`, under 6 h).
+
+## v192: training exports and insights
+Read-only views: training reports, share cards and spreadsheets (a period or one workout), and Insights → Training. Nothing new is saved or synced.

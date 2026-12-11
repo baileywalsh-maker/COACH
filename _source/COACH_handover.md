@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v191**.
+Current version: **v192**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,17 @@ Current version: **v191**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **334 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **339 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v192: training exports + Training insights
+- `js/49b-train-reports.js` (+ CSS at the end of `08-train2.css`). Reads only; nothing new saved.
+- **Export page** (`exDraw` in `49-export.js` now has Food | Training, `EX.what`; `exHTMLFor`/`exCSSFor`/`exBaseFor` pick food or training): Training for a week/month/90 days/everything = report (3 pages: KPIs with "vs before", In short, volume chart, sets per area vs aim, energy by time of day; sessions calendar, lifts table with change, sessions table; every set of the latest 24 sessions), share card (`trxCard`), sets CSV (`trxSetsCSV`, one row a set) and sessions CSV (`trxSessionsCSV`).
+- **One workout:** History → workout → **Export** (`exOpen({wid})`, `trxOneModel`/`trxOneHTML`): one-page report (session score, every set with load and ★ PBs, compared with last time, fuel, missed, note), card, sets CSV.
+- **Insights → Food | Training** (`#ins-seg`, `#ins-train`, `insShow`; `renderData` wrapped): 4 weeks / 3 months / Year (`TRX.range`, memory only); strip (sessions, time, lifted, PBs, ▲▼ vs the period before), Consistency (sessions a week, aim line at 3), Volume (weekly line), Getting stronger / Slipping (estimated max first → latest, tap opens the lift), Balance (sets a week per area vs `TR_CAT_AIM`), Energy (by time of day + best fuel from `trFuelStats`), Recent PBs, Export training.
+- Tests: `v192` suite (5, 339 total).
 
 ## v191: a finished workout stays finished; finish times
 - **Found (11 Dec):** Shoulders was finished at 17:03 (saved, synced, energy 5) but at 19:58 COACH opened with it still running. The sync at 20:06 showed the phone's own store had lost the whole finish batch (workout, list, live session cleared): iOS froze COACH right after Finish, before IndexedDB committed, and the localStorage journal was lost with it. The finished workout came back from the synced copy (the sync state was lost too, so it counted as new).

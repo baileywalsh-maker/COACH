@@ -1,4 +1,4 @@
-// "Try v191" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v192" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
   const closeAll = () => { try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
@@ -38,6 +38,9 @@
   const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   { const st = document.createElement('style'); st.id = 'c2demo'; st.textContent = '#c2-tabs{bottom:72px !important} html.c2 .wrap{padding-bottom:190px !important}'; document.head.appendChild(st); }
   window.TRYIT = [
+    ['Training insights', () => { closeAll(); seed(); setMode('eat'); try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { insShow('train'); TRX.range = 91; insTrainRender(); window.scrollTo(0, 0); }, 300); }],
+    ['Export training', () => { closeAll(); seed(); setMode('eat'); exOpen({what: 'train', kind: 'month'}); }],
+    ['Export a workout', () => { closeAll(); seed(); const w = trIdx().slice(-1)[0]; if(w) exOpen({wid: w.id}); }],
     ['Finish at (left running)', go(() => { setMode('train'); gymOk(); trSaveActive(null); trStart('r1'); setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive(), last = Date.now() - 3 * 3600e3;
       a.start = last - 40 * 60000; a.ex[0].sets.forEach(q => Object.assign(q, {kg: 90, reps: 8, done: true, at: last})); trSaveActive(a); trRefresh(); window.scrollTo(0, 0); }, 800); })],
     ['Edit workout times', go(() => { setMode('train'); trSaveActive(null); trShow('history'); const w = trIdx().slice(-1)[0]; if(w) setTimeout(() => { trOpenWorkout(w.id); setTimeout(() => { const t = document.getElementById('tr-times'); if(t) t.scrollIntoView({block: 'center'}); }, 400); }, 300); })],

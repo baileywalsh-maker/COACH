@@ -867,7 +867,9 @@ function trOpenWorkout(id){
     '<label><span>Finished</span><input type="time" id="tr-t-e" value="' + trHM(w.end || w.start) + '"></label><button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>';
   body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + times + '<button class="tr-ghost tr-discard" id="tr-wo-del">Delete workout</button>');
   body.querySelector('#tr-wo-edit').onclick = () => trEditWorkout(id);
-  body.insertAdjacentHTML('afterbegin', '<button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button>'); body.querySelector('#tr-wo-edtop').onclick = () => trEditWorkout(id);
+  body.insertAdjacentHTML('afterbegin', '<div class="tr-wo-acts"><button class="tr-wo-edtop" id="tr-wo-exp">Export</button><button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button></div>');
+  body.querySelector('#tr-wo-edtop').onclick = () => trEditWorkout(id);
+  body.querySelector('#tr-wo-exp').onclick = () => { closeSheet('tr-fin-backdrop'); setTimeout(() => exOpen({wid: id}), HANDOFF); };
   body.querySelector('#tr-t-save').onclick = () => {
     const r = trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
     if(!r.ok){ body.querySelector('#tr-t-err').textContent = r.why; return; }

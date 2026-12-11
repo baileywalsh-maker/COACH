@@ -1918,6 +1918,53 @@ const TESTS = {
     check('v183 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v192: training exports (a period and one workout) and Training insights.
+  async v192(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED);
+    await p.evaluate(()=>{ const mk = (id, daysAgo, name, kg, en) => { const d = ymd(addDays(new Date(), -daysAgo)), st = asDate(d).getTime() + 17 * 3600e3;
+        trSave(TR_W + id, {id, name, d, start: st, end: st + 45 * 60000, energy: en, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg, reps: 8, done: true}, {t: 'n', kg, reps: 7, done: true, pr: 1, pk: 'load'}]}, {n: 'Lateral Raise (Dumbbell)', sets: [{t: 'n', kg: 12, reps: 12, done: true}]}]}); return {id, d, s: st, n: name, v: 0, k: 3, m: 45, x: ['Bench Press (Barbell)', 'Lateral Raise (Dumbbell)'], en}; };
+      const ix = [mk('a1', 20, 'Push', 80, 3), mk('a2', 10, 'Push', 85, 4), mk('a3', 2, 'Push', 90, 5)]; ix.forEach(x => x.v = trWorkoutStats(trLoadW(x.id)).vol); trSave(TR_IDX, ix); });
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      switchView('data'); await W(300);
+      const K = () => CS.keys().filter(k => k !== 'coachtrain:mode').sort().join('|'); const keys0 = K();
+      // the numbers
+      const m = trxModel(exRange('90')); o.model = m.t.n === 3 && m.t.prs === 3 && m.t.vol === [80, 85, 90].reduce((a, k) => a + k * 15 + 144, 0) && m.t.energy === 4;
+      const bench = m.lifts.find(L => L.n === 'Bench Press (Barbell)'); o.gain = bench && bench.sessions.length === 3 && bench.change > 0;
+      // the report, one workout, spreadsheets, card
+      const div = document.createElement('div'); div.innerHTML = trxReportHTML(m);
+      o.report = div.querySelectorAll('.xr-pg').length === 3 && div.querySelectorAll('.xr-kpi').length === 4 && div.querySelectorAll('.xr-ses').length === 3 && /Lifts/.test(div.textContent);
+      const one = trxOneModel('a3'); div.innerHTML = trxOneHTML(one);
+      o.one = div.querySelectorAll('.xr-pg').length === 1 && div.querySelectorAll('tbody tr').length >= 3 && /Every set/.test(div.textContent);
+      o.csv = trxSetsCSV(m).split('\r\n').length === 1 + 9 && trxSessionsCSV(m).split('\r\n').length === 1 + 3;
+      const cv = await trxCard(one); o.card = cv.width === 1080 && cv.height === 1350;
+      // the export page: Food | Training, and one workout from History
+      exOpen({kind: 'month'}); await W(500); document.querySelector('[data-exw=train]').click(); await W(400);
+      o.exTrain = EX.model.what === 'train' && /session/.test(document.querySelector('.ex-step small').textContent);
+      document.getElementById('ex-rep').click(); await W(400); o.exView = document.querySelectorAll('#ex-paper .xr-pg').length === 3;
+      exClose(); await W(500);
+      setMode('train'); trOpenWorkout('a3'); await W(400); document.getElementById('tr-wo-exp').click(); await W(700);
+      o.exOne = !!document.getElementById('ex-root') && /Export workout/.test(document.querySelector('.ex-h').textContent) && EX.model.one === true;
+      exClose(); await W(500); setMode('eat'); switchView('data'); await W(300);
+      // Insights: Food | Training
+      const seg = document.getElementById('ins-seg'); o.seg = !!seg;
+      seg.querySelector('[data-ins=train]').click(); await W(300);
+      const vd = document.getElementById('view-data');
+      o.insTrain = vd.classList.contains('ins-tr') && getComputedStyle(document.getElementById('ins-train')).display !== 'none' && !!document.querySelector('#ins-train .it-strip') &&
+        getComputedStyle(document.getElementById('data-body')).display === 'none' && /Getting stronger/.test(document.getElementById('ins-train').textContent);
+      document.querySelector('[data-trr="365"]').click(); await W(200); o.range = TRX.range === 365 && document.querySelector('[data-trr="365"]').classList.contains('active');
+      seg.querySelector('[data-ins=food]').click(); await W(200); o.back = !vd.classList.contains('ins-tr') && getComputedStyle(document.getElementById('data-body')).display !== 'none';
+      o.saved = K() === keys0; if(!o.saved){ const k0 = new Set(keys0.split('|')); o.added = CS.keys().filter(k => !k0.has(k)); o.gone = [...k0].filter(k => !CS.keys().includes(k)); }
+      return o;
+    });
+    check('v192 training numbers: sessions, volume, PBs, energy, lift gains', r.model && r.gain, JSON.stringify(r));
+    check('v192 training report (3 pages), one-workout report, spreadsheets, share card', r.report && r.one && r.csv && r.card, JSON.stringify(r));
+    check('v192 export page: Food | Training, and Export on a saved workout', r.exTrain && r.exView && r.exOne, JSON.stringify(r));
+    check('v192 Insights: Food | Training switch, ranges, back to Food; nothing saved', r.seg && r.insTrain && r.range && r.back && r.saved, JSON.stringify(r));
+    check('v192 no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v191: a finished workout stays finished; finish time from the last set; edit times later.
   async v191(b){
     const s = serve(NEW); const p = await page(b, s.url);
