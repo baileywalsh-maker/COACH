@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v190**.
+Current version: **v191**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -41,10 +41,21 @@ Current version: **v190**.
 - `VERSION`: bump this for every build.
 - `build.py`: builds `dist/` and `index.preview.html` (both ignored by git). `ship.sh` runs it, tests, and copies `dist/` into the root.
 - `demo/`: `seed_body.js` (90 days of example data), `tryit.js` (the "Try v…" buttons, edit per version), `make_demo.py` (builds `demo/coach_demo.html` from `index.preview.html`).
-- `tests/run.js`: the test pack, **328 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
+- `tests/run.js`: the test pack, **334 checks**. Run it through `ship.sh`, or as `node tests/run.js --old <folder of the live files only> --new dist` (set `CHROME=` to a Chrome path if Playwright's own browser isn't installed). `--only <suite>` runs one suite. It covers data surviving updates, targets lining up, reviews, hydration maths, remembered scores, the offline data file, the scanner (fake camera), cloud backup (mock GitHub), the weigh-in, every screen's speed and errors, the v142 store, search (v143), Train (v144) and Muse sync with a mock GitHub (v146).
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v191: a finished workout stays finished; finish times
+- **Found (11 Dec):** Shoulders was finished at 17:03 (saved, synced, energy 5) but at 19:58 COACH opened with it still running. The sync at 20:06 showed the phone's own store had lost the whole finish batch (workout, list, live session cleared): iOS froze COACH right after Finish, before IndexedDB committed, and the localStorage journal was lost with it. The finished workout came back from the synced copy (the sync state was lost too, so it counted as new).
+- `trActive()` now drops a live session whose id already has a saved workout (`coachtrain:w:<id>`), so a session that was finished can never come back as running (after a restart, or once the sync brings the workout back).
+- **Finished at** on the review sheet (`#tr-rv-end`): now, or 2 min after the last ticked set when that was over 20 min ago (`trEndGuess`, `trLastSetAt` from `s.at`). `trFinishSave` uses `review.end`.
+- **Still training?** card on a live session with no set for 90 min: Finish at <time> / Keep going (`a.wake`).
+- **Edit times** of a saved workout: History → the workout → Times (`trSetTimes`: start/finish on its day, past midnight allowed, max 6 h, not in the future; list minutes updated). Synced as the workout's own `start`/`end`.
+- **Bailey then finished the ghost session** (same id) at ~20:10, which replaced the 17:03 finish, so the day showed ~300 min, nearly 2 L extra water and ~1,000 kcal burned. He fixes it with the new editor (real times 16:19–17:03).
+- **Edit workout** (History → workout → Edit, top right or bottom; `trEditWorkout`): name, start/finish, each set's numbers, delete a set (×) or an exercise (bin), add a set; PBs re-checked for changed exercises; list (name, sets, volume, minutes) follows.
+- **Back button on every pop-up** (`openSheet` adds `.sh-top .sh-back` to any non-page sheet except the ⋯ menu) and sheets stop 18 px below the safe area (`08-train2.css`), so nothing hides under the iPhone island.
+- Tests: `v191` suite (6, 334 total).
 
 ## v190: green ticks, trainer check
 - Ticked sets are the same green on every exercise (were the area colour, so chest showed red), and the sets ring too (`08-train2.css` end). Area colour stays as the thin stripe on the card.

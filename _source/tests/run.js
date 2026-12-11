@@ -1918,6 +1918,64 @@ const TESTS = {
     check('v183 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v191: a finished workout stays finished; finish time from the last set; edit times later.
+  async v191(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      setMode('train');
+      // 1. the live copy of a workout that was already saved comes back after a restart: it is dropped
+      trStart(null); await W(300); try{ closeSheet('tr-rev-backdrop'); }catch(e){}
+      let a = trActive(); a.ex = [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 8, done: true, at: Date.now()}]}]; trSaveActive(a);
+      const ghost = JSON.stringify(trActive());
+      trFinishSave({});
+      CS.setItem(TR_ACTIVE, ghost);                       // what the phone had on 11 Dec
+      o.ghostGone = trActive() === null && CS.getItem(TR_ACTIVE) === null;
+      trRefresh(); await W(200); o.homeShown = !document.querySelector('#tr-finish');
+      // 2. left running for 3 hours: the review suggests 2 min after the last set, and saves that
+      trStart(null); await W(300); try{ closeSheet('tr-rev-backdrop'); }catch(e){}
+      const last = Date.now() - 3 * 3600e3;
+      a = trActive(); a.start = last - 40 * 60000; a.ex = [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 8, done: true, at: last}]}]; trSaveActive(a);
+      trRefresh(); await W(200);
+      o.stale = !!document.querySelector('.tr-stale') && /Finish at/.test(document.querySelector('.tr-stale').textContent);
+      trFinish(); await W(500);
+      const inp = document.getElementById('tr-rv-end'); o.guess = inp && inp.value === trHM(last + 2 * 60000);
+      document.getElementById('tr-rev-save').click(); await W(900);
+      const w = trLoadW(a.id); o.savedEnd = !!w && Math.abs(w.end - (last + 2 * 60000)) < 61000 && !trActive();
+      o.mins = [41, 42].includes((trIdx().find(x => x.id === a.id) || {}).m);
+      // 3. edit start and finish times later (History)
+      trOpenWorkout(a.id); await W(400);
+      o.editor = !!document.getElementById('tr-t-s') && !!document.getElementById('tr-t-e');
+      const st0 = new Date(w.start); const sHM = trHM(w.start), eHM = trHM(w.start + 25 * 60000);
+      const ok = trSetTimes(a.id, sHM, eHM); o.edit = ok.ok && ok.mins === 25 && (trIdx().find(x => x.id === a.id) || {}).m === 25;
+      o.bad = !trSetTimes(a.id, sHM, trHM(w.start + 7 * 3600e3)).ok;
+      try{ closeSheet('tr-fin-backdrop'); }catch(e){}
+      await W(400);
+      // 4. edit a saved workout: change reps, delete a set, add a set, rename
+      { const id = a.id; const w0 = trLoadW(id); w0.ex[0].sets.push({t: 'n', kg: 60, reps: 6, done: true}); trSave(TR_W + id, w0);
+        trOpenWorkout(id); await W(400);
+        o.backBtn = !!document.querySelector('#tr-fin-backdrop .sheet > .sh-top .sh-back');
+        document.getElementById('tr-wo-edit').click(); await W(200);
+        const rep = document.querySelector('[data-ed="0:0:reps"]'); rep.value = '12'; rep.dispatchEvent(new Event('input'));
+        document.querySelector('[data-eds="0:1"]').click(); await W(100);
+        document.querySelector('[data-eda="0"]').click(); await W(100);
+        const nm = document.getElementById('tr-ed-name'); nm.value = 'Chest day';
+        document.getElementById('tr-ed-save').click(); await W(400);
+        const w1 = trLoadW(id), ix = trIdx().find(x => x.id === id);
+        o.edited = w1.name === 'Chest day' && w1.ex[0].sets.length === 2 && w1.ex[0].sets[0].reps === 12 && w1.ex[0].sets[1].reps === 12 && ix.n === 'Chest day' && ix.k === 2 && ix.v === 60 * 12 * 2;
+        document.querySelector('#tr-fin-backdrop .sh-back').click(); await W(500);
+        o.backCloses = !document.getElementById('tr-fin-backdrop').classList.contains('open'); }
+      return o;
+    });
+    check('v191 every pop-up has a Back button that closes it', r.backBtn && r.backCloses, JSON.stringify(r));
+    check('v191 edit a saved workout: numbers, delete/add sets, name; the list follows', r.edited, JSON.stringify(r));
+    check('v191 a workout already finished never comes back as running', r.ghostGone && r.homeShown, JSON.stringify(r));
+    check('v191 left running: a "Still training?" card, and Finish suggests 2 min after the last set', r.stale && r.guess && r.savedEnd && r.mins, JSON.stringify(r));
+    check('v191 edit start and finish times of a saved workout', r.editor && r.edit && r.bad, JSON.stringify(r));
+    check('v191 no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v189: Train fixes: PBs on any set, delete sets, live workout off the sync, two copies stay in step, routine changes saved.
   async v189(b){
     const s = serve(NEW); const p = await page(b, s.url);

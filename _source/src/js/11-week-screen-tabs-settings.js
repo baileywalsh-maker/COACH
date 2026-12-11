@@ -373,6 +373,16 @@ function openSheet(id){
     const sh = bd.querySelector('.sheet');
     if(sh && sh.getAnimations) sh.getAnimations().forEach(a=>{ if(!a.animationName) a.cancel(); });
   }catch(e){}
+  // v191: every pop-up gets a Back button at the top (pulling down from under the iPhone island was hard).
+  try{
+    const sh = bd.querySelector('.sheet');
+    if(sh && !bd.classList.contains('pagemode') && id !== 'tr-menu-backdrop' && !sh.querySelector(':scope > .sh-top')){
+      const t = document.createElement('div'); t.className = 'sh-top';
+      t.innerHTML = '<button class="sh-back" type="button" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>';
+      t.firstChild.onclick = () => closeSheet(id);
+      sh.insertBefore(t, sh.firstChild);
+    }
+  }catch(e){}
   bd.classList.add('open');
   syncScrollLock();
 }

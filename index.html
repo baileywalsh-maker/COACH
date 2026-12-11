@@ -4103,6 +4103,41 @@ html.c2 #tr-rev-body .tr-rv-k{text-transform:uppercase;}
 html.c2 #view-train .tw-ex .tr-sets.done .tr-ck.on, html.c2 #view-train .tr-ck.on{background:linear-gradient(135deg,#5fd3a0,#a6f5d2) !important; color:#0b1a12 !important; border-color:transparent !important; box-shadow:0 0 12px -3px rgba(127,224,176,.75) !important;}
 html.c2 #view-train .tw-ring .fg{stroke:#7fe0b0;}
 html.c2 #view-train .tw-ring.full .fg{filter:drop-shadow(0 0 4px rgba(127,224,176,.8));}
+
+/* v191: finish times + the "still training?" card */
+.tr-times{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:14px 16px !important;}
+.tr-times label{display:flex; align-items:center; gap:10px; font:700 14px var(--ui); color:var(--t2);}
+.tr-times input[type=time]{-webkit-appearance:none; appearance:none; height:40px; min-width:96px; padding:0 12px; border:0; border-radius:12px; background:rgba(255,255,255,.07); color:var(--t1); font:800 17px var(--display); color-scheme:dark;}
+.tr-times .tr-pill.solid{margin-left:auto; height:38px; padding:0 16px; border-radius:19px;}
+.tr-t-err{flex-basis:100%; font:600 13px var(--ui); color:#ff8a7a;} .tr-t-err:empty{display:none;}
+.tr-stale{display:grid; gap:6px; padding:14px 16px !important; margin-bottom:12px; box-shadow:inset 0 0 0 1px rgba(232,194,90,.45) !important; background:rgba(232,194,90,.08) !important;}
+.tr-stale b{font:800 16px var(--display); color:#f3d68a;} .tr-stale span{font:600 13.5px var(--ui); color:var(--t2);}
+.tr-stale-b{display:flex; gap:8px; margin-top:4px;} .tr-stale-b .tr-pill{height:38px; padding:0 16px; border-radius:19px;}
+
+/* v191: a Back button on every pop-up, and sheets stop below the iPhone island */
+.sheet-backdrop:not(.pagemode) .sheet{max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 18px) !important;}
+.sh-top{position:sticky; top:-16px; z-index:8; display:flex; align-items:center; margin:-16px -16px 6px; padding:10px 12px 8px;
+  background:linear-gradient(180deg, var(--sheet, #15171c) 72%, rgba(21,23,28,0));}
+.sh-back{-webkit-appearance:none; appearance:none; display:inline-flex; align-items:center; gap:2px; height:34px; padding:0 14px 0 8px; border:0; border-radius:17px;
+  background:rgba(255,255,255,.08); color:var(--t1, #fff); font:700 14.5px var(--ui, system-ui);}
+.sh-back svg{width:18px; height:18px;}
+/* edit a workout */
+.tr-ed-top{display:grid; gap:6px; margin:4px 0 14px;}
+.tr-ed-name{-webkit-appearance:none; appearance:none; border:0; border-radius:14px; background:rgba(255,255,255,.06); color:var(--t1); font:800 24px var(--display); letter-spacing:-.02em; padding:10px 14px;}
+.tr-ed-ex{padding:14px 12px 10px !important; margin-top:12px;}
+.tr-ed-h{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 4px 8px;}
+.tr-ed-h b{font:800 16px var(--display); letter-spacing:-.02em;}
+.tr-ed-x{width:34px; height:34px; border:0; border-radius:50%; background:rgba(226,102,95,.12); color:#ff8a7a; display:grid; place-items:center;}
+.tr-ed-r{display:grid; grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 36px; gap:8px; align-items:center; padding:4px 4px;}
+.tr-ed-r.hd{font:700 11.5px var(--ui); color:#6f7783; padding-bottom:0;} .tr-ed-r.hd span{text-align:center;} .tr-ed-r.hd span:first-child{text-align:center;}
+.tr-ed-r .tr-in{height:40px; border:0; border-radius:12px; background:rgba(255,255,255,.065); color:var(--t1); font:700 17px var(--display); text-align:center; width:100%;}
+.tr-ed-r .tr-sn{width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.06); font:800 13px var(--display); display:grid; place-items:center; margin:0 auto;}
+.tr-ed-del{width:32px; height:32px; border:0; border-radius:50%; background:rgba(255,255,255,.06); color:#ff8a7a; font:700 18px var(--ui);}
+.tr-ed-add{width:100%; height:40px; border:0; background:none; color:#7fe0b0; font:700 14px var(--ui); margin-top:4px;}
+#tr-ed-err:empty{display:none;} #tr-ed-err{margin:12px 4px 0;}
+.tr-wo-editb{margin-top:18px;}
+#tr-fin-body{position:relative;}
+.tr-wo-edtop{position:absolute; right:0; top:2px; z-index:2; height:34px; padding:0 16px; border:0; border-radius:17px; background:rgba(127,224,176,.14); color:#bff3d9; font:700 14px var(--ui);}
 </style>
 </head>
 <body>
@@ -5355,7 +5390,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "190";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "191";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -10356,6 +10391,16 @@ function openSheet(id){
     if(bd.getAnimations) bd.getAnimations().forEach(a=>a.cancel());
     const sh = bd.querySelector('.sheet');
     if(sh && sh.getAnimations) sh.getAnimations().forEach(a=>{ if(!a.animationName) a.cancel(); });
+  }catch(e){}
+  // v191: every pop-up gets a Back button at the top (pulling down from under the iPhone island was hard).
+  try{
+    const sh = bd.querySelector('.sheet');
+    if(sh && !bd.classList.contains('pagemode') && id !== 'tr-menu-backdrop' && !sh.querySelector(':scope > .sh-top')){
+      const t = document.createElement('div'); t.className = 'sh-top';
+      t.innerHTML = '<button class="sh-back" type="button" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>';
+      t.firstChild.onclick = () => closeSheet(id);
+      sh.insertBefore(t, sh.firstChild);
+    }
   }catch(e){}
   bd.classList.add('open');
   syncScrollLock();
@@ -29092,7 +29137,13 @@ function trUsage(){
 function trIdx(){ return trJSON(TR_IDX, []); }
 function trLoadW(id){ return trJSON(TR_W + id, null); }
 function trWorkoutsOn(ds){ return trIdx().filter(w => w.d === ds); }
-function trActive(){ return trJSON(TR_ACTIVE, null); }
+// v191: a session already saved as a finished workout is over, whatever the store says
+// (on 11 Dec iOS froze COACH right after Finish; the live copy came back on the next open).
+function trActive(){
+  const a = trJSON(TR_ACTIVE, null);
+  if(a && a.id && CS.getItem(TR_W + a.id)){ try{ CS.removeItem(TR_ACTIVE); }catch(e){} try{ trRestStop(); }catch(e){} return null; }
+  return a;
+}
 function trSaveActive(a){ if(a) trSave(TR_ACTIVE, a); else CS.removeItem(TR_ACTIVE); }
 
 // Every finished set of one exercise, newest workout first.
@@ -29438,6 +29489,10 @@ function trRenderLive(box, a){
     '<button class="tr-pill solid" id="tr-finish">Finish</button>' +
     // v161: how much of the session is ticked off.
     '<div class="tx-prog"><i style="width:' + (function(){ let t = 0, d = 0; a.ex.forEach(e => e.sets.forEach(q => { t++; if(q.done) d++; })); return t ? Math.round(d / t * 100) : 0; })() + '%"></i></div></div>';
+  // v191: a session left running (no set ticked for 90 min): finish it at the right time.
+  { const last = trLastSetAt(a), idle = Date.now() - Math.max(last || a.start, a.wake || 0);
+    if(idle > 90 * 60000) h += '<div class="tr-card tr-stale"><b>Still training?</b><span>' + (last ? 'Your last set was at ' + trHM(last) + '.' : 'Started at ' + trHM(a.start) + ', no sets ticked.') +
+      '</span><div class="tr-stale-b"><button class="tr-pill solid" id="tr-stale-fin">Finish' + (last ? ' at ' + trHM(trEndGuess(a)) : '') + '</button><button class="tr-pill" id="tr-stale-keep">Keep going</button></div></div>'; }
   h += trPreCard(a);
   a.ex.forEach((e, ei) => {
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
@@ -29468,6 +29523,9 @@ function trRenderLive(box, a){
     inp.oninput = () => trInput(inp);
   });
   box.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => trToggleSet(b.dataset.ck));
+  { const sf = box.querySelector('#tr-stale-fin'), sk = box.querySelector('#tr-stale-keep');
+    if(sf) sf.onclick = () => trFinish();
+    if(sk) sk.onclick = () => { const a2 = trActive(); if(a2){ a2.wake = Date.now(); trSaveActive(a2); trRefresh(); } }; }
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [ei, si] = b.dataset.del.split(':').map(Number); trDelSet(ei, si); });
   trSwipeWire(box);
   box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => trSetMenu(b.dataset.st));
@@ -29714,7 +29772,8 @@ function trFinishSave(review){
   const miss = trMissedOf(a);
   const kept = a.ex.map(e => Object.assign({}, e, {sets: e.sets.filter(s => s.done)})).filter(e => e.sets.length);
   if(!kept.length) return;
-  const w = {id: a.id, name: a.name, d: a.d, start: a.start, end: Date.now(), rt: a.rt || null, gym: a.gym || trGymCur(),
+  const end = review.end && review.end > (a.start || 0) ? Math.min(review.end, Date.now()) : Date.now();
+  const w = {id: a.id, name: a.name, d: a.d, start: a.start, end, rt: a.rt || null, gym: a.gym || trGymCur(),
              ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
                ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr){ o.pr = 1; if(s.pk) o.pk = s.pk; } return o; })}))};
   // v173: what was planned and missed (with the reason you gave), your energy, and the pre-workout food.
@@ -29816,7 +29875,17 @@ function trOpenWorkout(id){
   w.ex.forEach(e => { const x = trEx(e.n); sets += '<div class="tr-card"><div class="tr-ex-n" style="margin-bottom:6px;">' + esc(e.n) + '</div>' +
     e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
-  body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + '<button class="tr-ghost" id="tr-wo-del" style="border-style:solid; color:var(--danger); border-color:rgba(226,102,95,.3);">Delete workout</button>');
+  const editB = '<button class="tr-ghost tr-wo-editb" id="tr-wo-edit">Edit workout</button>';
+  const times = editB + '<div class="section-title">Times</div><div class="tr-card tr-times" id="tr-times"><label><span>Started</span><input type="time" id="tr-t-s" value="' + trHM(w.start) + '"></label>' +
+    '<label><span>Finished</span><input type="time" id="tr-t-e" value="' + trHM(w.end || w.start) + '"></label><button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>';
+  body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + times + '<button class="tr-ghost tr-discard" id="tr-wo-del">Delete workout</button>');
+  body.querySelector('#tr-wo-edit').onclick = () => trEditWorkout(id);
+  body.insertAdjacentHTML('afterbegin', '<button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button>'); body.querySelector('#tr-wo-edtop').onclick = () => trEditWorkout(id);
+  body.querySelector('#tr-t-save').onclick = () => {
+    const r = trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
+    if(!r.ok){ body.querySelector('#tr-t-err').textContent = r.why; return; }
+    try{ showToast('Times saved · ' + r.mins + ' min'); }catch(e){} trRefresh(); trOpenWorkout(id);
+  };
   body.querySelector('#tr-wo-del').onclick = () => {
     if(!confirm('Delete this workout? This cannot be undone.')) return;
     CS.removeItem(TR_W + id); trSave(TR_IDX, trIdx().filter(x => x.id !== id)); trUsageCache = null;
@@ -30200,6 +30269,84 @@ window.addEventListener('coach-store-change', ev => {
     else if(/^(calorielog|caloriewater|caloriecomplete):/.test(k)){ renderDay(); }
   }catch(e){} }, 150);
 });
+
+/* v191: finish times. */
+function trHM(t){ const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function trLastSetAt(a){ let m = 0; (a.ex || []).forEach(e => e.sets.forEach(q => { if(q.done && q.at > m) m = q.at; })); return m || null; }
+// The finish time to suggest: now, unless the last set was over 20 min ago (left running): then 2 min after it.
+function trEndGuess(a){ const last = trLastSetAt(a), now = Date.now(); if(last && now - last > 20 * 60000) return Math.max((a.start || 0) + 60000, last + 2 * 60000); return now; }
+// "HH:MM" on the session's day (a finish before the start means after midnight).
+function trTimeOn(base, hm){ const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if(!m) return null; const d = new Date(base); d.setHours(+m[1], +m[2], 0, 0); return d.getTime(); }
+function trSetTimes(id, sHM, eHM){
+  const w = trLoadW(id); if(!w) return {ok: false, why: 'Workout not found.'};
+  const day = w.start || asDate(w.d).getTime();
+  const st = trTimeOn(day, sHM); let en = trTimeOn(day, eHM);
+  if(st == null || en == null) return {ok: false, why: 'Pick both times.'};
+  if(en <= st) en += 864e5;
+  if(en - st > 6 * 3600e3) return {ok: false, why: 'That makes it over 6 hours. Check the times.'};
+  if(en > Date.now() + 60000) return {ok: false, why: 'The finish time is in the future.'};
+  w.start = st; w.end = en; trSave(TR_W + id, w);
+  const mins = trWorkoutStats(w).mins;
+  trSave(TR_IDX, trIdx().map(x => x.id === id ? Object.assign({}, x, {s: st, m: mins}) : x).sort((p, q) => p.s - q.s));
+  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){}
+  try{ renderDay(); }catch(e){}
+  return {ok: true, mins};
+}
+
+/* v191: edit a saved workout: name, each set's numbers, delete sets or exercises, add a set, times. */
+function trEditWorkout(id){
+  const w0 = trLoadW(id); if(!w0) return;
+  const w = JSON.parse(JSON.stringify(w0));
+  const body = document.getElementById('tr-fin-body');
+  const cols = x => x.t === 'c' ? [['km', 'km'], ['sec', 'min']] : x.t === 't' ? [['sec', 'min']] : [['kg', x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg'], ['reps', 'reps']];
+  const val = (s, k) => s[k] == null || s[k] === '' ? '' : (k === 'sec' ? Math.round(s[k] / 6) / 10 : s[k]);
+  const draw = () => {
+    let h = '<div class="tr-ed-top"><div class="tr-rv-k">Edit workout</div><input class="tr-ed-name" id="tr-ed-name" value="' + esc(w.name || 'Workout') + '" maxlength="40"></div>';
+    h += '<div class="tr-card tr-times"><label><span>Started</span><input type="time" id="tr-ed-s" value="' + trHM(w.start) + '"></label><label><span>Finished</span><input type="time" id="tr-ed-e" value="' + trHM(w.end || w.start) + '"></label></div>';
+    w.ex.forEach((e, ei) => { const x = trEx(e.n), c = cols(x);
+      h += '<div class="tr-card tr-ed-ex"><div class="tr-ed-h"><b>' + esc(e.n) + '</b><button class="tr-ed-x" data-edx="' + ei + '" aria-label="Remove exercise">' + TR_I.bin + '</button></div>' +
+        '<div class="tr-ed-r hd"><span>Set</span>' + c.map(q => '<span>' + q[1] + '</span>').join('') + '<span></span></div>' +
+        e.sets.map((s, si) => '<div class="tr-ed-r"><span class="tr-sn ' + (s.t || 'n') + '">' + (s.t === 'w' ? 'W' : s.t === 'd' ? 'D' : s.t === 'f' ? 'F' : si + 1) + '</span>' +
+          c.map(q => '<input class="tr-in" inputmode="decimal" data-ed="' + ei + ':' + si + ':' + q[0] + '" value="' + val(s, q[0]) + '">').join('') +
+          '<button class="tr-ed-del" data-eds="' + ei + ':' + si + '" aria-label="Delete set">×</button></div>').join('') +
+        '<button class="tr-ed-add" data-eda="' + ei + '">+ Add set</button></div>'; });
+    h += '<div class="tr-t-err" id="tr-ed-err"></div><button class="save-btn" id="tr-ed-save">Save changes</button><button class="tr-ghost" id="tr-ed-cancel">Cancel</button>';
+    body.innerHTML = h;
+    body.querySelectorAll('[data-ed]').forEach(i => i.oninput = () => { const [ei, si, k] = i.dataset.ed.split(':'); const v = i.value.replace(',', '.').trim();
+      const s = w.ex[+ei].sets[+si]; if(v === '') delete s[k]; else s[k] = k === 'sec' ? Math.round(parseFloat(v) * 60) || 0 : parseFloat(v) || 0; s._ch = 1; });
+    body.querySelectorAll('[data-eds]').forEach(b => b.onclick = () => { const [ei, si] = b.dataset.eds.split(':').map(Number); w.ex[ei].sets.splice(si, 1); w.ex[ei]._ch = 1; if(!w.ex[ei].sets.length) w.ex.splice(ei, 1); keep(); draw(); });
+    body.querySelectorAll('[data-edx]').forEach(b => b.onclick = () => { if(!confirm('Take ' + w.ex[+b.dataset.edx].n + ' out of this workout?')) return; w.ex.splice(+b.dataset.edx, 1); keep(); draw(); });
+    body.querySelectorAll('[data-eda]').forEach(b => b.onclick = () => { const e = w.ex[+b.dataset.eda], l = e.sets[e.sets.length - 1] || {}; e.sets.push(Object.assign({t: 'n', done: true, _ch: 1}, l.kg != null ? {kg: l.kg} : {}, l.reps != null ? {reps: l.reps} : {})); e._ch = 1; keep(); draw(); });
+    body.querySelector('#tr-ed-cancel').onclick = () => trOpenWorkout(id);
+    body.querySelector('#tr-ed-save').onclick = save;
+  };
+  const keep = () => { const n = body.querySelector('#tr-ed-name'); if(n) w.name = n.value; const sI = body.querySelector('#tr-ed-s'), eI = body.querySelector('#tr-ed-e'); if(sI) w._s = sI.value; if(eI) w._e = eI.value; };
+  const save = () => {
+    keep(); const er = body.querySelector('#tr-ed-err');
+    if(!w.ex.length){ er.textContent = 'A workout needs at least one exercise. Delete it from its page instead.'; return; }
+    const day = w0.start || asDate(w0.d).getTime(); let st = trTimeOn(day, w._s), en = trTimeOn(day, w._e);
+    if(st == null || en == null){ er.textContent = 'Pick both times.'; return; }
+    if(en <= st) en += 864e5;
+    if(en - st > 6 * 3600e3){ er.textContent = 'That makes it over 6 hours. Check the times.'; return; }
+    if(en > Date.now() + 60000){ er.textContent = 'The finish time is in the future.'; return; }
+    const out = {id: w0.id, name: String(w.name || '').trim() || w0.name, d: w0.d, start: st, end: en};
+    Object.keys(w0).forEach(k => { if(!(k in out) && k !== 'ex') out[k] = w0[k]; });
+    out.ex = w.ex.map(e => { const ch = e._ch || e.sets.some(s => s._ch);
+      const ne = Object.assign({}, e, {sets: e.sets.map(s => { const o = Object.assign({}, s); delete o._ch; o.done = true; return o; })}); delete ne._ch;
+      if(ch){ try{ trPBMark(ne, out.id); }catch(_){} ne.sets.forEach(q => { if(q.pr) q.pr = 1; else delete q.pr; }); }
+      return ne; });
+    trSave(TR_W + out.id, out);
+    const s2 = trWorkoutStats(out);
+    trSave(TR_IDX, trIdx().map(x => x.id === out.id ? Object.assign({}, x, {n: out.name, s: st, v: s2.vol, k: s2.sets, m: s2.mins, x: out.ex.map(e => e.n)}) : x).sort((p, q) => p.s - q.s));
+    trUsageCache = null; try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(_){}
+    try{ renderDay(); }catch(_){} trRefresh();
+    try{ showToast('Workout updated'); }catch(_){}
+    trOpenWorkout(out.id);
+  };
+  w._s = trHM(w.start); w._e = trHM(w.end || w.start);
+  draw();
+  const sc = body.closest('.sheet'); if(sc) sc.scrollTop = 0;
+}
 /* =====================================================================
    v150: one-time import of your Hevy history.
 
@@ -31031,9 +31178,12 @@ function trReviewOpen(a){
   try{ pbRows = names.filter(trGymNeeds).map(n => { const rec = trBestSetEver(n); return {n, rec, mach: trMachineLike(n), how: rec ? 'same' : 'today'}; }); }catch(e){ pbRows = []; }
   const ask = pbRows.filter(r => r.rec);
   const st = trWorkoutStats({ex: a.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done)}))});
-  const mins = Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000));
+  const endG = trEndGuess(a), mins = Math.max(1, Math.round((endG - (a.start || Date.now())) / 60000)), lastAt = trLastSetAt(a);
   let h = '<div class="tr-rv-top"><div class="tr-rv-k">Session done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
     '<div class="tr-rv-stats"><span><b>' + st.sets + '</b>sets</span><span><b>' + fmtK(st.vol) + '</b>kg</span><span><b>' + mins + '</b>min</span></div></div>';
+  // v191: when it finished (suggested from your last set if it was left running).
+  h += '<div class="section-title">Finished at</div><div class="tr-card tr-times"><label><span>Finished</span><input type="time" id="tr-rv-end" value="' + trHM(endG) + '"></label>' +
+    '<span class="tr-mini">Started ' + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
   h += '<div class="section-title">How did it feel?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
   if(miss.list.length){
     h += '<div class="section-title">Anything missed? Why?</div>';
@@ -31076,11 +31226,12 @@ function trReviewOpen(a){
     const btn = box.querySelector('#tr-rev-save'); if(btn.disabled) return; btn.disabled = true;
     try{ if(pbRows.length) trGymCommit(pbRows); }catch(e){}
     try{ const cur = trActive(); if(cur && (rv.rt === 'update' || rv.rt === 'new')){ const got = trRoutineApply(cur, rv.rt); if(got) setTimeout(() => { try{ showToast(rv.rt === 'new' ? 'Saved as a routine' : 'Routine updated'); }catch(e){} }, HANDOFF * 3); } }catch(e){}
+    try{ const v = box.querySelector('#tr-rv-end').value; let e = trTimeOn(a.start, v); if(e != null){ if(e <= a.start) e += 864e5; if(e - a.start <= 6 * 3600e3) rv.end = e; } }catch(e){}
     rv.delay = HANDOFF;
     let ok = false;
     try{ ok = trFinishSave(rv) !== false; }catch(e){ ok = false; }
     // Whatever happened above, the workout must not stay running: save it plainly.
-    if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, delay: HANDOFF, plain: true}); }catch(e){} }
+    if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, end: rv.end, delay: HANDOFF, plain: true}); }catch(e){} }
     closeSheet('tr-rev-backdrop');
   };
   openSheet('tr-rev-backdrop');

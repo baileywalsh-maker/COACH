@@ -265,3 +265,6 @@ Report / share card / spreadsheet export of any week, month, 90 days or everythi
 - The workout in progress (`coachtrain:active`) no longer syncs: half-done sessions stay on the phone, and the finished workout arrives as `coach/workouts/YYYY-MM/<id>.json` as before. An old `coach/store/coachtrain_active.json` can be ignored (it is dropped on the next sync).
 - Finished sets may carry `pk` next to `pr: 1`: why it is a PB, `"kg"` (heaviest ever), `"load"` (most kg × reps in one set) or `"reps"` (bodyweight).
 - Routines (`coach/store/coachtrain_routines.json`) can now change from the review at the end of a session ("Update <routine>"), or gain a new routine saved from an empty workout. Same shape as before: `{id, name, ex: [{n, sets, rest?, ss?}]}`.
+
+## v191: workout times
+- A finished workout's `start` and `end` (ms) can now be edited on the phone (History → the workout → Times), and the finish time can be set at Finish. Same fields as before; the list's minutes follow. Muse may correct them the same way (keep `end` after `start`, under 6 h).

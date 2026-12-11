@@ -164,3 +164,38 @@ html.c2 #tr-rev-body .tr-rv-k{text-transform:uppercase;}
 html.c2 #view-train .tw-ex .tr-sets.done .tr-ck.on, html.c2 #view-train .tr-ck.on{background:linear-gradient(135deg,#5fd3a0,#a6f5d2) !important; color:#0b1a12 !important; border-color:transparent !important; box-shadow:0 0 12px -3px rgba(127,224,176,.75) !important;}
 html.c2 #view-train .tw-ring .fg{stroke:#7fe0b0;}
 html.c2 #view-train .tw-ring.full .fg{filter:drop-shadow(0 0 4px rgba(127,224,176,.8));}
+
+/* v191: finish times + the "still training?" card */
+.tr-times{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:14px 16px !important;}
+.tr-times label{display:flex; align-items:center; gap:10px; font:700 14px var(--ui); color:var(--t2);}
+.tr-times input[type=time]{-webkit-appearance:none; appearance:none; height:40px; min-width:96px; padding:0 12px; border:0; border-radius:12px; background:rgba(255,255,255,.07); color:var(--t1); font:800 17px var(--display); color-scheme:dark;}
+.tr-times .tr-pill.solid{margin-left:auto; height:38px; padding:0 16px; border-radius:19px;}
+.tr-t-err{flex-basis:100%; font:600 13px var(--ui); color:#ff8a7a;} .tr-t-err:empty{display:none;}
+.tr-stale{display:grid; gap:6px; padding:14px 16px !important; margin-bottom:12px; box-shadow:inset 0 0 0 1px rgba(232,194,90,.45) !important; background:rgba(232,194,90,.08) !important;}
+.tr-stale b{font:800 16px var(--display); color:#f3d68a;} .tr-stale span{font:600 13.5px var(--ui); color:var(--t2);}
+.tr-stale-b{display:flex; gap:8px; margin-top:4px;} .tr-stale-b .tr-pill{height:38px; padding:0 16px; border-radius:19px;}
+
+/* v191: a Back button on every pop-up, and sheets stop below the iPhone island */
+.sheet-backdrop:not(.pagemode) .sheet{max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 18px) !important;}
+.sh-top{position:sticky; top:-16px; z-index:8; display:flex; align-items:center; margin:-16px -16px 6px; padding:10px 12px 8px;
+  background:linear-gradient(180deg, var(--sheet, #15171c) 72%, rgba(21,23,28,0));}
+.sh-back{-webkit-appearance:none; appearance:none; display:inline-flex; align-items:center; gap:2px; height:34px; padding:0 14px 0 8px; border:0; border-radius:17px;
+  background:rgba(255,255,255,.08); color:var(--t1, #fff); font:700 14.5px var(--ui, system-ui);}
+.sh-back svg{width:18px; height:18px;}
+/* edit a workout */
+.tr-ed-top{display:grid; gap:6px; margin:4px 0 14px;}
+.tr-ed-name{-webkit-appearance:none; appearance:none; border:0; border-radius:14px; background:rgba(255,255,255,.06); color:var(--t1); font:800 24px var(--display); letter-spacing:-.02em; padding:10px 14px;}
+.tr-ed-ex{padding:14px 12px 10px !important; margin-top:12px;}
+.tr-ed-h{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 4px 8px;}
+.tr-ed-h b{font:800 16px var(--display); letter-spacing:-.02em;}
+.tr-ed-x{width:34px; height:34px; border:0; border-radius:50%; background:rgba(226,102,95,.12); color:#ff8a7a; display:grid; place-items:center;}
+.tr-ed-r{display:grid; grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 36px; gap:8px; align-items:center; padding:4px 4px;}
+.tr-ed-r.hd{font:700 11.5px var(--ui); color:#6f7783; padding-bottom:0;} .tr-ed-r.hd span{text-align:center;} .tr-ed-r.hd span:first-child{text-align:center;}
+.tr-ed-r .tr-in{height:40px; border:0; border-radius:12px; background:rgba(255,255,255,.065); color:var(--t1); font:700 17px var(--display); text-align:center; width:100%;}
+.tr-ed-r .tr-sn{width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.06); font:800 13px var(--display); display:grid; place-items:center; margin:0 auto;}
+.tr-ed-del{width:32px; height:32px; border:0; border-radius:50%; background:rgba(255,255,255,.06); color:#ff8a7a; font:700 18px var(--ui);}
+.tr-ed-add{width:100%; height:40px; border:0; background:none; color:#7fe0b0; font:700 14px var(--ui); margin-top:4px;}
+#tr-ed-err:empty{display:none;} #tr-ed-err{margin:12px 4px 0;}
+.tr-wo-editb{margin-top:18px;}
+#tr-fin-body{position:relative;}
+.tr-wo-edtop{position:absolute; right:0; top:2px; z-index:2; height:34px; padding:0 16px; border:0; border-radius:17px; background:rgba(127,224,176,.14); color:#bff3d9; font:700 14px var(--ui);}

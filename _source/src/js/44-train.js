@@ -124,7 +124,13 @@ function trUsage(){
 function trIdx(){ return trJSON(TR_IDX, []); }
 function trLoadW(id){ return trJSON(TR_W + id, null); }
 function trWorkoutsOn(ds){ return trIdx().filter(w => w.d === ds); }
-function trActive(){ return trJSON(TR_ACTIVE, null); }
+// v191: a session already saved as a finished workout is over, whatever the store says
+// (on 11 Dec iOS froze COACH right after Finish; the live copy came back on the next open).
+function trActive(){
+  const a = trJSON(TR_ACTIVE, null);
+  if(a && a.id && CS.getItem(TR_W + a.id)){ try{ CS.removeItem(TR_ACTIVE); }catch(e){} try{ trRestStop(); }catch(e){} return null; }
+  return a;
+}
 function trSaveActive(a){ if(a) trSave(TR_ACTIVE, a); else CS.removeItem(TR_ACTIVE); }
 
 // Every finished set of one exercise, newest workout first.
@@ -470,6 +476,10 @@ function trRenderLive(box, a){
     '<button class="tr-pill solid" id="tr-finish">Finish</button>' +
     // v161: how much of the session is ticked off.
     '<div class="tx-prog"><i style="width:' + (function(){ let t = 0, d = 0; a.ex.forEach(e => e.sets.forEach(q => { t++; if(q.done) d++; })); return t ? Math.round(d / t * 100) : 0; })() + '%"></i></div></div>';
+  // v191: a session left running (no set ticked for 90 min): finish it at the right time.
+  { const last = trLastSetAt(a), idle = Date.now() - Math.max(last || a.start, a.wake || 0);
+    if(idle > 90 * 60000) h += '<div class="tr-card tr-stale"><b>Still training?</b><span>' + (last ? 'Your last set was at ' + trHM(last) + '.' : 'Started at ' + trHM(a.start) + ', no sets ticked.') +
+      '</span><div class="tr-stale-b"><button class="tr-pill solid" id="tr-stale-fin">Finish' + (last ? ' at ' + trHM(trEndGuess(a)) : '') + '</button><button class="tr-pill" id="tr-stale-keep">Keep going</button></div></div>'; }
   h += trPreCard(a);
   a.ex.forEach((e, ei) => {
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
@@ -500,6 +510,9 @@ function trRenderLive(box, a){
     inp.oninput = () => trInput(inp);
   });
   box.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => trToggleSet(b.dataset.ck));
+  { const sf = box.querySelector('#tr-stale-fin'), sk = box.querySelector('#tr-stale-keep');
+    if(sf) sf.onclick = () => trFinish();
+    if(sk) sk.onclick = () => { const a2 = trActive(); if(a2){ a2.wake = Date.now(); trSaveActive(a2); trRefresh(); } }; }
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [ei, si] = b.dataset.del.split(':').map(Number); trDelSet(ei, si); });
   trSwipeWire(box);
   box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => trSetMenu(b.dataset.st));
@@ -746,7 +759,8 @@ function trFinishSave(review){
   const miss = trMissedOf(a);
   const kept = a.ex.map(e => Object.assign({}, e, {sets: e.sets.filter(s => s.done)})).filter(e => e.sets.length);
   if(!kept.length) return;
-  const w = {id: a.id, name: a.name, d: a.d, start: a.start, end: Date.now(), rt: a.rt || null, gym: a.gym || trGymCur(),
+  const end = review.end && review.end > (a.start || 0) ? Math.min(review.end, Date.now()) : Date.now();
+  const w = {id: a.id, name: a.name, d: a.d, start: a.start, end, rt: a.rt || null, gym: a.gym || trGymCur(),
              ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
                ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr){ o.pr = 1; if(s.pk) o.pk = s.pk; } return o; })}))};
   // v173: what was planned and missed (with the reason you gave), your energy, and the pre-workout food.
@@ -848,7 +862,17 @@ function trOpenWorkout(id){
   w.ex.forEach(e => { const x = trEx(e.n); sets += '<div class="tr-card"><div class="tr-ex-n" style="margin-bottom:6px;">' + esc(e.n) + '</div>' +
     e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
-  body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + '<button class="tr-ghost" id="tr-wo-del" style="border-style:solid; color:var(--danger); border-color:rgba(226,102,95,.3);">Delete workout</button>');
+  const editB = '<button class="tr-ghost tr-wo-editb" id="tr-wo-edit">Edit workout</button>';
+  const times = editB + '<div class="section-title">Times</div><div class="tr-card tr-times" id="tr-times"><label><span>Started</span><input type="time" id="tr-t-s" value="' + trHM(w.start) + '"></label>' +
+    '<label><span>Finished</span><input type="time" id="tr-t-e" value="' + trHM(w.end || w.start) + '"></label><button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>';
+  body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + times + '<button class="tr-ghost tr-discard" id="tr-wo-del">Delete workout</button>');
+  body.querySelector('#tr-wo-edit').onclick = () => trEditWorkout(id);
+  body.insertAdjacentHTML('afterbegin', '<button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button>'); body.querySelector('#tr-wo-edtop').onclick = () => trEditWorkout(id);
+  body.querySelector('#tr-t-save').onclick = () => {
+    const r = trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
+    if(!r.ok){ body.querySelector('#tr-t-err').textContent = r.why; return; }
+    try{ showToast('Times saved · ' + r.mins + ' min'); }catch(e){} trRefresh(); trOpenWorkout(id);
+  };
   body.querySelector('#tr-wo-del').onclick = () => {
     if(!confirm('Delete this workout? This cannot be undone.')) return;
     CS.removeItem(TR_W + id); trSave(TR_IDX, trIdx().filter(x => x.id !== id)); trUsageCache = null;
@@ -1232,3 +1256,81 @@ window.addEventListener('coach-store-change', ev => {
     else if(/^(calorielog|caloriewater|caloriecomplete):/.test(k)){ renderDay(); }
   }catch(e){} }, 150);
 });
+
+/* v191: finish times. */
+function trHM(t){ const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function trLastSetAt(a){ let m = 0; (a.ex || []).forEach(e => e.sets.forEach(q => { if(q.done && q.at > m) m = q.at; })); return m || null; }
+// The finish time to suggest: now, unless the last set was over 20 min ago (left running): then 2 min after it.
+function trEndGuess(a){ const last = trLastSetAt(a), now = Date.now(); if(last && now - last > 20 * 60000) return Math.max((a.start || 0) + 60000, last + 2 * 60000); return now; }
+// "HH:MM" on the session's day (a finish before the start means after midnight).
+function trTimeOn(base, hm){ const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if(!m) return null; const d = new Date(base); d.setHours(+m[1], +m[2], 0, 0); return d.getTime(); }
+function trSetTimes(id, sHM, eHM){
+  const w = trLoadW(id); if(!w) return {ok: false, why: 'Workout not found.'};
+  const day = w.start || asDate(w.d).getTime();
+  const st = trTimeOn(day, sHM); let en = trTimeOn(day, eHM);
+  if(st == null || en == null) return {ok: false, why: 'Pick both times.'};
+  if(en <= st) en += 864e5;
+  if(en - st > 6 * 3600e3) return {ok: false, why: 'That makes it over 6 hours. Check the times.'};
+  if(en > Date.now() + 60000) return {ok: false, why: 'The finish time is in the future.'};
+  w.start = st; w.end = en; trSave(TR_W + id, w);
+  const mins = trWorkoutStats(w).mins;
+  trSave(TR_IDX, trIdx().map(x => x.id === id ? Object.assign({}, x, {s: st, m: mins}) : x).sort((p, q) => p.s - q.s));
+  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){}
+  try{ renderDay(); }catch(e){}
+  return {ok: true, mins};
+}
+
+/* v191: edit a saved workout: name, each set's numbers, delete sets or exercises, add a set, times. */
+function trEditWorkout(id){
+  const w0 = trLoadW(id); if(!w0) return;
+  const w = JSON.parse(JSON.stringify(w0));
+  const body = document.getElementById('tr-fin-body');
+  const cols = x => x.t === 'c' ? [['km', 'km'], ['sec', 'min']] : x.t === 't' ? [['sec', 'min']] : [['kg', x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg'], ['reps', 'reps']];
+  const val = (s, k) => s[k] == null || s[k] === '' ? '' : (k === 'sec' ? Math.round(s[k] / 6) / 10 : s[k]);
+  const draw = () => {
+    let h = '<div class="tr-ed-top"><div class="tr-rv-k">Edit workout</div><input class="tr-ed-name" id="tr-ed-name" value="' + esc(w.name || 'Workout') + '" maxlength="40"></div>';
+    h += '<div class="tr-card tr-times"><label><span>Started</span><input type="time" id="tr-ed-s" value="' + trHM(w.start) + '"></label><label><span>Finished</span><input type="time" id="tr-ed-e" value="' + trHM(w.end || w.start) + '"></label></div>';
+    w.ex.forEach((e, ei) => { const x = trEx(e.n), c = cols(x);
+      h += '<div class="tr-card tr-ed-ex"><div class="tr-ed-h"><b>' + esc(e.n) + '</b><button class="tr-ed-x" data-edx="' + ei + '" aria-label="Remove exercise">' + TR_I.bin + '</button></div>' +
+        '<div class="tr-ed-r hd"><span>Set</span>' + c.map(q => '<span>' + q[1] + '</span>').join('') + '<span></span></div>' +
+        e.sets.map((s, si) => '<div class="tr-ed-r"><span class="tr-sn ' + (s.t || 'n') + '">' + (s.t === 'w' ? 'W' : s.t === 'd' ? 'D' : s.t === 'f' ? 'F' : si + 1) + '</span>' +
+          c.map(q => '<input class="tr-in" inputmode="decimal" data-ed="' + ei + ':' + si + ':' + q[0] + '" value="' + val(s, q[0]) + '">').join('') +
+          '<button class="tr-ed-del" data-eds="' + ei + ':' + si + '" aria-label="Delete set">×</button></div>').join('') +
+        '<button class="tr-ed-add" data-eda="' + ei + '">+ Add set</button></div>'; });
+    h += '<div class="tr-t-err" id="tr-ed-err"></div><button class="save-btn" id="tr-ed-save">Save changes</button><button class="tr-ghost" id="tr-ed-cancel">Cancel</button>';
+    body.innerHTML = h;
+    body.querySelectorAll('[data-ed]').forEach(i => i.oninput = () => { const [ei, si, k] = i.dataset.ed.split(':'); const v = i.value.replace(',', '.').trim();
+      const s = w.ex[+ei].sets[+si]; if(v === '') delete s[k]; else s[k] = k === 'sec' ? Math.round(parseFloat(v) * 60) || 0 : parseFloat(v) || 0; s._ch = 1; });
+    body.querySelectorAll('[data-eds]').forEach(b => b.onclick = () => { const [ei, si] = b.dataset.eds.split(':').map(Number); w.ex[ei].sets.splice(si, 1); w.ex[ei]._ch = 1; if(!w.ex[ei].sets.length) w.ex.splice(ei, 1); keep(); draw(); });
+    body.querySelectorAll('[data-edx]').forEach(b => b.onclick = () => { if(!confirm('Take ' + w.ex[+b.dataset.edx].n + ' out of this workout?')) return; w.ex.splice(+b.dataset.edx, 1); keep(); draw(); });
+    body.querySelectorAll('[data-eda]').forEach(b => b.onclick = () => { const e = w.ex[+b.dataset.eda], l = e.sets[e.sets.length - 1] || {}; e.sets.push(Object.assign({t: 'n', done: true, _ch: 1}, l.kg != null ? {kg: l.kg} : {}, l.reps != null ? {reps: l.reps} : {})); e._ch = 1; keep(); draw(); });
+    body.querySelector('#tr-ed-cancel').onclick = () => trOpenWorkout(id);
+    body.querySelector('#tr-ed-save').onclick = save;
+  };
+  const keep = () => { const n = body.querySelector('#tr-ed-name'); if(n) w.name = n.value; const sI = body.querySelector('#tr-ed-s'), eI = body.querySelector('#tr-ed-e'); if(sI) w._s = sI.value; if(eI) w._e = eI.value; };
+  const save = () => {
+    keep(); const er = body.querySelector('#tr-ed-err');
+    if(!w.ex.length){ er.textContent = 'A workout needs at least one exercise. Delete it from its page instead.'; return; }
+    const day = w0.start || asDate(w0.d).getTime(); let st = trTimeOn(day, w._s), en = trTimeOn(day, w._e);
+    if(st == null || en == null){ er.textContent = 'Pick both times.'; return; }
+    if(en <= st) en += 864e5;
+    if(en - st > 6 * 3600e3){ er.textContent = 'That makes it over 6 hours. Check the times.'; return; }
+    if(en > Date.now() + 60000){ er.textContent = 'The finish time is in the future.'; return; }
+    const out = {id: w0.id, name: String(w.name || '').trim() || w0.name, d: w0.d, start: st, end: en};
+    Object.keys(w0).forEach(k => { if(!(k in out) && k !== 'ex') out[k] = w0[k]; });
+    out.ex = w.ex.map(e => { const ch = e._ch || e.sets.some(s => s._ch);
+      const ne = Object.assign({}, e, {sets: e.sets.map(s => { const o = Object.assign({}, s); delete o._ch; o.done = true; return o; })}); delete ne._ch;
+      if(ch){ try{ trPBMark(ne, out.id); }catch(_){} ne.sets.forEach(q => { if(q.pr) q.pr = 1; else delete q.pr; }); }
+      return ne; });
+    trSave(TR_W + out.id, out);
+    const s2 = trWorkoutStats(out);
+    trSave(TR_IDX, trIdx().map(x => x.id === out.id ? Object.assign({}, x, {n: out.name, s: st, v: s2.vol, k: s2.sets, m: s2.mins, x: out.ex.map(e => e.n)}) : x).sort((p, q) => p.s - q.s));
+    trUsageCache = null; try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(_){}
+    try{ renderDay(); }catch(_){} trRefresh();
+    try{ showToast('Workout updated'); }catch(_){}
+    trOpenWorkout(out.id);
+  };
+  w._s = trHM(w.start); w._e = trHM(w.end || w.start);
+  draw();
+  const sc = body.closest('.sheet'); if(sc) sc.scrollTop = 0;
+}

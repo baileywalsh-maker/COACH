@@ -63,9 +63,12 @@ function trReviewOpen(a){
   try{ pbRows = names.filter(trGymNeeds).map(n => { const rec = trBestSetEver(n); return {n, rec, mach: trMachineLike(n), how: rec ? 'same' : 'today'}; }); }catch(e){ pbRows = []; }
   const ask = pbRows.filter(r => r.rec);
   const st = trWorkoutStats({ex: a.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done)}))});
-  const mins = Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000));
+  const endG = trEndGuess(a), mins = Math.max(1, Math.round((endG - (a.start || Date.now())) / 60000)), lastAt = trLastSetAt(a);
   let h = '<div class="tr-rv-top"><div class="tr-rv-k">Session done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
     '<div class="tr-rv-stats"><span><b>' + st.sets + '</b>sets</span><span><b>' + fmtK(st.vol) + '</b>kg</span><span><b>' + mins + '</b>min</span></div></div>';
+  // v191: when it finished (suggested from your last set if it was left running).
+  h += '<div class="section-title">Finished at</div><div class="tr-card tr-times"><label><span>Finished</span><input type="time" id="tr-rv-end" value="' + trHM(endG) + '"></label>' +
+    '<span class="tr-mini">Started ' + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
   h += '<div class="section-title">How did it feel?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
   if(miss.list.length){
     h += '<div class="section-title">Anything missed? Why?</div>';
@@ -108,11 +111,12 @@ function trReviewOpen(a){
     const btn = box.querySelector('#tr-rev-save'); if(btn.disabled) return; btn.disabled = true;
     try{ if(pbRows.length) trGymCommit(pbRows); }catch(e){}
     try{ const cur = trActive(); if(cur && (rv.rt === 'update' || rv.rt === 'new')){ const got = trRoutineApply(cur, rv.rt); if(got) setTimeout(() => { try{ showToast(rv.rt === 'new' ? 'Saved as a routine' : 'Routine updated'); }catch(e){} }, HANDOFF * 3); } }catch(e){}
+    try{ const v = box.querySelector('#tr-rv-end').value; let e = trTimeOn(a.start, v); if(e != null){ if(e <= a.start) e += 864e5; if(e - a.start <= 6 * 3600e3) rv.end = e; } }catch(e){}
     rv.delay = HANDOFF;
     let ok = false;
     try{ ok = trFinishSave(rv) !== false; }catch(e){ ok = false; }
     // Whatever happened above, the workout must not stay running: save it plainly.
-    if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, delay: HANDOFF, plain: true}); }catch(e){} }
+    if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, end: rv.end, delay: HANDOFF, plain: true}); }catch(e){} }
     closeSheet('tr-rev-backdrop');
   };
   openSheet('tr-rev-backdrop');
