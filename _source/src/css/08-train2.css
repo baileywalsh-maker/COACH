@@ -159,3 +159,8 @@ html.c2 #tr-rev-body .tr-rv-k{text-transform:uppercase;}
 .lc-week i.on b{color:#0b1220;}
 .lc-week i.now:not(.on){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);} .lc-week i.now b{color:#fff;}
 .lc-week i.fut{opacity:.4;}
+
+/* v190: every ticked set the same calm green (no red/area-coloured ticks); the sets ring too. */
+html.c2 #view-train .tw-ex .tr-sets.done .tr-ck.on, html.c2 #view-train .tr-ck.on{background:linear-gradient(135deg,#5fd3a0,#a6f5d2) !important; color:#0b1a12 !important; border-color:transparent !important; box-shadow:0 0 12px -3px rgba(127,224,176,.75) !important;}
+html.c2 #view-train .tw-ring .fg{stroke:#7fe0b0;}
+html.c2 #view-train .tw-ring.full .fg{filter:drop-shadow(0 0 4px rgba(127,224,176,.8));}

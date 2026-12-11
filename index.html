@@ -4098,6 +4098,11 @@ html.c2 #tr-rev-body .tr-rv-k{text-transform:uppercase;}
 .lc-week i.on b{color:#0b1220;}
 .lc-week i.now:not(.on){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);} .lc-week i.now b{color:#fff;}
 .lc-week i.fut{opacity:.4;}
+
+/* v190: every ticked set the same calm green (no red/area-coloured ticks); the sets ring too. */
+html.c2 #view-train .tw-ex .tr-sets.done .tr-ck.on, html.c2 #view-train .tr-ck.on{background:linear-gradient(135deg,#5fd3a0,#a6f5d2) !important; color:#0b1a12 !important; border-color:transparent !important; box-shadow:0 0 12px -3px rgba(127,224,176,.75) !important;}
+html.c2 #view-train .tw-ring .fg{stroke:#7fe0b0;}
+html.c2 #view-train .tw-ring.full .fg{filter:drop-shadow(0 0 4px rgba(127,224,176,.8));}
 </style>
 </head>
 <body>
@@ -5350,7 +5355,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "189";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "190";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -31828,7 +31833,7 @@ function lnMorning(){
     '<div class="ln-date">' + LN_I.sun + esc(date) + '</div>' +
     '<h1 class="ln-hi">' + lnGreeting() + '</h1>' +
     '<button class="ln-streak" id="ln-streak">' + SK_FLAME + '<b>' + sk.n + '</b><span>day' + (sk.n === 1 ? '' : 's') + '</span>' +
-      (sk.next ? '<em><i style="width:' + Math.round(sk.frac * 100) + '%"></i></em><small>' + sk.daysLeft + ' to ' + sk.next.n + '</small>' : '<small>Every medal won</small>') + '</button></div>';
+      (!sk.n ? '<small>Log today to start a streak</small>' : sk.next ? '<em><i style="width:' + Math.round(sk.frac * 100) + '%"></i></em><small>' + (sk.daysLeft == null ? '' : sk.daysLeft + ' to ') + sk.next.n + '</small>' : '<small>Every medal won</small>') + '</button></div>';
 
   // weigh-in
   h += '<div class="ln-card ln-weigh ln-rise" style="--d:1">';
@@ -32072,7 +32077,9 @@ function skCelebrate(x, days){
   // Tests run without the launch page; they call the celebration themselves.
   if(!window.COACH_LAUNCH_ON){ coachAfterLaunch(); return; }
   window.COACH_LAUNCH_ON = true;
-  lnOpen();
+  // v190: after the whole script has run. Called straight away, the welcome (set-up) and trainer
+  // checks further down weren't ready yet, so a new phone skipped the welcome page.
+  setTimeout(lnOpen, 0);
   // Left open overnight: the next morning it starts the day again when you come back to it.
   document.addEventListener('visibilitychange', () => {
     if(document.hidden || window.__COACH_NO_LAUNCH) return;
@@ -32286,6 +32293,8 @@ function obFinish(){
         msg = !r || !r.ok ? (r && r.reason === 'offline' ? 'Offline — nothing synced' : 'Sync didn’t go through — see Settings')
           : 'Synced with Muse';
       }
+      // v190: also check for a trainer's request or note straight away.
+      try{ if(typeof ptRefresh === 'function') await ptRefresh(); }catch(e){}
       redraw();
     }catch(e){ msg = 'Refreshed'; }
     txt.textContent = msg; el.classList.remove('spin');

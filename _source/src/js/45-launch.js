@@ -122,7 +122,7 @@ function lnMorning(){
     '<div class="ln-date">' + LN_I.sun + esc(date) + '</div>' +
     '<h1 class="ln-hi">' + lnGreeting() + '</h1>' +
     '<button class="ln-streak" id="ln-streak">' + SK_FLAME + '<b>' + sk.n + '</b><span>day' + (sk.n === 1 ? '' : 's') + '</span>' +
-      (sk.next ? '<em><i style="width:' + Math.round(sk.frac * 100) + '%"></i></em><small>' + sk.daysLeft + ' to ' + sk.next.n + '</small>' : '<small>Every medal won</small>') + '</button></div>';
+      (!sk.n ? '<small>Log today to start a streak</small>' : sk.next ? '<em><i style="width:' + Math.round(sk.frac * 100) + '%"></i></em><small>' + (sk.daysLeft == null ? '' : sk.daysLeft + ' to ') + sk.next.n + '</small>' : '<small>Every medal won</small>') + '</button></div>';
 
   // weigh-in
   h += '<div class="ln-card ln-weigh ln-rise" style="--d:1">';
@@ -366,7 +366,9 @@ function skCelebrate(x, days){
   // Tests run without the launch page; they call the celebration themselves.
   if(!window.COACH_LAUNCH_ON){ coachAfterLaunch(); return; }
   window.COACH_LAUNCH_ON = true;
-  lnOpen();
+  // v190: after the whole script has run. Called straight away, the welcome (set-up) and trainer
+  // checks further down weren't ready yet, so a new phone skipped the welcome page.
+  setTimeout(lnOpen, 0);
   // Left open overnight: the next morning it starts the day again when you come back to it.
   document.addEventListener('visibilitychange', () => {
     if(document.hidden || window.__COACH_NO_LAUNCH) return;

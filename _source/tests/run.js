@@ -1878,6 +1878,12 @@ const TESTS = {
   // v183: first open for someone new: profile set-up.
   async onboard(b){
     const s = serve(NEW); const p = await page(b, s.url);
+    // v190: a brand-new phone opened normally (launch page on) lands on the welcome page.
+    { const ctx = await b.newContext({viewport: {width: 390, height: 844}}); const q = await ctx.newPage(); const errs = []; q.on('pageerror', e => errs.push(e.message));
+      await q.goto(s.url); await q.waitForTimeout(3500);
+      const w = await q.evaluate(()=>({txt: (document.getElementById('ln-in') || {}).textContent || '', shown: (document.getElementById('launch') || {style: {}}).style.display !== 'none'}));
+      check('v190 a new phone opens on the welcome page (with "I\'m a personal trainer")', w.shown && /personal trainer/i.test(w.txt) && !/null/.test(w.txt) && !errs.length, JSON.stringify({t: w.txt.slice(0, 120), errs}));
+      await ctx.close(); }
     const r = await p.evaluate(async ()=>{
       const W = ms => new Promise(r => setTimeout(r, ms)); const o = {};
       o.needed = obNeeded();
@@ -1979,6 +1985,10 @@ const TESTS = {
     await p.waitForTimeout(600);
     const seen = await p2.evaluate(()=>{ const a = trActive(); return !!(a && a.ex[0] && a.ex[0].sets[0].done); });
     check('v189 two open copies stay in step (a ticked set shows in both)', seen, String(seen));
+    const tickCol = await p.evaluate(async ()=>{ trSaveActive(null); trStart(null); await new Promise(r => setTimeout(r, 300)); try{ closeSheet('tr-rev-backdrop'); }catch(e){}
+      const a = trActive(); a.ex = [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 5, done: true}]}]; trSaveActive(a); trRefresh(); await new Promise(r => setTimeout(r, 300));
+      const ck = document.querySelector('#view-train .tr-ck.on'); return ck ? getComputedStyle(ck).backgroundImage : 'none'; });
+    check('v190 ticked sets are green on every exercise (no red ticks)', /95, 211, 160/.test(tickCol) && /166, 245, 210/.test(tickCol), tickCol);
     check('v189 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },

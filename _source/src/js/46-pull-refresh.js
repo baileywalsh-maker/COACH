@@ -99,6 +99,8 @@
         msg = !r || !r.ok ? (r && r.reason === 'offline' ? 'Offline — nothing synced' : 'Sync didn’t go through — see Settings')
           : 'Synced with Muse';
       }
+      // v190: also check for a trainer's request or note straight away.
+      try{ if(typeof ptRefresh === 'function') await ptRefresh(); }catch(e){}
       redraw();
     }catch(e){ msg = 'Refreshed'; }
     txt.textContent = msg; el.classList.remove('spin');
