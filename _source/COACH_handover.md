@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v192**.
+Current version: **v193**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,12 @@ Current version: **v192**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v193: readable small print + body system pages that read your data
+- **Body system pages** (`js/38b-system-trend.js`, `sysTrend`/`sysTrendHTML`; page HTML in `50-page.html`): What it does → **Your recent days** (last 14 logged days, today once ticked; needs 3+): **Working for you** (nutrients averaging 90%+, limits kept under 70%, mostly whole food, 3+ training sessions for muscle/bones/heart; top sources named) and **Holding it back** (under 60% with "Try" foods from `foodsRichIn`, limits over 100%, alcohol days for liver/brain/heart/gut/cells/immune, 35%+ calories ultra-processed for gut/heart/energy) → Today → **What helps it** (tips card) → best all-rounders → Signs of running short (folded). Reads only.
+- **Type layer** `css/09-type-v193.css` (last): greys lifted (`--t2 #b1b8c1`, `--t3 #8e959f`), small print 12.5px+ and weight 500+, sentence-case headings (`.ln-lab`, `.dp-h`, `.section-title`, `.dt-h .t`), What to change (`.pt-*`) as readable cards, nutrient rows, settings notes, Today/Week/Train captions. Hard-coded greys in `06`/`08` now use the variables.
+- **Best things you ate** (`bestOfDayHTML`): numbered gold/silver/bronze, name, amount line, score coloured by level, nutrient chips full width. **For tomorrow** on Day wrapped gets a proper heading and 15px tips.
+- Tests: `v193` suite (5).
 
 ## v192: training exports + Training insights
 - `js/49b-train-reports.js` (+ CSS at the end of `08-train2.css`). Reads only; nothing new saved.

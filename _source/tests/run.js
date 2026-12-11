@@ -1918,6 +1918,45 @@ const TESTS = {
     check('v183 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v193: body system pages (working for you / holding it back), readable small print.
+  async v193(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      for(let i = 1; i <= 20; i++) saveEntries(addDays(new Date(), -i), []);
+      for(let i = 1; i <= 6; i++) saveEntries(addDays(new Date(), -i), [
+        {name: 'Milk, whole', kcal: 600, protein: 40, carbs: 50, fat: 30, grams: 1000, meal: 'breakfast', micros: {calcium: 2400, phosphorus: 1900, 'vitamin-d': 0.2}},
+        {name: i <= 2 ? 'Beer, lager' : 'Apple', kcal: 200, protein: 1, carbs: 20, fat: 0, grams: 500, meal: 'dinner'}]);
+      const ix = [1, 3, 5].map(n => ({id: 'x' + n, d: ymd(addDays(new Date(), -n)), name: 'Legs'})); trSave(TR_IDX, ix);
+      const K = () => CS.keys().filter(k => k !== 'coachtrain:mode').sort().join('|'); const keys0 = K();
+      const bo = sysTrend('bones'), lv = sysTrend('liver');
+      o.days = bo.days === 6;
+      o.good = bo.good.some(x => x.t === 'Calcium' && /milk/i.test(x.p)) && bo.good.some(x => x.t === 'Training' && /3/.test(x.v));
+      o.bad = bo.bad.some(x => x.t === 'Vitamin D' && x.tr && x.tr.length >= 1);
+      o.alc = lv.bad.some(x => x.t === 'Alcohol' && /2 days/.test(x.v));
+      saveEntries(addDays(new Date(), -3), []); saveEntries(addDays(new Date(), -4), []); saveEntries(addDays(new Date(), -5), []); saveEntries(addDays(new Date(), -6), []);
+      o.few = sysTrend('bones').days === 2 && /few more days/.test(sysTrendHTML('bones'));
+      for(let i = 3; i <= 6; i++) saveEntries(addDays(new Date(), -i), [{name: 'Milk, whole', kcal: 600, protein: 40, grams: 1000, meal: 'breakfast', micros: {calcium: 2400, 'vitamin-d': 0.2}}]);
+      openSystem('bones', loadEntries(new Date())); await W(400);
+      const tr = document.getElementById('sysd-trend');
+      o.page = !!tr.querySelector('.sx-card.good .sx-i') && !!tr.querySelector('.sx-card.bad .sx-i') && !!document.querySelector('#sysdet-backdrop details.sx-fold #sysd-signs') &&
+        !!document.querySelector('#sysdet-backdrop .sx-card.help #sysd-tips .dp-li');
+      const fs = sel => { const e = document.querySelector(sel); if(!e) return 0; const c = getComputedStyle(e); return parseFloat(c.fontSize) >= 13 && parseInt(c.fontWeight) >= 500 ? 1 : 0; };
+      o.type = fs('#sysd-rows .sysd-d') && fs('#sysdet-backdrop .dp-li') && fs('.sx-tx p');
+      closeSheet('sysdet-backdrop'); await W(300);
+      const div = document.createElement('div'); div.innerHTML = bestOfDayHTML(loadEntries(addDays(new Date(), -1)));
+      o.best = !!div.querySelector('.bod-head b') && div.querySelectorAll('.bod-row .bod-q b').length >= 1 && !!div.querySelector('.bod-m.r1');
+      o.saved = K() === keys0;
+      return o;
+    });
+    check('v193 body system: recent days averaged, sources named, training counted', r.days && r.good, JSON.stringify(r));
+    check('v193 body system: shortfalls with foods to try, alcohol on the liver', r.bad && r.alc, JSON.stringify(r));
+    check('v193 body system: under 3 days waits; page has the three sections and a folded signs list', r.few && r.page, JSON.stringify(r));
+    check('v193 readable text (13px+, 500+) and the new best-of-day cards; nothing saved', r.type && r.best && r.saved, JSON.stringify(r));
+    check('v193 no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v192: training exports (a period and one workout) and Training insights.
   async v192(b){
     const s = serve(NEW); const p = await page(b, s.url);

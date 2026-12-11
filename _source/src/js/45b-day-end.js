@@ -109,7 +109,7 @@ function deWrap(d){
   // best of the day + tomorrow
   h += '<div class="ln-card ln-rise de-best" style="--d:4" id="de-best"></div>';
   let tips = []; try{ tips = dayReviewTips(r).slice(0, 3); }catch(e){}
-  if(tips.length) h += '<div class="ln-card ln-rise" style="--d:5"><div class="ln-lab">For tomorrow</div>' + tips.map((x, i) => '<div class="de-tip"><i>' + (i + 1) + '</i><div>' + x + '</div></div>').join('') + '</div>';
+  if(tips.length) h += '<div class="ln-card ln-rise de-tom" style="--d:5"><div class="bod-head"><b>For tomorrow</b><span>' + tips.length + ' thing' + (tips.length > 1 ? 's' : '') + ' to try</span></div>' + tips.map((x, i) => '<div class="de-tip"><i>' + (i + 1) + '</i><div>' + x + '</div></div>').join('') + '</div>';
   h += '<details class="ln-card ln-rise de-nut" style="--d:6" id="de-nut"><summary><span>Every nutrient</span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
   h += '<div style="height:150px"></div></div>';
   h += '<div class="ln-foot de-foot">' + (isToday && isDayComplete(ds) ? '<button class="ln-go de-end" id="de-end"><span>End day</span>' + DE_I.moon + '</button>' : '<button class="ln-go" id="de-done"><span>Done</span>' + LN_I.arrow + '</button>') +

@@ -790,18 +790,18 @@ function bestOfDay(entries, n){
 function bestOfDayHTML(entries){
   const best = bestOfDay(entries, 3);
   if(!best.length) return '';
-  const medal = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
-  return '<div class="section-title">Best things you ate</div>'+
-    '<p class="nrev-note">What each one put in you, against what it cost you in calories.</p>'+
+  const q = b => b.unscored ? '' : (b.quality >= 70 ? 'hi' : b.quality >= 45 ? 'mid' : 'lo');
+  return '<div class="bod-head"><b>Best things you ate</b><span>Most goodness for the calories</span></div>'+
     best.map((b, i)=>{
       const amt = Math.round(b.grams) + (b.basis === 'ml' ? ' ml' : ' g');
       const why = b.wins.length
         ? b.wins.slice(0, 3).map(w=>'<span>'+esc(w.n)+' <s>'+w.pct+'%</s></span>').join('')
-        : '<span>steady across the board</span>';
-      return '<div class="bod-row"><div class="bod-h"><span class="bod-m">'+medal[i]+'</span>'+
-        '<span class="bod-n">'+esc(b.name)+'<s>'+amt+' · '+fmt0(b.kcal)+' kcal · '+
-        b.costPct+'% of the day</s></span>'+
-        '<span class="bod-q">'+(b.unscored ? '—' : b.quality)+'</span></div>'+
+        : '<span class="flat">Steady across the board</span>';
+      return '<div class="bod-row"><span class="bod-m r'+(i + 1)+'">'+(i + 1)+'</span>'+
+        '<div class="bod-main"><div class="bod-n">'+esc(b.name)+'</div>'+
+        '<div class="bod-s">'+amt+' · '+fmt0(b.kcal)+' kcal · '+b.costPct+'% of the day</div>'+
+        '</div>'+
+        '<span class="bod-q '+q(b)+'"><b>'+(b.unscored ? '–' : b.quality)+'</b><small>score</small></span>'+
         '<div class="bod-w">'+why+'</div></div>';
     }).join('');
 }

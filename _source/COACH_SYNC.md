@@ -271,3 +271,6 @@ Report / share card / spreadsheet export of any week, month, 90 days or everythi
 
 ## v192: training exports and insights
 Read-only views: training reports, share cards and spreadsheets (a period or one workout), and Insights → Training. Nothing new is saved or synced.
+
+## v193: body system pages and readable text
+Read-only: body system pages now show "Working for you" / "Holding it back" from the last 14 logged days (food, alcohol, ultra-processed share, training sessions). Text sizes and greys changed across the app. Nothing new is saved or synced.

@@ -9,6 +9,7 @@ css/05-polish-v161.css
 css/06-coach2.css
 css/07-export.css
 css/08-train2.css
+css/09-type-v193.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
@@ -49,6 +50,7 @@ js/35-cloud-backup.js
 js/36-training-and-suggestions.js
 js/37-edit-entry.js
 js/38-water-and-body-pages.js
+js/38b-system-trend.js
 js/39-swipe-sound-haptics.js
 js/40-reviews.js
 js/41-history-browser.js

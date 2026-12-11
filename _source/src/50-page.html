@@ -558,23 +558,26 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
     <div class="dp-stat" id="sysd-stat"></div>
     <div style="display:none;"><span id="sysd-ico"></span><em id="sysd-ring"></em></div>
 
-    <div class="dp-h">What this part of you does</div>
+    <div class="dp-h">What it does</div>
     <p class="dp-p" id="sysd-why"></p>
     <p class="dp-p" id="sysd-blurb"></p>
+
+    <div class="dp-h">Your recent days</div>
+    <div id="sysd-trend"></div>
 
     <div class="dp-h">Today</div>
     <div id="sysd-rows"></div>
     <div id="sysd-missing"></div>
 
-    <div class="dp-h">What running short looks like</div>
-    <div id="sysd-signs"></div>
-    <p class="dp-foot">General information, not a diagnosis — plenty of things cause all of
-      these. Worth a doctor if something is persistent.</p>
-
-    <div class="dp-h">What to do about it</div>
-    <div id="sysd-tips"></div>
+    <div class="dp-h">What helps it</div>
+    <div class="sx-card help"><div id="sysd-tips"></div></div>
 
     <div id="sysd-super"></div>
+
+    <details class="sx-fold"><summary><span>Signs of running short</span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
+    <div id="sysd-signs"></div>
+    <p class="dp-foot">General information, not a diagnosis. Plenty of things cause these. See a doctor if something keeps coming back.</p>
+    </details>
 
     <button class="save-btn" id="sysd-close" style="background:none; color:var(--text2); border:0.5px solid var(--border); margin-top:20px; font-weight:500;">Close</button>
     </div>

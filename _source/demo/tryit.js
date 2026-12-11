@@ -1,4 +1,4 @@
-// "Try v192" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v193" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
   const closeAll = () => { try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
@@ -38,6 +38,10 @@
   const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   { const st = document.createElement('style'); st.id = 'c2demo'; st.textContent = '#c2-tabs{bottom:72px !important} html.c2 .wrap{padding-bottom:190px !important}'; document.head.appendChild(st); }
   window.TRYIT = [
+    ['Body system: bones', go(() => { setMode('eat'); openSystem('bones', loadEntries(new Date())); })],
+    ['Body system: liver', go(() => { setMode('eat'); openSystem('liver', loadEntries(new Date())); })],
+    ['Day wrapped', go(() => { deOpen(addDays(new Date(), -1), {}); setTimeout(() => { const b = document.getElementById('de-best'); if(b) b.scrollIntoView({block: 'start'}); }, 900); })],
+    ['Insights: what to change', go(() => { setMode('eat'); try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { insShow('food'); const d = document.querySelector('#view-data details.pfold'); if(d){ d.open = true; d.scrollIntoView({block: 'start'}); } }, 400); })],
     ['Training insights', () => { closeAll(); seed(); setMode('eat'); try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { insShow('train'); TRX.range = 91; insTrainRender(); window.scrollTo(0, 0); }, 300); }],
     ['Export training', () => { closeAll(); seed(); setMode('eat'); exOpen({what: 'train', kind: 'month'}); }],
     ['Export a workout', () => { closeAll(); seed(); const w = trIdx().slice(-1)[0]; if(w) exOpen({wid: w.id}); }],

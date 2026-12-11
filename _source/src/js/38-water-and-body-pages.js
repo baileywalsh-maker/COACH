@@ -654,6 +654,8 @@ function openSystem(key, entries){
   document.getElementById('sysd-blurb').style.display = page.why ? 'none' : '';
   const sg = document.getElementById('sysd-signs');
   if(sg) sg.innerHTML = page.signs ? dpSigns(page.signs) : '';
+  const trd = document.getElementById('sysd-trend');
+  if(trd){ try{ trd.innerHTML = sysTrendHTML(key); }catch(e){ trd.innerHTML = ''; } }
   const tp = document.getElementById('sysd-tips');
   if(tp) tp.innerHTML = page.tips ? dpSigns(page.tips, 'do') : '';
 
@@ -707,14 +709,11 @@ function openSystem(key, entries){
   });
 
   document.getElementById('sysd-missing').innerHTML = st.gap.length
-    ? '<div class="fd-none" style="margin-top:12px;">No food you logged today carried a figure '+
-      'for '+esc(andList(st.gap.map(k=>(by[k] ? by[k].n : k))))+'. COACH tracks all of them — '+
-      'the food data is what is missing, not the nutrient.</div>'
-    : '<div class="fd-none" style="margin-top:12px;">Every nutrient this part of you needs was '+
-      'measured today. This bar is the whole picture.</div>';
+    ? '<div class="sx-note">No food today had a figure for '+esc(andList(st.gap.map(k=>(by[k] ? by[k].n : k))))+
+      '. The food data is missing, not the nutrient.</div>'
+    : '';
   document.getElementById('sysd-missing').innerHTML +=
-    '<p class="nrev-note" style="margin-top:12px;">Tap a nutrient to see which foods it came from, '+
-    'and the foods that would top it up.</p>';
+    '<div class="sx-hint">Tap a nutrient to see where it came from.</div>';
   const sup = document.getElementById('sysd-super');
   if(sup){
     const paint = ()=>{
