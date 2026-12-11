@@ -1,4 +1,4 @@
-// "Try v188" buttons (export first) (mocks) + v180 for the demo. Edit per version.
+// "Try v189" buttons (Train first) (mocks) + v180 for the demo. Edit per version.
 (function(){
   const closeAll = () => { try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
@@ -38,6 +38,14 @@
   const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   { const st = document.createElement('style'); st.id = 'c2demo'; st.textContent = '#c2-tabs{bottom:72px !important} html.c2 .wrap{padding-bottom:190px !important}'; document.head.appendChild(st); }
   window.TRYIT = [
+    ['Eat or Train', () => { closeAll(); seed(); const l = document.getElementById('launch'); l.style.display = ''; document.documentElement.classList.add('ln-lock'); window.COACH_LAUNCH_ON = true; lnChoose(false); }],
+    ['Train', go(() => { setMode('train'); trSaveActive(null); trShow('workout'); window.scrollTo(0, 0); })],
+    ['Swipe a set', go(() => { setMode('train'); gymOk(); trSaveActive(null); trStart('r1'); setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive();
+      a.ex[0].sets.forEach(q => Object.assign(q, {kg: 90, reps: 8, done: true})); trSaveActive(a); trRefresh();
+      setTimeout(() => { const r = document.querySelector('.tr-sw[data-sw="0:1"]'); if(r){ r.classList.add('open'); r.lastElementChild.style.transform = 'translateX(-88px)'; r.scrollIntoView({block: 'center'}); } }, 300); }, 800); })],
+    ['Save changes to routine', go(() => { setMode('train'); gymOk(); trSaveActive(null); trStart('r1'); setTimeout(() => { closeSheet('tr-rev-backdrop'); const a = trActive();
+      a.ex[0].sets.forEach(q => Object.assign(q, {kg: 90, reps: 8, done: true})); a.ex.splice(3, 1); a.ex[1].sets.push({t: 'n', done: false}); trSaveActive(a); trFinish();
+      setTimeout(() => { const q = document.querySelector('#tr-rev-body .tr-rtq'); if(q) q.scrollIntoView({block: 'center'}); }, 700); }, 800); })],
     ['Export', () => { closeAll(); setMode('eat'); exOpen({kind: 'week', off: 1}); }],
     ['Export: week report', () => { closeAll(); setMode('eat'); exOpen({kind: 'week', off: 1}); setTimeout(exViewReport, 300); }],
     ['Export: month report', () => { closeAll(); setMode('eat'); exOpen({kind: 'month'}); setTimeout(exViewReport, 300); }],

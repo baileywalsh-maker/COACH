@@ -3703,8 +3703,6 @@ html.c2 #view-train .tw-ex, html.c2 #view-train .tw-h{border-radius:22px !import
 html.c2 #view-train .tx-hist .tx-date{border-radius:14px;}
 html.c2 #tr-tabs{border:0 !important;}
 html.c2 #view-week > .section-title, html.c2 #view-data > .section-title, html.c2 #view-train .section-title{background:none !important; border-radius:0 !important;}
-html.c2 #view-train .section-title{text-transform:lowercase !important;}
-html.c2 #view-train .section-title::first-letter{text-transform:uppercase;}
 
 /* =====================================================================
    v183: first-time set-up (on the launch canvas)
@@ -3939,6 +3937,167 @@ html.ex-on #c2-tabs{opacity:0; pointer-events:none;}
   html.ex-printing #ex-print{display:block !important;}
   html.ex-printing, html.ex-printing body{background:#fff !important; margin:0 !important; padding:0 !important; min-height:0 !important; height:auto !important; overflow:visible !important;}
 }
+/* =====================================================================
+   v189: Train in the same look as Eat. One surface per block, no boxes in
+   boxes, big sentence-case headings, the week as day circles, grouped lists,
+   quiet input fields, swipe a set to delete it. Only with html.c2.
+   ===================================================================== */
+html.c2 #view-train .section-title{text-transform:none !important; display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+  margin:30px 2px 10px !important; padding:0 !important; font:800 21px var(--display) !important; letter-spacing:-.03em !important; color:var(--t1) !important;}
+html.c2 #view-train .section-title::first-letter{text-transform:none;}
+html.c2 #view-train .section-title .tr-sh-r{font:600 13px var(--ui); letter-spacing:0; color:#7d848f; text-align:right;}
+html.c2 #view-train .tr-mini{color:#7d848f;}
+
+/* ---- the Up next hero ---- */
+html.c2 #view-train .tx-hero{padding:20px 20px 18px !important;}
+html.c2 #view-train .tx-hero-n{font:800 32px/1.05 var(--display); letter-spacing:-.035em;}
+html.c2 #view-train .tx-hero-m{font:600 14px var(--ui); color:#c4cbe0; margin-top:6px;}
+html.c2 #view-train .tx-hero-l{font:600 13px var(--ui); color:#8a93a8; margin-top:2px;}
+html.c2 #view-train .tx-areas span{background:rgba(255,255,255,.06); border:0; border-radius:10px; font-weight:600;}
+html.c2 #view-train .tx-go{height:54px; border-radius:27px; font:800 16px var(--ui);}
+html.c2 #view-train .rx-gymchip{background:rgba(255,255,255,.08); border:0; border-radius:14px; height:30px; padding:0 12px; font:700 12.5px var(--ui);}
+
+/* ---- two small actions: one strip with a hairline ---- */
+html.c2 #view-train .tx-duo{display:flex; gap:0; margin-top:12px; border-radius:18px; overflow:hidden; background:rgba(255,255,255,.035);}
+html.c2 #view-train .tx-duo button, html.c2 #view-train #tr-newrt{flex:1 1 0; min-width:0; height:50px; margin:0; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  background:none !important; color:var(--t1); font:700 14.5px var(--ui); display:flex; align-items:center; justify-content:center; gap:7px;}
+html.c2 #view-train .tx-duo button + button{box-shadow:inset .5px 0 0 rgba(255,255,255,.1) !important;}
+html.c2 #view-train .tx-duo svg{width:16px; height:16px; color:#7fe0b0;}
+
+/* ---- routines: one grouped list ---- */
+html.c2 #view-train .tx-rts{background:rgba(255,255,255,.035); border-radius:22px; overflow:hidden; display:block; gap:0;}
+html.c2 #view-train .tx-rts .tx-rt{background:none !important; border-radius:0 !important; margin:0 !important; padding:14px 14px 14px 16px; display:flex; align-items:center; gap:12px;}
+html.c2 #view-train .tx-rts .tx-rt + .tx-rt{box-shadow:inset 0 .5px 0 rgba(255,255,255,.07) !important;}
+html.c2 #view-train .tx-rt-main{flex:1 1 auto; min-width:0;}
+html.c2 #view-train .tx-rt-h b{font:800 17px var(--display); letter-spacing:-.02em;}
+html.c2 #view-train .tx-rt-s{font:600 13px var(--ui); color:#7d848f; margin-top:2px;}
+html.c2 #view-train .tx-rt-go{width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:0; background:rgba(143,180,255,.14); color:#b9ccff;}
+
+/* ---- this week: day circles, like the Today strip ---- */
+html.c2 #view-train .tx-week{padding:16px 14px 4px !important;}
+html.c2 #view-train .tr-wk{display:flex; justify-content:space-between; gap:2px; margin:0 0 14px; padding:0; background:none; border:0;}
+html.c2 #view-train .tr-wk .d{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:7px; background:none; border:0; padding:0; color:#6b727d; font:800 11px var(--ui);}
+html.c2 #view-train .tr-wk .d b{font:800 11px var(--ui); color:inherit;}
+html.c2 #view-train .tr-wk .d i{width:min(36px, 10vw); height:min(36px, 10vw); border-radius:50%; display:flex; align-items:center; justify-content:center; font:700 14px var(--display); font-style:normal;
+  color:#c4c9d1; background:rgba(255,255,255,.04); border:0; box-shadow:none;}
+html.c2 #view-train .tr-wk .d.on i{background:linear-gradient(135deg,#5fd3a0,#a6f5d2); color:#0b1a12; box-shadow:0 0 14px -4px rgba(127,224,176,.8);}
+html.c2 #view-train .tr-wk .d.on i svg{width:15px; height:15px;}
+html.c2 #view-train .tr-wk .d.today{color:var(--t1);}
+html.c2 #view-train .tr-wk .d.today:not(.on) i{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);}
+html.c2 #view-train .tr-wk .d.fut{opacity:.35;}
+html.c2 #view-train .tx-legs{background:none; border:0; padding:0 4px 12px; font:600 13px var(--ui); color:#e0b95f;}
+html.c2 #view-train .tr-stats3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); margin:0 -14px; padding:12px 0 12px; box-shadow:inset 0 .5px 0 rgba(255,255,255,.07);}
+html.c2 #view-train .tr-stats3 > div{background:none !important; border:0 !important; padding:2px 10px; text-align:center;}
+html.c2 #view-train .tr-stats3 > div + div{box-shadow:inset .5px 0 0 rgba(255,255,255,.08);}
+html.c2 #view-train .tr-stats3 b{display:block; font:800 20px var(--display); letter-spacing:-.02em; white-space:nowrap;}
+html.c2 #view-train .tr-stats3 span{font:600 12px var(--ui); color:#7d848f;}
+
+/* ---- sets per area, fuel ---- */
+html.c2 #view-train .rx-wk{background:rgba(255,255,255,.035) !important; border:0 !important; border-radius:22px; padding:16px !important;}
+html.c2 #view-train .rx-wr{padding:7px 0;}
+html.c2 #view-train .rx-wr i{height:8px; border-radius:4px; background:rgba(255,255,255,.06);}
+html.c2 #view-train .fu-ins{padding:16px !important; text-align:left;}
+html.c2 #view-train .fu-ins-e{font:600 14px/1.5 var(--ui); color:#a9b0bb;}
+
+/* ---- history ---- */
+html.c2 #view-train .tx-hist{padding:14px !important; gap:14px;}
+html.c2 #view-train .tx-hist .tx-date{background:rgba(255,255,255,.06); border:0;}
+html.c2 #view-train .tx-chips span{background:rgba(255,255,255,.06); border:0; border-radius:9px;}
+html.c2 #view-train .tr-hevy-foot{margin-top:28px; opacity:.85;}
+html.c2 #view-train .tr-hevy-foot .tr-card{background:none !important; box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1) !important;}
+
+/* ---- the workout in progress ---- */
+html.c2 #view-train .tw-liveh{position:sticky; top:calc(env(safe-area-inset-top, 0px) + 52px); z-index:6; margin:0 0 16px; padding:14px 16px 14px; border:0 !important; border-radius:22px;
+  background:rgba(18,20,26,.72) !important; -webkit-backdrop-filter:blur(22px) saturate(1.6); backdrop-filter:blur(22px) saturate(1.6); box-shadow:inset 0 .5px 0 rgba(255,255,255,.14), 0 14px 30px -18px rgba(0,0,0,.8) !important;}
+html.c2 #view-train .tw-liveh .tr-lt{font:800 21px var(--display); letter-spacing:-.025em; text-align:left; padding:0; background:none; border:0; color:var(--t1);}
+html.c2 #view-train .tw-liveh .tr-ls{font:600 13.5px var(--ui); color:#a9b3c7; margin-top:2px; font-variant-numeric:tabular-nums;}
+html.c2 #view-train .tw-liveh .tr-pill.solid{height:40px; padding:0 20px; border-radius:20px; border:0; font:800 15px var(--ui); color:#0b1a12;}
+html.c2 #view-train .tw-liveh .tx-prog{height:4px; margin-top:12px; background:rgba(255,255,255,.07);}
+
+html.c2 #view-train .tw-ex{position:relative; overflow:hidden; padding:14px 12px 10px !important; margin-bottom:12px;}
+html.c2 #view-train .tw-ex::before{content:''; position:absolute; left:0; top:16px; bottom:16px; width:3px; border-radius:0 3px 3px 0; background:var(--ac, #7fe0b0); opacity:.85;}
+html.c2 #view-train .tr-ex-h{gap:10px; padding:0 2px 0 6px;}
+html.c2 #view-train .tr-ex-n span{font:800 16.5px/1.2 var(--display); letter-spacing:-.02em;}
+html.c2 #view-train .rx-tg{display:block; margin-top:3px; font:600 12.5px var(--ui) !important; color:#8d95a3 !important; background:none !important; padding:0 !important;}
+html.c2 #view-train .rx-tg b{color:#bff3d9; font-weight:700;}
+html.c2 #view-train .tr-ex-more{width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.06); border:0; color:var(--t2);}
+html.c2 #view-train .tr-ex-r{display:flex; gap:6px; padding:10px 6px 6px;}
+html.c2 #view-train .tr-ex-r button{height:30px; padding:0 11px; border-radius:15px; border:0; background:rgba(255,255,255,.06); color:#b7bfcc; font:700 12.5px var(--ui); display:inline-flex; align-items:center; gap:5px;}
+html.c2 #view-train .tr-note{background:rgba(255,255,255,.05); border:0; border-radius:12px; margin:4px 6px 6px; width:calc(100% - 12px);}
+html.c2 #view-train .tr-sets{grid-template-columns:32px minmax(0,1fr) 68px 58px 40px; gap:6px; padding:5px 6px; border-radius:14px;}
+html.c2 #view-train .tr-sets.c{grid-template-columns:32px minmax(0,1fr) 68px 64px 40px;}
+html.c2 #view-train .tr-sets.t1{grid-template-columns:32px minmax(0,1fr) 88px 40px;}
+html.c2 #view-train .tr-sets.hd{font:700 11.5px var(--ui); letter-spacing:0; color:#6f7783; padding:8px 6px 4px;}
+html.c2 #view-train .tr-sets.hd > span:nth-child(2){font-size:11.5px; text-align:left;}
+html.c2 #view-train .tr-sets > span:nth-child(2){text-align:left; font:600 13px var(--ui); color:#7d848f;}
+html.c2 #view-train .tr-sn{width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.06); font:800 13px var(--display); padding:0; display:flex; align-items:center; justify-content:center; margin:0 auto;}
+html.c2 #view-train .tr-sn.w{background:rgba(232,194,90,.14);} html.c2 #view-train .tr-sn.d{background:rgba(127,178,255,.14);} html.c2 #view-train .tr-sn.f{background:rgba(226,102,95,.14);}
+html.c2 #view-train .tr-in{height:40px; border-radius:12px; background:rgba(255,255,255,.065); font:700 17px var(--display); letter-spacing:-.01em; color:var(--t1); -webkit-appearance:none; appearance:none;}
+html.c2 #view-train .tr-in:focus{outline:none; background:rgba(127,224,176,.12); box-shadow:inset 0 0 0 1.5px rgba(127,224,176,.6);}
+html.c2 #view-train .tr-in::placeholder{color:#5f6672; font-weight:600;}
+html.c2 #view-train .tr-sets.done{background:rgba(127,224,176,.07);}
+html.c2 #view-train .tr-sets.done .tr-in{background:transparent; color:#bff3d9;}
+html.c2 #view-train .tr-ck{width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.07); color:#7d848f;}
+html.c2 #view-train .tr-sets.pr, html.c2 #view-train .tr-sets.done.pr{background:linear-gradient(90deg,rgba(245,185,70,.2),rgba(245,185,70,.04) 80%) !important; box-shadow:none !important;}
+html.c2 #view-train .tr-sets.pr .tr-in{color:#ffd77a;}
+/* swipe to delete */
+html.c2 #view-train .tr-sw{position:relative; border-radius:14px; overflow:hidden;}
+html.c2 #view-train .tr-sw > .tr-sets{position:relative; z-index:1; background-color:#15171c; transition:transform .32s var(--ios, cubic-bezier(.32,.72,0,1));}
+html.c2 #view-train .tr-sw > .tr-sets.done{background-color:#16211e;}
+html.c2 #view-train .tr-sw > .tr-sets.pr{background-color:#231e13;}
+html.c2 #view-train .tr-sw-del{position:absolute; top:0; right:0; bottom:0; width:88px; border:0; border-radius:14px; background:#e2665f; color:#fff; font:700 12px var(--ui);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;}
+html.c2 #view-train .tr-sw-del svg{width:18px; height:18px;}
+html:not(.c2) .tr-sw-del{display:none;}
+html.c2 #view-train [data-addset]{height:42px; margin:6px 0 0; border:0 !important; border-radius:14px; background:none !important; color:#7fe0b0; font:700 14px var(--ui); width:100%; display:flex; align-items:center; justify-content:center; gap:6px;}
+html.c2 #view-train #tr-addex{height:54px; border:0 !important; border-radius:27px; background:rgba(127,224,176,.12) !important; color:#bff3d9; font:800 15.5px var(--ui); margin-top:6px;}
+html.c2 #view-train .tr-discard{border:0 !important; background:none !important; color:#e2665f; font:700 14px var(--ui); margin-top:6px;}
+
+/* ---- the review sheet at Finish ---- */
+html.c2 #tr-rev-body .section-title{text-transform:none !important; font:800 18px var(--display) !important; letter-spacing:-.02em !important; color:var(--t1) !important; margin:24px 2px 10px !important;}
+html.c2 #tr-rev-body .tr-rv-k{text-transform:uppercase;}
+.tr-rtq{padding:14px 14px 12px !important;}
+.tr-rtq-l{list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px;}
+.tr-rtq-l li{font:600 14px var(--ui); color:var(--t1); padding-left:18px; position:relative;}
+.tr-rtq-l li::before{content:''; position:absolute; left:3px; top:7px; width:6px; height:6px; border-radius:50%; background:#7fe0b0;}
+.tr-rtq-p{font:600 14px var(--ui); color:#a9b0bb; margin-bottom:12px;}
+
+/* ---- v189: the Eat or Train page ---- */
+.ln-in.choose.v2 .ln-choose{gap:14px; justify-content:center;}
+.ln-in.choose.v2 .ln-hi{font-size:38px; letter-spacing:-.035em;}
+.lc-card{display:flex !important; flex-direction:column; align-items:stretch !important; gap:18px !important; min-height:0 !important; padding:20px 20px 22px !important; border:0 !important; border-radius:30px !important;
+  background:rgba(255,255,255,.045) !important; box-shadow:inset 0 .5px 0 rgba(255,255,255,.1) !important; color:var(--t1); overflow:hidden; text-align:left; -webkit-appearance:none; appearance:none;}
+.lc-glow{position:absolute; inset:0; pointer-events:none; opacity:.9;}
+.lc-card.eat .lc-glow{background:radial-gradient(90% 120% at 0% 0%, rgba(127,224,176,.22), transparent 60%);}
+.lc-card.train .lc-glow{background:radial-gradient(90% 120% at 100% 0%, rgba(120,155,255,.24), transparent 60%);}
+.lc-card.train.hot{box-shadow:inset 0 0 0 1px rgba(143,180,255,.55), 0 0 40px -10px rgba(110,150,255,.7) !important;}
+.lc-head{position:relative; display:flex; align-items:center; justify-content:space-between;}
+.lc-k{display:inline-flex; align-items:center; gap:9px; font:800 15px var(--ui); letter-spacing:.02em; color:#c9cfd8;}
+.lc-k svg{width:20px; height:20px;}
+.lc-card.eat .lc-k svg{color:#7fe0b0;} .lc-card.train .lc-k svg{color:#9db8ff;}
+.lc-live{font-style:normal; font:800 10.5px var(--ui); letter-spacing:.1em; text-transform:uppercase; color:#0b1a12; background:#8fb4ff; border-radius:8px; padding:3px 7px; margin-left:4px; animation:lcPulse 1.6s ease-in-out infinite;}
+@keyframes lcPulse{50%{opacity:.55;}}
+.lc-go{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.08); color:var(--t1);}
+.lc-go svg{width:17px; height:17px;}
+.lc-body{position:relative; display:flex; align-items:center; gap:16px;}
+.lc-t{position:relative; display:flex; flex-direction:column; gap:5px; min-width:0;}
+.lc-t b{font:800 26px/1.1 var(--display); letter-spacing:-.03em; color:#fff;}
+.lc-t b span{font:700 15px var(--ui); letter-spacing:0; color:#a9b0bb;}
+.lc-t small{font:600 14px var(--ui); color:#8d95a3;}
+.lc-ring{position:relative; width:64px; height:64px; flex:0 0 64px;}
+.lc-ring svg{width:100%; height:100%; transform:rotate(-90deg);}
+.lc-ring circle{fill:none; stroke-width:6; stroke-linecap:round;}
+.lc-ring .bg{stroke:rgba(255,255,255,.08);} .lc-ring .fg{stroke:#7fe0b0; filter:drop-shadow(0 0 6px rgba(127,224,176,.6)); transition:stroke-dashoffset 1s var(--e);}
+.lc-ring b{position:absolute; inset:0; display:grid; place-items:center; font:800 17px var(--display); color:#fff;}
+.lc-ring b small{font-size:11px; color:#a9b0bb; margin-left:1px;}
+.lc-ring b{display:flex; align-items:center; justify-content:center;}
+.lc-week{position:relative; display:flex; justify-content:space-between; gap:4px;}
+.lc-week i{flex:1 1 0; min-width:0; height:34px; border-radius:12px; display:grid; place-items:center; background:rgba(255,255,255,.05); font-style:normal;}
+.lc-week i b{font:800 11.5px var(--ui); color:#7d848f;}
+.lc-week i.on{background:linear-gradient(135deg, rgba(143,180,255,.9), rgba(127,224,176,.85));}
+.lc-week i.on b{color:#0b1220;}
+.lc-week i.now:not(.on){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);} .lc-week i.now b{color:#fff;}
+.lc-week i.fut{opacity:.4;}
 </style>
 </head>
 <body>
@@ -5191,7 +5350,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "188";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "189";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -5332,10 +5491,21 @@ function coachData(id){
     }catch(e){ back(); }
   }
   function queue(){ if(!flushing){ flushing = true; Promise.resolve().then(flush); } }
+  /* v189: if COACH is open twice (an old window iOS kept alive, a second tab), each copy
+     held its own memory, and the older one could write its stale copy back (a ticked set
+     undone). Every write now tells the other copies, which take it into memory. */
+  var bc = null; try{ bc = new BroadcastChannel('coach-store'); }catch(e){ bc = null; }
+  function tell(k, v){ if(!bc || /^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return; try{ bc.postMessage({k: k, v: v}); }catch(e){} }
+  if(bc) bc.onmessage = function(ev){
+    var d = ev && ev.data; if(!d || typeof d.k !== 'string' || mode !== 'idb') return;
+    if(d.v === null || d.v === undefined) mem.delete(d.k); else mem.set(d.k, String(d.v));
+    pending.delete(d.k); recent.delete(d.k);
+    try{ window.dispatchEvent(new CustomEvent('coach-store-change', {detail: {k: d.k}})); }catch(e){}
+  };
   var CS = {
     getItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.getItem(k); return mem.has(k) ? mem.get(k) : null; },
-    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); },
-    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); },
+    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); tell(k, v); },
+    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); tell(k, null); },
     key: function(i){ if(mode === 'ls') return localStorage.key(i); var a = Array.from(mem.keys()); return i >= 0 && i < a.length ? a[i] : null; },
     keys: function(){ return mode === 'ls' ? lsKeys() : Array.from(mem.keys()); },
     get length(){ return mode === 'ls' ? localStorage.length : mem.size; },
@@ -28090,7 +28260,7 @@ function museSyncPackLocal(){
    the other: deleted. Changed on both: a workout keeps the newer copy, a
    store item keeps this phone's (Settings lists it).
    --------------------------------------------------------------------- */
-var MUSE_SYNC_SKIP = /^(coachmusesync|coachptkey|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
+var MUSE_SYNC_SKIP = /^(coachmusesync|coachptkey|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:active$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
 function museSyncStoreKey(k){ return /^(coach|calorie)/.test(k) && !MUSE_SYNC_SKIP.test(k); }
 function museSyncStoreLocal(){
   var out = {}, i, k, raw;
@@ -28756,7 +28926,7 @@ async function museSyncNow(opts){
     if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){} museSyncRestored = 0; }
     try{ renderBackupNag(); }catch(e){}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); if(typeof trRefresh === 'function') trRefresh(); }catch(e){} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){}
@@ -29091,6 +29261,7 @@ const TR_I = {
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
   timer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1M10 3h4"/></svg>',
   note: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  bin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
   link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'};
 const TR_EQ_ICON = {Barbell: 'BB', Dumbbell: 'DB', Machine: 'MC', Cable: 'CB', Bodyweight: 'BW', Kettlebell: 'KB', Band: 'BD', Plate: 'PL', Other: '•', 'Medicine Ball': 'MB', 'Exercise Ball': 'EB', 'Foam Roller': 'FR'};
 
@@ -29139,21 +29310,21 @@ function trRenderWorkout(box){
     const m = trRtMeta(next), sc = trRtScore(next);
     h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Up next</span>' + gym + '</div>' +
       '<div class="tx-hero-mid" data-rtedit="' + next.id + '"><div><div class="tx-hero-n">' + esc(next.name) + '</div>' +
-      '<div class="tx-hero-m">' + next.ex.length + ' exercises · ' + m.sets + ' sets · ~' + m.mins + ' min</div>' +
+      '<div class="tx-hero-m">' + next.ex.length + ' exercises · ' + m.sets + ' sets · about ' + m.mins + ' min</div>' +
       '<div class="tx-hero-l">' + (trRtLast(next, idx) ? 'Last done ' + esc(trAgo(trRtLast(next, idx))) : 'Not done yet') + '</div></div>' + (sc ? txRing(sc.score, 64, trScoreCol(sc.score)) : '') + '</div>' +
       '<div class="tx-thumbs">' + next.ex.slice(0, 6).map(e => trThumb(e.n)).join('') + (next.ex.length > 6 ? '<span class="tx-more">+' + (next.ex.length - 6) + '</span>' : '') + '</div>' +
       '<div class="tx-areas">' + TR_CATS.filter(c => m.areas[c]).map(c => '<span>' + c + ' <b>' + m.areas[c] + '</b></span>').join('') + '</div>' +
       '<button class="tx-go" data-rtstart="' + next.id + '"><span>Start ' + esc(next.name) + '</span>' + TR_I.arrow + '</button></div>';
-    h += '<div class="tx-duo tx-rise" style="--d:1"><button id="tr-start">' + TR_I.plus + ' Empty workout</button><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
+    h += '<div class="tx-duo tx-rise" style="--d:1"><button id="tr-start">' + TR_I.plus + ' Start empty</button><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
   } else {
-    h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Ready when you are</span>' + gym + '</div>' +
-      '<div class="tx-hero-n">Train</div><div class="tx-hero-m">Start a session, or build a routine to see it here.</div>' +
+    h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Nothing planned yet</span>' + gym + '</div>' +
+      '<div class="tx-hero-n">Train</div><div class="tx-hero-m">Start a session now, or build a routine and it shows here.</div>' +
       '<button class="tx-go" id="tr-start"><span>Start a workout</span>' + TR_I.arrow + '</button></div>' +
       '<div class="tx-duo one tx-rise" style="--d:1"><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
   }
   const others = rts.filter(r => r !== next);
   if(others.length){
-    h += '<div class="section-title">ROUTINES</div><div class="tx-rts">';
+    h += '<div class="section-title">Your routines</div><div class="tx-rts">';
     others.forEach((r, i) => {
       const sc = trRtScore(r), m = trRtMeta(r);
       h += '<div class="tx-rt tx-rise" style="--d:' + (i + 2) + '"><div class="tx-rt-main" data-rtedit="' + r.id + '"><div class="tx-rt-h"><b>' + esc(r.name) + '</b>' +
@@ -29171,20 +29342,20 @@ function trRenderWorkout(box){
   for(let i = 0; i < 7; i++){
     const ds = ymd(addDays(mon, i)); const on = idx.filter(w => w.d === ds);
     on.forEach(w => { n++; vol += w.v || 0; mins += w.m || 0; });
-    wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i>' + (on.length ? TR_I.check : '') + '</i></div>';
+    wk += '<div class="d' + (on.length ? ' on' : '') + (ds === todayYMD() ? ' today' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b><i>' + (on.length ? TR_I.check : addDays(mon, i).getDate()) + '</i></div>';
   }
   wk += '</div>';
   // v162: sessions against the 3-5 a week aim, and a nudge when legs have gone quiet.
   const legs = trLegsAgo(idx);
-  const aimTxt = n >= TR_WEEK_AIM[1] ? 'Top of your 3–5 aim' : n >= TR_WEEK_AIM[0] ? 'In your 3–5 aim' : (TR_WEEK_AIM[0] - n) + ' more to reach 3';
-  h += '<div class="section-title">THIS WEEK</div><div class="tr-card tx-week">' +
-    '<div class="tx-aim"><div class="tx-aim-dots">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < n ? 'on' : '') + (i >= TR_WEEK_AIM[0] ? ' x' : '') + '"></i>').join('') + '</div><span>' + aimTxt + '</span></div>' + wk +
-    (legs !== null && legs >= 7 ? '<div class="tx-legs">🦵 Legs last trained ' + (legs >= 999 ? 'never' : legs + ' days ago') + '</div>' : '') +
-    '<div class="tr-stats3"><div><b>' + n + '</b><span>workout' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0') + '</b><span>trained</span></div></div></div>';
+  const aimTxt = n >= TR_WEEK_AIM[1] ? n + ' sessions · top of your aim' : n >= TR_WEEK_AIM[0] ? n + ' sessions · aim reached' : n + ' of 3 sessions';
+  h += '<div class="section-title">This week<small class="tr-sh-r">' + aimTxt + '</small></div><div class="tr-card tx-week">' +
+    wk +
+    (legs !== null && legs >= 7 ? '<div class="tx-legs">Legs: ' + (legs >= 999 ? 'not trained yet' : 'last trained ' + legs + ' days ago') + '</div>' : '') +
+    '<div class="tr-stats3"><div><b>' + n + '</b><span>session' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0 min') + '</b><span>in the gym</span></div></div></div>';
   h += trWeekCardHTML();
   try{ h += trFuelCardHTML(); }catch(e){}
   const last = idx[idx.length - 1];
-  if(last) h += '<div class="section-title">LAST WORKOUT</div>' + trHistCard(last);
+  if(last) h += '<div class="section-title">Last session</div>' + trHistCard(last);
   box.innerHTML = h;
   box.querySelector('#tr-start').onclick = () => trStart(null);
   box.querySelector('#tr-newrt').onclick = () => trEditRoutine(null);
@@ -29243,8 +29414,9 @@ function trSetRow(a, ei, si, x, prev){
   if(x.t === 'c') mid = inp('km', 'decimal', ph('km') || 'km') + inp('min', 'decimal', prev[si] && prev[si].sec ? fmtKg(Math.round(prev[si].sec / 6) / 10) : 'min');
   else if(x.t === 't') mid = inp('min', 'decimal', prev[si] && prev[si].sec ? (prev[si].sec / 60).toFixed(1).replace(/\.0$/, '') : 'min');
   else mid = inp('kg', 'decimal', ph('kg') || (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg')) + inp('reps', 'numeric', ph('reps') || 'reps');
-  return '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + pv + '</span>' + mid +
-    '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div>';
+  return '<div class="tr-sw" data-sw="' + ei + ':' + si + '"><button class="tr-sw-del" data-del="' + ei + ':' + si + '" aria-label="Delete set">' + TR_I.bin + '<span>Delete</span></button>' +
+    '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + pv + '</span>' + mid +
+    '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div></div>';
 }
 function trFmtSet(s, x){
   if(x.t === 'c') return (s.km ? fmtKg(s.km) + ' km' : '') + (s.sec ? (s.km ? ' · ' : '') + fmtMins(s.sec / 60) : '') || '—';
@@ -29267,30 +29439,32 @@ function trRenderLive(box, a){
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
     h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex tw-ex' + (e.fold ? ' collapsed' : '') + (e.sets.length && doneN === e.sets.length ? ' all' : '') + trSsCls(a.ex, ei) + '" style="--ac:' + trAreaCol(e.n) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
-      (tgt && !e.fold ? '<small class="rx-tg">' + esc(tgt.txt.replace(/^\d+ × /, '')) + (tgt.hint ? ' · ' + esc(tgt.hint.replace(/^Last: [^·]*· ?/, '')) : '') + '</small>' : '') + '</span></button>' +
+      (tgt && !e.fold && tgt.aim ? '<small class="rx-tg">Aim <b>' + esc(tgt.aim) + '</b>' + (tgt.why ? ' · ' + esc(tgt.why) : '') + '</small>' : '') + '</span></button>' +
       trSetRing(doneN, e.sets.length) + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
-      '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' Then straight on' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + (e.note ? ' Note' : ' Add note') + '</button></div>' +
+      '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
-      '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>SET</span><span>PREVIOUS</span>' +
-      (x.t === 'c' ? '<span>KM</span><span>MIN</span>' : x.t === 't' ? '<span>MIN</span>' : '<span>' + (x.t === 'b' ? '+KG' : x.t === 'a' ? '−KG' : 'KG') + '</span><span>REPS</span>') + '<span>✓</span></div>';
+      '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>Set</span><span>Last time</span>' +
+      (x.t === 'c' ? '<span>km</span><span>min</span>' : x.t === 't' ? '<span>min</span>' : '<span>' + (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg') + '</span><span>Reps</span>') + '<span></span></div>';
     e.sets.forEach((s, si) => { h += trSetRow(a, ei, si, x, prev); });
     h += '<button class="tr-ghost sm" data-addset="' + ei + '">' + TR_I.plus + ' Add set</button></div></div>';
   });
   h += '<button class="tr-ghost" id="tr-addex">' + TR_I.plus + ' Add exercise</button>';
-  h += '<button class="tr-ghost" id="tr-discard" style="border-style:solid; color:var(--danger); border-color:rgba(226,102,95,.3);">Discard workout</button>';
+  h += '<button class="tr-ghost tr-discard" id="tr-discard">Discard workout</button>';
   h += '<div style="height:90px;"></div>';
   box.innerHTML = h;
   // Wiring.
   box.querySelector('#tr-finish').onclick = trFinish;
   box.querySelector('#tr-addex').onclick = () => trOpenPicker('add');
   try{ trFuelWire(box, a); }catch(e){}
-  box.querySelector('#tr-discard').onclick = () => { if(confirm('Discard this workout? Nothing from it will be saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
+  box.querySelector('#tr-discard').onclick = () => { if(confirm('Discard this workout? Nothing from it is saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
   box.querySelector('#tr-rename').onclick = () => { const n = prompt('Workout name', a.name); if(n && n.trim()){ const b = trActive(); b.name = n.trim().slice(0, 40); trSaveActive(b); trRefresh(); } };
   box.querySelectorAll('[data-in]').forEach(inp => {
     inp.onfocus = () => { try{ inp.select(); }catch(e){} };
     inp.oninput = () => trInput(inp);
   });
   box.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => trToggleSet(b.dataset.ck));
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [ei, si] = b.dataset.del.split(':').map(Number); trDelSet(ei, si); });
+  trSwipeWire(box);
   box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => trSetMenu(b.dataset.st));
   box.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const x = trActive(); const e = x.ex[+b.dataset.addset]; const last = e.sets[e.sets.length - 1];
     e.sets.push({t: 'n', kg: last ? last.kg : '', reps: last ? last.reps : '', km: '', sec: last ? last.sec : '', done: false}); trSaveActive(x); trRefresh(); });
@@ -29312,6 +29486,7 @@ function trInput(inp){
   const v = inp.value.replace(',', '.').trim();
   if(k === 'min') s.sec = v === '' ? '' : Math.round(parseFloat(v) * 60) || '';
   else s[k] = v === '' ? '' : (parseFloat(v) || 0);
+  if(s.done) trPBMark(a.ex[+ei], a.id);
   trSaveActive(a);
 }
 function trToggleSet(key){
@@ -29324,26 +29499,59 @@ function trToggleSet(key){
     if(x.t !== 'c' && x.t !== 't' && !(Number(s.reps) > 0)){ try{ buzz(); }catch(_){} const r = document.querySelector('[data-in="' + ei + ':' + si + ':reps"]'); if(r) r.focus(); return; }
     if((x.t === 'c' || x.t === 't') && !(Number(s.sec) > 0) && !(Number(s.km) > 0)){ const r = document.querySelector('[data-in="' + ei + ':' + si + ':' + (x.t === 'c' ? 'km' : 'min') + '"]'); if(r) r.focus(); return; }
     s.done = true; s.at = Date.now();
-    // A new best on this set?
-    const b = trBests(e.n, a.id);
-    const doneHere = e.sets.filter((q, i) => i !== si && q.done && q.t !== 'w');
-    const e1 = trE1rm(s.kg, s.reps), here = Math.max(0, ...doneHere.map(q => trE1rm(q.kg, q.reps)));
-    s.pr = s.t !== 'w' && trGymHistory(e.n, a.id).length > 0 && ((e1 > 0 && e1 > b.e1 && e1 > here) || (x.t === 'b' && !s.kg && Number(s.reps) > b.reps));
-    // v175: one PB per lift per session: the best set holds it.
-    if(s.pr){ e.sets.forEach((q, i) => { if(i !== si) q.pr = false; }); trPBToast(e.n, s, x); }
+    // v189: a new best on ANY set: the heaviest weight, or the most load in one set (kg x reps).
+    const had = e.sets.findIndex(q => q.pr);
+    trPBMark(e, a.id);
+    if(s.pr && had !== si) trPBToast(e.n, s, x);
     try{ sfx(s.pr ? 'pb' : 'set'); buzz(s.pr ? 'big' : undefined); }catch(_){}
     const rest = trSsRest(a, ei);
     if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
     else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
-  } else { s.done = false; s.pr = false; }
+  } else { s.done = false; s.pr = false; delete s.pk; trPBMark(e, a.id); }
   trSaveActive(a); trRefresh();
+}
+/* v189: PBs. Any ticked work set counts, not just the first. A set is a PB when it beats
+   your best ever on either measure:
+     - heaviest weight lifted (kg), or
+     - most load in one set (kg x reps).
+   Bodyweight lifts with no added weight go on reps. One PB per lift per session: the set
+   with the most load holds it (then the heaviest). s.pk says which: 'kg', 'load' or 'reps'. */
+function trPBKind(s, b, x){
+  if(s.t === 'w' || !s.done) return null;
+  const kg = Number(s.kg) || 0, reps = Number(s.reps) || 0; if(reps <= 0) return null;
+  if(x.t === 'b' && kg <= 0) return reps > b.reps ? 'reps' : null;
+  if(x.t !== 'w' && x.t !== 'b') return null;
+  if(kg <= 0) return null;
+  if(kg > b.kg) return 'kg';
+  if(kg * reps > b.vol) return 'load';
+  return null;
+}
+function trPBMark(e, excludeId){
+  const x = trEx(e.n);
+  const hist = trGymHistory(e.n, excludeId);
+  e.sets.forEach(q => { q.pr = false; delete q.pk; });
+  if(!hist.length) return null;            // first time: nothing to beat (Finish asks instead)
+  const b = trBests(e.n, excludeId);
+  let best = -1, bestV = -1;
+  e.sets.forEach((q, i) => { const k = trPBKind(q, b, x); if(!k) return;
+    const v = (Number(q.kg) || 0) * (Number(q.reps) || 0) * 1000 + (Number(q.kg) || 0) + (Number(q.reps) || 0) / 1000;
+    if(v > bestV){ bestV = v; best = i; } });
+  if(best >= 0){ const q = e.sets[best]; q.pr = true; q.pk = trPBKind(q, b, x); }
+  return best;
 }
 function trSetMenu(key){
   const [ei, si] = key.split(':').map(Number);
   trMenu([['Warm-up set', () => trSetType(ei, si, 'w')], ['Normal set', () => trSetType(ei, si, 'n')], ['Drop set', () => trSetType(ei, si, 'd')],
-          ['Failure set', () => trSetType(ei, si, 'f')], ['Remove set', () => { const a = trActive(); a.ex[ei].sets.splice(si, 1); trSaveActive(a); trRefresh(); }, true]]);
+          ['Failure set', () => trSetType(ei, si, 'f')], ['Delete set', () => trDelSet(ei, si), true]]);
 }
-function trSetType(ei, si, t){ const a = trActive(); a.ex[ei].sets[si].t = t; trSaveActive(a); trRefresh(); }
+function trDelSet(ei, si){
+  const a = trActive(); if(!a || !a.ex[ei] || !a.ex[ei].sets[si]) return;
+  const e = a.ex[ei]; e.sets.splice(si, 1);
+  trPBMark(e, a.id);
+  trSaveActive(a); try{ buzz(); sfx('del'); }catch(_){}
+  trRefresh();
+}
+function trSetType(ei, si, t){ const a = trActive(); a.ex[ei].sets[si].t = t; trPBMark(a.ex[ei], a.id); trSaveActive(a); trRefresh(); }
 function trExMenu(ei){
   const a = trActive(); const e = a.ex[ei];
   trMenu([[e.fold ? 'Show sets' : 'Fold away', () => { const b = trActive(); b.ex[ei].fold = !b.ex[ei].fold; trSaveActive(b); trRefresh(); }],
@@ -29503,7 +29711,7 @@ function trFinishSave(review){
   if(!kept.length) return;
   const w = {id: a.id, name: a.name, d: a.d, start: a.start, end: Date.now(), rt: a.rt || null, gym: a.gym || trGymCur(),
              ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
-               ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr) o.pr = 1; return o; })}))};
+               ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr){ o.pr = 1; if(s.pk) o.pk = s.pk; } return o; })}))};
   // v173: what was planned and missed (with the reason you gave), your energy, and the pre-workout food.
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
@@ -29543,20 +29751,20 @@ function trShowSummary(w, st, prs, ups, fresh){
   h += '<div class="tr-grid4"><div class="tr-tile"><b>' + st.mins + '</b><span>minutes</span></div><div class="tr-tile"><b>' + fmtK(st.vol) + '</b><span>kg volume</span></div>' +
     '<div class="tr-tile"><b>' + st.sets + '</b><span>sets</span></div><div class="tr-tile' + (prs.length ? ' acc' : '') + '"><b>' + prs.length + '</b><span>new best' + (prs.length === 1 ? '' : 's') + '</span></div></div>';
   if(ups.length){
-    h += '<div class="section-title">' + (ups.some(u => u.was >= 0) ? 'RANK UP' : 'RANKED') + '</div><div class="tr-card">' + ups.map(u => '<div class="tr-row"><span>' + esc(u.n) + '</span><span>' + trRankTag(u.r) + '</span></div>').join('') + '</div>';
+    h += '<div class="section-title">' + (ups.some(u => u.was >= 0) ? 'Rank up' : 'Ranked') + '</div><div class="tr-card">' + ups.map(u => '<div class="tr-row"><span>' + esc(u.n) + '</span><span>' + trRankTag(u.r) + '</span></div>').join('') + '</div>';
   }
   if(prs.length){
-    h += '<div class="section-title">NEW BESTS</div><div class="tr-card">' + prs.map(p => '<div class="tr-pbrow">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
+    h += '<div class="section-title">New PBs</div><div class="tr-card">' + prs.map(p => '<div class="tr-pbrow">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
   }
   try{ h += trFeedbackHTML(w); }catch(e){}
   try{ h += trReviewHTML(w); }catch(e){}
-  h += '<div class="section-title">' + (fresh ? 'ADDED TO TODAY' : 'LINKED TO THAT DAY') + '</div><div class="tr-card">' +
+  h += '<div class="section-title">' + (fresh ? 'Added to today' : 'Linked to that day') + '</div><div class="tr-card">' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Marked as a training day</span></div>' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trWorkoutsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +
     (burn ? '<div class="tr-lk"><span class="tr-dot"></span><span>Burned about <b>' + fmtK(burn) + ' kcal</b> <span class="tr-mini">— an estimate, not added to your target (your weight trend already counts it)</span></span></div>' : '') +
     (prot != null && prot > 0 ? '<div class="tr-lk"><span class="tr-dot"></span><span>Protein <b>' + prot + ' g</b> to go today</span></div>' : '') +
     '</div>';
-  h += '<div class="section-title">EXERCISES</div><div class="tr-card">' + w.ex.map(e => '<div class="tr-row"><span>' + esc(e.n) + '</span><span class="tr-mini">' + e.sets.length + ' set' + (e.sets.length === 1 ? '' : 's') + '</span></div>').join('') + '</div>';
+  h += '<div class="section-title">Exercises</div><div class="tr-card">' + w.ex.map(e => '<div class="tr-row"><span>' + esc(e.n) + '</span><span class="tr-mini">' + e.sets.length + ' set' + (e.sets.length === 1 ? '' : 's') + '</span></div>').join('') + '</div>';
   if(fresh && !w.rt) h += '<button class="tr-ghost" id="tr-saveas">Save as a routine</button>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button>';
   const body = document.getElementById('tr-fin-body'); body.innerHTML = h;
@@ -29583,9 +29791,10 @@ function trRenderHistory(box){
   const idx = trIdx().slice().reverse();
   // v150: Hevy import card at the top.
   if(!idx.length){ box.innerHTML = hevyCardHTML() + '<div class="tr-empty">Finished workouts show here.</div>'; hevyBindCard(box); return; }
-  let h = hevyCardHTML(), month = '';
+  let h = '', month = '';
   idx.forEach(w => { const m = asDate(w.d).toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
-    if(m !== month){ month = m; h += '<div class="section-title">' + m.toUpperCase() + '</div>'; } h += trHistCard(w); });
+    if(m !== month){ month = m; h += '<div class="section-title">' + m + '</div>'; } h += trHistCard(w); });
+  h += '<div class="tr-hevy-foot">' + hevyCardHTML() + '</div>';
   box.innerHTML = h;
   box.querySelectorAll('[data-wo]').forEach(b => b.onclick = () => trOpenWorkout(b.dataset.wo));
   hevyBindCard(box);
@@ -29597,8 +29806,8 @@ function trOpenWorkout(id){
   trShowSummary(w, st, prs, [], false);
   const body = document.getElementById('tr-fin-body');
   // v150: the workout's own note (Hevy descriptions come in here).
-  let sets = (w.note ? '<div class="section-title">NOTE</div><div class="tr-card" style="padding:12px 16px;">' + esc(w.note) + '</div>' : '') +
-    '<div class="section-title">SETS</div>';
+  let sets = (w.note ? '<div class="section-title">Note</div><div class="tr-card" style="padding:12px 16px;">' + esc(w.note) + '</div>' : '') +
+    '<div class="section-title">Sets</div>';
   w.ex.forEach(e => { const x = trEx(e.n); sets += '<div class="tr-card"><div class="tr-ex-n" style="margin-bottom:6px;">' + esc(e.n) + '</div>' +
     e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
@@ -29618,7 +29827,7 @@ function trRenderExercises(box){
   const ranked = done.map(n => ({n, r: trRankOf(n)})).filter(o => o.r && o.r.tier >= 0).sort((a, b) => b.r.pct - a.r.pct);
   // v163: the map as a hero, a podium of your top three, strongest / work-on tiles.
   let h = '<div class="tx-k tx-rise" style="--d:0; margin:4px 0 8px;">Your body, ranked</div><div class="tx-mapwrap tx-rise" style="--d:1">' + trMuscleMap() + '</div>';
-  h += '<div class="section-title">HIGHLIGHTS</div>';
+  h += '<div class="section-title">Highlights</div>';
   if(ranked.length){
     const pod = ranked.slice(0, 3);
     h += '<div class="tx-pod tx-rise" style="--d:2">' + pod.map((o, i) => '<button class="tx-pod-c p' + i + '" data-exo="' + esc(o.n) + '">' + trThumb(o.n) +
@@ -29650,7 +29859,7 @@ function trRenderExercises(box){
     const mine = !typed && !all;
     const res = mine ? done.map(n => ({x: trEx(n)})) : trSearch(q.value, {}).slice(0, typed ? 60 : 80);
     const list = document.getElementById('tr-lib-list');
-    list.innerHTML = (mine ? '<div class="section-title" style="margin-top:14px;">YOUR LIFTS · ' + done.length + '</div>' : '') + res.map(r => { const x = r.x; const rk = trRankOf(x.n);
+    list.innerHTML = (mine ? '<div class="section-title" style="margin-top:14px;">Your lifts · ' + done.length + '</div>' : '') + res.map(r => { const x = r.x; const rk = trRankOf(x.n);
       return '<button class="tr-exrow" data-exo="' + esc(x.n) + '">' + trThumb(x.n) + '<div class="tr-exm"><div class="tr-exn">' + esc(x.n) + '</div><div class="tr-exs">' + esc(x.p) + ' · ' + esc(x.e) + (r.close ? ' · <span style="color:var(--accent)">close spelling</span>' : '') + '</div></div>' + (rk && rk.tier >= 0 ? trRankTag(rk) : '') + '</button>'; }).join('') ||
       '<div class="tr-empty">Nothing matches that.</div>';
     if(mine) list.insertAdjacentHTML('beforeend', '<button class="tx-browse" id="tr-lib-all">Browse all ' + fmtK(trLib().length) + ' exercises ›</button>');
@@ -29709,7 +29918,7 @@ function trOpenExercise(name){
   }
   // Bests.
   if(hist.length){
-    h += '<div class="section-title">BESTS</div><div class="tr-card">';
+    h += '<div class="section-title">Your bests</div><div class="tr-card">';
     if(x.t === 'c') h += '<div class="tr-row"><span>Furthest</span><span><b>' + fmtKg(b.km) + ' km</b></span></div><div class="tr-row"><span>Longest</span><span><b>' + fmtMins(b.sec / 60) + '</b></span></div>';
     else if(x.t === 't') h += '<div class="tr-row"><span>Longest</span><span><b>' + fmtDur(b.sec) + '</b></span></div>';
     else {
@@ -29718,7 +29927,7 @@ function trOpenExercise(name){
       if(b.vol) h += '<div class="tr-row"><span>Best set volume</span><span><b>' + fmtK(b.vol) + ' kg</b></span></div>';
       h += '<div class="tr-row"><span>Most reps</span><span><b>' + b.reps + '</b></span></div>';
     }
-    h += '</div><div class="section-title">HISTORY</div><div class="tr-card">' + hist.slice().reverse().slice(0, 30).map(hh =>
+    h += '</div><div class="section-title">History</div><div class="tr-card">' + hist.slice().reverse().slice(0, 30).map(hh =>
       '<div class="tr-row" style="align-items:flex-start;"><span class="tr-mini" style="font-size:13px;">' + asDate(hh.d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '</span><span style="font-size:12.5px; color:var(--t2);">' + hh.sets.map(s => esc(trFmtSet(s, x))).join(' · ') + '</span></div>').join('') + '</div>';
   } else h += '<div class="tr-empty">No sets logged yet.</div>';
   if(x.mine) h += '<button class="tr-ghost" id="tr-ex-del" style="border-style:solid; color:var(--danger);">Delete my exercise</button>';
@@ -29958,6 +30167,34 @@ function trStatLib(group){
   const back = body.querySelector('#tr-sl-back'); if(back) back.onclick = () => trStatLib(null);
   if(!document.getElementById('tr-wo-backdrop').classList.contains('open')) openSheet('tr-wo-backdrop');
 }
+
+/* v189: swipe a set to the left to show Delete (like a food). A short swipe snaps back. */
+function trSwipeWire(box){
+  let row = null, x0 = 0, y0 = 0, dx = 0, mode = null;
+  const close = except => box.querySelectorAll('.tr-sw.open').forEach(r => { if(r !== except){ r.classList.remove('open'); r.lastElementChild.style.transform = ''; } });
+  box.querySelectorAll('.tr-sw').forEach(r => {
+    const face = r.lastElementChild;
+    r.addEventListener('touchstart', e => { if(e.target.closest('input')) { row = null; return; } row = r; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = null; face.style.transition = 'none'; }, {passive: true});
+    r.addEventListener('touchmove', e => { if(row !== r) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if(!mode){ if(Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; if(mode === 'x') close(r); }
+      if(mode !== 'x') return; if(e.cancelable) e.preventDefault(); e.stopPropagation();
+      const base = r.classList.contains('open') ? -88 : 0; dx = Math.max(-140, Math.min(0, base + mx)); face.style.transform = 'translateX(' + dx + 'px)'; }, {passive: false});
+    r.addEventListener('touchend', () => { if(row !== r) return; row = null; face.style.transition = '';
+      if(mode !== 'x') return; const open = dx < -54; r.classList.toggle('open', open); face.style.transform = open ? 'translateX(-88px)' : '';
+      if(dx < -128){ const [ei, si] = r.dataset.sw.split(':').map(Number); trDelSet(ei, si); } });
+  });
+}
+// v189: another open copy of COACH changed the workout: show it (not while you're typing).
+let trExtT = null;
+window.addEventListener('coach-store-change', ev => {
+  const k = ev && ev.detail && ev.detail.k; if(!k) return;
+  clearTimeout(trExtT);
+  trExtT = setTimeout(() => { try{
+    const ae = document.activeElement; if(ae && ae.matches && ae.matches('input, textarea')) return;
+    if(/^coachtrain:/.test(k) && typeof trMode !== 'undefined' && trMode === 'train') trRefresh();
+    else if(/^(calorielog|caloriewater|caloriecomplete):/.test(k)){ renderDay(); }
+  }catch(e){} }, 150);
+});
 /* =====================================================================
    v150: one-time import of your Hevy history.
 
@@ -30177,7 +30414,7 @@ function trThumb(name){
 const trHowCache = {};
 function trHowTo(name, box){
   const id = trImgId(name); if(!id || !box) return;
-  const show = steps => { box.innerHTML = steps && steps.length ? '<div class="section-title">HOW TO</div><ol class="rx-steps">' + steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''; };
+  const show = steps => { box.innerHTML = steps && steps.length ? '<div class="section-title">How to do it</div><ol class="rx-steps">' + steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''; };
   if(trHowCache[id]) return show(trHowCache[id]);
   fetch(TR_IMG + id + '.json').then(r => r.ok ? r.json() : null).then(j => { if(j && Array.isArray(j.instructions)){ trHowCache[id] = j.instructions; show(j.instructions); } }).catch(() => {});
 }
@@ -30220,7 +30457,9 @@ function trGymNeeds(name){
 }
 function trBestSetEver(name){
   let best = null, e1 = 0;
-  trHistoryOf(name).forEach(h => h.sets.forEach(s => { const v = trE1rm(s.kg, s.reps) || (Number(s.reps) || 0) / 100; if(v > e1){ e1 = v; best = {kg: s.kg, reps: s.reps, d: h.d}; } }));
+  // v189: the set with the most load (kg x reps), then the heaviest; bodyweight on reps.
+  trHistoryOf(name).forEach(h => h.sets.forEach(s => { if(s.t === 'w') return; const kg = Number(s.kg) || 0, r = Number(s.reps) || 0;
+    const v = kg * r * 1000 + kg + r / 1000; if(v > e1){ e1 = v; best = {kg: s.kg, reps: s.reps, d: h.d}; } }));
   return best;
 }
 // One sheet for every exercise that needs it.
@@ -30327,17 +30566,17 @@ const trR25 = v => Math.round(v / 2.5) * 2.5;
 function trTarget(name, sets){
   const x = trEx(name); const n = sets || 3;
   const prev = trPreviousGym(name).filter(s => s.t !== 'w');
-  if(x.t === 'c' || x.t === 't'){ const p = prev[0]; return {txt: p ? (p.km ? fmtKg(p.km) + ' km · ' : '') + (p.sec ? fmtMins(p.sec / 60) : '') : 'Warm-up', hint: p ? 'Last: ' + trFmtSet(p, x) : ''}; }
+  if(x.t === 'c' || x.t === 't'){ const p = prev[0]; return {txt: p ? (p.km ? fmtKg(p.km) + ' km · ' : '') + (p.sec ? fmtMins(p.sec / 60) : '') : 'Warm-up', hint: p ? 'Last: ' + trFmtSet(p, x) : '', aim: p ? trFmtSet(p, x) : '', why: p ? 'last time' : ''}; }
   const reps = prev.map(s => Number(s.reps) || 0).filter(Boolean);
   if(x.t === 'b' || x.t === 'a'){
     const top = reps[0] || 0;
-    return {txt: n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max'};
+    return {txt: n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
   }
   const s0 = prev[0];
   if(!s0 || !(Number(s0.kg) >= 0) || !reps.length){
     const b = trGymBase(name);
-    if(b && b.kg) return {kg: b.kg, txt: n + ' × 8–12 · ' + fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))) + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps};
-    return {txt: n + ' × 8–12', hint: 'First time: find a weight you fail at 8–12'};
+    if(b && b.kg){ const kk = fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))); return {kg: b.kg, txt: n + ' × 8–12 · ' + kk + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps, aim: kk + ' kg × 8–12', why: 'from your best'}; }
+    return {txt: n + ' × 8–12', hint: 'First time: find a weight you fail at 8–12', aim: '8–12 reps', why: 'find a weight you fail at'};
   }
   const kg = Number(s0.kg) || 0, r0 = Number(s0.reps) || 0, step = trStep(name);
   let to = kg, why;
@@ -30346,7 +30585,9 @@ function trTarget(name, sets){
   else if(r0 < 6 && kg > step){ to = kg - step; why = 'only ' + r0 + ' on set 1 → go lighter'; }
   else if(trend < 0 && kg > step){ to = kg - step; why = 'going down → lighter, build back up'; }
   else why = 'beat ' + r0 + ' on set 1';
-  return {kg: to, txt: n + ' × 8–12 · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why};
+  const aim = to === kg ? fmtKg(kg) + ' kg × ' + (r0 + 1) + '+' : fmtKg(to) + ' kg × 8–12';
+  const short = to > kg ? 'up ' + fmtKg(step) + ' kg' : to < kg ? 'a step lighter' : 'beat last time';
+  return {kg: to, txt: n + ' × 8–12 · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why, aim, why: short};
 }
 // "Previous" that respects the gym for machines.
 function trPreviousGym(name, excludeId){
@@ -30447,7 +30688,7 @@ function trOpenRoutine(id){
     trOpenRoutine.tips = tips;
   }
   h += '<button class="rx-start" id="rx-go">Start routine</button>';
-  h += '<div class="section-title">TARGETS FOR TODAY</div>';
+  h += '<div class="section-title">Aim for today</div>';
   r.ex.forEach((e, i) => {
     const t = trTarget(e.n, e.sets), rk = trRankOf(e.n);
     h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
@@ -30540,10 +30781,10 @@ function trWeekCardHTML(){
   const w = trCatSets(rts);
   const col = (v, aim) => v >= aim ? '#7fe0b0' : v >= aim / 2 ? '#e0b95f' : '#e2665f';
   const low = TR_CATS.filter(c => w[c] < TR_CAT_AIM[c]);
-  return '<div class="section-title">YOUR WEEK · SETS PER AREA</div><div class="rx-wk"><div class="tr-mini" style="margin-bottom:6px;">From your ' + rts.length + ' routine' + (rts.length === 1 ? '' : 's') +
-    ', each done once a week. Helper sets count half (bench gives arms and shoulders a little).</div>' +
+  return '<div class="section-title">Sets per area, each week</div><div class="rx-wk"><div class="tr-mini" style="margin-bottom:6px;">Your ' + rts.length + ' routine' + (rts.length === 1 ? '' : 's') +
+    ' done once each. Sets that only help count half.</div>' +
     TR_CATS.map(c => { const v = w[c], aim = TR_CAT_AIM[c]; return '<div class="rx-wr"><span>' + c + '</span><i><em style="width:' + Math.min(100, v / (aim * 1.5) * 100) + '%;background:' + col(v, aim) + '"></em></i><b style="color:' + col(v, aim) + '">' + fmtKg(v) + '<small style="color:#6c7380;font-weight:600;"> / ' + aim + '</small></b></div>'; }).join('') +
-    (low.length ? '<div class="tr-mini" style="margin-top:8px;">' + low.join(', ') + ' under the aim. Open a routine for one-tap fixes.</div>' : '') + '</div>';
+    (low.length ? '<div class="tr-mini" style="margin-top:8px;">' + low.join(', ') + ' below the aim. Open a routine to fix it in one tap.</div>' : '') + '</div>';
 }
 
 /* ---------- workout feedback (finish screen) ---------- */
@@ -30569,9 +30810,9 @@ function trFeedbackHTML(w){
   const sc = trSessionScore(w, cmp);
   let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +
     '<div class="rx-sparts">' + sc.parts.map(p => '<div class="rx-sp"><i style="--w:' + Math.round(p.v * 100) + '%;--c:' + trScoreCol(p.v * 10) + '"></i><b>' + p.n + '</b><span>' + esc(p.s) + '</span></div>').join('') + '</div>';
-  h += '<div class="section-title">NEXT TIME</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
+  h += '<div class="section-title">Next time</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
-  h += '<div class="section-title">VS LAST TIME</div><div class="tr-card">' + cmp.map(c => {
+  h += '<div class="section-title">Compared with last time</div><div class="tr-card">' + cmp.map(c => {
     const lab = c.k === 'new' ? '<span class="tr-mini">first time</span>' : c.k === 'same' ? '<span class="tr-mini"><b>= same</b></span>' :
       '<span style="color:' + (c.k === 'up' ? '#7fe0b0' : '#ff8a7a') + '"><b>' + (c.k === 'up' ? '▲ ' + (c.dr > 0 ? '+' + c.dr + ' rep' + (c.dr === 1 ? '' : 's') : 'heavier') :
         '▼ ' + (c.dr < 0 ? c.dr + ' rep' + (c.dr === -1 ? '' : 's') : 'lighter')) + '</b></span>';
@@ -30591,7 +30832,7 @@ function trFeedbackHTML(w){
       bal += '<div class="tr-lk"><span class="tr-dot"></span><span><b>' + g + '</b>: ' + (days ? 'not trained in ' + days + ' days' : 'not trained yet') + '.</span></div>'; });
     if(!stale.length) bal += '<div class="tr-lk"><span class="tr-ok">✓</span><span>Every area in your routines trained this week.</span></div>';
   }catch(e){}
-  if(bal) h += '<div class="section-title">YOUR BALANCE</div><div class="tr-card">' + bal + '</div>';
+  if(bal) h += '<div class="section-title">Balance</div><div class="tr-card">' + bal + '</div>';
   return h;
 }
 // Session score (v175): Progress 40 (each lift vs last time: up 1, same .75, first time .75, down .4),
@@ -30741,6 +30982,40 @@ function trMissPenalty(w){
   return {pen: Math.min(5, Math.round(sets / w.plan * 6 * 10) / 10), sets, ex};
 }
 
+/* v189: changes made during a session (exercises added, removed or swapped, sets added or
+   deleted, order, rest, supersets) can be saved back to the routine at the review. */
+function trRoutineOf(a){ if(!a || !a.rt) return null; return trJSON(TR_RT, []).find(r => r.id === a.rt) || null; }
+function trRoutineDiff(a, r){
+  const out = [];
+  const rn = r.ex.map(e => e.n), an = a.ex.map(e => e.n);
+  an.forEach(n => { if(rn.indexOf(n) < 0) out.push('Added ' + n); });
+  rn.forEach(n => { if(an.indexOf(n) < 0) out.push('Took out ' + n); });
+  a.ex.forEach(e => { const o = r.ex.find(q => q.n === e.n); if(!o) return;
+    const was = Math.max(1, o.sets || 3), now = e.sets.length;
+    if(now !== was) out.push(e.n + ': ' + was + ' → ' + now + ' sets');
+    const rr = o.rest != null ? o.rest : null, ar = e.rest != null ? e.rest : null;
+    if(rr !== ar && ar !== null) out.push(e.n + ': rest ' + (ar ? fmtDur(ar) : 'off'));
+  });
+  const same = an.filter(n => rn.indexOf(n) >= 0), sameR = rn.filter(n => an.indexOf(n) >= 0);
+  if(same.join('|') !== sameR.join('|')) out.push('New order');
+  const ssA = a.ex.map(e => e.ss || '').join('|'), ssR = an.map(n => { const o = r.ex.find(q => q.n === n); return o ? (o.ss || '') : ''; }).join('|');
+  if(ssA !== ssR && (a.ex.some(e => e.ss) || r.ex.some(e => e.ss))) out.push('Supersets changed');
+  return out;
+}
+function trRoutineFromSession(a, r){
+  return a.ex.map(e => { const o = (r && r.ex.find(q => q.n === e.n)) || {};
+    const n = Object.assign({}, o, {n: e.n, sets: Math.max(1, e.sets.length)});
+    if(e.rest != null) n.rest = e.rest; else delete n.rest;
+    if(e.ss) n.ss = e.ss; else delete n.ss;
+    return n; });
+}
+function trRoutineApply(a, how){
+  if(how === 'update'){ const rts = trJSON(TR_RT, []); const r = rts.find(q => q.id === a.rt); if(!r) return false;
+    r.ex = trRoutineFromSession(a, r); trSave(TR_RT, rts); return true; }
+  if(how === 'new'){ const rts = trJSON(TR_RT, []); const id = trUid();
+    rts.push({id, name: String(a.name || 'Routine').slice(0, 40), ex: trRoutineFromSession(a, null)}); trSave(TR_RT, rts); return id; }
+  return false;
+}
 function trReviewOpen(a){
   const box = document.getElementById('tr-rev-body'); if(!box) return;
   const miss = trMissedOf(a), rv = {energy: 0, why: {}};
@@ -30752,20 +31027,30 @@ function trReviewOpen(a){
   const ask = pbRows.filter(r => r.rec);
   const st = trWorkoutStats({ex: a.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done)}))});
   const mins = Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000));
-  let h = '<div class="tr-rv-top"><div class="tr-rv-k">Workout done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
+  let h = '<div class="tr-rv-top"><div class="tr-rv-k">Session done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
     '<div class="tr-rv-stats"><span><b>' + st.sets + '</b>sets</span><span><b>' + fmtK(st.vol) + '</b>kg</span><span><b>' + mins + '</b>min</span></div></div>';
-  h += '<div class="section-title">HOW WAS YOUR ENERGY?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+  h += '<div class="section-title">How did it feel?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
   if(miss.list.length){
-    h += '<div class="section-title">MISSED · WHY?</div>';
+    h += '<div class="section-title">Anything missed? Why?</div>';
     h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
       (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's') + ' missed') + '</span></div><div class="tr-why">' +
       TR_WHY.map(w => '<button class="tr-why-b">' + w + '</button>').join('') + '</div></div>').join('');
   }
   if(ask.length){
     const dd = d => d ? asDate(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';
-    h += '<div class="section-title">FIRST TIME IN COACH · YOUR PB?</div>';
+    h += '<div class="section-title">First time here: is this your best?</div>';
     h += ask.map((r, i) => '<div class="tr-card tr-pbq" data-pq="' + i + '"><div class="tr-row"><span>' + esc(r.n) + '</span><span class="tr-mini">' + fmtKg(r.rec.kg || 0) + ' kg × ' + r.rec.reps +
-      ' · ' + dd(r.rec.d) + (r.mach ? ' · maybe another gym' : '') + '</span></div><div class="rx-seg rx-yn"><button data-pqh="same" class="yes on">Yes, that\'s my PB</button><button data-pqh="today" class="no">No, today sets it</button></div></div>').join('');
+      ' · ' + dd(r.rec.d) + (r.mach ? ' · maybe another gym' : '') + '</span></div><div class="rx-seg rx-yn"><button data-pqh="same" class="yes on">Yes, that\'s my best</button><button data-pqh="today" class="no">No, today counts</button></div></div>').join('');
+  }
+  // v189: save session changes back to the routine (or keep this session as a new routine).
+  const rt = trRoutineOf(a), diff = rt ? trRoutineDiff(a, rt) : [];
+  rv.rt = null;
+  if(rt && diff.length){
+    h += '<div class="section-title">Save changes to ' + esc(rt.name) + '?</div><div class="tr-card tr-rtq"><ul class="tr-rtq-l">' + diff.slice(0, 6).map(d => '<li>' + esc(d) + '</li>').join('') +
+      (diff.length > 6 ? '<li>and ' + (diff.length - 6) + ' more</li>' : '') + '</ul><div class="rx-seg rx-yn"><button data-rtq="update" class="yes">Update ' + esc(rt.name) + '</button><button data-rtq="keep" class="no">Just this once</button></div></div>';
+  } else if(!rt && a.ex.length >= 2){
+    h += '<div class="section-title">Keep this as a routine?</div><div class="tr-card tr-rtq"><div class="tr-rtq-p">' + a.ex.length + ' exercises, so you can start it again in one tap.</div>' +
+      '<div class="rx-seg rx-yn"><button data-rtq="new" class="yes">Save as a routine</button><button data-rtq="keep" class="no">No thanks</button></div></div>';
   }
   h += '<button class="save-btn tr-rv-save" id="tr-rev-save">Save workout</button><button class="tr-ghost" id="tr-rev-back">Keep going</button>';
   box.innerHTML = h;
@@ -30780,10 +31065,12 @@ function trReviewOpen(a){
     }); });
   box.querySelectorAll('.tr-pbq').forEach(c => { const r = ask[Number(c.dataset.pq)];
     c.querySelectorAll('[data-pqh]').forEach(b => b.onclick = () => { r.how = b.dataset.pqh; c.querySelectorAll('[data-pqh]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){} }); });
+  box.querySelectorAll('[data-rtq]').forEach(b => b.onclick = () => { rv.rt = b.dataset.rtq; box.querySelectorAll('[data-rtq]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){} });
   box.querySelector('#tr-rev-back').onclick = () => closeSheet('tr-rev-backdrop');
   box.querySelector('#tr-rev-save').onclick = () => {
     const btn = box.querySelector('#tr-rev-save'); if(btn.disabled) return; btn.disabled = true;
     try{ if(pbRows.length) trGymCommit(pbRows); }catch(e){}
+    try{ const cur = trActive(); if(cur && (rv.rt === 'update' || rv.rt === 'new')){ const got = trRoutineApply(cur, rv.rt); if(got) setTimeout(() => { try{ showToast(rv.rt === 'new' ? 'Saved as a routine' : 'Routine updated'); }catch(e){} }, HANDOFF * 3); } }catch(e){}
     rv.delay = HANDOFF;
     let ok = false;
     try{ ok = trFinishSave(rv) !== false; }catch(e){ ok = false; }
@@ -30797,13 +31084,13 @@ function trReviewOpen(a){
 // Finish screen + history: energy, missed (with reasons), pre-workout food.
 function trReviewHTML(w){
   let h = '';
-  if(w.energy) h += '<div class="section-title">ENERGY</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
-  if(w.missed && w.missed.length) h += '<div class="section-title">MISSED</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
+  if(w.energy) h += '<div class="section-title">How it felt</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
+  if(w.missed && w.missed.length) h += '<div class="section-title">Missed</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
     '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
   if(w.fuel){ try{ h += trFuelReviewHTML(w); }catch(e){} }
   else if(w.pre && w.pre.length){
     const k = w.pre.reduce((n, f) => n + (f.kcal || 0), 0), c = w.pre.reduce((n, f) => n + (f.carbs || 0), 0), p = w.pre.reduce((n, f) => n + (f.protein || 0), 0);
-    h += '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
+    h += '<div class="section-title">Before you lifted</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
       (f.at ? new Date(f.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '') + '</span></div>').join('') +
       '<div class="tr-pre-m"><span><b>' + fmt0(c) + ' g</b> carbs</span><span><b>' + fmt0(p) + ' g</b> protein</span><span><b>' + fmtK(k) + '</b> kcal</span></div></div>';
   }
@@ -30949,7 +31236,7 @@ function trFuelWire(box, a){ const b = box.querySelector('#tr-addpre'); if(b) b.
 function trFuelReviewHTML(w){
   const f = trFuelOf(w), sum = trFuelSum(f.items);
   if(!f.items.length && !f.none && f.ago == null) return '';
-  return '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' +
+  return '<div class="section-title">Before you lifted</div><div class="tr-card">' +
     (f.none ? '<div class="tr-row"><span>Empty stomach</span><span class="tr-mini">fasted</span></div>' :
       f.items.map(i => '<div class="tr-pre-f"><span>' + esc(i.name) + '</span><span>' + Math.round(i.carbs) + ' g carbs</span></div>').join('') +
       '<div class="tr-pre-m"><span><b>' + Math.round(sum.carbs) + ' g</b> carbs</span><span><b>' + Math.round(sum.protein) + ' g</b> protein</span><span><b>' + fmtK(sum.kcal) + '</b> kcal</span>' +
@@ -31005,9 +31292,9 @@ function trFuelTip(){
 // The card on the Workout tab, and the full page behind it.
 function trFuelCardHTML(){
   const S = trFuelStats();
-  if(!S.n) return '<div class="section-title">FUEL AND ENERGY</div><div class="tr-card fu-ins"><div class="fu-ins-e">Log what you eat before a workout (it comes up when you press Start) and rate your energy at the end. After a few sessions COACH shows which foods and timings go with your best workouts.</div></div>';
+  if(!S.n) return '<div class="section-title">What fuels your best sessions</div><div class="tr-card fu-ins"><div class="fu-ins-e">Log what you ate when you press Start, and rate your energy when you finish. After a few sessions COACH shows which foods and timings go with your best workouts.</div></div>';
   const b = S.bestWhen, c = S.bestCarbs;
-  let h = '<div class="section-title">FUEL AND ENERGY</div><button class="tr-card fu-ins" id="fu-ins">';
+  let h = '<div class="section-title">What fuels your best sessions</div><button class="tr-card fu-ins" id="fu-ins">';
   h += '<div class="fu-ins-h"><div class="fu-ins-orb" style="--p:' + Math.round((S.base || 0) / 5 * 100) + '%"><b>' + (S.base ? S.base.toFixed(1) : '–') + '</b><small>avg energy</small></div><div class="fu-ins-t">';
   if(b || c) h += '<small>Best so far</small><b>' + esc([c ? (c.k === 'None' ? 'No carbs' : c.k + ' carbs') : '', b ? (b.k === 'Empty stomach' ? 'empty stomach' : b.k + ' before') : ''].filter(Boolean).join(' · ')) + '</b>' +
     '<em>' + Math.min(b ? b.n : 99, c ? c.n : 99) + ' sessions · ' + trFuelConf(Math.min(b ? b.n : 99, c ? c.n : 99)) + '</em>';
@@ -31690,25 +31977,36 @@ function lnStart(){
 function lnChoose(fromMorning){
   lnState = Object.assign(lnState || {}, {page: 'choose'});
   const box = document.getElementById('ln-in');
-  const t = snapFor(new Date()), es = loadEntries(new Date()), eaten = es.reduce((a, e) => a + (Number(e.kcal) || 0), 0);
-  const eatSub = eaten > 0 ? fmtK(eaten) + ' of ' + fmtK(t.kcal) + ' kcal' : fmtK(t.kcal) + ' kcal to eat';
-  const eatPct = Math.max(0, Math.min(1, eaten / (t.kcal || 1)));
-  let trSub = 'No sessions yet', trHot = false;
+  // v189: two clean cards, each with the one thing worth knowing: food so far, and the next session.
+  const t = snapFor(new Date()), es = loadEntries(new Date());
+  const eaten = es.reduce((a, e) => a + (Number(e.kcal) || 0), 0), prot = es.reduce((a, e) => a + (Number(e.protein) || 0), 0);
+  const pct = Math.max(0, Math.min(1, eaten / (t.kcal || 1)));
+  const C = 2 * Math.PI * 24;
+  const ring = '<span class="lc-ring"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" class="bg"/><circle cx="28" cy="28" r="24" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + Math.round(pct * 100) + '<small>%</small></b></span>';
+  const eatMain = eaten > 0 ? fmtK(eaten) + ' <span>of ' + fmtK(t.kcal) + ' kcal</span>' : fmtK(t.kcal) + ' <span>kcal to eat</span>';
+  const eatSub = eaten > 0 ? 'Protein ' + Math.round(prot) + ' of ' + Math.round(t.protein || 0) + ' g' : 'Nothing logged yet today';
+  let trMain = 'Start a session', trSub = 'Nothing logged yet', trHot = false, dots = '';
   try{
-    const a = trActive();
-    if(a){ trSub = 'Workout running · ' + Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000)) + ' min'; trHot = true; }
-    else { const last = trIdx().slice(-1)[0];
-      if(last){ const ago = Math.round((parseYMD(todayYMD()) - parseYMD(last.d)) / 864e5);
-        trSub = 'Last: ' + (last.n || 'Workout') + ' · ' + (ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago'); } }
+    const a = trActive(), idx = trIdx();
+    if(a){ trHot = true; trMain = esc(a.name || 'Workout'); trSub = 'In progress · ' + Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000)) + ' min'; }
+    else {
+      const next = trNextRt(trJSON(TR_RT, []), idx);
+      if(next){ const m = trRtMeta(next); trMain = 'Up next: ' + esc(next.name); trSub = next.ex.length + ' exercises · about ' + m.mins + ' min'; }
+      const last = idx.slice(-1)[0];
+      if(last && !next){ const ago = Math.round((parseYMD(todayYMD()) - parseYMD(last.d)) / 864e5); trSub = 'Last: ' + esc(last.n || 'Workout') + ', ' + (ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago'); }
+    }
+    const today = new Date(), mon = addDays(today, -((today.getDay() + 6) % 7));
+    for(let i = 0; i < 7; i++){ const ds = ymd(addDays(mon, i)); const on = idx.some(w => w.d === ds);
+      dots += '<i class="' + (on ? 'on' : '') + (ds === todayYMD() ? ' now' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b></i>'; }
   }catch(e){}
-  box.className = 'ln-in choose' + (fromMorning ? ' after' : '');
-  box.innerHTML = '<div class="ln-choose">' +
+  box.className = 'ln-in choose v2' + (fromMorning ? ' after' : '');
+  box.innerHTML = '<div class="ln-choose lc">' +
     '<div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + (fromMorning ? 'Day started' : lnGreeting()) + '</div><h1 class="ln-hi">What\'s first?</h1></div>' +
-    '<button class="ln-pick eat ln-rise" style="--d:1" data-pick="eat"><span class="ln-pick-ic">' + LN_I.eat + '</span><span class="ln-pick-t"><b>Eat</b><small>' + esc(eatSub) + '</small></span>' +
-      '<span class="ln-pick-bar"><i style="width:' + Math.round(eatPct * 100) + '%"></i></span><span class="ln-pick-go">' + LN_I.arrow + '</span></button>' +
-    '<button class="ln-pick train ln-rise' + (trHot ? ' hot' : '') + '" style="--d:2" data-pick="train"><span class="ln-pick-ic">' + LN_I.train + '</span><span class="ln-pick-t"><b>Train</b><small>' + esc(trSub) + '</small></span>' +
-      '<span class="ln-pick-go">' + LN_I.arrow + '</span></button>' +
-    '<div class="ln-hint ln-rise" style="--d:3">Switch any time with Eat | Train at the top</div></div>';
+    '<button class="ln-pick eat lc-card ln-rise" style="--d:1" data-pick="eat"><span class="lc-glow"></span><span class="lc-head"><span class="lc-k">' + LN_I.eat + 'Eat</span><span class="lc-go">' + LN_I.arrow + '</span></span>' +
+      '<span class="lc-body">' + ring + '<span class="lc-t"><b>' + eatMain + '</b><small>' + esc(eatSub) + '</small></span></span></button>' +
+    '<button class="ln-pick train lc-card ln-rise' + (trHot ? ' hot' : '') + '" style="--d:2" data-pick="train"><span class="lc-glow"></span><span class="lc-head"><span class="lc-k">' + LN_I.train + 'Train' + (trHot ? '<em class="lc-live">Live</em>' : '') + '</span><span class="lc-go">' + LN_I.arrow + '</span></span>' +
+      '<span class="lc-t"><b>' + trMain + '</b><small>' + trSub + '</small></span><span class="lc-week">' + dots + '</span></button>' +
+    '<div class="ln-hint ln-rise" style="--d:3">Switch any time from the tabs at the bottom</div></div>';
   box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     b.classList.add('chosen'); try{ tick(); }catch(e){}
     setTimeout(() => lnClose(b.dataset.pick), 160);

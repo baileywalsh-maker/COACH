@@ -123,7 +123,7 @@ function trFuelWire(box, a){ const b = box.querySelector('#tr-addpre'); if(b) b.
 function trFuelReviewHTML(w){
   const f = trFuelOf(w), sum = trFuelSum(f.items);
   if(!f.items.length && !f.none && f.ago == null) return '';
-  return '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' +
+  return '<div class="section-title">Before you lifted</div><div class="tr-card">' +
     (f.none ? '<div class="tr-row"><span>Empty stomach</span><span class="tr-mini">fasted</span></div>' :
       f.items.map(i => '<div class="tr-pre-f"><span>' + esc(i.name) + '</span><span>' + Math.round(i.carbs) + ' g carbs</span></div>').join('') +
       '<div class="tr-pre-m"><span><b>' + Math.round(sum.carbs) + ' g</b> carbs</span><span><b>' + Math.round(sum.protein) + ' g</b> protein</span><span><b>' + fmtK(sum.kcal) + '</b> kcal</span>' +
@@ -179,9 +179,9 @@ function trFuelTip(){
 // The card on the Workout tab, and the full page behind it.
 function trFuelCardHTML(){
   const S = trFuelStats();
-  if(!S.n) return '<div class="section-title">FUEL AND ENERGY</div><div class="tr-card fu-ins"><div class="fu-ins-e">Log what you eat before a workout (it comes up when you press Start) and rate your energy at the end. After a few sessions COACH shows which foods and timings go with your best workouts.</div></div>';
+  if(!S.n) return '<div class="section-title">What fuels your best sessions</div><div class="tr-card fu-ins"><div class="fu-ins-e">Log what you ate when you press Start, and rate your energy when you finish. After a few sessions COACH shows which foods and timings go with your best workouts.</div></div>';
   const b = S.bestWhen, c = S.bestCarbs;
-  let h = '<div class="section-title">FUEL AND ENERGY</div><button class="tr-card fu-ins" id="fu-ins">';
+  let h = '<div class="section-title">What fuels your best sessions</div><button class="tr-card fu-ins" id="fu-ins">';
   h += '<div class="fu-ins-h"><div class="fu-ins-orb" style="--p:' + Math.round((S.base || 0) / 5 * 100) + '%"><b>' + (S.base ? S.base.toFixed(1) : '–') + '</b><small>avg energy</small></div><div class="fu-ins-t">';
   if(b || c) h += '<small>Best so far</small><b>' + esc([c ? (c.k === 'None' ? 'No carbs' : c.k + ' carbs') : '', b ? (b.k === 'Empty stomach' ? 'empty stomach' : b.k + ' before') : ''].filter(Boolean).join(' · ')) + '</b>' +
     '<em>' + Math.min(b ? b.n : 99, c ? c.n : 99) + ' sessions · ' + trFuelConf(Math.min(b ? b.n : 99, c ? c.n : 99)) + '</em>';

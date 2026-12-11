@@ -1115,7 +1115,7 @@ const TESTS = {
       const b = trRtScore(r); return {names: a.parts.map(x => x.n), max: a.parts.reduce((t, x) => t + x.max, 0), same: a.parts[0].v === b.parts[0].v && a.parts[1].v === b.parts[1].v, down: b.tips.some(t => /going down/.test(t.t))}; });
     check('v158 score: judges the routine only (volume, time, reps, rest); lifts going down don\'t change it', pr.names.join() === 'Volume,Time,Reps,Rest' && pr.max === 100 && pr.same && !pr.down, JSON.stringify(pr));
     await p.evaluate(()=>{ document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); setMode('train'); trShow('workout'); }); await p.waitForTimeout(300);
-    const wk = await p.evaluate(()=>{ const t = document.getElementById('view-train').textContent; return {area: /SETS PER AREA/.test(t), rows: document.querySelectorAll('.rx-wk .rx-wr').length}; });
+    const wk = await p.evaluate(()=>{ const t = document.getElementById('view-train').textContent; return {area: /sets per area/i.test(t), rows: document.querySelectorAll('.rx-wk .rx-wr').length}; });
     check('v156 week card: sets per area, 5 rows with their aims', wk.area && wk.rows === 5, JSON.stringify(wk));
     check('v156: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
@@ -1265,7 +1265,7 @@ const TESTS = {
       sc.score > 0 && sc.score <= 10 && sc.n >= 2 && sc.tip && sc.rest === 120 && sc.last === 'Overhead Triceps Extension (Cable)' && sc.after >= sc.score, JSON.stringify(sc));
     // Routine page and the drag to reorder.
     await p.evaluate(()=>{ setMode('train'); trShow('workout'); }); await p.waitForTimeout(300);
-    const list = await p.evaluate(()=>({pill: !!document.querySelector('.rx-pill, .tx-ring'), week: /YOUR WEEK/.test(document.getElementById('view-train').textContent), gym: !!document.getElementById('tr-gym')}));
+    const list = await p.evaluate(()=>({pill: !!document.querySelector('.rx-pill, .tx-ring'), week: /sets per area/i.test(document.getElementById('view-train').textContent), gym: !!document.getElementById('tr-gym')}));
     await p.evaluate(()=>trOpenRoutine('r1')); await p.waitForTimeout(500);
     const pg = await p.evaluate(()=>({ring: !!document.querySelector('#tr-rt-body .rx-ring'), targets: document.querySelectorAll('#tr-rt-body .rx-ex').length, tips: document.querySelectorAll('#tr-rt-body .rx-fix').length}));
     check('v151 routine page: score on the list, week card, gym chip; page has ring, targets and tips', list.pill && list.week && list.gym && pg.ring && pg.targets === 4 && pg.tips >= 1, JSON.stringify([list, pg]));
@@ -1288,7 +1288,7 @@ const TESTS = {
     const after = await p.evaluate(()=>({again: trGymNeeds('Bench Press (Barbell)') === trGymNeeds('Bench Press (Barbell)'), rope: trGymNeeds('Triceps Rope Pushdown'), preacher: trGymNeeds('Preacher Curl (Barbell)')}));
     check('v151 first time: one sheet lists the lifts to confirm; answered ones are not asked again', ask.open && ask.rows >= 1 && ask.gym === 'g1' && !after.rope && !after.preacher, JSON.stringify([ask, after]));
     const fin = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(s => { s.kg = 20; s.reps = 10; s.done = true; })); trSaveActive(a); trFinish({quick: true});
-      const t = document.getElementById('ln-in').textContent; const w = trLoadW(a.id); try{ lnClose('train'); }catch(e){} return {score: /session score/i.test(t), next: /NEXT TIME/.test(t), vs: /VS LAST TIME/.test(t), gym: w.gym}; });
+      const t = document.getElementById('ln-in').textContent; const w = trLoadW(a.id); try{ lnClose('train'); }catch(e){} return {score: /session score/i.test(t), next: /next time/i.test(t), vs: /compared with last time/i.test(t), gym: w.gym}; });
     check('v151 feedback: session score, next time and vs last time on the finish screen; workout keeps its gym', fin.score && fin.next && fin.vs && fin.gym === 'g1', JSON.stringify(fin));
     check('v151: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
@@ -1444,7 +1444,7 @@ const TESTS = {
       fill(2, 0); trToggleSet('2:0'); const r3 = trJSON('coachtrain:rest', null);
       const box = document.getElementById('view-train');
       return {ss, r1: r1 ? r1.len : 0, r2: r2 ? r2.len : 0, r3: r3 ? r3.len : 0, head: box.querySelectorAll('.ss-h').length, cards: box.querySelectorAll('.tr-card.ss').length,
-        straight: /Then straight on/.test(box.textContent)};
+        straight: /No rest: superset/.test(box.textContent)};
     });
     check('v168 superset: live workout keeps the pair; no rest between partners, the round\'s rest after the last; normal lifts rest as before',
       r2.ss === 'AA-' && r2.r1 === 0 && r2.r2 === 90 && r2.r3 === 45 && r2.head === 1 && r2.cards === 2 && r2.straight, JSON.stringify(r2));
@@ -1569,9 +1569,9 @@ const TESTS = {
     const a = await p.evaluate(()=>({name: trActive() && trActive().name, prog: !!document.querySelector('.tr-liveh .tx-prog')}));
     check('v161 train: Start on the hero starts that routine; live header has a progress bar', a.name === 'Pull' && a.prog, JSON.stringify(a));
     await p.evaluate(()=>{ trSaveActive(null); trShow('workout'); });
-    const v2 = await p.evaluate(()=>({aim: (document.querySelector('.tx-aim span') || {}).textContent, on: document.querySelectorAll('.tx-aim-dots i.on').length,
+    const v2 = await p.evaluate(()=>({aim: (document.querySelector('#view-train .tr-sh-r') || {}).textContent, on: document.querySelectorAll('#view-train .tr-wk .d.on').length,
       legs: (document.querySelector('.tx-legs') || {}).textContent || '', want: [6, 4, 2].filter(k => k <= (new Date().getDay() + 6) % 7).length}));
-    check('v162 train: sessions against the 3-5 aim; legs nudge after a week', /reach 3|3–5/.test(v2.aim) && v2.on === v2.want && v2.legs === '', JSON.stringify(v2));
+    check('v162 train: sessions against the 3-5 aim; legs nudge after a week', /of 3 sessions|aim/.test(v2.aim) && v2.on === v2.want && v2.legs === '', JSON.stringify(v2));
     await p.evaluate(()=>{ setMode('eat'); switchView('data'); }); await p.waitForTimeout(1500);
     const v3 = await p.evaluate(()=>({bars: document.querySelectorAll('.dt-bar i').length, folds: document.querySelectorAll('#waterpage-backdrop details.v-fold').length,
       ids: ['wp-what', 'wp-signs', 'wp-train', 'wp-tips'].every(id => document.getElementById(id))}));
@@ -1638,7 +1638,7 @@ const TESTS = {
       const fin = lin ? lin.textContent : '';
       const finOpen = !!ln && ln.style.display !== 'none' && /Workout wrapped/.test(fin);
       try{ lnClose('eat'); }catch(e){} closeSheet('tr-fin-backdrop'); setMode('eat');
-      return {pre, gymAtStart, rev, gymAfter, savedNow, finOpen, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /energy/i.test(fin) && /MISSED/.test(fin) && /Out of time/.test(fin) && /Completed/.test(fin) && /2 of 5 sets/.test(fin),
+      return {pre, gymAtStart, rev, gymAfter, savedNow, finOpen, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /energy|felt/i.test(fin) && /missed/i.test(fin) && /Out of time/.test(fin) && /Completed/.test(fin) && /2 of 5 sets/.test(fin),
         gymBest: !!((trGyms().best[trGymCur()] || {})['Chest Press (Machine)']), idxEn: (trIdx().find(x => x.id === a.id) || {}).en};
     });
     check('v173 finish: pre-workout sheet comes up right after Start; no PB check at the start', r1.pre && !r1.gymAtStart, JSON.stringify(r1));
@@ -1910,6 +1910,76 @@ const TESTS = {
     const seeded = await p.evaluate(()=>{ CS.removeItem('coachonboard:done'); return obNeeded(); });
     check('v183 set-up: a phone with a profile or food never sees it', seeded === false, String(seeded));
     check('v183 no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v189: Train fixes: PBs on any set, delete sets, live workout off the sync, two copies stay in step, routine changes saved.
+  async v189(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED);
+    await p.evaluate(()=>{ const d = ymd(addDays(new Date(), -7)), st = asDate(d).getTime() + 15 * 3600e3;
+      trSave(TR_W + 'h1', {id: 'h1', name: 'Push', d, start: st, end: st + 1800e3, rt: 'r1', ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 80, reps: 8, done: true}, {t: 'n', kg: 80, reps: 6, done: true}]}]});
+      trSave(TR_IDX, [{id: 'h1', d, s: st, n: 'Push', v: 1120, k: 2, m: 30, x: ['Bench Press (Barbell)']}]);
+      trSave(TR_GYM, {cur: 'g1', list: [{id: 'g1', name: 'Gym'}], best: {}, asked: {'Bench Press (Barbell)': 1, 'Overhead Press (Dumbbell)': 1, 'Lateral Raise (Dumbbell)': 1}});
+      trSave(TR_RT, [{id: 'r1', name: 'Push', ex: [{n: 'Bench Press (Barbell)', sets: 3}, {n: 'Overhead Press (Dumbbell)', sets: 3}]}]);
+      TR_LIB = null; trUsageCache = null; setMode('train'); });
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      trStart('r1'); await W(400); try{ closeSheet('tr-rev-backdrop'); }catch(e){}
+      const put = (si, kg, reps) => { const a = trActive(); Object.assign(a.ex[0].sets[si], {kg, reps}); trSaveActive(a); };
+      put(0, 70, 8); trToggleSet('0:0');                      // 560 load: no PB
+      o.none = !trActive().ex[0].sets[0].pr;
+      put(1, 70, 10); trToggleSet('0:1');                     // 700 load beats 640: PB on set 2
+      put(2, 82.5, 3); trToggleSet('0:2');                    // heaviest ever, but less load: set 2 keeps the one PB
+      let e = trActive().ex[0];
+      o.anySet = e.sets[1].pr && e.sets[1].pk === 'load' && !e.sets[0].pr && !e.sets[2].pr;
+      trToggleSet('0:1');                                      // untick set 2: the heaviest (set 3) takes it
+      e = trActive().ex[0]; o.moves = e.sets[2].pr && e.sets[2].pk === 'kg' && !e.sets[1].pr;
+      trToggleSet('0:1');
+      // a high-rep set counts too (old rule ignored sets over 12 reps)
+      const hi = {sets: [{t: 'n', kg: 50, reps: 15, done: true}], n: 'Bench Press (Barbell)'}; trPBMark(hi, trActive().id); o.highReps = hi.sets[0].pr === true && hi.sets[0].pk === 'load';
+      // delete a set from the menu wording, the helper, and a swipe
+      o.menu = typeof trSetMenu === 'function';
+      const n0 = trActive().ex[1].sets.length; trDelSet(1, 0); o.del = trActive().ex[1].sets.length === n0 - 1;
+      await W(200);
+      const row = document.querySelector('.tr-sw[data-sw="1:0"]'), face = row && row.lastElementChild, r0 = face.getBoundingClientRect();
+      const T = x => new Touch({identifier: 3, target: face, clientX: x, clientY: r0.top + 10});
+      face.dispatchEvent(new TouchEvent('touchstart', {touches: [T(r0.right - 10)], bubbles: true, cancelable: true}));
+      for(let x = r0.right - 20; x > r0.right - 170; x -= 15) face.dispatchEvent(new TouchEvent('touchmove', {touches: [T(x)], bubbles: true, cancelable: true}));
+      face.dispatchEvent(new TouchEvent('touchend', {touches: [], changedTouches: [T(r0.right - 170)], bubbles: true, cancelable: true}));
+      await W(200); o.swipe = trActive().ex[1].sets.length === n0 - 2;
+      // the live workout is not synced (finished workouts are)
+      o.notSynced = !museSyncStoreKey('coachtrain:active') && museSyncStoreKey('coachtrain:routines');
+      // swap an exercise and add a set: the review asks to save the changes to the routine
+      { const a = trActive(); a.ex[1] = {n: 'Lateral Raise (Dumbbell)', sets: [{t: 'n', done: false}, {t: 'n', done: false}]}; a.ex[0].sets.push({t: 'n', done: false}); trSaveActive(a); }
+      trFinish(); await W(600);
+      const body = document.getElementById('tr-rev-body');
+      o.ask = /Save changes to Push/.test(body.textContent) && /Added Lateral Raise/.test(body.textContent) && /Took out Overhead Press/.test(body.textContent) && /3 → 4 sets/.test(body.textContent);
+      body.querySelector('[data-rtq="update"]').click(); body.querySelector('#tr-rev-save').click(); await W(900);
+      const rt = trJSON(TR_RT, [])[0]; o.updated = rt.ex.map(x => x.n + ':' + x.sets).join(',') === 'Bench Press (Barbell):4,Lateral Raise (Dumbbell):2' && !trActive();
+      const w = trLoadW(trIdx().slice(-1)[0].id); o.savedPk = w.ex[0].sets.some(q => q.pr && q.pk);
+      // an empty workout with two exercises can be kept as a routine
+      trStart(null); await W(300); try{ closeSheet('tr-rev-backdrop'); }catch(e){}
+      { const a = trActive(); a.name = 'Arms'; a.ex = [{n: 'Bicep Curl (Dumbbell)', sets: [{t: 'n', kg: 12, reps: 10, done: true}]}, {n: 'Triceps Pushdown', sets: [{t: 'n', kg: 20, reps: 10, done: true}]}]; trSaveActive(a); }
+      trFinish(); await W(600);
+      const b2 = document.getElementById('tr-rev-body'); o.keepAsk = /Keep this as a routine/.test(b2.textContent);
+      b2.querySelector('[data-rtq="new"]').click(); b2.querySelector('#tr-rev-save').click(); await W(900);
+      o.newRt = trJSON(TR_RT, []).some(x => x.name === 'Arms' && x.ex.length === 2);
+      return o;
+    });
+    check('v189 PBs: any set can be a PB, by most load in a set or heaviest weight; one per lift, moves when unticked', r.none && r.anySet && r.moves && r.highReps, JSON.stringify(r));
+    check('v189 delete a set: from its menu and by swiping it left', r.menu && r.del && r.swipe, JSON.stringify(r));
+    check('v189 the live workout stays on the phone (not synced half-done)', r.notSynced, JSON.stringify(r));
+    check('v189 review asks to save session changes to the routine; Update saves them', r.ask && r.updated && r.savedPk, JSON.stringify(r));
+    check('v189 an empty workout can be kept as a new routine', r.keepAsk && r.newRt, JSON.stringify(r));
+    // two copies of COACH open: a set ticked in one is seen by the other, which never writes back its old copy
+    const p2 = await p.context().newPage(); await p2.addInitScript(() => { window.__COACH_NO_LAUNCH = 1; }); await p2.goto(s.url); await p2.waitForTimeout(2500);
+    await p.evaluate(()=>{ trStart(null); const a = trActive(); a.ex = [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 5, done: false}]}]; trSaveActive(a); });
+    await p.waitForTimeout(400);
+    await p.evaluate(()=>{ trToggleSet('0:0'); });
+    await p.waitForTimeout(600);
+    const seen = await p2.evaluate(()=>{ const a = trActive(); return !!(a && a.ex[0] && a.ex[0].sets[0].done); });
+    check('v189 two open copies stay in step (a ticked set shows in both)', seen, String(seen));
+    check('v189 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
   // v188: export (report, share card, spreadsheets) for a week, month, 90 days or everything.

@@ -19,6 +19,40 @@ function trMissPenalty(w){
   return {pen: Math.min(5, Math.round(sets / w.plan * 6 * 10) / 10), sets, ex};
 }
 
+/* v189: changes made during a session (exercises added, removed or swapped, sets added or
+   deleted, order, rest, supersets) can be saved back to the routine at the review. */
+function trRoutineOf(a){ if(!a || !a.rt) return null; return trJSON(TR_RT, []).find(r => r.id === a.rt) || null; }
+function trRoutineDiff(a, r){
+  const out = [];
+  const rn = r.ex.map(e => e.n), an = a.ex.map(e => e.n);
+  an.forEach(n => { if(rn.indexOf(n) < 0) out.push('Added ' + n); });
+  rn.forEach(n => { if(an.indexOf(n) < 0) out.push('Took out ' + n); });
+  a.ex.forEach(e => { const o = r.ex.find(q => q.n === e.n); if(!o) return;
+    const was = Math.max(1, o.sets || 3), now = e.sets.length;
+    if(now !== was) out.push(e.n + ': ' + was + ' → ' + now + ' sets');
+    const rr = o.rest != null ? o.rest : null, ar = e.rest != null ? e.rest : null;
+    if(rr !== ar && ar !== null) out.push(e.n + ': rest ' + (ar ? fmtDur(ar) : 'off'));
+  });
+  const same = an.filter(n => rn.indexOf(n) >= 0), sameR = rn.filter(n => an.indexOf(n) >= 0);
+  if(same.join('|') !== sameR.join('|')) out.push('New order');
+  const ssA = a.ex.map(e => e.ss || '').join('|'), ssR = an.map(n => { const o = r.ex.find(q => q.n === n); return o ? (o.ss || '') : ''; }).join('|');
+  if(ssA !== ssR && (a.ex.some(e => e.ss) || r.ex.some(e => e.ss))) out.push('Supersets changed');
+  return out;
+}
+function trRoutineFromSession(a, r){
+  return a.ex.map(e => { const o = (r && r.ex.find(q => q.n === e.n)) || {};
+    const n = Object.assign({}, o, {n: e.n, sets: Math.max(1, e.sets.length)});
+    if(e.rest != null) n.rest = e.rest; else delete n.rest;
+    if(e.ss) n.ss = e.ss; else delete n.ss;
+    return n; });
+}
+function trRoutineApply(a, how){
+  if(how === 'update'){ const rts = trJSON(TR_RT, []); const r = rts.find(q => q.id === a.rt); if(!r) return false;
+    r.ex = trRoutineFromSession(a, r); trSave(TR_RT, rts); return true; }
+  if(how === 'new'){ const rts = trJSON(TR_RT, []); const id = trUid();
+    rts.push({id, name: String(a.name || 'Routine').slice(0, 40), ex: trRoutineFromSession(a, null)}); trSave(TR_RT, rts); return id; }
+  return false;
+}
 function trReviewOpen(a){
   const box = document.getElementById('tr-rev-body'); if(!box) return;
   const miss = trMissedOf(a), rv = {energy: 0, why: {}};
@@ -30,20 +64,30 @@ function trReviewOpen(a){
   const ask = pbRows.filter(r => r.rec);
   const st = trWorkoutStats({ex: a.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done)}))});
   const mins = Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000));
-  let h = '<div class="tr-rv-top"><div class="tr-rv-k">Workout done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
+  let h = '<div class="tr-rv-top"><div class="tr-rv-k">Session done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
     '<div class="tr-rv-stats"><span><b>' + st.sets + '</b>sets</span><span><b>' + fmtK(st.vol) + '</b>kg</span><span><b>' + mins + '</b>min</span></div></div>';
-  h += '<div class="section-title">HOW WAS YOUR ENERGY?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+  h += '<div class="section-title">How did it feel?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
   if(miss.list.length){
-    h += '<div class="section-title">MISSED · WHY?</div>';
+    h += '<div class="section-title">Anything missed? Why?</div>';
     h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
       (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's') + ' missed') + '</span></div><div class="tr-why">' +
       TR_WHY.map(w => '<button class="tr-why-b">' + w + '</button>').join('') + '</div></div>').join('');
   }
   if(ask.length){
     const dd = d => d ? asDate(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';
-    h += '<div class="section-title">FIRST TIME IN COACH · YOUR PB?</div>';
+    h += '<div class="section-title">First time here: is this your best?</div>';
     h += ask.map((r, i) => '<div class="tr-card tr-pbq" data-pq="' + i + '"><div class="tr-row"><span>' + esc(r.n) + '</span><span class="tr-mini">' + fmtKg(r.rec.kg || 0) + ' kg × ' + r.rec.reps +
-      ' · ' + dd(r.rec.d) + (r.mach ? ' · maybe another gym' : '') + '</span></div><div class="rx-seg rx-yn"><button data-pqh="same" class="yes on">Yes, that\'s my PB</button><button data-pqh="today" class="no">No, today sets it</button></div></div>').join('');
+      ' · ' + dd(r.rec.d) + (r.mach ? ' · maybe another gym' : '') + '</span></div><div class="rx-seg rx-yn"><button data-pqh="same" class="yes on">Yes, that\'s my best</button><button data-pqh="today" class="no">No, today counts</button></div></div>').join('');
+  }
+  // v189: save session changes back to the routine (or keep this session as a new routine).
+  const rt = trRoutineOf(a), diff = rt ? trRoutineDiff(a, rt) : [];
+  rv.rt = null;
+  if(rt && diff.length){
+    h += '<div class="section-title">Save changes to ' + esc(rt.name) + '?</div><div class="tr-card tr-rtq"><ul class="tr-rtq-l">' + diff.slice(0, 6).map(d => '<li>' + esc(d) + '</li>').join('') +
+      (diff.length > 6 ? '<li>and ' + (diff.length - 6) + ' more</li>' : '') + '</ul><div class="rx-seg rx-yn"><button data-rtq="update" class="yes">Update ' + esc(rt.name) + '</button><button data-rtq="keep" class="no">Just this once</button></div></div>';
+  } else if(!rt && a.ex.length >= 2){
+    h += '<div class="section-title">Keep this as a routine?</div><div class="tr-card tr-rtq"><div class="tr-rtq-p">' + a.ex.length + ' exercises, so you can start it again in one tap.</div>' +
+      '<div class="rx-seg rx-yn"><button data-rtq="new" class="yes">Save as a routine</button><button data-rtq="keep" class="no">No thanks</button></div></div>';
   }
   h += '<button class="save-btn tr-rv-save" id="tr-rev-save">Save workout</button><button class="tr-ghost" id="tr-rev-back">Keep going</button>';
   box.innerHTML = h;
@@ -58,10 +102,12 @@ function trReviewOpen(a){
     }); });
   box.querySelectorAll('.tr-pbq').forEach(c => { const r = ask[Number(c.dataset.pq)];
     c.querySelectorAll('[data-pqh]').forEach(b => b.onclick = () => { r.how = b.dataset.pqh; c.querySelectorAll('[data-pqh]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){} }); });
+  box.querySelectorAll('[data-rtq]').forEach(b => b.onclick = () => { rv.rt = b.dataset.rtq; box.querySelectorAll('[data-rtq]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){} });
   box.querySelector('#tr-rev-back').onclick = () => closeSheet('tr-rev-backdrop');
   box.querySelector('#tr-rev-save').onclick = () => {
     const btn = box.querySelector('#tr-rev-save'); if(btn.disabled) return; btn.disabled = true;
     try{ if(pbRows.length) trGymCommit(pbRows); }catch(e){}
+    try{ const cur = trActive(); if(cur && (rv.rt === 'update' || rv.rt === 'new')){ const got = trRoutineApply(cur, rv.rt); if(got) setTimeout(() => { try{ showToast(rv.rt === 'new' ? 'Saved as a routine' : 'Routine updated'); }catch(e){} }, HANDOFF * 3); } }catch(e){}
     rv.delay = HANDOFF;
     let ok = false;
     try{ ok = trFinishSave(rv) !== false; }catch(e){ ok = false; }
@@ -75,13 +121,13 @@ function trReviewOpen(a){
 // Finish screen + history: energy, missed (with reasons), pre-workout food.
 function trReviewHTML(w){
   let h = '';
-  if(w.energy) h += '<div class="section-title">ENERGY</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
-  if(w.missed && w.missed.length) h += '<div class="section-title">MISSED</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
+  if(w.energy) h += '<div class="section-title">How it felt</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
+  if(w.missed && w.missed.length) h += '<div class="section-title">Missed</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
     '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
   if(w.fuel){ try{ h += trFuelReviewHTML(w); }catch(e){} }
   else if(w.pre && w.pre.length){
     const k = w.pre.reduce((n, f) => n + (f.kcal || 0), 0), c = w.pre.reduce((n, f) => n + (f.carbs || 0), 0), p = w.pre.reduce((n, f) => n + (f.protein || 0), 0);
-    h += '<div class="section-title">PRE-WORKOUT</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
+    h += '<div class="section-title">Before you lifted</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
       (f.at ? new Date(f.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '') + '</span></div>').join('') +
       '<div class="tr-pre-m"><span><b>' + fmt0(c) + ' g</b> carbs</span><span><b>' + fmt0(p) + ' g</b> protein</span><span><b>' + fmtK(k) + '</b> kcal</span></div></div>';
   }

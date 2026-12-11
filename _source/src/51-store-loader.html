@@ -121,10 +121,21 @@
     }catch(e){ back(); }
   }
   function queue(){ if(!flushing){ flushing = true; Promise.resolve().then(flush); } }
+  /* v189: if COACH is open twice (an old window iOS kept alive, a second tab), each copy
+     held its own memory, and the older one could write its stale copy back (a ticked set
+     undone). Every write now tells the other copies, which take it into memory. */
+  var bc = null; try{ bc = new BroadcastChannel('coach-store'); }catch(e){ bc = null; }
+  function tell(k, v){ if(!bc || /^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return; try{ bc.postMessage({k: k, v: v}); }catch(e){} }
+  if(bc) bc.onmessage = function(ev){
+    var d = ev && ev.data; if(!d || typeof d.k !== 'string' || mode !== 'idb') return;
+    if(d.v === null || d.v === undefined) mem.delete(d.k); else mem.set(d.k, String(d.v));
+    pending.delete(d.k); recent.delete(d.k);
+    try{ window.dispatchEvent(new CustomEvent('coach-store-change', {detail: {k: d.k}})); }catch(e){}
+  };
   var CS = {
     getItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.getItem(k); return mem.has(k) ? mem.get(k) : null; },
-    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); },
-    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); },
+    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); tell(k, v); },
+    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); tell(k, null); },
     key: function(i){ if(mode === 'ls') return localStorage.key(i); var a = Array.from(mem.keys()); return i >= 0 && i < a.length ? a[i] : null; },
     keys: function(){ return mode === 'ls' ? lsKeys() : Array.from(mem.keys()); },
     get length(){ return mode === 'ls' ? localStorage.length : mem.size; },

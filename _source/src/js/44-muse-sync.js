@@ -241,7 +241,7 @@ function museSyncPackLocal(){
    the other: deleted. Changed on both: a workout keeps the newer copy, a
    store item keeps this phone's (Settings lists it).
    --------------------------------------------------------------------- */
-var MUSE_SYNC_SKIP = /^(coachmusesync|coachptkey|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
+var MUSE_SYNC_SKIP = /^(coachmusesync|coachptkey|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:active$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
 function museSyncStoreKey(k){ return /^(coach|calorie)/.test(k) && !MUSE_SYNC_SKIP.test(k); }
 function museSyncStoreLocal(){
   var out = {}, i, k, raw;
@@ -907,7 +907,7 @@ async function museSyncNow(opts){
     if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){} museSyncRestored = 0; }
     try{ renderBackupNag(); }catch(e){}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); if(typeof trRefresh === 'function') trRefresh(); }catch(e){} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){}

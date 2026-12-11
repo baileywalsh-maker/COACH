@@ -188,8 +188,6 @@ html.c2 #view-train .tw-ex, html.c2 #view-train .tw-h{border-radius:22px !import
 html.c2 #view-train .tx-hist .tx-date{border-radius:14px;}
 html.c2 #tr-tabs{border:0 !important;}
 html.c2 #view-week > .section-title, html.c2 #view-data > .section-title, html.c2 #view-train .section-title{background:none !important; border-radius:0 !important;}
-html.c2 #view-train .section-title{text-transform:lowercase !important;}
-html.c2 #view-train .section-title::first-letter{text-transform:uppercase;}
 
 /* =====================================================================
    v183: first-time set-up (on the launch canvas)

@@ -41,7 +41,7 @@ function trThumb(name){
 const trHowCache = {};
 function trHowTo(name, box){
   const id = trImgId(name); if(!id || !box) return;
-  const show = steps => { box.innerHTML = steps && steps.length ? '<div class="section-title">HOW TO</div><ol class="rx-steps">' + steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''; };
+  const show = steps => { box.innerHTML = steps && steps.length ? '<div class="section-title">How to do it</div><ol class="rx-steps">' + steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''; };
   if(trHowCache[id]) return show(trHowCache[id]);
   fetch(TR_IMG + id + '.json').then(r => r.ok ? r.json() : null).then(j => { if(j && Array.isArray(j.instructions)){ trHowCache[id] = j.instructions; show(j.instructions); } }).catch(() => {});
 }
@@ -84,7 +84,9 @@ function trGymNeeds(name){
 }
 function trBestSetEver(name){
   let best = null, e1 = 0;
-  trHistoryOf(name).forEach(h => h.sets.forEach(s => { const v = trE1rm(s.kg, s.reps) || (Number(s.reps) || 0) / 100; if(v > e1){ e1 = v; best = {kg: s.kg, reps: s.reps, d: h.d}; } }));
+  // v189: the set with the most load (kg x reps), then the heaviest; bodyweight on reps.
+  trHistoryOf(name).forEach(h => h.sets.forEach(s => { if(s.t === 'w') return; const kg = Number(s.kg) || 0, r = Number(s.reps) || 0;
+    const v = kg * r * 1000 + kg + r / 1000; if(v > e1){ e1 = v; best = {kg: s.kg, reps: s.reps, d: h.d}; } }));
   return best;
 }
 // One sheet for every exercise that needs it.
@@ -191,17 +193,17 @@ const trR25 = v => Math.round(v / 2.5) * 2.5;
 function trTarget(name, sets){
   const x = trEx(name); const n = sets || 3;
   const prev = trPreviousGym(name).filter(s => s.t !== 'w');
-  if(x.t === 'c' || x.t === 't'){ const p = prev[0]; return {txt: p ? (p.km ? fmtKg(p.km) + ' km · ' : '') + (p.sec ? fmtMins(p.sec / 60) : '') : 'Warm-up', hint: p ? 'Last: ' + trFmtSet(p, x) : ''}; }
+  if(x.t === 'c' || x.t === 't'){ const p = prev[0]; return {txt: p ? (p.km ? fmtKg(p.km) + ' km · ' : '') + (p.sec ? fmtMins(p.sec / 60) : '') : 'Warm-up', hint: p ? 'Last: ' + trFmtSet(p, x) : '', aim: p ? trFmtSet(p, x) : '', why: p ? 'last time' : ''}; }
   const reps = prev.map(s => Number(s.reps) || 0).filter(Boolean);
   if(x.t === 'b' || x.t === 'a'){
     const top = reps[0] || 0;
-    return {txt: n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max'};
+    return {txt: n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
   }
   const s0 = prev[0];
   if(!s0 || !(Number(s0.kg) >= 0) || !reps.length){
     const b = trGymBase(name);
-    if(b && b.kg) return {kg: b.kg, txt: n + ' × 8–12 · ' + fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))) + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps};
-    return {txt: n + ' × 8–12', hint: 'First time: find a weight you fail at 8–12'};
+    if(b && b.kg){ const kk = fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))); return {kg: b.kg, txt: n + ' × 8–12 · ' + kk + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps, aim: kk + ' kg × 8–12', why: 'from your best'}; }
+    return {txt: n + ' × 8–12', hint: 'First time: find a weight you fail at 8–12', aim: '8–12 reps', why: 'find a weight you fail at'};
   }
   const kg = Number(s0.kg) || 0, r0 = Number(s0.reps) || 0, step = trStep(name);
   let to = kg, why;
@@ -210,7 +212,9 @@ function trTarget(name, sets){
   else if(r0 < 6 && kg > step){ to = kg - step; why = 'only ' + r0 + ' on set 1 → go lighter'; }
   else if(trend < 0 && kg > step){ to = kg - step; why = 'going down → lighter, build back up'; }
   else why = 'beat ' + r0 + ' on set 1';
-  return {kg: to, txt: n + ' × 8–12 · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why};
+  const aim = to === kg ? fmtKg(kg) + ' kg × ' + (r0 + 1) + '+' : fmtKg(to) + ' kg × 8–12';
+  const short = to > kg ? 'up ' + fmtKg(step) + ' kg' : to < kg ? 'a step lighter' : 'beat last time';
+  return {kg: to, txt: n + ' × 8–12 · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why, aim, why: short};
 }
 // "Previous" that respects the gym for machines.
 function trPreviousGym(name, excludeId){
@@ -311,7 +315,7 @@ function trOpenRoutine(id){
     trOpenRoutine.tips = tips;
   }
   h += '<button class="rx-start" id="rx-go">Start routine</button>';
-  h += '<div class="section-title">TARGETS FOR TODAY</div>';
+  h += '<div class="section-title">Aim for today</div>';
   r.ex.forEach((e, i) => {
     const t = trTarget(e.n, e.sets), rk = trRankOf(e.n);
     h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
@@ -404,10 +408,10 @@ function trWeekCardHTML(){
   const w = trCatSets(rts);
   const col = (v, aim) => v >= aim ? '#7fe0b0' : v >= aim / 2 ? '#e0b95f' : '#e2665f';
   const low = TR_CATS.filter(c => w[c] < TR_CAT_AIM[c]);
-  return '<div class="section-title">YOUR WEEK · SETS PER AREA</div><div class="rx-wk"><div class="tr-mini" style="margin-bottom:6px;">From your ' + rts.length + ' routine' + (rts.length === 1 ? '' : 's') +
-    ', each done once a week. Helper sets count half (bench gives arms and shoulders a little).</div>' +
+  return '<div class="section-title">Sets per area, each week</div><div class="rx-wk"><div class="tr-mini" style="margin-bottom:6px;">Your ' + rts.length + ' routine' + (rts.length === 1 ? '' : 's') +
+    ' done once each. Sets that only help count half.</div>' +
     TR_CATS.map(c => { const v = w[c], aim = TR_CAT_AIM[c]; return '<div class="rx-wr"><span>' + c + '</span><i><em style="width:' + Math.min(100, v / (aim * 1.5) * 100) + '%;background:' + col(v, aim) + '"></em></i><b style="color:' + col(v, aim) + '">' + fmtKg(v) + '<small style="color:#6c7380;font-weight:600;"> / ' + aim + '</small></b></div>'; }).join('') +
-    (low.length ? '<div class="tr-mini" style="margin-top:8px;">' + low.join(', ') + ' under the aim. Open a routine for one-tap fixes.</div>' : '') + '</div>';
+    (low.length ? '<div class="tr-mini" style="margin-top:8px;">' + low.join(', ') + ' below the aim. Open a routine to fix it in one tap.</div>' : '') + '</div>';
 }
 
 /* ---------- workout feedback (finish screen) ---------- */
@@ -433,9 +437,9 @@ function trFeedbackHTML(w){
   const sc = trSessionScore(w, cmp);
   let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +
     '<div class="rx-sparts">' + sc.parts.map(p => '<div class="rx-sp"><i style="--w:' + Math.round(p.v * 100) + '%;--c:' + trScoreCol(p.v * 10) + '"></i><b>' + p.n + '</b><span>' + esc(p.s) + '</span></div>').join('') + '</div>';
-  h += '<div class="section-title">NEXT TIME</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
+  h += '<div class="section-title">Next time</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
-  h += '<div class="section-title">VS LAST TIME</div><div class="tr-card">' + cmp.map(c => {
+  h += '<div class="section-title">Compared with last time</div><div class="tr-card">' + cmp.map(c => {
     const lab = c.k === 'new' ? '<span class="tr-mini">first time</span>' : c.k === 'same' ? '<span class="tr-mini"><b>= same</b></span>' :
       '<span style="color:' + (c.k === 'up' ? '#7fe0b0' : '#ff8a7a') + '"><b>' + (c.k === 'up' ? '▲ ' + (c.dr > 0 ? '+' + c.dr + ' rep' + (c.dr === 1 ? '' : 's') : 'heavier') :
         '▼ ' + (c.dr < 0 ? c.dr + ' rep' + (c.dr === -1 ? '' : 's') : 'lighter')) + '</b></span>';
@@ -455,7 +459,7 @@ function trFeedbackHTML(w){
       bal += '<div class="tr-lk"><span class="tr-dot"></span><span><b>' + g + '</b>: ' + (days ? 'not trained in ' + days + ' days' : 'not trained yet') + '.</span></div>'; });
     if(!stale.length) bal += '<div class="tr-lk"><span class="tr-ok">✓</span><span>Every area in your routines trained this week.</span></div>';
   }catch(e){}
-  if(bal) h += '<div class="section-title">YOUR BALANCE</div><div class="tr-card">' + bal + '</div>';
+  if(bal) h += '<div class="section-title">Balance</div><div class="tr-card">' + bal + '</div>';
   return h;
 }
 // Session score (v175): Progress 40 (each lift vs last time: up 1, same .75, first time .75, down .4),

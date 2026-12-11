@@ -260,3 +260,8 @@ Layout, glass tab bar, body outline, slide gesture. Nothing new is saved and no 
 
 ## v188: Export
 Report / share card / spreadsheet export of any week, month, 90 days or everything. It only reads data; nothing new is saved and nothing synced changes. Muse can make the same numbers from the synced day and workout files.
+
+## v189: Train
+- The workout in progress (`coachtrain:active`) no longer syncs: half-done sessions stay on the phone, and the finished workout arrives as `coach/workouts/YYYY-MM/<id>.json` as before. An old `coach/store/coachtrain_active.json` can be ignored (it is dropped on the next sync).
+- Finished sets may carry `pk` next to `pr: 1`: why it is a PB, `"kg"` (heaviest ever), `"load"` (most kg × reps in one set) or `"reps"` (bodyweight).
+- Routines (`coach/store/coachtrain_routines.json`) can now change from the review at the end of a session ("Update <routine>"), or gain a new routine saved from an empty workout. Same shape as before: `{id, name, ex: [{n, sets, rest?, ss?}]}`.

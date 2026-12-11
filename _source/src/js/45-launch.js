@@ -271,25 +271,36 @@ function lnStart(){
 function lnChoose(fromMorning){
   lnState = Object.assign(lnState || {}, {page: 'choose'});
   const box = document.getElementById('ln-in');
-  const t = snapFor(new Date()), es = loadEntries(new Date()), eaten = es.reduce((a, e) => a + (Number(e.kcal) || 0), 0);
-  const eatSub = eaten > 0 ? fmtK(eaten) + ' of ' + fmtK(t.kcal) + ' kcal' : fmtK(t.kcal) + ' kcal to eat';
-  const eatPct = Math.max(0, Math.min(1, eaten / (t.kcal || 1)));
-  let trSub = 'No sessions yet', trHot = false;
+  // v189: two clean cards, each with the one thing worth knowing: food so far, and the next session.
+  const t = snapFor(new Date()), es = loadEntries(new Date());
+  const eaten = es.reduce((a, e) => a + (Number(e.kcal) || 0), 0), prot = es.reduce((a, e) => a + (Number(e.protein) || 0), 0);
+  const pct = Math.max(0, Math.min(1, eaten / (t.kcal || 1)));
+  const C = 2 * Math.PI * 24;
+  const ring = '<span class="lc-ring"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" class="bg"/><circle cx="28" cy="28" r="24" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - pct)).toFixed(1) + '"/></svg><b>' + Math.round(pct * 100) + '<small>%</small></b></span>';
+  const eatMain = eaten > 0 ? fmtK(eaten) + ' <span>of ' + fmtK(t.kcal) + ' kcal</span>' : fmtK(t.kcal) + ' <span>kcal to eat</span>';
+  const eatSub = eaten > 0 ? 'Protein ' + Math.round(prot) + ' of ' + Math.round(t.protein || 0) + ' g' : 'Nothing logged yet today';
+  let trMain = 'Start a session', trSub = 'Nothing logged yet', trHot = false, dots = '';
   try{
-    const a = trActive();
-    if(a){ trSub = 'Workout running · ' + Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000)) + ' min'; trHot = true; }
-    else { const last = trIdx().slice(-1)[0];
-      if(last){ const ago = Math.round((parseYMD(todayYMD()) - parseYMD(last.d)) / 864e5);
-        trSub = 'Last: ' + (last.n || 'Workout') + ' · ' + (ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago'); } }
+    const a = trActive(), idx = trIdx();
+    if(a){ trHot = true; trMain = esc(a.name || 'Workout'); trSub = 'In progress · ' + Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000)) + ' min'; }
+    else {
+      const next = trNextRt(trJSON(TR_RT, []), idx);
+      if(next){ const m = trRtMeta(next); trMain = 'Up next: ' + esc(next.name); trSub = next.ex.length + ' exercises · about ' + m.mins + ' min'; }
+      const last = idx.slice(-1)[0];
+      if(last && !next){ const ago = Math.round((parseYMD(todayYMD()) - parseYMD(last.d)) / 864e5); trSub = 'Last: ' + esc(last.n || 'Workout') + ', ' + (ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago'); }
+    }
+    const today = new Date(), mon = addDays(today, -((today.getDay() + 6) % 7));
+    for(let i = 0; i < 7; i++){ const ds = ymd(addDays(mon, i)); const on = idx.some(w => w.d === ds);
+      dots += '<i class="' + (on ? 'on' : '') + (ds === todayYMD() ? ' now' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b></i>'; }
   }catch(e){}
-  box.className = 'ln-in choose' + (fromMorning ? ' after' : '');
-  box.innerHTML = '<div class="ln-choose">' +
+  box.className = 'ln-in choose v2' + (fromMorning ? ' after' : '');
+  box.innerHTML = '<div class="ln-choose lc">' +
     '<div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + (fromMorning ? 'Day started' : lnGreeting()) + '</div><h1 class="ln-hi">What\'s first?</h1></div>' +
-    '<button class="ln-pick eat ln-rise" style="--d:1" data-pick="eat"><span class="ln-pick-ic">' + LN_I.eat + '</span><span class="ln-pick-t"><b>Eat</b><small>' + esc(eatSub) + '</small></span>' +
-      '<span class="ln-pick-bar"><i style="width:' + Math.round(eatPct * 100) + '%"></i></span><span class="ln-pick-go">' + LN_I.arrow + '</span></button>' +
-    '<button class="ln-pick train ln-rise' + (trHot ? ' hot' : '') + '" style="--d:2" data-pick="train"><span class="ln-pick-ic">' + LN_I.train + '</span><span class="ln-pick-t"><b>Train</b><small>' + esc(trSub) + '</small></span>' +
-      '<span class="ln-pick-go">' + LN_I.arrow + '</span></button>' +
-    '<div class="ln-hint ln-rise" style="--d:3">Switch any time with Eat | Train at the top</div></div>';
+    '<button class="ln-pick eat lc-card ln-rise" style="--d:1" data-pick="eat"><span class="lc-glow"></span><span class="lc-head"><span class="lc-k">' + LN_I.eat + 'Eat</span><span class="lc-go">' + LN_I.arrow + '</span></span>' +
+      '<span class="lc-body">' + ring + '<span class="lc-t"><b>' + eatMain + '</b><small>' + esc(eatSub) + '</small></span></span></button>' +
+    '<button class="ln-pick train lc-card ln-rise' + (trHot ? ' hot' : '') + '" style="--d:2" data-pick="train"><span class="lc-glow"></span><span class="lc-head"><span class="lc-k">' + LN_I.train + 'Train' + (trHot ? '<em class="lc-live">Live</em>' : '') + '</span><span class="lc-go">' + LN_I.arrow + '</span></span>' +
+      '<span class="lc-t"><b>' + trMain + '</b><small>' + trSub + '</small></span><span class="lc-week">' + dots + '</span></button>' +
+    '<div class="ln-hint ln-rise" style="--d:3">Switch any time from the tabs at the bottom</div></div>';
   box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     b.classList.add('chosen'); try{ tick(); }catch(e){}
     setTimeout(() => lnClose(b.dataset.pick), 160);

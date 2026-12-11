@@ -8,6 +8,7 @@ css/04-redesign-v120.css
 css/05-polish-v161.css
 css/06-coach2.css
 css/07-export.css
+css/08-train2.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
