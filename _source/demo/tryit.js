@@ -1,6 +1,6 @@
-// "Try v181" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v188" buttons (export first) (mocks) + v180 for the demo. Edit per version.
 (function(){
-  const closeAll = () => { try{ M181.hide(); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
+  const closeAll = () => { try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
   function seed(){
@@ -38,6 +38,11 @@
   const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   { const st = document.createElement('style'); st.id = 'c2demo'; st.textContent = '#c2-tabs{bottom:72px !important} html.c2 .wrap{padding-bottom:190px !important}'; document.head.appendChild(st); }
   window.TRYIT = [
+    ['Export', () => { closeAll(); setMode('eat'); exOpen({kind: 'week', off: 1}); }],
+    ['Export: week report', () => { closeAll(); setMode('eat'); exOpen({kind: 'week', off: 1}); setTimeout(exViewReport, 300); }],
+    ['Export: month report', () => { closeAll(); setMode('eat'); exOpen({kind: 'month'}); setTimeout(exViewReport, 300); }],
+    ['Export: everything', () => { closeAll(); setMode('eat'); exOpen({kind: 'all'}); setTimeout(exViewReport, 300); }],
+    ['Insights', () => { closeAll(); setMode('eat'); try{ c2Go('data'); }catch(e){ switchView('data'); } window.scrollTo(0, 0); }],
     ['Mock: new Home', () => { closeAll(); setMode('eat'); M181.show('home'); }],
     ['Mock: coach note', () => { closeAll(); setMode('eat'); M181.show('home', true); }],
     ['Mock: welcome', () => { closeAll(); M181.show('welcome', 0); }],

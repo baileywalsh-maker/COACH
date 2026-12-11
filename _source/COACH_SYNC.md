@@ -257,3 +257,6 @@ larger amount, token never in a backup. Full suite:
 
 ## v186–v187: look only
 Layout, glass tab bar, body outline, slide gesture. Nothing new is saved and no synced data changed.
+
+## v188: Export
+Report / share card / spreadsheet export of any week, month, 90 days or everything. It only reads data; nothing new is saved and nothing synced changes. Muse can make the same numbers from the synced day and workout files.

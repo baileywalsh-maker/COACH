@@ -1912,6 +1912,64 @@ const TESTS = {
     check('v183 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v188: export (report, share card, spreadsheets) for a week, month, 90 days or everything.
+  async export(b){
+    const s = serve(NEW); const p = await page(b, s.url);
+    await p.evaluate(SEED); await p.reload(); await p.waitForTimeout(3000);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)); const o = {};
+      switchView('data'); await W(300);
+      const keys0 = CS.keys().slice().sort().join('|');
+      // the numbers match the app's own
+      const rw = exRange('week', 1), m = exModel(rw);
+      let n = 0, k = 0, on = 0;
+      for(let d = new Date(rw.from); d <= rw.to; d.setDate(d.getDate() + 1)){ const es = loadEntries(d), kc = es.reduce((a, e) => a + (Number(e.kcal) || 0), 0);
+        if(kc > 0){ n++; k += kc; if(dayVerdict(ymd(d)).tone === 'good') on++; } }
+      o.week = m.days.length === 7 && m.logged === n && Math.round(m.kcal || 0) === Math.round(n ? k / n : 0) && m.onTarget === on && rw.from.getDay() === 1;
+      o.month = exRange('month', 0).from.getDate() === 1 && exModel(exRange('month', 0)).buckets.every(b => b.unit === 'day');
+      o.ninety = exModel(exRange('90')).buckets[0].unit === 'week';
+      const all = exModel(exRange('all')); o.all = all.days.length >= 60 && all.logged > 0;
+      // the report: three pages, KPIs, the chart, the table without empty future rows
+      const html = exReportHTML(m), div = document.createElement('div'); div.innerHTML = html;
+      o.pages = div.querySelectorAll('.xr-pg').length === 3 && div.querySelectorAll('.xr-kpi').length === 4 && div.querySelectorAll('.xr-svg rect').length >= 7 &&
+        div.querySelectorAll('.xr-big-t tbody tr').length === m.days.filter(x => !x.future).length && /In short/.test(div.textContent);
+      o.ids = new Set([...div.querySelectorAll('[id]')].map(e => e.id)).size === div.querySelectorAll('[id]').length;
+      o.file = /^<!DOCTYPE html>/.test(exReportFile(m)) && exReportFile(m).indexOf('.xr-pg') > 0;
+      // the spreadsheets
+      const csv = exDaysCSV(m).replace(/^\ufeff/, '').split('\r\n');
+      o.csv = csv[0].split(',')[0] === 'date' && csv.length === 1 + m.days.filter(x => !x.future).length && csv.slice(1).some(l => l.split(',')[2] === '1');
+      const fcsv = exFoodsCSV(m).split('\r\n'); o.fcsv = fcsv.length - 1 === m.days.reduce((a, x) => a + x.es.length, 0);
+      // the share card draws
+      const cv = await exCard(m); const px = cv.getContext('2d').getImageData(540, 500, 1, 1).data;
+      o.card = cv.width === 1080 && cv.height === 1350 && (px[0] + px[1] + px[2]) > 0;
+      // the page: open from Insights, switch period, step back, open the report, save as PDF
+      switchView('data'); await W(200);
+      document.getElementById('ex-cta').click(); await W(700);
+      o.open = document.getElementById('ex-root').classList.contains('open') && !!document.getElementById('ex-cv');
+      document.querySelector('[data-exk=month]').click(); await W(300);
+      const lab1 = document.querySelector('.ex-step b').textContent; document.getElementById('ex-prev').click(); await W(300);
+      o.step = lab1 !== document.querySelector('.ex-step b').textContent && EX.off === 1 && !document.getElementById('ex-next').disabled;
+      document.getElementById('ex-rep').click(); await W(600);
+      o.view = document.getElementById('ex-root').classList.contains('viewing') && document.querySelectorAll('#ex-paper .xr-pg').length === 3;
+      let printed = 0; const op = window.print; window.print = () => { printed++; };
+      document.getElementById('ex-pdf').click(); await W(200); window.print = op;
+      o.print = printed === 1 && document.querySelectorAll('#ex-print .xr-pg').length === 3 && document.documentElement.classList.contains('ex-printing');
+      window.dispatchEvent(new Event('afterprint'));
+      document.getElementById('ex-vback').click(); document.getElementById('ex-close').click(); await W(600);
+      o.closed = !document.getElementById('ex-root');
+      o.settings = !!document.getElementById('ex-st');
+      o.saved = CS.keys().slice().sort().join('|') === keys0; if(!o.saved){ const a = new Set(keys0.split('|')); o.added = CS.keys().filter(k => !a.has(k)); }
+      return o;
+    });
+    check('v188 export: week/month/90 days/everything give the same numbers as the app', r.week && r.month && r.ninety && r.all, JSON.stringify(r));
+    check('v188 export: report has three pages, KPIs, chart and table; unique chart ids; works as its own file', r.pages && r.ids && r.file, JSON.stringify(r));
+    check('v188 export: spreadsheet one row a day; food file one row per food', r.csv && r.fcsv, JSON.stringify(r));
+    check('v188 export: share card is drawn at 1080 x 1350', r.card, JSON.stringify(r));
+    check('v188 export: opens from Insights, steps back a period, shows and prints the report', r.open && r.step && r.view && r.print && r.closed && r.settings, JSON.stringify(r));
+    check('v188 export saves nothing', r.saved, JSON.stringify(r));
+    check('v188 export no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v181: COACH 2 (new look): week strip, slide to finish, supplement chips, rolling numbers, folding title.
   async c2(b){
     const s = serve(NEW); const p = await page(b, s.url);

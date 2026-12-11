@@ -243,6 +243,7 @@ function dePeriod(monthly){
     if(s.daysLogged) h += '<details class="ln-card ln-rise de-nut" style="--d:9" id="de-nut"><summary><span>Every nutrient</span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
     DE.shown = shown; DE.stats = s;
   }
+  if(shown) h += '<button class="de-old de-exp ln-rise" style="--d:10" id="de-export">Export this ' + word + '</button>';
   h += '<button class="de-old ln-rise" style="--d:10" id="de-old">Earlier reviews</button><div style="height:150px"></div></div>';
   const ds = ymd(DE.d), canEnd = DE.tabs.indexOf('day') >= 0 && ds === todayYMD() && isDayComplete(ds);
   h += '<div class="ln-foot de-foot">' + (canEnd ? '<button class="ln-go de-end" id="de-end"><span>End day</span>' + DE_I.moon + '</button>' : '') +
@@ -258,6 +259,8 @@ function dePeriod(monthly){
   if(nut) nut.addEventListener('toggle', () => { if(!nut.open || nut.dataset.done) return; nut.dataset.done = '1';
     try{ const dates = (DE.stats.days || []).map(x => parseYMD(x.date)).filter(Boolean); const w = nutrientWindow(dates), inb = document.getElementById('de-nut-in');
       const draw = () => { inb.innerHTML = nutrientReviewHTML(w, 'on an average day'); wireNutrientReview(inb, w, 'on an average day', draw); }; draw(); }catch(e){} });
+  const dex = document.getElementById('de-export');
+  if(dex) dex.onclick = () => { try{ exOpenForReview(DE.shown, monthly); }catch(e){} };
   const upd = document.getElementById('de-upd');
   if(upd) upd.onclick = () => { try{ const r = refreshStoredReview(DE.shown).review; if(monthly) DE.month = r; else DE.week = r; buzz(); }catch(e){} deShow(DE.tab); };
   try{ wireReviewBackup(); }catch(e){}

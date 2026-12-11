@@ -7,6 +7,7 @@ css/03c-launch.css
 css/04-redesign-v120.css
 css/05-polish-v161.css
 css/06-coach2.css
+css/07-export.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
@@ -70,4 +71,5 @@ js/45c-onboard.js
 js/46-pull-refresh.js
 js/47-coach2.js
 js/48-pt.js
+js/49-export.js
 99-tail.html
