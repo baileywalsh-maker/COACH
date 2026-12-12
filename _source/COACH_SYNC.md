@@ -277,3 +277,6 @@ Read-only: body system pages now show "Working for you" / "Holding it back" from
 
 ## v194: nothing new to sync
 COACH keeps a small local list of food added on the phone (in the phone's localStorage, never synced) and puts back any that go missing without being deleted. A food Muse deletes through the sync stays deleted. `coachdiag` may show `add-restored`, `store-ok` and `write-failed` with a `why`.
+
+## v196: the phone calls it "Sync"
+In COACH the feature is now just "Sync" (Settings → Your data). Nothing about the files, keys or merge changed; Muse reads and writes them exactly as before.

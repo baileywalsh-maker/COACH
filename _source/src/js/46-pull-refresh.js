@@ -4,7 +4,7 @@
      - a new COACH version waiting on GitHub? The loading screen shows and
        the app reloads into it (no more closing and reopening);
      - otherwise it syncs with Muse (when sync is on) and redraws the screen,
-       so anything Muse changed shows up straight away.
+       so anything changed elsewhere (another device, Muse) shows up straight away.
    Nothing new is saved.
    ===================================================================== */
 (function(){
@@ -94,10 +94,10 @@
     try{
       if(await newVersion()){ busy = false; return; }
       if(typeof museSyncEnabled === 'function' && museSyncEnabled() && museSyncToken()){
-        txt.textContent = 'Syncing with Muse…';
+        txt.textContent = 'Syncing…';
         const r = await museSyncNow({auto: true, quiet: true});
         msg = !r || !r.ok ? (r && r.reason === 'offline' ? 'Offline — nothing synced' : 'Sync didn’t go through — see Settings')
-          : 'Synced with Muse';
+          : 'Synced';
       }
       // v190: also check for a trainer's request or note straight away.
       try{ if(typeof ptRefresh === 'function') await ptRefresh(); }catch(e){}

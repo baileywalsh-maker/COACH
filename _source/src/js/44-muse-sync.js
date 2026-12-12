@@ -429,7 +429,7 @@ function museSyncMerge(local, remote, snap){
       if((r.waterMl || 0) !== (s.waterMl || 0) && r.waterMl) rest.waterMl = r.waterMl;
       if(r.complete && !s.complete) rest.complete = true;
       if(r.training && !s.training) rest.training = true;
-      if(Object.keys(rest).length){ days[ds] = rest; conflicts.push('Kept what Muse added to ' + ds + ' after it was cleared on this phone.'); }
+      if(Object.keys(rest).length){ days[ds] = rest; conflicts.push('Kept what was added elsewhere to ' + ds + ' after it was cleared on this phone.'); }
       return;
     }
     if(lHash === rHash){ days[ds] = l; return; }
@@ -748,15 +748,28 @@ function museSyncLocalChanged(st){
 }
 function museSyncStatusText(){
   var st = museSyncState();
-  if(!st.enabled) return 'Off \u2014 switch it on to let Muse help with your food, water, weight and training days';
-  if(!museSyncToken()) return 'On, but no token yet \u2014 paste one below';
+  if(!st.enabled) return 'Off';
+  if(!museSyncToken()) return 'Needs your GitHub key';
   if(st.lastError) return 'Last sync failed: ' + st.lastError;
   if(st.lastSync){
     var m = Math.floor((Date.now() - new Date(st.lastSync).getTime()) / 60000);
-    var when = m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + 'h ago';
-    return 'Last synced ' + when + (st.conflicts && st.conflicts.length ? ' \u2014 ' + st.conflicts.length + ' thing' + (st.conflicts.length > 1 ? 's' : '') + ' changed in both places, kept the newer copy' : '');
+    var when = m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h ago' : Math.floor(m / 1440) + ' d ago';
+    return 'Synced ' + when + (st.conflicts && st.conflicts.length ? ' · ' + st.conflicts.length + ' change' + (st.conflicts.length > 1 ? 's' : '') + ' made in two places, newer kept' : '');
   }
-  return 'On \u2014 not synced yet';
+  return 'On · not synced yet';
+}
+/* v196: Bailey uses Muse less than planned, so this is just "Sync": everything COACH holds,
+   kept in his private GitHub space, safe off the phone and the same on any device he sets
+   up. Muse is one of the things that can read it, not the point of it. Same keys and data
+   as before (coachmusesync*), only the words and the look changed. */
+// v196: a quiet word on the Sync card (and its button) instead of a pop-up alert.
+function museSyncSay(msg, tone){
+  try{
+    var el = document.getElementById('musesync-state');
+    if(el){ el.className = 'sy-st ' + (tone || 'ok'); el.innerHTML = '<i></i>' + esc(msg); }
+    var b = document.getElementById('musesync-now');
+    if(b && tone === 'ok'){ b.classList.add('done'); b.textContent = 'Synced'; setTimeout(function(){ if(b.isConnected){ b.classList.remove('done'); b.textContent = 'Sync now'; } }, 1800); }
+  }catch(e){}
 }
 function museSyncRenderRow(){
   var box = document.getElementById('musesync-box');
@@ -764,30 +777,27 @@ function museSyncRenderRow(){
   var st = museSyncState();
   var on = !!st.enabled;
   var tok = museSyncToken();
-  var conflicts = (st.conflicts || []).map(function(c){
-    return '<p class="cl-p" style="margin-top:6px;">' + esc(c) + '</p>';
-  }).join('');
+  var tone = !on ? 'off' : !tok ? 'warn' : st.lastError ? 'bad' : st.lastSync ? 'ok' : 'warn';
+  var conflicts = (st.conflicts || []).map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('');
+  var days = 0, wos = 0;
+  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){}
+  var head =
+    '<div class="sy-head"><div class="sy-ic ' + tone + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></div>' +
+      '<div class="sy-tt"><b>Sync</b><span id="musesync-state" class="sy-st ' + tone + '"><i></i>' + esc(museSyncStatusText()) + '</span></div>' +
+      '<input type="checkbox" class="st-sw" id="musesync-toggle"' + (on ? ' checked' : '') + ' aria-label="Sync"></div>';
+  var body;
   if(!on){
-    box.innerHTML =
-      '<p class="cl-p">Let Muse see your food, water, weight and training days, and add to them for you. Off until you switch it on. Your days sync to a private place only you and Muse can see \u2014 never to this public app. Your profile and targets never sync.</p>' +
-      '<label class="st-row" style="border:0; padding-left:0; padding-right:0;"><span class="st-l">Sync with Muse</span><input type="checkbox" class="st-sw" id="musesync-toggle"></label>' +
-      '<p class="cl-p" id="musesync-state">' + esc(museSyncStatusText()) + '</p>';
+    body = '<p class="sy-p">Keeps everything in COACH (food, water, weight, workouts and settings) in your own private space on GitHub. It’s safe off the phone, and the same on any device you set up. Your key never leaves the phone.</p>';
   } else if(!tok){
-    box.innerHTML =
-      '<label class="st-row" style="border:0; padding-left:0; padding-right:0;"><span class="st-l">Sync with Muse</span><input type="checkbox" class="st-sw" id="musesync-toggle" checked></label>' +
-      '<p class="cl-p">Make a token in GitHub that can only read and write the private coach-sync repo. It stays on this phone \u2014 it is never sent anywhere except GitHub, and never backed up.</p>' +
-      '<input type="password" id="musesync-token" placeholder="Paste your GitHub token here" autocomplete="off" autocapitalize="off" spellcheck="false">' +
-      '<p class="cl-p" id="musesync-state" style="margin-top:8px;">' + esc(museSyncStatusText()) + '</p>';
+    body = '<p class="sy-p">Paste a GitHub key that can only read and write your private <b>coach-sync</b> space. It stays on this phone and is never backed up.</p>' +
+      '<input type="password" id="musesync-token" class="sy-in" placeholder="Paste your GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false">';
   } else {
-    box.innerHTML =
-      '<label class="st-row" style="border:0; padding-left:0; padding-right:0;"><span class="st-l">Sync with Muse</span><input type="checkbox" class="st-sw" id="musesync-toggle" checked></label>' +
-      '<p class="cl-p" id="musesync-state">' + esc(museSyncStatusText()) + '</p>' +
-      conflicts +
-      '<div style="display:flex; gap:8px; margin-top:8px;">' +
-        '<button class="save-btn" id="musesync-now" style="margin:0; flex:1; background:none; color:var(--text2); border:0.5px solid var(--border); font-weight:500;">Sync now</button>' +
-        '<button class="save-btn" id="musesync-forget" style="margin:0; flex:1; background:none; color:var(--text2); border:0.5px solid var(--border); font-weight:500;">Remove token</button>' +
-      '</div>';
+    body = '<div class="sy-stats"><div><b>' + days + '</b><span>days</span></div><div><b>' + wos + '</b><span>workouts</span></div><div><b>All</b><span>settings</span></div></div>' +
+      (conflicts ? '<ul class="sy-cf">' + conflicts + '</ul>' : '') +
+      '<p class="sy-p sy-small">Syncs on its own when you open COACH, after changes and when you leave. Anything with access to your space, like Muse, can read and add to it.</p>' +
+      '<div class="sy-acts"><button class="sy-b main" id="musesync-now">Sync now</button><button class="sy-b" id="musesync-forget">Remove key</button></div>';
   }
+  box.innerHTML = '<div class="sy">' + head + body + '</div>';
   var tog = document.getElementById('musesync-toggle');
   if(tog) tog.onchange = function(e){
     museSyncSetEnabled(e.target.checked);
@@ -803,7 +813,7 @@ function museSyncRenderRow(){
     if(v) museSyncNow({auto:true, quiet:true});
   };
   var now = document.getElementById('musesync-now');
-  if(now) now.onclick = function(){ museSyncNow({}); };
+  if(now) now.onclick = function(){ now.classList.add('busy'); now.textContent = 'Syncing…'; Promise.resolve(museSyncNow({})).then(function(){ if(now.isConnected && now.classList.contains('busy')){ now.classList.remove('busy'); if(!now.classList.contains('done')) now.textContent = 'Sync now'; } }); };
   var forget = document.getElementById('musesync-forget');
   if(forget) forget.onclick = function(){
     museSyncSetToken(null);
@@ -818,7 +828,7 @@ async function museSyncNow(opts){
   if(!museSyncEnabled()) return {ok:false, reason:'off'};
   var token = museSyncToken();
   if(!token){
-    if(!opts.quiet) alert('Add your sync token in Settings first');
+    if(!opts.quiet) museSyncSay('Add your GitHub key first', 'warn');
     return {ok:false, reason:'notoken'};
   }
   museSyncBusy = true;
@@ -834,7 +844,7 @@ async function museSyncNow(opts){
         : e.code === 'offline' ? 'No connection — try again when you are back online'
         : 'GitHub said no (' + e.message + ')';
       museSyncSaveState(st); museSyncRenderRow();
-      if(!opts.quiet) alert(st.lastError);
+      if(!opts.quiet) museSyncSay(st.lastError, 'bad');
       return {ok:false, reason:e.code};
     }
     st.branch = fetched.branch;
@@ -850,7 +860,7 @@ async function museSyncNow(opts){
         var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
         museSyncSaveState(ns0); museSyncRenderRow();
         try{ renderDay(); renderStreak(); }catch(e){}
-        if(!opts.quiet) alert('Synced — ' + Object.keys(local.days).length + ' days, ' + Object.keys(local.workouts || {}).length + ' workouts and everything else now shared with Muse');
+        if(!opts.quiet) museSyncSay('Synced · ' + Object.keys(local.days).length + ' days and ' + Object.keys(local.workouts || {}).length + ' workouts', 'ok');
         return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
       }
     }
@@ -861,7 +871,7 @@ async function museSyncNow(opts){
     var remoteChanged = !st.snapshot || !museSyncSnapEqual(museSyncSnapOf(remote), st.snapshot);
     if(!localChanged && !remoteChanged && !fetched.legacy){
       st.lastSync = new Date().toISOString(); st.lastError = null; museSyncSaveState(st); museSyncRenderRow();
-      if(!opts.quiet) alert('Already up to date');
+      if(!opts.quiet) museSyncSay('Up to date', 'ok');
       return {ok:true, pushed:0, pulled:0, conflicts:[]};
     }
     museSyncRestored = 0;
@@ -913,9 +923,9 @@ async function museSyncNow(opts){
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){}
-      alert(merged.conflicts.length ? 'Synced \u2014 kept the newer copy of ' + merged.conflicts.length + ' thing' + (merged.conflicts.length > 1 ? 's' : '') + ' changed in both places (see Settings)'
-        : pulled > 0 ? 'Synced \u2014 ' + pulled + ' day' + (pulled > 1 ? 's' : '') + ' came in from Muse'
-        : 'Synced');
+      museSyncSay(merged.conflicts.length ? 'Synced \u2014 kept the newer copy of ' + merged.conflicts.length + ' thing' + (merged.conflicts.length > 1 ? 's' : '') + ' changed in both places (see Settings)'
+        : pulled > 0 ? 'Synced \u2014 ' + pulled + ' day' + (pulled > 1 ? 's' : '') + ' came in from elsewhere'
+        : 'Synced', 'ok');
     }
     return {ok:true, pushed:localChanged ? 1 : 0, pulled:pulled, conflicts:merged.conflicts};
   }catch(e){
@@ -924,7 +934,7 @@ async function museSyncNow(opts){
       : e.code === 'offline' ? 'No connection \u2014 try again when you are back online'
       : 'Sync failed (' + (e.message || 'unknown') + ')';
     museSyncSaveState(st2); museSyncRenderRow();
-    if(!opts.quiet) alert(st2.lastError);
+    if(!opts.quiet) museSyncSay(st2.lastError, 'bad');
     return {ok:false, reason:e.code || 'error'};
   }finally{ museSyncBusy = false; }
 }

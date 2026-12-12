@@ -1569,7 +1569,7 @@ const TESTS = {
     const mid = await p.evaluate(()=>document.querySelector('#ptr .ptr-t').textContent);
     await p.waitForTimeout(400);
     const c1 = await p.evaluate(()=>Object.assign({}, window.__calls));
-    check('v171 pull: a short pull does nothing; a long one says "Let go", syncs with Muse and redraws', c0.sync === 0 && /Let go/.test(longShown) && c1.sync === 1 && c1.draw >= 1 && /Synced with Muse|Up to date/.test(mid), JSON.stringify({shortShown, longShown, mid, c0, c1}));
+    check('v171 pull: a short pull does nothing; a long one says "Let go", syncs and redraws', c0.sync === 0 && /Let go/.test(longShown) && c1.sync === 1 && c1.draw >= 1 && /^Synced|Up to date/.test(mid), JSON.stringify({shortShown, longShown, mid, c0, c1}));
     await p.waitForTimeout(1500);
     await p.evaluate(()=>{ document.getElementById('settings-btn') ? 0 : 0; const bd = document.querySelector('.sheet-backdrop'); if(bd){ bd.classList.add('open'); window.__bd = bd; } });
     await drag(220); await p.waitForTimeout(500);

@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v195**.
+Current version: **v196**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,10 @@ Current version: **v195**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v196: "Sync", not "Sync with Muse"
+- Bailey uses Muse less than planned: the feature is general sync (everything COACH holds, kept in his private GitHub space `coach-sync`, safe off the phone, same on any device he sets up); Muse is just one reader. Words only plus a new card; same keys (`coachmusesync*`), same files, same behaviour.
+- Settings group "Your data" → Sync card (`museSyncRenderRow`, CSS `.sy-*` at the end of `09-type-v193.css`): icon tile, status dot (Off / Needs your GitHub key / Synced N min ago / failed), switch; on = days · workouts · settings strip, Sync now / Remove key pills. "token" is called "GitHub key". Pop-up `alert`s replaced by `museSyncSay` (status line + button says Synced). Pull to refresh says "Syncing…" / "Synced". Code names (`museSync*`) unchanged.
 
 ## v195: PB set hid its Delete badly
 - Bailey: ticking a set that's a new PB showed the red Delete under the tick. The PB row's gold tint was `background: linear-gradient(...) !important` (see-through, and it wiped the row's solid colour), so the swipe-to-delete button behind showed through. Now the gradient sits on a solid base (`08-train2.css`). Test: 1 check in `v189` (fails on v194).
