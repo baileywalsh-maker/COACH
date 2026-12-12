@@ -4044,7 +4044,8 @@ html.c2 #view-train .tr-sets.pr .tr-in{color:#ffd77a;}
 html.c2 #view-train .tr-sw{position:relative; border-radius:14px; overflow:hidden;}
 html.c2 #view-train .tr-sw > .tr-sets{position:relative; z-index:1; background-color:#15171c; transition:transform .32s var(--ios, cubic-bezier(.32,.72,0,1));}
 html.c2 #view-train .tr-sw > .tr-sets.done{background-color:#16211e;}
-html.c2 #view-train .tr-sw > .tr-sets.pr{background-color:#231e13;}
+html.c2 #view-train .tr-sw > .tr-sets.pr, html.c2 #view-train .tr-sw > .tr-sets.done.pr{background:linear-gradient(90deg,rgba(245,185,70,.2),rgba(245,185,70,.04) 80%), #15171c !important;}
+/* v195: the PB gradient above is see-through; on its own it let the red Delete behind the row show under the tick. A solid base sits under it now. */
 html.c2 #view-train .tr-sw-del{position:absolute; top:0; right:0; bottom:0; width:88px; border:0; border-radius:14px; background:#e2665f; color:#fff; font:700 12px var(--ui);
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;}
 html.c2 #view-train .tr-sw-del svg{width:18px; height:18px;}
@@ -5669,7 +5670,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "194";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "195";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,

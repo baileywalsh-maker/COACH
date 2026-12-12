@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v194**.
+Current version: **v195**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,9 @@ Current version: **v194**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v195: PB set hid its Delete badly
+- Bailey: ticking a set that's a new PB showed the red Delete under the tick. The PB row's gold tint was `background: linear-gradient(...) !important` (see-through, and it wiped the row's solid colour), so the swipe-to-delete button behind showed through. Now the gradient sits on a solid base (`08-train2.css`). Test: 1 check in `v189` (fails on v194).
 
 ## v194: food that stays added, a calmer store, the new loading screen
 - **Found (12 Dec):** the synced history showed today's list going from [pillows] to [milk] a minute later with no deletion recorded (pillows re-added at 10:54), and on 11 Dec a run of hundreds of `write-failed`/`reopened` a second (the store refusing writes and COACH retrying in a tight loop).

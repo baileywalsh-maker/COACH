@@ -2218,6 +2218,10 @@ const TESTS = {
       trToggleSet('0:1');                                      // untick set 2: the heaviest (set 3) takes it
       e = trActive().ex[0]; o.moves = e.sets[2].pr && e.sets[2].pk === 'kg' && !e.sets[1].pr;
       trToggleSet('0:1');
+      // v195: a PB row must hide the red Delete that sits behind it (its gold tint was see-through)
+      await W(150);
+      { const f = document.querySelector('.tr-sw > .tr-sets.pr'); o.pbCls = f ? f.className : (document.querySelector('.tr-sw') ? 'sw:' + document.querySelector('.tr-sw').dataset.sw : 'no-sw'); const c = f ? getComputedStyle(f) : null;
+        o.pbOpaque = !!c && c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent' && !/rgba\([^)]*, 0\)/.test(c.backgroundColor); o.pbBg = c ? c.backgroundColor : 'none'; }
       // a high-rep set counts too (old rule ignored sets over 12 reps)
       const hi = {sets: [{t: 'n', kg: 50, reps: 15, done: true}], n: 'Bench Press (Barbell)'}; trPBMark(hi, trActive().id); o.highReps = hi.sets[0].pr === true && hi.sets[0].pk === 'load';
       // delete a set from the menu wording, the helper, and a swipe
@@ -2249,6 +2253,7 @@ const TESTS = {
       o.newRt = trJSON(TR_RT, []).some(x => x.name === 'Arms' && x.ex.length === 2);
       return o;
     });
+    check('v195 a PB set hides the Delete button behind it', r.pbOpaque && /pr/.test(r.pbCls), r.pbBg + ' ' + r.pbCls);
     check('v189 PBs: any set can be a PB, by most load in a set or heaviest weight; one per lift, moves when unticked', r.none && r.anySet && r.moves && r.highReps, JSON.stringify(r));
     check('v189 delete a set: from its menu and by swiping it left', r.menu && r.del && r.swipe, JSON.stringify(r));
     check('v189 the live workout stays on the phone (not synced half-done)', r.notSynced, JSON.stringify(r));
