@@ -162,3 +162,18 @@ html.c2 .st-more summary{font-weight:600; color:var(--t1);}
 html.c2 .st-mac em{font-size:12px; font-weight:500;}
 html.c2 .st-more p[style]{font-size:13px !important; font-weight:500; color:var(--t2) !important;}
 html.c2 .de-nut summary span, html.c2 .ln-card > summary span{font:700 16px var(--display); letter-spacing:-.01em; text-transform:none; color:var(--t1);}
+
+/* v194: the "updating" screen in the loading screen's look */
+#ptr-update{background:#07080b; gap:0; overflow:hidden;}
+#ptr-update .pu-amb{position:absolute; inset:-20%; pointer-events:none;}
+#ptr-update .pu-amb b{position:absolute; border-radius:50%; filter:blur(60px); opacity:.55;}
+#ptr-update .pu-amb b:nth-child(1){width:62vmax; height:62vmax; left:-14vmax; top:-10vmax; background:radial-gradient(circle, rgba(127,224,176,.42), transparent 62%);}
+#ptr-update .pu-amb b:nth-child(2){width:58vmax; height:58vmax; right:-16vmax; bottom:-14vmax; background:radial-gradient(circle, rgba(110,168,255,.36), transparent 62%);}
+#ptr-update .pu-mark{position:relative; width:112px; height:112px;}
+#ptr-update .pu-mark svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
+#ptr-update .pu-tr{fill:none; stroke:rgba(255,255,255,.07); stroke-width:5;}
+#ptr-update .pu-rg{fill:none; stroke:url(#pugrad); stroke-width:5; stroke-linecap:round; stroke-dasharray:314.16; stroke-dashoffset:235; transform-origin:60px 60px; animation:pusp 1.1s linear infinite; filter:drop-shadow(0 0 6px rgba(127,224,176,.55));}
+@keyframes pusp{to{transform:rotate(360deg)}}
+#ptr-update .pu-core{position:absolute; inset:27px; border-radius:50%; background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.55), rgba(186,250,220,.22) 26%, rgba(127,224,176,.10) 55%, rgba(110,168,255,.08) 100%); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18), 0 0 34px rgba(127,224,176,.28);}
+#ptr-update .pu-w{margin-top:28px; font:800 22px/1 var(--display); letter-spacing:.42em; text-indent:.42em; background:linear-gradient(100deg,#f3f6f9 20%,#bdf6da 55%,#a9cbff 90%); -webkit-background-clip:text; background-clip:text; color:transparent;}
+#ptr-update .pu-t{margin-top:14px; font:600 13.5px var(--ui); color:#8e959f;}

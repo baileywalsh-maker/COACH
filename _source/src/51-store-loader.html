@@ -60,7 +60,7 @@
     reopening = true;
     try{ if(db) db.close(); }catch(e){}
     db = null;
-    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; diag('reopened'); queue(); },
+    openOnce(5000).then(function(d){ db = d; wire(d); reopening = false; if(!fails) diag('reopened'); setTimeout(queue, fails ? Math.min(30000, 250 * Math.pow(2, fails)) : 0); },
                       function(){ reopening = false; setTimeout(reopen, 2000); });
   }
   /* v177: a short log of what the store did (opened, a write failed, something had to be
@@ -102,23 +102,49 @@
     var m2 = Object.assign({}, meta); batch.forEach(function(v, k){ if(k !== META) m2[k] = jt.get(k) || nowT(); });
     var bseq = new Map(); batch.forEach(function(v, k){ if(jseq.has(k)) bseq.set(k, jseq.get(k)); });
     var over = false;
-    var back = function(){
+    var back = function(err){
       if(over) return; over = true;
-      setTimeout(function(){ diag('write-failed', {n: batch.size}); }, 0);
+      fails++;
+      /* v194: a failed write used to log, reopen and retry at once, round and round (the
+         synced log showed hundreds a second). Now: log the first failure of a run with
+         its reason, back off 0.5 s, 1 s, 2 s... and if the store keeps refusing (an iPhone
+         bug where the store's connection is lost until the page reloads), reload COACH
+         once at a safe moment. Nothing is lost: every write is in the journal first. */
+      var why = ''; try{ why = String((err && (err.name || err.message)) || (tx0 && tx0.error && (tx0.error.name + ': ' + tx0.error.message)) || ''); }catch(x){}
+      if(fails === 1 || fails === 4) setTimeout(function(){ diag('write-failed', {n: batch.size, why: why.slice(0, 80), run: fails}); }, 0);
       batch.forEach(function(v, k){ if(!pending.has(k)) pending.set(k, v); });
+      if(fails >= 4) stuckReload(why);
       reopen();
     };
+    var tx0 = null;
     try{
-      var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS);
+      var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS); tx0 = tx;
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
       st.put(JSON.stringify(m2), META);
       // v177: commit now rather than when the page next idles: an iPhone can freeze the
       // app the moment it's put away, and an uncommitted write is lost with it.
       try{ if(tx.commit) tx.commit(); }catch(e){}
       inflight++;
-      tx.oncomplete = function(){ if(over) return; over = true; inflight--; Object.keys(m2).forEach(function(k){ if(!meta[k] || m2[k] > meta[k]) meta[k] = m2[k]; }); jDone(bseq); settleAll(); };
+      tx.oncomplete = function(){ if(over) return; over = true; inflight--; if(fails){ var f0 = fails; fails = 0; setTimeout(function(){ diag('store-ok', {after: f0}); }, 0); } Object.keys(m2).forEach(function(k){ if(!meta[k] || m2[k] > meta[k]) meta[k] = m2[k]; }); jDone(bseq); settleAll(); };
       tx.onerror = tx.onabort = function(){ if(over) return; inflight--; back(); };
-    }catch(e){ back(); }
+    }catch(e){ back(e); }
+  }
+  var fails = 0;
+  var reloadArmed = false;
+  function stuckReload(why){
+    if(reloadArmed) return;
+    try{
+      var last = +sessionStorage.getItem('coach:storereload') || 0;
+      if(Date.now() - last < 10 * 60000) return;          // once every 10 minutes at most
+      reloadArmed = true;
+      var go = function(){
+        var ae = document.activeElement;
+        if(document.visibilityState !== 'visible' || (ae && ae.matches && ae.matches('input, textarea'))){ setTimeout(go, 1500); return; }
+        try{ sessionStorage.setItem('coach:storereload', String(Date.now())); localStorage.setItem('coach:reloadwhy', why || 'store'); }catch(e){}
+        (window.__csReload || function(){ location.reload(); })();
+      };
+      setTimeout(go, 400);
+    }catch(e){}
   }
   function queue(){ if(!flushing){ flushing = true; Promise.resolve().then(flush); } }
   /* v189: if COACH is open twice (an old window iOS kept alive, a second tab), each copy
@@ -126,17 +152,21 @@
      undone). Every write now tells the other copies, which take it into memory. */
   var bc = null; try{ bc = new BroadcastChannel('coach-store'); }catch(e){ bc = null; }
   function tell(k, v){ if(!bc || /^coachmusesync-cache|^coachoffcache|^coachthumbs/.test(k)) return; try{ bc.postMessage({k: k, v: v}); }catch(e){} }
+  var keyList = null;
   if(bc) bc.onmessage = function(ev){
     var d = ev && ev.data; if(!d || typeof d.k !== 'string' || mode !== 'idb') return;
+    keyList = null;
     if(d.v === null || d.v === undefined) mem.delete(d.k); else mem.set(d.k, String(d.v));
     pending.delete(d.k); recent.delete(d.k);
     try{ window.dispatchEvent(new CustomEvent('coach-store-change', {detail: {k: d.k}})); }catch(e){}
   };
   var CS = {
     getItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.getItem(k); return mem.has(k) ? mem.get(k) : null; },
-    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); tell(k, v); },
-    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); tell(k, null); },
-    key: function(i){ if(mode === 'ls') return localStorage.key(i); var a = Array.from(mem.keys()); return i >= 0 && i < a.length ? a[i] : null; },
+    setItem: function(k, v){ k = String(k); v = String(v); if(mode === 'ls') return localStorage.setItem(k, v); if(!mem.has(k)) keyList = null; mem.set(k, v); pending.set(k, v); jPut(k, v); noteRecent(k); queue(); tell(k, v); },
+    removeItem: function(k){ k = String(k); if(mode === 'ls') return localStorage.removeItem(k); keyList = null; mem.delete(k); pending.set(k, null); jPut(k, null); noteRecent(k); queue(); tell(k, null); },
+    // v194: the key list is made once and reused until a key is added or removed (it was
+    // rebuilt on every call, so a loop over all keys did thousands of copies).
+    key: function(i){ if(mode === 'ls') return localStorage.key(i); if(!keyList || keyList.length !== mem.size) keyList = Array.from(mem.keys()); return i >= 0 && i < keyList.length ? keyList[i] : null; },
     keys: function(){ return mode === 'ls' ? lsKeys() : Array.from(mem.keys()); },
     get length(){ return mode === 'ls' ? localStorage.length : mem.size; },
     get mode(){ return mode; },
@@ -294,7 +324,7 @@
       try{ localStorage.setItem(JR + k, JSON.stringify({n: seq, v: v === undefined ? null : v, t: t2})); }catch(e){} });
     if(left.length){ window.__coachJournal = left.length; queue(); }
     try{ var td = new Date(), tk = 'calorielog:' + td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
-      diag('open', {ms: Math.round(performance.now()), journal: left.length, stale: stale, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0}); }catch(e){}
+      diag('open', {ms: Math.round(performance.now()), journal: left.length, stale: stale, today: (JSON.parse(mem.get(tk) || '[]') || []).length, recovered: window.__coachRecovered || 0, reload: (function(){ try{ var w = localStorage.getItem('coach:reloadwhy'); localStorage.removeItem('coach:reloadwhy'); return w || undefined; }catch(e){ return undefined; } })()}); }catch(e){}
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   }, function(err){
     db = null; mode = 'ls';
@@ -309,15 +339,16 @@
     var stuck = function(){
       var sp = document.getElementById('boot-splash');
       if(!sp) return;
-      sp.innerHTML = '<div style="font:700 19px/1 system-ui,-apple-system,sans-serif;letter-spacing:.34em;text-indent:.34em;color:#e9ecf1">COACH</div>' +
-        '<div style="max-width:270px;text-align:center;font:500 14px/1.45 system-ui,-apple-system,sans-serif;color:#aab2c0">Your saved data is taking a moment to open. Nothing is lost.</div>' +
-        '<button id="boot-retry" style="padding:12px 22px;border-radius:999px;border:0;font:700 15px system-ui,-apple-system,sans-serif;color:#0a0b0e;background:#7fe0b0">Try again</button>';
+      try{ window.bootProgress(null, 'Your data is taking a moment to open. Nothing is lost.'); }catch(e){}
+      var m = document.getElementById('bs-msg'); if(m){ m.style.maxWidth = '270px'; m.style.textAlign = 'center'; }
+      if(!document.getElementById('boot-retry')){ var b = document.createElement('button'); b.id = 'boot-retry'; b.className = 'bs-act'; b.textContent = 'Try again'; sp.appendChild(b); }
       document.getElementById('boot-retry').onclick = function(){ location.reload(); };
       var n = 0; try{ n = +sessionStorage.getItem('coach:retry') || 0; sessionStorage.setItem('coach:retry', n + 1); }catch(e){}
       if(n < 3) setTimeout(function(){ location.reload(); }, 6000);
     };
     var go = function(){
       if(window.__coachStoreStuck) return stuck();
+      try{ window.bootProgress(0.04, 'Drawing today'); }catch(e){}
       var src = document.getElementById('coach-app');
       var s = document.createElement('script');
       s.textContent = src.textContent;

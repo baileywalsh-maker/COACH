@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v193**.
+Current version: **v194**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,15 @@ Current version: **v193**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v194: food that stays added, a calmer store, the new loading screen
+- **Found (12 Dec):** the synced history showed today's list going from [pillows] to [milk] a minute later with no deletion recorded (pillows re-added at 10:54), and on 11 Dec a run of hundreds of `write-failed`/`reopened` a second (the store refusing writes and COACH retrying in a tight loop).
+- **Add ledger** (`ADD_LEDGER = '__coachadds'` in localStorage, outside the store; `ledgerNote`/`ledgerCheck` in `01-core`, triggers in `js/50-keep-safe.js`): every food added on this phone is noted for 3 days; saveEntries marks ids that leave a day (deleted on purpose, by Muse via sync, or a whole day removed by sync). A noted food missing from its day without that mark (or a tomb) is put back at once (`coachdiag` `add-restored`). Checked after a sync, when another copy of COACH writes a day (`coach-store-change`), on return to the app, 1.5 s after open and every 15 s. Not synced (local safety net).
+- `addEntry` flushes the store straight away (`CS.flushNow`). Another copy's write to the day on screen now redraws it.
+- **Store** (`51-store-loader.html`): a failed write logs once per run with the reason (`why`), backs off 0.5 s → 30 s, and after 4 failures in a row reloads COACH once at a safe moment (not while typing; once per 10 min; `window.__csReload` in tests) — the fix for the iPhone "connection to the store lost" state; the journal puts everything back on reload. `store-ok` logged when writes work again; `open` logs `reload` when it was one. `CS.key(i)` reuses one key list (was a full copy per call, slow for every sync).
+- **Loading screen** (`#boot-splash` in `50-page.html`, `window.bootProgress(p, msg)`): COACH's brand ring (the welcome orb's colours) fills with the warm-up, "C" in the middle, ambient glow, gradient wordmark, a status line (Opening your data → Drawing today → Getting today ready → Almost there → Ready), ring grows and blurs out. Slow store: "Still opening. Your data is safe."; stuck: same screen with Try again. The pull-to-refresh "Updating" screen matches (`#ptr-update`).
+- Demo fix: the "Body: 1/3–3/3" buttons stubbed `dayVerdict` and broke later screens; `closeAll` puts it back.
+- Tests: `addfuzz` (3: 24 quick adds while syncs race and a second copy is open, fake GitHub shared by both pages via `fakeGitHub(ctx)`), `keepadds` (5).
 
 ## v193: readable small print + body system pages that read your data
 - **Body system pages** (`js/38b-system-trend.js`, `sysTrend`/`sysTrendHTML`; page HTML in `50-page.html`): What it does → **Your recent days** (last 14 logged days, today once ticked; needs 3+): **Working for you** (nutrients averaging 90%+, limits kept under 70%, mostly whole food, 3+ training sessions for muscle/bones/heart; top sources named) and **Holding it back** (under 60% with "Try" foods from `foodsRichIn`, limits over 100%, alcohol days for liver/brain/heart/gut/cells/immune, 35%+ calories ultra-processed for gut/heart/energy) → Today → **What helps it** (tips card) → best all-rounders → Signs of running short (folded). Reads only.

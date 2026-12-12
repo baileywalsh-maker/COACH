@@ -63,7 +63,7 @@
     let s = document.getElementById('ptr-update');
     if(s) return;
     s = document.createElement('div'); s.id = 'ptr-update';
-    s.innerHTML = '<div class="pu-w">COACH</div><div class="pu-bar"><i></i></div><div class="pu-t">Updating to the new version</div>';
+    s.innerHTML = '<div class="pu-amb"><b></b><b></b></div><div class="pu-mark"><svg viewBox="0 0 120 120"><defs><linearGradient id="pugrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bdf6da"/><stop offset=".5" stop-color="#7fe0b0"/><stop offset="1" stop-color="#8fc4ff"/></linearGradient></defs><circle class="pu-tr" cx="60" cy="60" r="50"/><circle class="pu-rg" cx="60" cy="60" r="50"/></svg><div class="pu-core"></div></div><div class="pu-w">COACH</div><div class="pu-t">Updating to the new version</div>';
     document.body.appendChild(s);
   }
   async function newVersion(){

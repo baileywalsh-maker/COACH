@@ -4,19 +4,61 @@
 <!-- v131: covers the app while it loads and draws today, so you never see it
      half-built or tap something that is not ready yet. Fades away once the day
      screen is drawn. If anything ever goes wrong it removes itself after 6s. -->
-<div id="boot-splash" style="position:fixed; inset:0; z-index:9999; background:#0a0b0e; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .28s ease;">
-  <div style="font:700 19px/1 system-ui,-apple-system,sans-serif; letter-spacing:.34em; text-indent:.34em; color:#e9ecf1;">COACH</div>
-  <div style="width:96px; height:3px; border-radius:2px; background:#1c2028; overflow:hidden;"><i style="display:block; width:40%; height:100%; border-radius:2px; background:#7fe0b0; animation:bootbar 1s ease-in-out infinite;"></i></div>
-  <style>@keyframes bootbar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}</style>
+<div id="boot-splash">
+  <style>
+    /* v194: the loading screen, given the same care as the rest of COACH. */
+    #boot-splash{position:fixed; inset:0; z-index:9999; background:#07080b; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; transition:opacity .45s cubic-bezier(.2,.8,.2,1), filter .45s; -webkit-user-select:none; user-select:none;}
+    #boot-splash .bs-amb{position:absolute; inset:-20%; pointer-events:none;}
+    #boot-splash .bs-amb b{position:absolute; border-radius:50%; filter:blur(60px); opacity:.55;}
+    #boot-splash .bs-amb b:nth-child(1){width:62vmax; height:62vmax; left:-14vmax; top:-10vmax; background:radial-gradient(circle, rgba(127,224,176,.42), transparent 62%); animation:bsdrift 9s ease-in-out infinite alternate;}
+    #boot-splash .bs-amb b:nth-child(2){width:58vmax; height:58vmax; right:-16vmax; bottom:-14vmax; background:radial-gradient(circle, rgba(110,168,255,.36), transparent 62%); animation:bsdrift 11s ease-in-out infinite alternate-reverse;}
+    @keyframes bsdrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(4vmax,3vmax) scale(1.08)}}
+    @property --p{syntax:'<number>'; inherits:true; initial-value:0;}
+    #boot-splash{transition:opacity .45s cubic-bezier(.2,.8,.2,1), filter .45s, --p .5s cubic-bezier(.2,.8,.2,1);}
+    #boot-splash .bs-mark{position:relative; width:124px; height:124px; animation:bsin .7s cubic-bezier(.2,.8,.2,1) both;}
+    #boot-splash .bs-trk, #boot-splash .bs-arc{position:absolute; inset:0; border-radius:50%; -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask:radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));}
+    #boot-splash .bs-trk{background:rgba(255,255,255,.07);}
+    #boot-splash .bs-arc i{position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg,#7fe0b0,#8fb4ff,#c49bff,#ffb86b,#7fe0b0); -webkit-mask:conic-gradient(#000 0 calc(var(--p) * 360deg), transparent 0); mask:conic-gradient(#000 0 calc(var(--p) * 360deg), transparent 0);}
+    #boot-splash.spin{--p:.3;}
+    #boot-splash.spin .bs-arc{animation:bsspin 1.2s linear infinite;}
+    @keyframes bsspin{to{transform:rotate(360deg)}}
+    #boot-splash .bs-glow{position:absolute; inset:-18px; border-radius:50%; background:conic-gradient(from 0deg,#7fe0b0,#8fb4ff,#c49bff,#ffb86b,#7fe0b0); filter:blur(26px); opacity:calc(.12 + var(--p) * .22); animation:bsbreathe 2.4s ease-in-out infinite;}
+    #boot-splash .bs-c{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 40px/1 var(--display, system-ui, sans-serif); color:#f3f6f9; letter-spacing:-.02em;}
+    @keyframes bsbreathe{0%,100%{transform:scale(.97)}50%{transform:scale(1.04)}}
+    #boot-splash .bs-word{margin-top:28px; font:800 22px/1 var(--display, system-ui, -apple-system, sans-serif); letter-spacing:.42em; text-indent:.42em; background:linear-gradient(100deg, #f3f6f9 20%, #bdf6da 55%, #a9cbff 90%); -webkit-background-clip:text; background-clip:text; color:transparent; animation:bsin .7s .08s cubic-bezier(.2,.8,.2,1) both;}
+    #boot-splash .bs-msg{margin-top:14px; min-height:18px; font:600 13.5px/1.3 var(--ui, system-ui, -apple-system, sans-serif); color:#8e959f; letter-spacing:.01em; animation:bsin .7s .16s cubic-bezier(.2,.8,.2,1) both; transition:opacity .25s;}
+    #boot-splash .bs-act{margin-top:22px; padding:13px 26px; border-radius:999px; border:0; font:700 15px var(--ui, system-ui, sans-serif); color:#07120d; background:linear-gradient(135deg,#9ff0c8,#7fe0b0 45%,#8fd3ff); box-shadow:0 10px 30px rgba(127,224,176,.25);}
+    @keyframes bsin{from{opacity:0; transform:translateY(10px) scale(.98)}to{opacity:1; transform:none}}
+    #boot-splash.out{opacity:0; filter:blur(6px); pointer-events:none;}
+    #boot-splash.out .bs-mark{transform:scale(1.1); transition:transform .45s cubic-bezier(.2,.8,.2,1);}
+    @media (prefers-reduced-motion: reduce){ #boot-splash *, #boot-splash{animation:none !important; transition:opacity .2s !important;} }
+  </style>
+  <div class="bs-amb" aria-hidden="true"><b></b><b></b></div>
+  <div class="bs-mark" aria-hidden="true"><div class="bs-glow"></div><div class="bs-trk"></div><div class="bs-arc"><i></i></div><b class="bs-c">C</b></div>
+  <div class="bs-word">COACH</div>
+  <div class="bs-msg" id="bs-msg" role="status">Opening your data</div>
 </div>
 <script>
+(function(){
+  var el = document.getElementById('boot-splash');
+  if(el){ el.className = 'spin'; window.__bootSplashHTML = el.outerHTML; }
+  // Progress 0–1 and an optional line of text. Before the warm-up starts the ring spins.
+  window.bootProgress = function(p, msg){
+    var e = document.getElementById('boot-splash'); if(!e || e.dataset.gone) return;
+    if(p != null){ e.classList.remove('spin'); e.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3)); }
+    if(msg){ var m = document.getElementById('bs-msg'); if(m && m.textContent !== msg) m.textContent = msg; }
+  };
+  // A slow store gets a calm word rather than a frozen screen.
+  setTimeout(function(){ var e = document.getElementById('boot-splash'); if(e && !e.dataset.gone && e.classList.contains('spin')) window.bootProgress(null, 'Still opening. Your data is safe.'); }, 2600);
+})();
 window.hideBootSplash = function(){
   var el = document.getElementById('boot-splash');
   if(!el || el.dataset.gone) return;
   el.dataset.gone = '1';
-  el.style.opacity = '0';
-  el.style.pointerEvents = 'none';
-  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 320);
+  try{ window.bootProgress(1, 'Ready'); }catch(e){}
+  el.classList.remove('spin'); el.style.setProperty('--p', '1');
+  setTimeout(function(){ el.classList.add('out'); }, 140);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 640);
 };
 setTimeout(window.hideBootSplash, 8000);
 window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 300); });

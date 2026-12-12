@@ -511,6 +511,7 @@ function museSyncApply(pack){
     localDates.forEach(function(ds){
       if(mergedDates.indexOf(ds) < 0){
         // The merge deleted this whole day: take its keys away.
+        try{ var gone0 = JSON.parse(CS.getItem(dkey(parseYMD(ds))) || '[]') || []; ledgerNote(ds, [], gone0.map(function(e){ return e && e.id; }).filter(Boolean)); }catch(e){}
         try{ CS.removeItem(dkey(parseYMD(ds))); }catch(e){}
         try{ CS.removeItem(waterKey(parseYMD(ds))); }catch(e){}
         try{ CS.removeItem(COMPLETE_PREFIX + ds); }catch(e){}
@@ -901,6 +902,7 @@ async function museSyncNow(opts){
     // Nothing new for the phone (only ours went up)? Leave the phone alone.
     var changedHere = !museSyncSnapEqual(museSyncSnapOf(toApply), museSyncSnapOf(nowLocal));
     if(changedHere) museSyncApply(toApply);
+    try{ ledgerCheck('sync'); }catch(e){}
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();

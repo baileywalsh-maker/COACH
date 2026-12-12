@@ -73,6 +73,39 @@ const snapStore = p => p.evaluate(()=>{ const o = {}; for(let i = 0; i < (window
 const results = [];
 function check(name, ok, detail){ results.push({name, ok: !!ok, detail}); console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? '  — ' + detail : '')); }
 
+// v194: a fake GitHub repo shared by every page of a browser context (two copies of COACH),
+// with random delays, so syncs, adds and a second copy can race the way they do on a phone.
+function fakeGitHub(ctx, opt){
+  opt = opt || {};
+  const crypto = require('crypto');
+  const R = {commits: {}, head: null, n: 0, blobs: {}, puts: 0};
+  const sha1 = t => { const b = Buffer.from(t, 'utf8'); return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + b.length + '\0'), b])).digest('hex'); };
+  R.files = () => R.head ? Object.assign({}, R.commits[R.head].files) : {};
+  R.commit = (files, parent) => { const id = 'c' + (++R.n); for(const p in files) R.blobs[sha1(files[p])] = files[p]; R.commits[id] = {files, parent}; return id; };
+  const wait = () => new Promise(r => setTimeout(r, opt.lag ? Math.round(Math.random() * opt.lag) : 0));
+  return ctx.route('https://api.github.com/**', async route => {
+    const req = route.request(), url = req.url(), m = req.method();
+    if(url.indexOf('/repos/baileywalsh-maker/coach-sync') < 0) return route.fulfill({status: 404, body: '{}'});
+    await wait();
+    const body = req.postData() ? JSON.parse(req.postData()) : null;
+    const J = (x, st) => route.fulfill({status: st || 200, contentType: 'application/json', body: JSON.stringify(x)});
+    const path = url.split('/repos/baileywalsh-maker/coach-sync')[1].split('?')[0];
+    if(path === '') return J({default_branch: 'main'});
+    if(path === '/git/ref/heads/main') return R.head ? J({object: {sha: R.head}}) : J({message: 'Git Repository is empty.'}, 409);
+    if(path.startsWith('/git/commits/') && m === 'GET') return J({tree: {sha: 't' + path.split('/').pop()}});
+    if(path.startsWith('/git/trees/') && m === 'GET'){ const c = R.commits[path.split('/').pop().slice(1)]; const tree = [];
+      for(const p in c.files) tree.push({path: p, type: 'blob', sha: sha1(c.files[p])}); return J({tree, truncated: false}); }
+    if(path.startsWith('/git/blobs/')){ const t = R.blobs[path.split('/').pop()]; return t == null ? J({}, 404) : J({content: Buffer.from(t, 'utf8').toString('base64'), encoding: 'base64'}); }
+    if(path === '/git/trees' && m === 'POST'){ const base = R.commits[body.base_tree.slice(1)]; const f = Object.assign({}, base.files);
+      body.tree.forEach(e => { if(e.sha === null) delete f[e.path]; else f[e.path] = e.content; }); const id = 'p' + (++R.n); R['tree' + id] = f; return J({sha: id}, 201); }
+    if(path === '/git/commits' && m === 'POST'){ const id = R.commit(R['tree' + body.tree], body.parents[0]); return J({sha: id}, 201); }
+    if(path === '/git/refs/heads/main' && m === 'PATCH'){ if(R.commits[body.sha].parent !== R.head) return J({message: 'not fast forward'}, 422); R.head = body.sha; R.puts++; return J({}); }
+    if(path.startsWith('/contents/') && m === 'PUT'){ const f = R.files(); f[decodeURIComponent(path.slice(10))] = Buffer.from(body.content, 'base64').toString('utf8'); R.head = R.commit(f, R.head); return J({content: {}}, 201); }
+    if(path.startsWith('/contents/') && m === 'GET') return J({}, 404);
+    return J({}, 404);
+  }).then(() => R);
+}
+
 const TESTS = {
   // 1. Updating never changes or loses saved data, and past day scores stay the same.
   async compat(b){
@@ -1956,6 +1989,106 @@ const TESTS = {
     check('v193 readable text (13px+, 500+) and the new best-of-day cards; nothing saved', r.type && r.best && r.saved, JSON.stringify(r));
     check('v193 no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
+  },
+  // v194: food added in quick succession (scans) while syncs run and a second copy of COACH
+  // is open must all stay: on screen, after a reload, and in the synced copy.
+  async addfuzz(b){
+    const s = serve(NEW);
+    const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const R = await fakeGitHub(ctx, {lag: +(process.env.FZLAG || 700)});
+    const p1 = await page(b, s.url, {ctx});
+    await p1.evaluate(SEED);
+    await p1.evaluate(async ()=>{ for(let i = 0; i < 3; i++) saveEntries(new Date(), []); window.__MUSE_SOON_MS = 250; CS.setItem('coachmusesync-token', 'tok'); museSyncSaveState({enabled: true}); await museSyncNow({quiet: true}); await CS.whenSaved(); });
+    const p2 = await page(b, s.url, {ctx});           // the second copy (an old window iOS kept)
+    await p2.evaluate(()=>{ window.__MUSE_SOON_MS = 250; setInterval(()=>{ try{ museSyncNow({auto: true, quiet: true}); }catch(e){} }, 900); });
+    await p1.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms));
+      window.__fz = [];
+      for(let i = 0; i < 24; i++){
+        const n = 'Fuzz ' + i; window.__fz.push(n);
+        currentDate = new Date(); addEntry({name: n, kcal: 100 + i, protein: 5, carbs: 10, fat: 2, meal: 'Lunch', grams: 100});
+        if(i % 3 === 1) museSyncNow({auto: true, quiet: true});
+        await W(80 + Math.random() * 600);
+      }
+    });
+    await p1.waitForTimeout(6000);
+    await p1.evaluate(async ()=>{ await museSyncNow({quiet: true}); await CS.whenSaved(); });
+    await p2.waitForTimeout(1500);
+    const got = pg => pg.evaluate(()=> loadEntries(new Date()).map(e => e.name).filter(n => /^Fuzz /.test(n)).length);
+    const a1 = await got(p1), a2 = await got(p2);
+    await p1.reload(); await p1.waitForTimeout(3000);
+    const a3 = await got(p1);
+    const today = await p1.evaluate(()=>ymd(new Date()));
+    const f = R.files(), k = Object.keys(f).find(x => x.indexOf('days/') >= 0 && x.indexOf(today) > 0);
+    const remote = k ? JSON.parse(f[k])[today].entries.filter(e => /^Fuzz /.test(e.name)).length : 0;
+    check('v194 24 quick adds while syncing with a second copy open: all on screen (both copies)', a1 === 24 && a2 === 24, a1 + ' / ' + a2);
+    check('v194 ... all still there after a reload, and all in the synced copy', a3 === 24 && remote === 24, a3 + ' / remote ' + remote);
+    check('v194 add fuzz: no errors', !p1.errs.length && !p2.errs.length, p1.errs.concat(p2.errs).join(' | '));
+    s.close(); await ctx.close();
+  },
+  // v194: the add ledger puts back food that vanished without being deleted; a store that
+  // keeps refusing writes backs off and reloads once instead of looping.
+  async keepadds(b){
+    const s = serve(NEW);
+    const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx});
+    await p.evaluate(SEED);
+    const p2 = await page(b, s.url, {ctx});
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {}, d = new Date(); currentDate = d;
+      saveEntries(d, []);
+      const names = () => loadEntries(d).map(e => e.name).filter(n => /^K /.test(n)).sort().join(',');
+      addEntry({name: 'K pillows', kcal: 334, protein: 6, carbs: 50, fat: 12, meal: 'Breakfast', grams: 75});
+      await CS.whenSaved();
+      window.__stale = CS.getItem(dkey(d));
+      addEntry({name: 'K milk', kcal: 74, protein: 5, carbs: 7, fat: 3, meal: 'Breakfast', grams: 150});
+      await CS.whenSaved();
+      o.two = names();
+      return o;
+    });
+    // the other copy writes its stale copy of the day (no milk, and no deletion recorded)
+    const stale = await p.evaluate(()=>window.__stale);
+    await p2.evaluate(v => { CS.setItem(dkey(new Date()), v); }, stale);
+    await p.waitForTimeout(1200);
+    const d2 = await p2.evaluate(()=>CS.getItem('coachdiag'));
+    await p.evaluate(v => { window.__p2diag = v; }, d2);
+    const r2 = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {}, d = new Date(); currentDate = d;
+      const names = () => loadEntries(d).map(e => e.name).filter(n => /^K /.test(n)).sort().join(',');
+      o.back = names();
+      o.diag = /add-restored/.test(CS.getItem('coachdiag') || '') || /add-restored/.test(window.__p2diag || '');
+      // deleting on purpose stays deleted
+      const i = loadEntries(d).findIndex(e => e.name === 'K milk'); deleteEntryAt(i, true);
+      ledgerCheck('test'); o.del = names();
+      // a sync that brings the day without pillows (Muse took it off) also stays
+      const day = museSyncDayLocal(ymd(d)); day.entries = day.entries.filter(e => e.name !== 'K pillows');
+      const pack = museSyncPackLocal(); pack.days[ymd(d)] = day; museSyncApply(pack);
+      ledgerCheck('test'); o.museDel = names();
+      // the page dropped the day entirely (a stale whole-day write): food comes back
+      addEntry({name: 'K egg', kcal: 70, protein: 6, carbs: 0, fat: 5, meal: 'Breakfast', grams: 50});
+      CS.setItem(dkey(d), '[]'); ledgerCheck('test'); o.wiped = names();
+      // the store keeps refusing writes: a few log lines, a back-off, one reload
+      let reloads = 0; window.__csReload = () => { reloads++; };
+      try{ sessionStorage.removeItem('coach:storereload'); }catch(e){}
+      const orig = IDBDatabase.prototype.transaction;
+      IDBDatabase.prototype.transaction = function(n, m){ if(m === 'readwrite') throw new DOMException('Connection to Indexed Database server lost', 'UnknownError'); return orig.apply(this, arguments); };
+      const n0 = (JSON.parse(CS.getItem('coachdiag') || '[]')).length;
+      for(let i = 0; i < 5; i++){ CS.setItem('coachtestkey', String(i)); await W(150); }
+      await W(4000);
+      IDBDatabase.prototype.transaction = orig;
+      const dg = JSON.parse(CS.getItem('coachdiag') || '[]');
+      o.logLines = dg.length - n0; o.reloads = reloads; o.why = (dg.filter(x => x.e === 'write-failed')[0] || {}).why || '';
+      await W(1500); CS.flushNow(); await CS.whenSaved();
+      o.healed = /store-ok/.test(CS.getItem('coachdiag') || '');
+      CS.removeItem('coachtestkey'); await CS.whenSaved();
+      return o;
+    });
+    check('v194 food added, then overwritten by a stale copy of the day: put back at once', r.two === 'K milk,K pillows' && r2.back === 'K milk,K pillows' && r2.diag, JSON.stringify([r, r2.back, r2.diag]));
+    check('v194 deleted on purpose (here or by Muse) stays deleted', r2.del === 'K pillows' && r2.museDel === '', r2.del + ' / ' + r2.museDel);
+    check('v194 a day wiped by mistake gets its added food back', r2.wiped === 'K egg', r2.wiped);
+    check('v194 a store refusing writes: no log storm, the reason kept, one reload, then it saves again', r2.logLines <= 8 && r2.reloads === 1 && /Indexed|Unknown/.test(r2.why) && r2.healed, JSON.stringify(r2));
+    check('v194 keep adds: no errors', !p.errs.length && !p2.errs.length, p.errs.concat(p2.errs).join(' | '));
+    s.close(); await ctx.close();
   },
   // v192: training exports (a period and one workout) and Training insights.
   async v192(b){

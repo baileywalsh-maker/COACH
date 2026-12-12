@@ -429,12 +429,11 @@ setInterval(handleDayRollover, 60000);
   // carries on quietly in the background, as before.
   const CAP = 3000, started = performance.now();
   let i = 0, covered = true;
-  const bar = document.querySelector('#boot-splash i');
-  if(bar){ bar.style.animation = 'none'; bar.style.transform = 'none'; bar.style.width = '6%'; bar.style.transition = 'width .2s ease'; }
+  const bar = null;
+  try{ window.bootProgress(0.08, 'Getting today ready'); }catch(e){}
   const uncover = ()=>{
     if(!covered) return;
     covered = false;
-    if(bar) bar.style.width = '100%';
     try{ afterPaint(()=>{ try{ window.hideBootSplash(); }catch(e){} }); }catch(e){ try{ window.hideBootSplash(); }catch(_){} }
   };
   const next = ()=>{
@@ -445,7 +444,7 @@ setInterval(handleDayRollover, 60000);
     try{ done = jobs[i]() !== false; }catch(e){ done = true; }
     if(done) i++;
     if(covered){
-      if(bar) bar.style.width = Math.max(6, Math.round(i / jobs.length * 100)) + '%';
+      try{ window.bootProgress(Math.max(0.08, i / jobs.length), i / jobs.length > 0.6 ? 'Almost there' : 'Getting today ready'); }catch(e){}
       if(performance.now() - started > CAP) uncover();
       setTimeout(next, 0);
     } else setTimeout(next, done ? 60 : 16);

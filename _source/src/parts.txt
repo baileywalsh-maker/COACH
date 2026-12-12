@@ -76,4 +76,5 @@ js/47-coach2.js
 js/48-pt.js
 js/49-export.js
 js/49b-train-reports.js
+js/50-keep-safe.js
 99-tail.html

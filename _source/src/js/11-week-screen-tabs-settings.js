@@ -200,6 +200,8 @@ function addEntry(entry){
   const pBefore = es.reduce((a,e)=>a+(e.protein||0),0);
   es.push(entry);
   saveEntries(currentDate, es);
+  // v194: write it to the store now, not at the next quiet moment.
+  try{ if(CS.flushNow) CS.flushNow(); }catch(e){}
   try{ histCache = null; }catch(e){}
   buzz();
   sfx('food');

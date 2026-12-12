@@ -1,6 +1,6 @@
-// "Try v193" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v194" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
-  const closeAll = () => { try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
+  const closeAll = () => { if(window.__dv){ dayVerdict = window.__dv; window.__dv = null; } try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
   function seed(){
@@ -38,6 +38,7 @@
   const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   { const st = document.createElement('style'); st.id = 'c2demo'; st.textContent = '#c2-tabs{bottom:72px !important} html.c2 .wrap{padding-bottom:190px !important}'; document.head.appendChild(st); }
   window.TRYIT = [
+    ['Loading screen', () => { closeAll(); const h = window.__bootSplashHTML; if(!h) return; const old = document.getElementById('boot-splash'); if(old) old.remove(); document.body.insertAdjacentHTML('afterbegin', h); const e = document.getElementById('boot-splash'); e.className = 'spin'; delete e.dataset.gone; let p = 0; setTimeout(() => { bootProgress(0.04, 'Drawing today'); const t = setInterval(() => { p += 0.07; bootProgress(Math.min(1, p), p > 0.6 ? 'Almost there' : 'Getting today ready'); if(p >= 1){ clearInterval(t); setTimeout(hideBootSplash, 350); } }, 260); }, 1800); }],
     ['Body system: bones', go(() => { setMode('eat'); openSystem('bones', loadEntries(new Date())); })],
     ['Body system: liver', go(() => { setMode('eat'); openSystem('liver', loadEntries(new Date())); })],
     ['Day wrapped', go(() => { deOpen(addDays(new Date(), -1), {}); setTimeout(() => { const b = document.getElementById('de-best'); if(b) b.scrollIntoView({block: 'start'}); }, 900); })],

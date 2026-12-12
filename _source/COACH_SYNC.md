@@ -274,3 +274,6 @@ Read-only views: training reports, share cards and spreadsheets (a period or one
 
 ## v193: body system pages and readable text
 Read-only: body system pages now show "Working for you" / "Holding it back" from the last 14 logged days (food, alcohol, ultra-processed share, training sessions). Text sizes and greys changed across the app. Nothing new is saved or synced.
+
+## v194: nothing new to sync
+COACH keeps a small local list of food added on the phone (in the phone's localStorage, never synced) and puts back any that go missing without being deleted. A food Muse deletes through the sync stays deleted. `coachdiag` may show `add-restored`, `store-ok` and `write-failed` with a `why`.

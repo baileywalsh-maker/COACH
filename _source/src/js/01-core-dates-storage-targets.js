@@ -113,6 +113,54 @@ function tombNote(gone, back){
   Object.keys(t).forEach(id => { if(now - t[id] > 90 * 86400000) delete t[id]; });
   lsSet(TOMB_KEY, JSON.stringify(t));
 }
+/* v194: the add ledger. Bailey: food he scans and adds sometimes doesn't stick and has
+   to be added again. The synced history showed a day's list replaced by one without the
+   food and no deletion recorded, so it was never deleted on purpose. Every food added on
+   this phone is now also noted in a small ledger kept in localStorage (outside the main
+   store, so a store hiccup can't take both). A food in the ledger that goes missing from
+   its day without being deleted is put straight back (ledgerCheck). Kept for 3 days. */
+const ADD_LEDGER = '__coachadds';
+function ledgerLoad(){ try{ return JSON.parse(localStorage.getItem(ADD_LEDGER)) || {}; }catch(e){ return {}; } }
+function ledgerSave(L){
+  const now = Date.now();
+  Object.keys(L).forEach(id => { if(now - (L[id].t || 0) > 3 * 86400000) delete L[id]; });
+  try{ localStorage.setItem(ADD_LEDGER, JSON.stringify(L)); }catch(e){}
+}
+function ledgerNote(ds, added, goneIds){
+  if((!added || !added.length) && (!goneIds || !goneIds.length)) return;
+  const L = ledgerLoad(), now = Date.now();
+  (added || []).forEach(e => { if(e && e.id) L[e.id] = {d: ds, e: e, t: now}; });
+  (goneIds || []).forEach(id => { if(L[id]) L[id].gone = now; });
+  ledgerSave(L);
+}
+let ledgerBusy = false;
+function ledgerCheck(why){
+  if(ledgerBusy) return 0;
+  let L; try{ L = ledgerLoad(); }catch(e){ return 0; }
+  const ids = Object.keys(L).filter(id => !L[id].gone);
+  if(!ids.length) return 0;
+  const tomb = tombLoad(), byDay = {};
+  ids.forEach(id => { if(tomb[id]) return; const r = L[id]; (byDay[r.d] = byDay[r.d] || []).push(r); });
+  let n = 0;
+  ledgerBusy = true;
+  try{
+    Object.keys(byDay).forEach(ds => {
+      let es = []; try{ es = JSON.parse(CS.getItem(dkey(parseYMD(ds))) || '[]') || []; }catch(e){ return; }
+      const have = {}; es.forEach(e => { if(e && e.id) have[e.id] = 1; });
+      const lost = byDay[ds].filter(r => !have[r.e.id]).sort((a, b) => (a.e.at || a.t) - (b.e.at || b.t));
+      if(!lost.length) return;
+      lost.forEach(r => es.push(Object.assign({}, r.e)));
+      lsSet(dkey(parseYMD(ds)), JSON.stringify(es));
+      try{ museSyncSoon(); }catch(e){}
+      n += lost.length;
+    });
+  }finally{ ledgerBusy = false; }
+  if(n){
+    try{ coachDiag('add-restored', {n: n, why: why || ''}); }catch(e){}
+    try{ histCache = null; renderDay(); renderStreak(); }catch(e){}
+  }
+  return n;
+}
 function saveEntries(d, entries){
   if(typeof dehydrateEntry === 'function') entries = (entries || []).map(dehydrateEntry);
   // v144: every entry gets a stable id, and `upd` when its food changed —
@@ -123,7 +171,10 @@ function saveEntries(d, entries){
   try{
     const prev = JSON.parse(CS.getItem(dkey(d)) || '[]') || [];
     const now = {}; entries.forEach(e => { if(e && e.id) now[e.id] = 1; });
-    tombNote(prev.filter(e => e && e.id && !now[e.id]).map(e => e.id), Object.keys(now));
+    const goneIds = prev.filter(e => e && e.id && !now[e.id]).map(e => e.id);
+    tombNote(goneIds, Object.keys(now));
+    const had = {}; prev.forEach(e => { if(e && e.id) had[e.id] = 1; });
+    if(!ledgerBusy) ledgerNote(ymd(asDate(d)), (typeof museSyncApplying !== 'undefined' && museSyncApplying) ? [] : entries.filter(e => e && e.id && !had[e.id]), goneIds);
   }catch(e){}
   lsSet(dkey(d), JSON.stringify(entries));
   try{ museSyncSoon(); }catch(e){}
