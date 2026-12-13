@@ -188,6 +188,8 @@ function addEntry(entry){
   }
   // v180: picked for a workout's pre-workout log: it goes there, NOT into the day's food.
   try{ if(typeof trFuelFor !== 'undefined' && trFuelFor){ trFuelAddEntry(entry); return; } }catch(e){}
+  // v197: a trainer logging food for their client: it goes to the client's phone, not this one.
+  try{ if(typeof PT !== 'undefined' && PT.addFor){ ptQueueAdd(entry); return; } }catch(e){}
   // v137: a food logged on today keeps the time it was logged, for the pace
   // line. Logging onto another day says nothing about when it was eaten.
   if(entry && typeof entry === 'object'){
@@ -439,6 +441,7 @@ function closeSheet(id){
      is what the empty box is for. */
   if(id === 'add-backdrop'){
     try{ if(typeof trPreFor !== 'undefined') trPreFor = null; }catch(e){}
+    try{ if(typeof PT !== 'undefined' && PT.addFor){ setTimeout(ptAddDone, HANDOFF); } }catch(e){}
     try{ if(typeof trFuelFor !== 'undefined' && trFuelFor){ const fid = trFuelFor; trFuelFor = null; trFuelBanner(false); setTimeout(() => trPreAsk(fid), HANDOFF); } }catch(e){}
     const si = document.getElementById('search-input');
     if(si) si.value = '';

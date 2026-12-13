@@ -39,7 +39,8 @@ async function ptRefresh(){
   try{
     const st = await ptPost('/client/state', {code: me.code, key: me.key});
     PT.state = st;
-    lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, at: Date.now()}));
+    lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, edit: !!st.edit, at: Date.now()}));
+    if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); await ptSendSnap(true); } }
     const notes = st.notes || []; if(JSON.stringify(notes) !== CS.getItem(PT_NOTES)) lsSet(PT_NOTES, JSON.stringify(notes));
     if(st.trainer) await ptSendSnap(false);
   }catch(e){ PT.err = e.message; }
@@ -47,6 +48,50 @@ async function ptRefresh(){
   ptRenderHome(); ptRenderSettings();
   return PT.state;
 }
+/* v197: changes a trainer made (only when the client switched it on). Applied on this phone,
+   saved like any other change (so they sync), each food marked with who added it (`by`),
+   and listed on Today (coachpt:changes) until the client taps Got it. Returns the ids done;
+   one that can't be applied (its food was already deleted) still counts as done. */
+const PT_CH = 'coachpt:changes';
+function ptScale(e, g){
+  const old = Number(e.grams) || 0; if(!(old > 0) || !(g > 0)) return e;
+  const f = g / old, out = Object.assign({}, e, {grams: g});
+  ['kcal', 'protein', 'carbs', 'fat', 'fiber', 'fibre', 'sugar', 'satfat', 'salt', 'sodium'].forEach(k => { if(typeof e[k] === 'number') out[k] = e[k] * f; });
+  if(e.micros && typeof e.micros === 'object'){ out.micros = {}; Object.keys(e.micros).forEach(k => { const v = e.micros[k]; out.micros[k] = typeof v === 'number' ? v * f : v; }); }
+  if(e.qty) out.qty = Math.round(e.qty * f * 100) / 100;
+  return out;
+}
+function ptApply(queue){
+  const done = [], log = ptJ(PT_CH, []);
+  queue.forEach(c => {
+    try{
+      const d = asDate(c.d), es = loadEntries(d), who = String(c.by || 'Your trainer').slice(0, 40);
+      if(c.op === 'add' && c.entry && c.entry.name){
+        const e = Object.assign({}, c.entry, {by: who}); delete e.id; delete e.upd;
+        es.push(e); saveEntries(d, es); log.push({t: 'add', n: e.name, m: e.meal || '', d: c.d, by: who, at: c.at});
+      } else if(c.op === 'del'){
+        const i = es.findIndex(e => e.id === c.id2); if(i >= 0){ const n = es[i].name; es.splice(i, 1); saveEntries(d, es); log.push({t: 'del', n, d: c.d, by: who, at: c.at}); }
+      } else if(c.op === 'amt'){
+        const i = es.findIndex(e => e.id === c.id2), g = Number(c.g);
+        if(i >= 0 && g > 0 && g < 5000){ es[i] = Object.assign(ptScale(es[i], g), {by: who}); saveEntries(d, es); log.push({t: 'amt', n: es[i].name, g, d: c.d, by: who, at: c.at}); }
+      } else if(c.op === 'water'){
+        const ml = Math.round(Number(c.ml) || 0); if(ml && Math.abs(ml) <= 3000){ saveWaterMl(d, loadWater(d) + ml); log.push({t: 'water', ml, d: c.d, by: who, at: c.at}); }
+      } else if(c.op === 'weight'){
+        const kg = Number(c.kg); if(kg >= 25 && kg <= 350){ pushWeight(Math.round(kg * 10) / 10, c.d); log.push({t: 'weight', kg, d: c.d, by: who, at: c.at}); }
+      }
+    }catch(e){}
+    done.push(c.id);
+  });
+  if(done.length){ lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} }
+  return done;
+}
+function ptChangesHTML(){
+  const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
+  const day = ds => ds === ymd(new Date()) ? '' : ' (' + asDate(ds).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'}) + ')';
+  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (x.ml / 1000).toFixed(2).replace(/0$/, '') + ' L water' : 'Weigh-in ' + x.kg + ' kg';
+  return '<div class="pt-chg"><div class="pt-chg-h"><b>' + esc(L[L.length - 1].by) + ' made ' + L.length + ' change' + (L.length > 1 ? 's' : '') + '</b><button data-pt="chok">Got it</button></div>' + L.slice(-6).reverse().map(x => '<div>' + line(x) + day(x.d) + '</div>').join('') + '</div>';
+}
+
 // What the trainer sees. Read-only figures worked out by the app; no secrets, no keys, no settings.
 // v197: everything a coach needs, not just a glimpse: 90 days of food (every item with its
 // macros, score and meal), water, the day score and its parts, finished/training days, the
@@ -72,7 +117,7 @@ function ptSnapshot(){
       parts: sp && sp.parts ? sp.parts.map(x => ({l: x.label, pct: x.pct == null ? null : R(x.pct)})) : [],
       foods: es.map(e => { let q = null; if(!e.supp){ try{ const m = mealScore([e]); q = m ? m.score : null; }catch(err){} }
         return {n: String(e.name || '').slice(0, 70), b: e.brand ? String(e.brand).slice(0, 30) : '', g: e.grams ? R(e.grams) : null,
-          k: R(e.kcal || 0), p: R(e.protein), c: R(e.carbs), f: R(e.fat), m: e.meal || '', s: e.supp ? 1 : 0, q}; })});
+          k: R(e.kcal || 0), p: R(e.protein), c: R(e.carbs), f: R(e.fat), m: e.meal || '', s: e.supp ? 1 : 0, q, id: e.id || null, by: e.by || null}; })});
   }
   let wos = [];
   try{
@@ -120,6 +165,13 @@ function ptNotesUnread(){ return ptJ(PT_NOTES, []).filter(n => n.from === 'train
 // The card at the top of Today: a trainer waiting to be allowed, or their newest note.
 function ptRenderHome(){
   const day = document.getElementById('view-day'); if(!day) return;
+  { // v197: changes the trainer made
+    let cb = document.getElementById('pt-chg-card'); const ch = ptChangesHTML();
+    if(!ch){ if(cb) cb.remove(); }
+    else { if(!cb){ cb = document.createElement('div'); cb.id = 'pt-chg-card'; const wk = document.getElementById('c2-week'); day.insertBefore(cb, wk ? wk.nextSibling : day.firstChild); }
+      cb.innerHTML = ch; const ok = cb.querySelector('[data-pt=chok]');
+      if(ok) ok.onclick = () => { try{ tick(); }catch(e){} lsSet(PT_CH, JSON.stringify(ptJ(PT_CH, []).map(x => Object.assign(x, {seen: 1})))); cb.remove(); }; }
+  }
   let box = document.getElementById('pt-card');
   const st = PT.state || ptJ(PT_STATE, {}), unread = ptNotesUnread();
   if(!st.pending && !unread.length){ if(box) box.remove(); return; }
@@ -164,17 +216,20 @@ function ptRenderSettings(){
   const me = ptJ(PT_ME, null), st = PT.state || ptJ(PT_STATE, {});
   let h = '';
   if(!me || !me.code){
-    h = '<p class="st-note">Let one personal trainer see your food, water, weight and workouts (view only). They can send you notes.</p>' +
+    h = '<p class="st-note">Let one personal trainer see everything in COACH and send you notes. You can also let them log food for you.</p>' +
       '<input class="pt-in" id="pt-myname" placeholder="Your first name (what your trainer sees)" value="' + esc(loadProfile().name || '') + '"><button class="pt-btn p" data-pts="start">Share with a trainer</button>';
   } else {
     h = '<div class="pt-code"><small>Your code</small><b>' + esc(me.code.slice(0, 3) + ' ' + me.code.slice(3)) + '</b></div>';
-    if(st.trainer) h += '<p class="st-note"><b>' + esc(st.trainer.name) + '</b> can see your COACH (view only)' + (PT.snapT ? ', last sent ' + ptAgo(PT.snapT) : '') + '.</p><div class="pt-row"><button class="pt-btn" data-pts="send">Send now</button><button class="pt-btn warn" data-pts="stop">Stop sharing</button></div>';
+    if(st.trainer) h += '<p class="st-note"><b>' + esc(st.trainer.name) + '</b> can see your COACH' + (st.edit ? ' and log food for you' : ' (view only)') + (PT.snapT ? ', last sent ' + ptAgo(PT.snapT) : '') + '.</p>' +
+      '<label class="st-row pt-sw"><span class="st-l">Let ' + esc(st.trainer.name) + ' log food and make changes<small>Food, amounts, water and weigh-ins. You see every change on Today.</small></span><input type="checkbox" class="st-sw" id="pt-edit"' + (st.edit ? ' checked' : '') + '></label><div class="pt-row"><button class="pt-btn" data-pts="send">Send now</button><button class="pt-btn warn" data-pts="stop">Stop sharing</button></div>';
     else if(st.pending) h += '<p class="st-note"><b>' + esc(st.pending.name) + '</b> is waiting for you to allow them.</p><div class="pt-row"><button class="pt-btn" data-pts="no">Decline</button><button class="pt-btn p" data-pts="yes">Allow</button></div>';
     else h += '<p class="st-note">Give this code to your trainer. They open COACH, tap <b>I\'m a personal trainer</b> and type it in. You\'ll be asked to allow them.</p><div class="pt-row"><button class="pt-btn" data-pts="check">Check for a request</button><button class="pt-btn warn" data-pts="stop">Turn off</button></div>';
   }
   h += '<button class="pt-link" data-pts="trainer">I\'m a personal trainer</button>';
   if(PT.err) h += '<p class="st-note" style="color:var(--caution)">Couldn\'t reach COACH sharing just now.</p>';
   box.innerHTML = h;
+  const ed = box.querySelector('#pt-edit');
+  if(ed) ed.onchange = async () => { const m = ptJ(PT_ME, null); try{ await ptPost('/client/edit', {code: m.code, key: m.key, allow: ed.checked}); PT.err = ''; }catch(e){ PT.err = e.message; ed.checked = !ed.checked; } ptRefresh(); };
   box.querySelectorAll('[data-pts]').forEach(b => b.onclick = async () => {
     const a = b.dataset.pts; try{ tick(); }catch(e){}
     try{
@@ -241,7 +296,7 @@ async function ptTrainerOpen(manual){
     return;
   }
   let s = null; try{ s = r.data ? JSON.parse(r.data) : null; }catch(e){}
-  PT.view = {s, at: r.at, notes: r.notes || []};
+  PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || []};
   ptDash(el, t);
   PT.poll = setTimeout(() => { if(!document.hidden && document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 120000);
 }
@@ -257,7 +312,7 @@ function ptDash(el, t){
   const TABS = [['over', 'Overview'], ['food', 'Food'], ['train', 'Training'], ['body', 'Body'], ['notes', 'Notes']];
   let h = '<div class="pt-sc"><div class="pt-amb"></div><div class="pt-nav" id="pt-nav">' + esc(s ? s.name : 'Client') + '</div>';
   h += '<div class="pt-top"><div><small>Coach · ' + esc(t.name) + '</small><h1>' + esc(s ? s.name : 'Your client') + '</h1></div><span class="pt-live"><i></i>' + (V.at && Date.now() - V.at < 6 * 3600000 ? 'LIVE' : 'SYNCED') + '</span></div>';
-  h += '<div class="pt-ro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View only · updated ' + (V.at ? ptAgo(V.at) : 'never') + '</div>';
+  h += '<div class="pt-ro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' + (V.edit ? 'You can log food and make changes' : 'View only') + ' · updated ' + (V.at ? ptAgo(V.at) : 'never') + '</div>';
   h += '<div class="pt-tabs" role="tablist">' + TABS.map(x => '<button role="tab" data-ptt="' + x[0] + '" class="' + (PTV.tab === x[0] ? 'on' : '') + '">' + x[1] + (x[0] === 'notes' && unread ? '<i></i>' : '') + '</button>').join('') + '</div>';
   h += '<div class="pt-body">';
   if(!s && PTV.tab !== 'notes'){ h += '<p class="pt-qs" style="padding:20px 4px">Connected. Your client\'s COACH sends its first update next time they open it.</p>'; }
@@ -281,7 +336,62 @@ function ptDash(el, t){
     try{ await ptPost('/trainer/note', {code: t.code, key: t.key, text: txt}); ta.value = ''; try{ sfx('food'); }catch(e){} ptTrainerOpen(true); }
     catch(e){ cs.textContent = 'Not sent: ' + e.message; }
   };
+  if(V.edit) ptWireEdit(el, t);
   ptWireX(el);
+}
+/* v197: what a trainer can change, when their client allows it. Every change goes to the
+   client's phone through the sharing helper and is applied there (shown as "waiting" here
+   until it is). */
+async function ptChange(t, ch){
+  const r = await ptPost('/trainer/change', {code: t.code, key: t.key, change: ch});
+  if(r && r.change){ PT.view.queue = (PT.view.queue || []).concat([r.change]); }
+  return r;
+}
+function ptToast(msg){ let x = document.getElementById('pt-toast'); if(!x){ x = document.createElement('div'); x.id = 'pt-toast'; document.body.appendChild(x); }
+  x.textContent = msg; x.className = 'on'; clearTimeout(ptToast.t); ptToast.t = setTimeout(() => { x.className = ''; }, 2400); }
+function ptQueueAdd(entry){
+  const f = PT.addFor; PT.addFor = null;
+  const t = ptJ(PT_TR, null), e = Object.assign({}, entry, {meal: f.meal}); delete e.id; delete e.upd; delete e.at;
+  try{ buzz(); sfx('food'); }catch(err){}
+  try{ closeSheet('add-backdrop'); closeSheet('scan-backdrop'); closeSheet('portion-backdrop'); }catch(err){}
+  ptAddDone();
+  ptChange(t, {op: 'add', d: f.d, entry: e}).then(() => { ptToast('Sent: ' + e.name); ptDash(ptRoot(), t); }).catch(err => ptToast('Not sent: ' + err.message));
+}
+function ptAddDone(){
+  PT.addFor = null;
+  const b = document.getElementById('pt-add-banner'); if(b) b.remove();
+  const el = document.getElementById('pt-root'); if(el && ptTrainerOn()){ el.style.display = ''; document.documentElement.classList.add('pt-lock'); }
+}
+function ptTrainerAdd(d, meal){
+  const s = PT.view && PT.view.s;
+  PT.addFor = {d, meal};
+  const el = document.getElementById('pt-root'); el.style.display = 'none'; document.documentElement.classList.remove('pt-lock');
+  try{ selectMeal(meal); disarmBarcode(); }catch(e){}
+  openSheet('add-backdrop');
+  const sh = document.querySelector('#add-backdrop .sheet');
+  if(sh && !document.getElementById('pt-add-banner')){ const b = document.createElement('div'); b.id = 'pt-add-banner'; b.className = 'fuel-banner pt-add-banner';
+    b.innerHTML = '<span><b>Logging for ' + esc(s ? s.name : 'your client') + '</b>' + esc(meal) + ' · ' + asDate(d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) + ' · goes to their phone</span>';
+    const hd = sh.querySelector('.sheet-handle'); sh.insertBefore(b, hd ? hd.nextSibling : sh.firstChild); }
+}
+function ptWireEdit(el, t){
+  el.querySelectorAll('[data-pta]').forEach(b => b.onclick = async ev => {
+    ev.stopPropagation(); const a = b.dataset.pta, d = PTV.day; try{ tick(); }catch(e){}
+    try{
+      if(a === 'add') return ptTrainerAdd(d, b.dataset.m || 'Snack');
+      if(a === 'water'){ await ptChange(t, {op: 'water', d, ml: 250}); ptToast('Sent: +250 ml water'); }
+      if(a === 'weigh'){ const v = prompt('Weigh-in for this day (kg)'); const kg = Number(String(v || '').replace(',', '.')); if(!(kg >= 25 && kg <= 350)) return; await ptChange(t, {op: 'weight', d, kg: Math.round(kg * 10) / 10}); ptToast('Sent: weigh-in ' + kg + ' kg'); }
+      if(a === 'save'){ const row = b.closest('.pt-ed'), g = Number(row.querySelector('input').value); if(!(g > 0)) return; await ptChange(t, {op: 'amt', d, id2: b.dataset.id, g: Math.round(g)}); ptToast('Sent: new amount'); }
+      if(a === 'del'){ if(!confirm('Remove this food from your client\'s day?')) return; await ptChange(t, {op: 'del', d, id2: b.dataset.id}); ptToast('Sent: removed'); }
+      ptDash(el, t);
+    }catch(e){ ptToast('Not sent: ' + e.message); }
+  });
+  el.querySelectorAll('.pt-food[data-pte]').forEach(r => r.onclick = () => {
+    const open = r.nextElementSibling && r.nextElementSibling.classList.contains('pt-ed');
+    el.querySelectorAll('.pt-ed').forEach(x => x.remove()); if(open) return;
+    const g = r.dataset.g, id = r.dataset.pte;
+    r.insertAdjacentHTML('afterend', '<div class="pt-ed">' + (g ? '<input type="number" inputmode="decimal" value="' + g + '"><span>g</span><button data-pta="save" data-id="' + esc(id) + '">Save</button>' : '<span class="pt-sub" style="flex:1;margin:0">No weight to change</span>') + '<button class="del" data-pta="del" data-id="' + esc(id) + '">Remove</button></div>');
+    ptWireEdit(el, t);
+  });
 }
 function ptAvg(days, n){
   const from = ymd(addDays(new Date(), -(n - 1))), ds = days.filter(d => d.d >= from && d.kcal > 0 && d.d !== ymd(new Date()));
@@ -326,10 +436,16 @@ function ptFood(s, fmt, tone, dlong){
   const meals = ['Breakfast', 'Lunch', 'Snack', 'Dinner'], MC = {Breakfast: '#f7c75a', Lunch: '#7fe0b0', Snack: '#ff9fb2', Dinner: '#8fb4ff'};
   const other = x.foods.filter(z => !z.s && meals.indexOf(z.m) < 0);
   const qcol = q => q == null ? 'rgba(255,255,255,.15)' : q >= 70 ? '#7fe0b0' : q >= 45 ? '#f6c86b' : '#ff8a7a';
-  const row = z => '<div class="pt-food"><i style="background:' + qcol(z.q) + '"></i><div><b>' + esc(z.n) + '</b><small>' + [z.b, z.g ? z.g + ' g' : '', z.p != null ? z.p + 'g P' : '', z.c != null ? z.c + 'g C' : '', z.f != null ? z.f + 'g F' : ''].filter(Boolean).map(esc).join(' · ') + '</small></div><em>' + fmt(z.k) + '</em></div>';
-  if(!x.foods.length) h += '<div class="pt-card"><p class="pt-sub">Nothing logged this day.</p></div>';
+  const E = PT.view && PT.view.edit;
+  const row = z => '<div class="pt-food' + (E && z.id ? ' ed' : '') + '"' + (E && z.id ? ' data-pte="' + esc(z.id) + '" data-g="' + (z.g || '') + '"' : '') + '><i style="background:' + qcol(z.q) + '"></i><div><b>' + esc(z.n) + '</b><small>' + [z.b, z.g ? z.g + ' g' : '', z.p != null ? z.p + 'g P' : '', z.c != null ? z.c + 'g C' : '', z.f != null ? z.f + 'g F' : '', z.by ? 'added by ' + z.by : ''].filter(Boolean).map(esc).join(' · ') + '</small></div><em>' + fmt(z.k) + '</em></div>';
+  if(E){
+    const q = (PT.view.queue || []).filter(c => c.d === x.d);
+    h += '<div class="pt-acts"><button data-pta="add" data-m="' + (typeof guessMeal === 'function' && x.d === today ? guessMeal() : 'Snack') + '">+ Log food</button><button data-pta="water">+ 250 ml water</button><button data-pta="weigh">Weigh-in</button></div>';
+    if(q.length) h += '<div class="pt-wait"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH.</small></div>';
+  }
+  if(!x.foods.length) h += '<div class="pt-card"><p class="pt-sub">Nothing logged this day.' + (E ? ' Use + Log food above.' : '') + '</p></div>';
   else h += '<div class="pt-grp">' + meals.concat(other.length ? ['Other'] : []).map(m => { const f = m === 'Other' ? other : x.foods.filter(z => z.m === m && !z.s); if(!f.length) return '';
-      return '<div class="pt-meal"><div class="pt-mh"><i style="background:' + (MC[m] || '#9aa1ab') + '"></i><b>' + m + '</b><span>' + fmt(f.reduce((n, z) => n + (z.k || 0), 0)) + ' kcal</span></div>' + f.map(row).join('') + '</div>'; }).join('') +
+      return '<div class="pt-meal"><div class="pt-mh"><i style="background:' + (MC[m] || '#9aa1ab') + '"></i><b>' + m + '</b><span>' + fmt(f.reduce((n, z) => n + (z.k || 0), 0)) + ' kcal</span>' + (E && m !== 'Other' ? '<button class="pt-plus" data-pta="add" data-m="' + m + '" aria-label="Add to ' + m + '">+</button>' : '') + '</div>' + f.map(row).join('') + '</div>'; }).join('') +
     (x.foods.some(z => z.s) ? '<div class="pt-meal"><div class="pt-mh"><i style="background:#c49bff"></i><b>Supplements</b><span></span></div><div class="pt-sub" style="padding:6px 0 10px 19px">' + esc(x.foods.filter(z => z.s).map(z => z.n).join(', ')) + '</div></div>' : '') + '</div>';
   const a7 = ptAvg(s.days, 7), a28 = ptAvg(s.days, 28);
   const r = (l, k, u) => '<tr><td>' + l + '</td><td>' + (a7[k] == null ? '–' : fmt(k === 'water' ? a7[k] / 1000 * 1000 : a7[k])) + u + '</td><td>' + (a28[k] == null ? '–' : fmt(a28[k])) + u + '</td><td>' + (s.targets[k === 'p' ? 'protein' : k === 'c' ? 'carbs' : k === 'f' ? 'fat' : 'kcal'] != null && k !== 'water' ? fmt(s.targets[k === 'p' ? 'protein' : k === 'c' ? 'carbs' : k === 'f' ? 'fat' : 'kcal']) + u : '') + '</td></tr>';

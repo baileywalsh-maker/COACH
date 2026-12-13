@@ -283,3 +283,6 @@ In COACH the feature is now just "Sync" (Settings → Your data). Nothing about 
 
 ## v197: trainer view
 The copy sent to the trainer (Cloudflare `coach-share`, not GitHub) now holds much more (90 days of food, 120 days of workouts with every set, routines, profile, body systems). Nothing new is saved on the phone or in the sync files.
+
+## v198: trainer changes
+New synced key `coachpt:changes`: the last 30 changes a trainer made through COACH sharing ([{t: add|del|amt|water|weight, n, m, g, ml, kg, d, by, at, seen}]). Foods a trainer added carry `by: "<trainer name>"`. Muse can keep logging the normal way (through these files); it doesn't need the trainer sharing.

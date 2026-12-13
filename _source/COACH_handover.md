@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v197**.
+Current version: **v198**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,11 @@ Current version: **v197**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v198: the trainer can log food and make changes (when allowed)
+- Bailey's mum uses COACH with Muse as her trainer (Muse already writes through Sync). For a human trainer: Settings → Your trainer → switch **Let <name> log food and make changes** (off by default; `/client/edit`, worker flag `c.edit`). Trainer's Food tab then shows + Log food / + 250 ml water / Weigh-in, a + on each meal, and tap a food to change its grams or Remove. + Log food hides the trainer screen and opens the trainer's own add sheet with a "Logging for …" banner (`PT.addFor`, intercepted at the top of `addEntry` → `ptQueueAdd`; closing the sheet → `ptAddDone`).
+- Changes go to the worker queue `q:<CODE>` (`/trainer/change`: ops add/del/amt/water/weight, refused while `c.edit` is off, max 200 waiting) and show as "Waiting for <client>'s phone". The client's phone applies them on its next refresh (`ptApply` in `ptRefresh`: saveEntries / ptScale / saveWaterMl / pushWeight; foods get `by: <trainer>`), acks with `/client/applied`, sends a fresh copy, and shows a Today card "Sam made N changes" (`coachpt:changes`, synced) until Got it. Stop sharing / trainer leaving clears the queue and the flag.
+- Worker changed: redeploy by bumping `coach-share-retry.txt` in the jot repo. Tests: 4 more in `pt` (13).
 
 ## v197: the trainer sees everything (read-only)
 - Bailey is starting with a personal trainer who needs all of COACH, read-only. `ptSnapshot()` v2 (`48-pt.js`): 90 days of food (every item: name, brand, grams, kcal, P/C/F, meal, food score `mealScore([e])`, supplements), water + goal, day score and its parts, finished/training flags, the day's targets; profile (sex, age, height, body fat, goal, goal weight, pace) + targets; 120 days of weigh-ins; every workout of the last 120 days with every set (`all`: kg, reps, type W/D/F, done, PB, time/distance), session score, energy, fuel, missed, notes, supersets; routines; each body system today + 14-day working/holding back (`sysTrend`). v1 fields kept. ~110 KB for 90 demo days (worker limit 1.5 MB). No keys or tokens (test).

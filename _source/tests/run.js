@@ -1916,6 +1916,54 @@ const TESTS = {
     check('v184 client: the note shows on Today; Reply and Got it work; notes reach Muse', c3.note && c3.synced && c3.cleared, JSON.stringify(c3));
     const t3 = await t.evaluate(async ()=>{ await ptTrainerOpen(true); await new Promise(r => setTimeout(r, 300)); const th = document.querySelector('.pt-thread').textContent; return {reply: /Will do/.test(th), read: /Read ✓/.test(th)}; });
     check('v184 trainer: sees the reply and that the note was read', t3.reply && t3.read, JSON.stringify(t3));
+    // v197: the client lets the trainer make changes; the trainer logs food, changes an amount,
+    // removes one, adds water and a weigh-in; the client's phone applies them and says so.
+    const e0 = await t.evaluate(async ()=>{ const t = ptJ(PT_TR, null); try{ await ptPost('/trainer/change', {code: t.code, key: t.key, change: {op: 'water', d: ymd(new Date()), ml: 250}}); return 'sent'; }catch(e){ return 'refused'; } });
+    const c5 = await c.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
+      document.getElementById('target-btn').click(); await Wt(400); await ptRefresh(); ptRenderSettings(); await Wt(100);
+      const sw = document.getElementById('pt-edit'), o = {sw: !!sw};
+      sw.checked = true; sw.dispatchEvent(new Event('change')); await Wt(900);
+      o.on = (PT.state || {}).edit === true; document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} });
+      o.before = loadEntries(new Date()).map(e => e.name); o.water0 = loadWater(new Date());
+      return o; });
+    const t5 = await t.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
+      await ptTrainerOpen(true); await Wt(300); const root = document.getElementById('pt-root'), o = {};
+      root.querySelector('[data-ptt=food]').click(); await Wt(200);
+      o.tools = /can log food/.test(root.textContent) && !!root.querySelector('.pt-acts') && root.querySelectorAll('.pt-plus').length >= 1 && root.querySelectorAll('.pt-food[data-pte]').length >= 1;
+      // log food through the real add path
+      root.querySelector('.pt-plus').click(); await Wt(300);
+      o.sheet = document.getElementById('add-backdrop').classList.contains('open') && /Logging for Bailey/.test(document.getElementById('pt-add-banner').textContent) && getComputedStyle(root).display === 'none';
+      addEntry({name: 'Coach porridge', kcal: 300, protein: 12, carbs: 50, fat: 6, grams: 250, meal: 'Breakfast'}); await Wt(900);
+      o.back = getComputedStyle(root).display !== 'none' && !document.getElementById('add-backdrop').classList.contains('open');
+      o.mine = !loadEntries(new Date()).some(e => e.name === 'Coach porridge');     // not on the trainer's own phone
+      // change an amount and remove a food
+      const rows = [...root.querySelectorAll('.pt-food[data-pte]')];
+      rows[0].click(); await Wt(100); const ed = root.querySelector('.pt-ed'); ed.querySelector('input').value = '123'; ed.querySelector('[data-pta=save]').click(); await Wt(700);
+      window.confirm = () => true;
+      const rows2 = [...document.getElementById('pt-root').querySelectorAll('.pt-food[data-pte]')]; rows2[rows2.length - 1].click(); await Wt(100);
+      document.getElementById('pt-root').querySelector('.pt-ed [data-pta=del]').click(); await Wt(700);
+      document.getElementById('pt-root').querySelector('[data-pta=water]').click(); await Wt(700);
+      window.prompt = () => '79.4'; document.getElementById('pt-root').querySelector('[data-pta=weigh]').click(); await Wt(700);
+      o.waiting = (PT.view.queue || []).length === 5 && /Waiting for Bailey/.test(document.getElementById('pt-root').textContent);
+      o.amtName = rows[0].querySelector('b').textContent; o.delName = rows2[rows2.length - 1].querySelector('b').textContent;
+      return o; });
+    const c6 = await c.evaluate(async (names)=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
+      await ptRefresh(); await Wt(600); const es = loadEntries(new Date()), o = {};
+      const por = es.find(e => e.name === 'Coach porridge'); o.added = !!por && por.meal === 'Breakfast' && por.by === 'Sam' && por.kcal === 300;
+      const am = es.find(e => e.name === names.amt); o.amount = !!am && Math.round(am.grams) === 123 && am.by === 'Sam';
+      o.removed = !es.some(e => e.name === names.del);
+      o.water = loadWater(new Date()) === names.w0 + 250;
+      o.weight = (loadWeightLog().find(x => x.date === ymd(new Date())) || {}).kg === 79.4;
+      o.card = !!document.getElementById('pt-chg-card') && /Sam made 5 changes/.test(document.getElementById('pt-chg-card').textContent);
+      document.querySelector('#pt-chg-card [data-pt=chok]').click(); await Wt(100); o.cleared = !document.getElementById('pt-chg-card');
+      o.synced = museSyncStoreKey('coachpt:changes');
+      return o; }, {amt: t5.amtName, del: t5.delName, w0: c5.water0});
+    const t6 = await t.evaluate(async ()=>{ await ptTrainerOpen(true); await new Promise(r => setTimeout(r, 300)); const root = document.getElementById('pt-root');
+      return {applied: (PT.view.queue || []).length === 0 && /added by Sam/.test(root.textContent) && /Coach porridge/.test(root.textContent)}; });
+    check('v197 changes stay off until the client allows them', e0 === 'refused' && c5.sw && c5.on, JSON.stringify({e0, c5}));
+    check('v197 trainer: + Log food opens their own food search for the client, sends it, comes back', t5.tools && t5.sheet && t5.back && t5.mine, JSON.stringify(t5));
+    check('v197 trainer\'s food, amount, removal, water and weigh-in land on the client\'s phone', c6.added && c6.amount && c6.removed && c6.water && c6.weight, JSON.stringify(c6));
+    check('v197 client sees "Sam made 5 changes" on Today (synced); the trainer sees them applied', c6.card && c6.cleared && c6.synced && t6.applied && t5.waiting, JSON.stringify({c6, t6, w: t5.waiting}));
     // stop sharing: access and copy gone
     const c4 = await c.evaluate(async ()=>{ document.getElementById('target-btn').click(); await new Promise(r => setTimeout(r, 400)); ptRenderSettings();
       document.querySelector('#pt-box [data-pts=stop]').click(); await new Promise(r => setTimeout(r, 900)); return !CS.getItem('coachptkey:me'); });

@@ -6,9 +6,12 @@
 //   c:<CODE>  {owner, trainer: {hash, name, since} | null, pending: {hash, name, at} | null, created}
 //   s:<CODE>  the client's latest read-only snapshot (JSON text) + its time
 //   n:<CODE>  notes: [{id, from: 'trainer'|'client', text, at, read}]
+//   q:<CODE>  v197: changes the trainer made, waiting for the client's phone to apply them
+//             [{id, op, d, ..., at, by}] — only accepted while the client has switched on c.edit
 const ORIGINS = ['https://baileywalsh-maker.github.io'];
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300;
+const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000;
+const OPS = ['add', 'del', 'amt', 'water', 'weight'];
 
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s || ''))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function code(){ const a = new Uint8Array(6); crypto.getRandomValues(a); return [...a].map(x => ALPH[x % ALPH.length]).join(''); }
@@ -43,7 +46,18 @@ export async function handle(req, env){
     if(!c || !okKey(b.key) || c.owner !== await sha(b.key)) return out({error: 'not yours'}, 403);
     if(path === '/client/state'){
       const notes = await getJ(env, 'n:' + C, []);
-      return out({trainer: c.trainer ? {name: c.trainer.name, since: c.trainer.since} : null, pending: c.pending ? {name: c.pending.name, at: c.pending.at} : null, notes: notes.slice(-60)});
+      const q = c.trainer && c.edit ? await getJ(env, 'q:' + C, []) : [];
+      return out({trainer: c.trainer ? {name: c.trainer.name, since: c.trainer.since} : null, pending: c.pending ? {name: c.pending.name, at: c.pending.at} : null, notes: notes.slice(-60), edit: !!c.edit, queue: q});
+    }
+    if(path === '/client/edit'){
+      c.edit = !!b.allow; await putJ(env, 'c:' + C, c);
+      if(!c.edit) await env.SHARE.delete('q:' + C);
+      return out({ok: true, edit: c.edit});
+    }
+    if(path === '/client/applied'){
+      const ids = new Set((b.ids || []).map(String)); const q = await getJ(env, 'q:' + C, []);
+      await putJ(env, 'q:' + C, q.filter(x => !ids.has(x.id)));
+      return out({ok: true});
     }
     if(path === '/client/snapshot'){
       const t = typeof b.data === 'string' ? b.data : JSON.stringify(b.data || {});
@@ -58,8 +72,8 @@ export async function handle(req, env){
       return out({ok: true, trainer: c.trainer ? {name: c.trainer.name} : null});
     }
     if(path === '/client/stop'){
-      c.trainer = null; c.pending = null; await putJ(env, 'c:' + C, c);
-      await env.SHARE.delete('s:' + C); await env.SHARE.delete('n:' + C);
+      c.trainer = null; c.pending = null; c.edit = false; await putJ(env, 'c:' + C, c);
+      await env.SHARE.delete('s:' + C); await env.SHARE.delete('n:' + C); await env.SHARE.delete('q:' + C);
       return out({ok: true});
     }
     if(path === '/client/read'){
@@ -91,10 +105,20 @@ export async function handle(req, env){
     if(path === '/trainer/view'){
       const s = await getJ(env, 's:' + C, null), notes = await getJ(env, 'n:' + C, []);
       notes.forEach(n => { if(n.from === 'client' && !n.read) n.read = Date.now(); }); await putJ(env, 'n:' + C, notes);
-      return out({status: 'ok', at: s ? s.at : null, data: s ? s.data : null, notes: notes.slice(-60)});
+      const q = c.edit ? await getJ(env, 'q:' + C, []) : [];
+      return out({status: 'ok', at: s ? s.at : null, data: s ? s.data : null, notes: notes.slice(-60), edit: !!c.edit, queue: q});
+    }
+    if(path === '/trainer/change'){
+      if(!c.edit) return out({error: 'your client hasn\'t switched on changes'}, 403);
+      const ch = b.change || {}; if(OPS.indexOf(ch.op) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(String(ch.d || ''))) return out({error: 'bad change'}, 400);
+      const txt = JSON.stringify(ch); if(txt.length > MAX_OP) return out({error: 'too big'}, 413);
+      const q = await getJ(env, 'q:' + C, []); if(q.length >= MAX_Q) return out({error: 'too many waiting'}, 429);
+      const item = Object.assign(JSON.parse(txt), {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), by: c.trainer.name});
+      q.push(item); await putJ(env, 'q:' + C, q);
+      return out({ok: true, change: item});
     }
     if(path === '/trainer/note') return addNote(env, C, 'trainer', b.text, out);
-    if(path === '/trainer/leave'){ c.trainer = null; await putJ(env, 'c:' + C, c); return out({ok: true}); }
+    if(path === '/trainer/leave'){ c.trainer = null; c.edit = false; await putJ(env, 'c:' + C, c); await env.SHARE.delete('q:' + C); return out({ok: true}); }
     return out({error: 'path'}, 404);
   }
   return out({error: 'path'}, 404);
