@@ -280,3 +280,6 @@ COACH keeps a small local list of food added on the phone (in the phone's localS
 
 ## v196: the phone calls it "Sync"
 In COACH the feature is now just "Sync" (Settings → Your data). Nothing about the files, keys or merge changed; Muse reads and writes them exactly as before.
+
+## v197: trainer view
+The copy sent to the trainer (Cloudflare `coach-share`, not GitHub) now holds much more (90 days of food, 120 days of workouts with every set, routines, profile, body systems). Nothing new is saved on the phone or in the sync files.

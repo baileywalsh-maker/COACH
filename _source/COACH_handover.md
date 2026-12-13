@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v196**.
+Current version: **v197**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,11 @@ Current version: **v196**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v197: the trainer sees everything (read-only)
+- Bailey is starting with a personal trainer who needs all of COACH, read-only. `ptSnapshot()` v2 (`48-pt.js`): 90 days of food (every item: name, brand, grams, kcal, P/C/F, meal, food score `mealScore([e])`, supplements), water + goal, day score and its parts, finished/training flags, the day's targets; profile (sex, age, height, body fat, goal, goal weight, pace) + targets; 120 days of weigh-ins; every workout of the last 120 days with every set (`all`: kg, reps, type W/D/F, done, PB, time/distance), session score, energy, fuel, missed, notes, supersets; routines; each body system today + 14-day working/holding back (`sysTrend`). v1 fields kept. ~110 KB for 90 demo days (worker limit 1.5 MB). No keys or tokens (test).
+- Trainer screen (`ptDash` + `ptOver`/`ptFood`/`ptTrain`/`ptBody`/`ptNotesHTML`, `PTV.tab`/`PTV.day`, CSS `.pt-tabs` etc. at the end of `09-type-v193.css`): sticky tabs Overview · Food · Training · Body · Notes (dot for an unread reply). Overview: today with bars, this week, last-4-weeks tiles, last session, latest note. Food: every logged day as a scrolling strip, day totals, score parts, meals with each food's macros and score dot, 7/28-day averages vs target. Training: last 4 weeks, main lifts (best set, estimated max, change), every session with set chips (W/D/F, ★ PB, missed struck out), missed/fuel/notes, routines. Body: weight chart + week/4-week change, profile and targets, body systems. Notes: the only box on the screen. Nothing on the trainer's screen can change the client's data (test).
+- Worker unchanged. Tests: `pt` suite extended (client finishes a workout; trainer checks all five tabs, read-only, no secrets).
 
 ## v196: "Sync", not "Sync with Muse"
 - Bailey uses Muse less than planned: the feature is general sync (everything COACH holds, kept in his private GitHub space `coach-sync`, safe off the phone, same on any device he sets up); Muse is just one reader. Words only plus a new card; same keys (`coachmusesync*`), same files, same behaviour.

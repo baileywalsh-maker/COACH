@@ -1851,6 +1851,13 @@ const TESTS = {
     const cctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}}); await route(cctx);
     const c = await page(b, s.url, {ctx: cctx});
     await c.evaluate(SEED); await c.reload(); await c.waitForTimeout(2500);
+    // v197: a finished workout, so the trainer's Training tab has something to show
+    await c.evaluate(async ()=>{ const W = ms => new Promise(r => setTimeout(r, ms));
+      trSave(TR_GYM, {cur: 'g1', list: [{id: 'g1', name: 'Gym'}], best: {}, asked: {'Bench Press (Barbell)': 1}});
+      trSave(TR_RT, [{id: 'r1', name: 'Push', ex: [{n: 'Bench Press (Barbell)', sets: 2, rest: 120}]}]);
+      trStart('r1'); await W(300); try{ closeSheet('tr-rev-backdrop'); }catch(e){}
+      const a = trActive(); Object.assign(a.ex[0].sets[0], {kg: 80, reps: 8}); Object.assign(a.ex[0].sets[1], {kg: 80, reps: 7}); trSaveActive(a);
+      trToggleSet('0:0'); trToggleSet('0:1'); trFinish({quick: true}); await W(300); setMode('eat'); });
     // client makes a code
     const code = await c.evaluate(async ()=>{ document.getElementById('target-btn').click(); await new Promise(r => setTimeout(r, 400));
       document.getElementById('pt-myname').value = 'Bailey'; document.querySelector('#pt-box [data-pts=start]').click(); await new Promise(r => setTimeout(r, 800));
@@ -1872,22 +1879,31 @@ const TESTS = {
       const card = document.getElementById('pt-card'), o = {req: !!card && /Sam wants to see your COACH/.test(card.textContent)};
       card.querySelector('[data-pt=yes]').click(); await Wt(1500);
       o.allowed = !!(PT.state && PT.state.trainer && PT.state.trainer.name === 'Sam') && !document.getElementById('pt-card');
+      { const snap = JSON.stringify(ptSnapshot()); o.noSecrets = !/coachptkey|musesync|token|"key"/i.test(snap) && snap.length < 1500000; }
       o.sent = PT.snapT > 0; o.secretSafe = !museSyncStoreKey('coachptkey:me') && !museSyncStoreKey('coachptkey:trainer') && museSyncStoreKey('coachpt:notes');
       return o; });
     check('v184 client: the request shows on Today; Allow connects and sends the first copy', c2.req && c2.allowed && c2.sent, JSON.stringify(c2));
-    check('v184 secrets never sync (keys), notes do', c2.secretSafe, JSON.stringify(c2));
+    check('v184 secrets never sync (keys), notes do; the trainer\'s copy holds no keys or tokens', c2.secretSafe && c2.noSecrets, JSON.stringify(c2));
     // trainer sees live data and sends a note
     const t2 = await t.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
       await ptTrainerOpen(true); await Wt(300); const root = document.getElementById('pt-root'), o = {};
       const today = loadEntries ? null : null;
-      o.dash = /View only/.test(root.textContent) && /Last 7 days/.test(root.textContent) && root.querySelectorAll('.pt-meal').length >= 1 && /Weight/.test(root.textContent);
+      const tab = async k => { root.querySelector('[data-ptt=' + k + ']').click(); await Wt(150); return root.querySelector('.pt-body'); };
+      o.over = /View only/.test(root.textContent) && /This week/.test(root.textContent) && /Last 4 weeks/.test(root.textContent) && root.querySelectorAll('.pt-tabs [data-ptt]').length === 5;
+      let bd = await tab('food'); o.food = bd.querySelectorAll('.pt-meal').length >= 1 && bd.querySelectorAll('.pt-food').length >= 1 && root.querySelectorAll('.pt-days button').length >= 1 && /Averages/.test(bd.textContent);
+      bd = await tab('train'); o.train = /Push/.test(bd.textContent) && /80 × 8/.test(bd.textContent) && /Bench Press/.test(bd.textContent) && /Routines/.test(bd.textContent) && /Main lifts/.test(bd.textContent);
+      bd = await tab('body'); o.body = /Weight/.test(bd.textContent) && /Body systems/.test(bd.textContent) && /Profile and targets/.test(bd.textContent);
+      // read-only: nothing on the trainer's screen can change the client's data (the only box is the note)
+      o.readOnly = [...root.querySelectorAll('input, select, textarea')].length === 0;
+      await tab('notes'); o.notesTab = !!document.getElementById('pt-txt') && [...root.querySelectorAll('input, select, textarea')].length === 1;
+      o.dash = o.over && o.food && o.train && o.body && o.readOnly && o.notesTab;
       o.name = root.querySelector('.pt-top h1').textContent;
       document.getElementById('pt-txt').value = 'More carbs before leg day.'; document.getElementById('pt-send').click(); await Wt(1200);
       o.thread = /More carbs before leg day/.test(document.querySelector('.pt-thread').textContent);
       // a trainer's phone never shows the app or the morning page
       o.covers = getComputedStyle(root).display !== 'none';
       return o; });
-    check('v184 trainer: live read-only view (today, 7 days, food, weight) and a note sent', t2.name === 'Bailey' && t2.dash && t2.thread && t2.covers, JSON.stringify(t2));
+    check('v197 trainer: everything read-only in 5 tabs (overview, every food, every set, weight/profile/body systems) and a note sent', t2.name === 'Bailey' && t2.dash && t2.thread && t2.covers, JSON.stringify(t2));
     // client gets the note on Today, replies
     const c3 = await c.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
       await ptRefresh(); await Wt(300); const card = document.getElementById('pt-card'), o = {note: !!card && /More carbs before leg day/.test(card.textContent) && /Note from Sam/.test(card.textContent)};
