@@ -2136,9 +2136,9 @@
   .de-tip + .de-tip{border-top:.5px solid rgba(255,255,255,.06);}
   .de-tip i{flex-shrink:0; width:22px; height:22px; border-radius:50%; font-style:normal; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; color:#0a0b0e; background:linear-gradient(135deg,#a9f0cf,#7fe0b0);}
   .de-tip b{color:var(--text);}
-  .de-nut summary{list-style:none; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--t2);}
-  .de-nut summary::-webkit-details-marker{display:none;}
-  .de-nut summary i svg{width:16px; height:16px; transition:transform .3s var(--e);}
+  .de-nut > summary{list-style:none; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--t2);}
+  .de-nut > summary::-webkit-details-marker{display:none;}
+  .de-nut > summary i svg{width:16px; height:16px; transition:transform .3s var(--e);}
   .de-nut[open] summary i svg{transform:rotate(90deg);}
   .de-nut[open] summary{margin-bottom:10px;}
   .de-foot{display:flex; flex-direction:column; align-items:center; gap:4px; background:linear-gradient(180deg,rgba(7,8,11,0),rgba(7,8,11,.92) 38%);}
@@ -4448,13 +4448,49 @@ html.c2 .de-nut summary span, html.c2 .ln-card > summary span{font:700 16px var(
 .pt-ed{display:flex; align-items:center; gap:8px; margin:0 0 10px 19px; padding:8px; border-radius:14px; background:rgba(255,255,255,.05);}
 .pt-ed input{width:80px; height:36px; border:0; border-radius:10px; background:rgba(255,255,255,.08); color:#fff; font:700 15px var(--ui); padding:0 10px;} .pt-ed > span{font:600 13px var(--ui); color:var(--t3);}
 .pt-ed button{height:36px; padding:0 14px; border:0; border-radius:10px; background:#e3d2ff; color:#1a1030; font:700 13px var(--ui);} .pt-ed button.del{margin-left:auto; background:rgba(255,138,122,.16); color:#ffb4a5;}
-.pt-wait{margin-top:12px; padding:12px 14px; border-radius:18px; background:rgba(246,200,107,.08); font:500 13.5px/1.5 var(--ui); color:#f3dca6;} .pt-wait b{display:block; color:#f6c86b; margin-bottom:4px;} .pt-wait small{display:block; margin-top:4px; color:var(--t3);}
+.pt-pend{margin-top:12px; padding:12px 14px; border-radius:18px; background:rgba(246,200,107,.08); font:500 13.5px/1.5 var(--ui); color:#f3dca6; text-align:left;} .pt-pend b{display:block; color:#f6c86b; margin-bottom:4px;} .pt-pend small{display:block; margin-top:4px; color:var(--t3);}
 #pt-toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 28px); z-index:9600; transform:translate(-50%, 20px); opacity:0; padding:11px 18px; border-radius:999px; background:rgba(30,32,38,.95); color:#fff; font:700 14px var(--ui); box-shadow:0 10px 30px rgba(0,0,0,.4); transition:opacity .25s, transform .35s cubic-bezier(.2,.9,.25,1.05); pointer-events:none; max-width:86vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 #pt-toast.on{opacity:1; transform:translate(-50%, 0);}
 .pt-add-banner{background:rgba(196,155,255,.12) !important;} .pt-add-banner b{color:#e3d2ff;}
 .pt-chg{margin:12px 0 6px; padding:14px 16px; border-radius:22px; background:linear-gradient(150deg,rgba(196,155,255,.14),rgba(143,180,255,.05)); box-shadow:inset 0 0 0 .5px rgba(196,155,255,.25); font:500 14px/1.6 var(--ui); color:#dfe3e8;}
 .pt-chg-h{display:flex; align-items:center; gap:10px; margin-bottom:6px;} .pt-chg-h b{flex:1; font:700 15px var(--ui); color:#fff;} .pt-chg-h button{height:32px; padding:0 14px; border:0; border-radius:16px; background:#e3d2ff; color:#1a1030; font:700 13px var(--ui);}
 .pt-chg > div > b{color:#c49bff;}
+
+/* v198: Week / Month wrapped — the two drop-downs */
+html.c2 .de-nut{padding:0; overflow:hidden;}
+html.c2 .de-nut > summary{display:flex; align-items:center; gap:13px; padding:16px; text-transform:none; letter-spacing:0;}
+html.c2 .de-nut > summary > span{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; font:700 16.5px var(--display); letter-spacing:-.015em; color:var(--t1);}
+html.c2 .de-nut > summary > span small{font:500 13px var(--ui); letter-spacing:0; color:var(--t3);}
+html.c2 .de-nut > summary > i{width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.06); color:var(--t2);}
+html.c2 .de-nut[open] > summary > i svg{transform:rotate(90deg);}
+.dn-ic{flex-shrink:0; width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center;}
+.dn-ic svg{width:21px; height:21px;}
+.dn-ic.t{background:linear-gradient(135deg,rgba(246,200,107,.26),rgba(255,159,143,.14)); color:#f6c86b;}
+.dn-ic.n{background:linear-gradient(135deg,rgba(127,224,176,.26),rgba(143,196,255,.16)); color:#9ff0c8;}
+html.c2 #de-tips-in, html.c2 #de-nut-in{padding:0 16px 16px; border-top:.5px solid rgba(255,255,255,.07);}
+html.c2 #de-tips-in > .de-p{margin:14px 2px 4px; font:600 13px var(--ui); color:var(--t3);}
+/* each tip: a numbered card */
+html.c2 #de-tips-in{counter-reset:tip;}
+html.c2 #de-tips-in .ptip{counter-increment:tip; position:relative; margin-top:10px; padding:15px 16px 14px 58px; border-radius:20px; background:rgba(255,255,255,.04); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);}
+html.c2 #de-tips-in .ptip::before{content:counter(tip); position:absolute; left:16px; top:15px; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 14px var(--display); color:#1b1406; background:linear-gradient(135deg,#ffe3a3,#f6c86b);}
+html.c2 #de-tips-in .ptip > summary{display:block; list-style:none; cursor:pointer; text-transform:none; letter-spacing:0; padding:0;}
+html.c2 #de-tips-in .ptip > summary::-webkit-details-marker{display:none;}
+html.c2 #de-tips-in .pt-h{font:700 16px/1.3 var(--display); letter-spacing:-.015em; color:var(--t1);}
+html.c2 #de-tips-in .pt-b{margin-top:6px; font:500 14px/1.55 var(--ui); color:#c9ced6;}
+html.c2 #de-tips-in .pt-b b{color:#fff;}
+html.c2 #de-tips-in .pf-more{display:inline-flex; align-items:center; gap:5px; margin-top:11px; padding:6px 12px; border-radius:999px; background:rgba(127,224,176,.12); font:700 13px var(--ui); color:#9ff0c8;}
+html.c2 #de-tips-in .pf-more::after{content:'›'; font-size:16px; line-height:1;}
+html.c2 #de-tips-in details.pfold[open] .pf-more{display:none;}
+html.c2 #de-tips-in .pt-lead{margin:14px 0 8px; font:700 13px var(--ui); color:var(--t2); text-transform:none; letter-spacing:0;}
+html.c2 #de-tips-in .pt-ideas{border-radius:14px; background:rgba(255,255,255,.04); padding:2px 12px;}
+html.c2 #de-tips-in .pt-i{padding:9px 0; font:500 13.5px/1.45 var(--ui); color:#d3d7dd;}
+html.c2 #de-tips-in .pt-i + .pt-i{border-top:.5px solid rgba(255,255,255,.06);}
+html.c2 #de-tips-in .pt-i s{display:block; text-decoration:none; color:var(--t3); font-size:12.5px; margin-top:2px;}
+/* every nutrient: headings and small print */
+html.c2 #de-nut-in .nrev-sec{margin-top:18px;}
+html.c2 #de-nut-in .nrev-sh{font:700 17px var(--display); letter-spacing:-.015em; margin:0 0 4px;}
+html.c2 #de-nut-in .nrev-sub{font:500 13px/1.5 var(--ui); color:var(--t3); margin:0 0 12px;}
+html.c2 #de-nut-in .nrev-leg{font:500 12.5px var(--ui); color:var(--t3);}
 </style>
 </head>
 <body>
@@ -5752,7 +5788,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "198";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "199";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -32234,7 +32270,7 @@ function deWrap(d){
   h += '<div class="ln-card ln-rise de-best" style="--d:4" id="de-best"></div>';
   let tips = []; try{ tips = dayReviewTips(r).slice(0, 3); }catch(e){}
   if(tips.length) h += '<div class="ln-card ln-rise de-tom" style="--d:5"><div class="bod-head"><b>For tomorrow</b><span>' + tips.length + ' thing' + (tips.length > 1 ? 's' : '') + ' to try</span></div>' + tips.map((x, i) => '<div class="de-tip"><i>' + (i + 1) + '</i><div>' + x + '</div></div>').join('') + '</div>';
-  h += '<details class="ln-card ln-rise de-nut" style="--d:6" id="de-nut"><summary><span>Every nutrient</span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
+  h += '<details class="ln-card ln-rise de-nut" style="--d:6" id="de-nut"><summary><b class="dn-ic n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></b><span>Every nutrient<small>Your plan and body systems</small></span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
   h += '<div style="height:150px"></div></div>';
   h += '<div class="ln-foot de-foot">' + (isToday && isDayComplete(ds) ? '<button class="ln-go de-end" id="de-end"><span>End day</span>' + DE_I.moon + '</button>' : '<button class="ln-go" id="de-done"><span>Done</span>' + LN_I.arrow + '</button>') +
     '<button class="de-back" id="de-back">' + (isToday ? 'Back to today' : 'Back') + '</button></div>';
@@ -32363,8 +32399,8 @@ function dePeriod(monthly){
       ? c.focus.slice(0, 3).map((x, i) => '<div class="de-tip"><i>' + (i + 1) + '</i><div>' + x + '</div></div>').join('')
       : '<p class="de-p">Keep doing exactly this.</p>') + '</div>';
     try{ const bk = reviewBackupHTML(); if(bk && backupDue()) h += '<div class="ln-card ln-rise" style="--d:8">' + bk + '</div>'; }catch(e){}
-    h += '<details class="ln-card ln-rise de-nut" style="--d:8" id="de-tips"><summary><span>What to change</span><i>' + LN_I.arrow + '</i></summary><div id="de-tips-in"></div></details>';
-    if(s.daysLogged) h += '<details class="ln-card ln-rise de-nut" style="--d:9" id="de-nut"><summary><span>Every nutrient</span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
+    h += '<details class="ln-card ln-rise de-nut" style="--d:8" id="de-tips"><summary><b class="dn-ic t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg></b><span>What to change<small>Top things to work on</small></span><i>' + LN_I.arrow + '</i></summary><div id="de-tips-in"></div></details>';
+    if(s.daysLogged) h += '<details class="ln-card ln-rise de-nut" style="--d:9" id="de-nut"><summary><b class="dn-ic n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></b><span>Every nutrient<small>Your plan and body systems</small></span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
     DE.shown = shown; DE.stats = s;
   }
   if(shown) h += '<button class="de-old de-exp ln-rise" style="--d:10" id="de-export">Export this ' + word + '</button>';
@@ -33341,7 +33377,7 @@ function ptApply(queue){
 function ptChangesHTML(){
   const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
   const day = ds => ds === ymd(new Date()) ? '' : ' (' + asDate(ds).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'}) + ')';
-  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (x.ml / 1000).toFixed(2).replace(/0$/, '') + ' L water' : 'Weigh-in ' + x.kg + ' kg';
+  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : 'Weigh-in ' + x.kg + ' kg';
   return '<div class="pt-chg"><div class="pt-chg-h"><b>' + esc(L[L.length - 1].by) + ' made ' + L.length + ' change' + (L.length > 1 ? 's' : '') + '</b><button data-pt="chok">Got it</button></div>' + L.slice(-6).reverse().map(x => '<div>' + line(x) + day(x.d) + '</div>').join('') + '</div>';
 }
 
@@ -33694,7 +33730,7 @@ function ptFood(s, fmt, tone, dlong){
   if(E){
     const q = (PT.view.queue || []).filter(c => c.d === x.d);
     h += '<div class="pt-acts"><button data-pta="add" data-m="' + (typeof guessMeal === 'function' && x.d === today ? guessMeal() : 'Snack') + '">+ Log food</button><button data-pta="water">+ 250 ml water</button><button data-pta="weigh">Weigh-in</button></div>';
-    if(q.length) h += '<div class="pt-wait"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH.</small></div>';
+    if(q.length) h += '<div class="pt-pend"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH.</small></div>';
   }
   if(!x.foods.length) h += '<div class="pt-card"><p class="pt-sub">Nothing logged this day.' + (E ? ' Use + Log food above.' : '') + '</p></div>';
   else h += '<div class="pt-grp">' + meals.concat(other.length ? ['Other'] : []).map(m => { const f = m === 'Other' ? other : x.foods.filter(z => z.m === m && !z.s); if(!f.length) return '';

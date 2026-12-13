@@ -88,7 +88,7 @@ function ptApply(queue){
 function ptChangesHTML(){
   const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
   const day = ds => ds === ymd(new Date()) ? '' : ' (' + asDate(ds).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'}) + ')';
-  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (x.ml / 1000).toFixed(2).replace(/0$/, '') + ' L water' : 'Weigh-in ' + x.kg + ' kg';
+  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : 'Weigh-in ' + x.kg + ' kg';
   return '<div class="pt-chg"><div class="pt-chg-h"><b>' + esc(L[L.length - 1].by) + ' made ' + L.length + ' change' + (L.length > 1 ? 's' : '') + '</b><button data-pt="chok">Got it</button></div>' + L.slice(-6).reverse().map(x => '<div>' + line(x) + day(x.d) + '</div>').join('') + '</div>';
 }
 
@@ -441,7 +441,7 @@ function ptFood(s, fmt, tone, dlong){
   if(E){
     const q = (PT.view.queue || []).filter(c => c.d === x.d);
     h += '<div class="pt-acts"><button data-pta="add" data-m="' + (typeof guessMeal === 'function' && x.d === today ? guessMeal() : 'Snack') + '">+ Log food</button><button data-pta="water">+ 250 ml water</button><button data-pta="weigh">Weigh-in</button></div>';
-    if(q.length) h += '<div class="pt-wait"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH.</small></div>';
+    if(q.length) h += '<div class="pt-pend"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH.</small></div>';
   }
   if(!x.foods.length) h += '<div class="pt-card"><p class="pt-sub">Nothing logged this day.' + (E ? ' Use + Log food above.' : '') + '</p></div>';
   else h += '<div class="pt-grp">' + meals.concat(other.length ? ['Other'] : []).map(m => { const f = m === 'Other' ? other : x.foods.filter(z => z.m === m && !z.s); if(!f.length) return '';

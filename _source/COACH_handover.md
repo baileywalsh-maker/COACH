@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v198**.
+Current version: **v199**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,9 @@ Current version: **v198**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v199: the wrapped drop-downs
+- Week/Month (and Day) wrapped: "What to change" and "Every nutrient" summaries are rows with an icon tile, title and a line under it, and a round arrow (`.dn-ic`, CSS end of `09-type-v193.css`). The old `.de-nut summary` rule (small capitals, flex) also hit the tips' own summaries and squashed them into columns; it is now `.de-nut > summary`. Tips show as numbered cards (CSS counter), with a "Show what to eat" pill and a tidy ideas list. Every nutrient: bigger section headings and small print. Trainer queue box renamed `.pt-pend` (clashed with the trainer's waiting screen `.pt-wait`).
 
 ## v198: the trainer can log food and make changes (when allowed)
 - Bailey's mum uses COACH with Muse as her trainer (Muse already writes through Sync). For a human trainer: Settings → Your trainer → switch **Let <name> log food and make changes** (off by default; `/client/edit`, worker flag `c.edit`). Trainer's Food tab then shows + Log food / + 250 ml water / Weigh-in, a + on each meal, and tap a food to change its grams or Remove. + Log food hides the trainer screen and opens the trainer's own add sheet with a "Logging for …" banner (`PT.addFor`, intercepted at the top of `addEntry` → `ptQueueAdd`; closing the sheet → `ptAddDone`).

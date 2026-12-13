@@ -110,7 +110,7 @@ function deWrap(d){
   h += '<div class="ln-card ln-rise de-best" style="--d:4" id="de-best"></div>';
   let tips = []; try{ tips = dayReviewTips(r).slice(0, 3); }catch(e){}
   if(tips.length) h += '<div class="ln-card ln-rise de-tom" style="--d:5"><div class="bod-head"><b>For tomorrow</b><span>' + tips.length + ' thing' + (tips.length > 1 ? 's' : '') + ' to try</span></div>' + tips.map((x, i) => '<div class="de-tip"><i>' + (i + 1) + '</i><div>' + x + '</div></div>').join('') + '</div>';
-  h += '<details class="ln-card ln-rise de-nut" style="--d:6" id="de-nut"><summary><span>Every nutrient</span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
+  h += '<details class="ln-card ln-rise de-nut" style="--d:6" id="de-nut"><summary><b class="dn-ic n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></b><span>Every nutrient<small>Your plan and body systems</small></span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
   h += '<div style="height:150px"></div></div>';
   h += '<div class="ln-foot de-foot">' + (isToday && isDayComplete(ds) ? '<button class="ln-go de-end" id="de-end"><span>End day</span>' + DE_I.moon + '</button>' : '<button class="ln-go" id="de-done"><span>Done</span>' + LN_I.arrow + '</button>') +
     '<button class="de-back" id="de-back">' + (isToday ? 'Back to today' : 'Back') + '</button></div>';
@@ -239,8 +239,8 @@ function dePeriod(monthly){
       ? c.focus.slice(0, 3).map((x, i) => '<div class="de-tip"><i>' + (i + 1) + '</i><div>' + x + '</div></div>').join('')
       : '<p class="de-p">Keep doing exactly this.</p>') + '</div>';
     try{ const bk = reviewBackupHTML(); if(bk && backupDue()) h += '<div class="ln-card ln-rise" style="--d:8">' + bk + '</div>'; }catch(e){}
-    h += '<details class="ln-card ln-rise de-nut" style="--d:8" id="de-tips"><summary><span>What to change</span><i>' + LN_I.arrow + '</i></summary><div id="de-tips-in"></div></details>';
-    if(s.daysLogged) h += '<details class="ln-card ln-rise de-nut" style="--d:9" id="de-nut"><summary><span>Every nutrient</span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
+    h += '<details class="ln-card ln-rise de-nut" style="--d:8" id="de-tips"><summary><b class="dn-ic t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg></b><span>What to change<small>Top things to work on</small></span><i>' + LN_I.arrow + '</i></summary><div id="de-tips-in"></div></details>';
+    if(s.daysLogged) h += '<details class="ln-card ln-rise de-nut" style="--d:9" id="de-nut"><summary><b class="dn-ic n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></b><span>Every nutrient<small>Your plan and body systems</small></span><i>' + LN_I.arrow + '</i></summary><div id="de-nut-in"></div></details>';
     DE.shown = shown; DE.stats = s;
   }
   if(shown) h += '<button class="de-old de-exp ln-rise" style="--d:10" id="de-export">Export this ' + word + '</button>';
