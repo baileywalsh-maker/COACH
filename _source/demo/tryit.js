@@ -1,4 +1,4 @@
-// "Try v200" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v202" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
   const closeAll = () => { try{ if(document.getElementById('pt-root')) ptClose(); }catch(e){} if(window.__dv){ dayVerdict = window.__dv; window.__dv = null; } try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
@@ -57,6 +57,8 @@
     if(changed) trSave(TR_IDX, ix);
   }
   window.TRYIT = [
+    ['Score breakdown', () => { closeAll(); fuelDemo(); setMode('eat'); currentDate = new Date(); renderDay(); scoreOpen(todayYMD()); }],
+    ['Training insights: energy', () => { closeAll(); fuelDemo(); setMode('eat'); try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { insShow('train'); TRX.range = 91; insTrainRender(); setTimeout(() => { const e = document.querySelector('.it-fuel'); if(e) e.scrollIntoView({block: 'center'}); }, 300); }, 300); }],
     ['Fuel Gauge', () => { closeAll(); fuelDemo(); setMode('eat'); try{ c2Go('day'); }catch(e){ switchView('day'); } currentDate = new Date(); renderDay(); setTimeout(() => { const c = document.getElementById('fg-card'); if(c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 120); }, 300); }],
     ['Lifts & drags', () => { closeAll(); fuelDemo(); setMode('eat'); fuelOpen(todayYMD(), 'fuel'); }],
     ['Carbs & fat + swaps', () => { closeAll(); fuelDemo(); setMode('eat'); fuelOpen(todayYMD(), 'macro'); }],

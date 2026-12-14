@@ -267,7 +267,13 @@ const FUEL_CARB_PICKS = ['Banana', 'Bagel, plain', 'Rice cakes', 'Jaffa Cakes', 
 const FUEL_SNACKY = /chocolate|choc\b|biscuit|cookie|cake|brownie|bar\b|bueno|kitkat|twix|snickers|crisps|ice cream|magnum|pastry|croissant|donut|doughnut|muffin|granola|flapjack|shake|huel|milkshake|pillows|sweets/i;
 // A drink is swapped for a drink and a food for a food (a chocolate bar never gets an iced latte).
 const FUEL_DRINKY = /\b(drink|latte|cappuccino|mocha|frappuccino|macchiato|americano|coffee|tea|hot chocolate|shake|milkshake|smoothie|juice|cola|soda|lemonade|squash|frappe|chai)\b/i;
-function fuelKind(f){ if(!f) return 'food'; let d = false; try{ d = nsIsDrink(f); }catch(e){} return d || f.basis === 'ml' || FUEL_DRINKY.test(String(f.name || '')) ? 'drink' : 'food'; }
+const FUEL_DRINK_UNITS = /^(drink|cup|mug|glass|bottle|can|carton|shot|pint|shake|smoothie)s?$/i;
+function fuelKind(f){
+  if(!f) return 'food';
+  const name = String(f.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let d = false; try{ d = nsIsDrink(f); }catch(e){}
+  return d || f.basis === 'ml' || FUEL_DRINK_UNITS.test(String(f.unit || '').trim()) || FUEL_DRINKY.test(name) ? 'drink' : 'food';
+}
 function fuelFatty(f){ return f && f.kcal100 > 0 && (Number(f.f100) || 0) * 9 >= FUEL_FAT_SHARE * f.kcal100 && (Number(f.f100) || 0) >= 8; }
 function fuelHealth(f){ try{ const s = foodScores(f); return s && s.health != null ? s.health : null; }catch(e){ return null; } }
 let fuelSwapCache = {};

@@ -9,7 +9,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v202**.
+Current version: **v203**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -47,6 +47,8 @@ Current version: **v202**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v203: swaps also treat anything served as a drink (unit drink/cup/glass…) or with an accented drink name (frappé) as a drink. Test in `v202`.
 
 ## v202: tidy-up pass (Bailey: "run over everything, no overlaps, bulletproof")
 - **Day score taken apart:** tap the score on Home (`.bc-score` → `scoreOpen`, CSS `.sc-*`): every part with points and share, a bar, why any part is unmeasured; tapping a part opens the thing that moves it (Carbs & fat / Fuelled → Fuel page). Home hides the old `#ontarget` breakdown, so this is where the parts live now.
