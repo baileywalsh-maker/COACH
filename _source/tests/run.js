@@ -1648,7 +1648,7 @@ const TESTS = {
       const ow = {id: 'fold', name: 'Old', d: '2026-10-01', start: Date.now() - 40 * 86400000, end: Date.now() - 40 * 86400000 + 3e6, gym: 'elsewhere', ex: [{n: 'Chest Press (Machine)', sets: [{t: 'n', kg: 50, reps: 8, done: true}]}]};
       trSave(TR_W + ow.id, ow); trSave(TR_IDX, trIdx().concat([{id: ow.id, d: ow.d, s: ow.start, n: ow.name, v: 400, k: 1, m: 50, x: ['Chest Press (Machine)']}]).sort((p, q) => p.s - q.s)); trUsageCache = null;
       setMode('train'); trStart('f1'); await W(900);
-      const pre = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Before you lift/.test(document.getElementById('tr-rev-body').textContent) && !!document.getElementById('tr-addpre');
+      const pre = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Fuel check/.test(document.getElementById('tr-rev-body').textContent) && !!document.getElementById('tr-addpre');
       const gymAtStart = document.getElementById('tr-gym-backdrop').classList.contains('open');
       document.getElementById('tr-pre-go').click(); await W(600);
       const a = trActive(); a.start = Date.now() - 3000000; trSaveActive(a);
@@ -1674,7 +1674,7 @@ const TESTS = {
       return {pre, gymAtStart, rev, gymAfter, savedNow, finOpen, energy: w.energy, plan: w.plan, missed: w.missed, finTxt: /energy|felt/i.test(fin) && /missed/i.test(fin) && /Out of time/.test(fin) && /Completed/.test(fin) && /2 of 5 sets/.test(fin),
         gymBest: !!((trGyms().best[trGymCur()] || {})['Chest Press (Machine)']), idxEn: (trIdx().find(x => x.id === a.id) || {}).en};
     });
-    check('v173 finish: pre-workout sheet comes up right after Start; no PB check at the start', r1.pre && !r1.gymAtStart, JSON.stringify(r1));
+    check('v173 finish: the Fuel check comes up right after Start (v205: read from the food log); no PB check at the start', r1.pre && !r1.gymAtStart, JSON.stringify(r1));
     check('v173 finish: Finish asks energy and why for each missed exercise before saving', r1.rev.open && r1.rev.en === 5 && r1.rev.miss === 2 && !r1.rev.saved, JSON.stringify(r1.rev));
     check('v175 finish: the PB question sits in the review sheet; Save finishes at once (no second sheet), summary shows', r1.rev.pbq === 1 && r1.savedNow && !r1.gymAfter && r1.finOpen && r1.gymBest && r1.energy === 4, JSON.stringify(r1));
     check('v173 finish: workout keeps planned sets, what was missed and why; score marked down', r1.plan === 5 && r1.missed && r1.missed.length === 2 && r1.missed[1].all && r1.missed[1].why === 'Out of time' && r1.finTxt && r1.idxEn === 4, JSON.stringify(r1));
@@ -2598,6 +2598,56 @@ const TESTS = {
     check('v202: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
+  // v205: Tomorrow's tank, fuel reminders (words on the phone, only ids to the helper), the Fuel snapshot.
+  async v205(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const helper = {calls: []};
+    await ctx.route('https://jot-push.bailey-walsh.workers.dev/**', route => { const u = route.request().url(); helper.calls.push({path: u.split('/').pop(), body: route.request().postData()});
+      return route.fulfill({status: 200, contentType: 'application/json', body: '{"ok":true}'}); });
+    const p = await page(b, s.url, {ctx, time: '2026-12-16T12:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {}, H = h => { const d = new Date(); d.setHours(h, 0, 0, 0); return d.getTime(); };
+      targets = {kcal: 3250, protein: 153, carbs: 457, fat: 90}; saveTargets(); recordTargetSnapshot(new Date());
+      // carb foods he eats (for the ideas)
+      for(let i = 1; i <= 5; i++) saveEntries(addDays(new Date(), -i), [{name: 'Bagel test', kcal: 250, protein: 9, carbs: 48, fat: 1.5, grams: 85, meal: 'Breakfast', at: H(8) - i * 864e5}, {name: 'Banana test', kcal: 105, protein: 1.3, carbs: 27, fat: 0.4, grams: 120, meal: 'Snack', at: H(15) - i * 864e5}]);
+      saveEntries(new Date(), [{name: 'Porridge', kcal: 300, protein: 10, carbs: 50, fat: 6, meal: 'Breakfast', at: H(9)}]);
+      histCache = null;
+      // Tomorrow's tank: no session today, one tomorrow
+      const mon = planMon(new Date()), d = {}; d[ymd(addDays(new Date(), 1))] = '18:00'; planSave(mon, d);
+      currentDate = new Date(); setMode('eat', true); renderDay(); await W(300);
+      const c = document.getElementById('fg-card'); o.tmr = !!c && c.dataset.kind === 'tmr' && /Tomorrow's tank/.test(c.textContent) && /Gym tomorrow at 18:00/.test(c.textContent);
+      o.tmrIdeas = /g more carbs/.test(c ? c.textContent : '') && /base of every meal/.test(c ? c.textContent : '');
+      // today planned at 17:00: reminder list, words, ideas
+      d[todayYMD()] = '17:00'; planSave(mon, d); renderDay(); await W(200);
+      o.home = (document.getElementById('fg-card') || {}).dataset.kind !== 'tmr';
+      const L = fuelRemList(); o.rem = L.length >= 2 && L[0].id === 'f-' + todayYMD() && L[0].at === H(14);
+      const t = fuelRemText(L[0]); o.text = /Fuel check · gym at 17:00/.test(t.title) && /g carbs/.test(t.body) && /Keep fat light from 15:00/.test(t.body);
+      o.ideas = fuelCarbIdeas(60).length >= 1;
+      // switch on: only ids + times go to the helper; the words go to the phone's cache
+      lsSet(PUSH_ON, '1'); await fuelRemSync(true); await W(200);
+      const cache = await caches.open('coach-rem'); const hit = await cache.match('./rem/f-' + todayYMD()); o.cached = !!hit && /Fuel check/.test((await hit.json()).title);
+      o.synced = museSyncStoreKey('coachplan:weeks') && !museSyncStoreKey('coachpush:on') && !museSyncStoreKey('coachpush:dev');
+      // the Fuel snapshot: opened from an alert, one tap logs a food
+      const before = loadEntries(new Date()).length;
+      location.hash = '#fuel-' + todayYMD(); await W(2200);
+      const sn = document.getElementById('fg-snap'); o.snap = !!sn && /to gym at 17:00/.test(sn.textContent) && !!sn.querySelector('.fg-dial');
+      const ib = sn && sn.querySelector('[data-fsi]'); if(ib){ ib.click(); await W(300); }
+      o.logged = loadEntries(new Date()).length === before + 1 && /Logged/.test(ib ? ib.textContent : '');
+      sn && sn.querySelector('#fs-ok').click(); await W(500); o.closed = !document.getElementById('fg-snap');
+      // a session already done today gets no alert
+      trSave(TR_IDX, [{id: 'z1', d: todayYMD(), s: H(11), n: 'Push', x: []}]); o.noneAfter = !fuelRemList().some(x => x.id === 'f-' + todayYMD());
+      return o; });
+    const sw = fs.readFileSync(path.join(NEW, 'sw.js'), 'utf8');
+    const sent = helper.calls.filter(c => c.path === 'sync').map(c => c.body).join(' ');
+    check('v205 home: Tomorrow\'s tank on a rest day before a planned session, with foods you eat', r.tmr && r.tmrIdeas && r.home, JSON.stringify(r));
+    check('v205 reminders: one 3 h before each planned session, with what to eat and when to go light', r.rem && r.text && r.ideas && r.noneAfter, JSON.stringify(r));
+    check('v205 reminders: the helper only gets ids and times; the words stay on the phone', r.cached && /"id":"f-/.test(sent) && !/carbs|Fuel|gym/i.test(sent), sent.slice(0, 160));
+    check('v205 reminders: phone-only settings never sync; sw.js shows the alert and keeps its words', r.synced && /addEventListener\('push'/.test(sw) && /k!=='coach-rem'/.test(sw) && /fuel-snap/.test(sw), JSON.stringify(r));
+    check('v205 snapshot: opens from an alert with the countdown and gauge; one tap logs a food', r.snap && r.logged && r.closed, JSON.stringify(r));
+    check('v205: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async fuel(b){
     const s = serve(NEW); const p = await page(b, s.url);
     const r = await p.evaluate(async ()=>{
@@ -2610,29 +2660,27 @@ const TESTS = {
       const dayBefore = CS.getItem(dk), kBefore = loadEntries(today).reduce((n, e) => n + e.kcal, 0);
       setMode('train'); trStart('u1'); await W(900);
       const rb = document.getElementById('tr-rev-body');
-      out.sheet = document.getElementById('tr-rev-backdrop').classList.contains('open') && /doesn't count toward your calories/.test(rb.textContent) && rb.querySelectorAll('[data-fw]').length === 6;
-      rb.querySelector('[data-fw="90"]').click(); await W(100);
-      const chip = document.querySelector('#tr-rev-body [data-ft]'); out.todayChip = !!chip && /Banana test/.test(chip.textContent);
-      if(chip) chip.click(); await W(100);
-      // the search route: the food goes to the fuel log, never the day
-      document.getElementById('fu-search').click(); await W(400);
-      out.banner = !!document.getElementById('fuel-banner') && document.getElementById('add-backdrop').classList.contains('open');
+      // v205: no hand-made pre-workout log. Start shows a Fuel check read from the food log.
+      out.sheet = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Fuel check/.test(rb.textContent) && /Nothing to log here/.test(rb.textContent) && !rb.querySelector('[data-fw]') && !!rb.querySelector('.fg-dial');
+      out.todayChip = /Banana test/.test(rb.textContent);
+      // "Ate something not logged?" adds normal food that counts in the day
+      document.getElementById('fc-add').click(); await W(400);
+      out.banner = !document.getElementById('fuel-banner') && document.getElementById('add-backdrop').classList.contains('open');
       addEntry({name: 'Rice cake test', kcal: 35, protein: 0.7, carbs: 7.3, fat: 0.3, meal: 'Snack', grams: 9});
-      await W(700);
+      await W(700); try{ closeSheet('add-backdrop'); }catch(e){}
       const a = trActive();
-      out.items = (a.fuel.items || []).map(i => i.name).join(',');
-      out.ago = a.fuel.ago;
-      out.dayUntouched = CS.getItem(dk) === dayBefore && loadEntries(today).reduce((n, e) => n + e.kcal, 0) === kBefore;
-      out.backInSheet = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Rice cake test/.test(document.getElementById('tr-rev-body').textContent);
-      document.getElementById('tr-pre-go').click(); await W(500);
-      out.card = /Banana test/.test((document.getElementById('tr-addpre') || {}).textContent || '');
+      out.noLog = !(a.fuel && (a.fuel.items || []).length);
+      out.dayCounts = loadEntries(today).reduce((n, e) => n + e.kcal, 0) === kBefore + 35;
+      trRefresh(); await W(400);
+      out.card = /Fuel Gauge/.test((document.getElementById('tr-addpre') || {}).textContent || '');
       out.ring = document.querySelectorAll('#view-train .tw-ex .tw-ring').length === 1 && !!document.querySelector('#view-train .tw-ex').style.getPropertyValue('--ac');
       const x = trActive(); x.start = Date.now() - 2400000; x.ex[0].sets.forEach(q => Object.assign(q, {kg: 60, reps: 8, done: true})); trSaveActive(x);
       trFinish({quick: true, review: {energy: 5}}); await W(900);
       const w = trLoadW(a.id) || {};
-      out.saved = !!w.fuel && w.fuel.items.length === 2 && w.fuel.ago === 90 && !w.pre && w.energy === 5;
-      out.dayStill = loadEntries(today).reduce((n, e) => n + e.kcal, 0) === kBefore;
-      const ln = document.getElementById('launch'); out.wrap = ln.style.display !== 'none' && /Workout wrapped/.test(document.getElementById('ln-in').textContent) && /Rice cake test/.test(document.getElementById('ln-in').textContent);
+      // the banana (10 min before the start) goes with the workout; the rice cake (after the start) doesn't
+      out.saved = !!w.fuel && w.fuel.auto === 1 && w.fuel.items.map(i => i.name).join(',') === 'Banana test' && w.fuel.ago === 15 && !w.pre && w.energy === 5;
+      out.dayStill = loadEntries(today).reduce((n, e) => n + e.kcal, 0) === kBefore + 35;
+      const ln = document.getElementById('launch'); out.wrap = ln.style.display !== 'none' && /Workout wrapped/.test(document.getElementById('ln-in').textContent) && /Banana test/.test(document.getElementById('ln-in').textContent);
       lnClose('train'); await W(600);
       // the analysis: 6 more rated sessions
       const idx = trIdx();
@@ -2661,10 +2709,10 @@ const TESTS = {
       try{ closeSheet('settings-backdrop'); }catch(e){}
       return out;
     });
-    check('v180 fuel: Start opens the pre-workout log (when + what), saying it is not counted in calories', r.sheet && r.todayChip, JSON.stringify(r));
-    check('v180 fuel: food picked from search or today\'s log goes to the workout, the day\'s food is untouched', r.items === 'Banana test,Rice cake test' && r.ago === 90 && r.dayUntouched && r.dayStill && r.banner && r.backInSheet, JSON.stringify(r));
-    check('v180 fuel: saved on the finished workout with energy; Workout wrapped shows it', r.saved && r.wrap && r.card, JSON.stringify(r));
-    check('v180 fuel: energy vs fuel analysis groups by timing and food, with sample sizes', r.stats.n === 7 && r.stats.fuelled === 7 && r.stats.best === '1–2 h' && r.stats.bestN === 4 && r.stats.oats === 3, JSON.stringify(r.stats));
+    check('v205 fuel: Start opens a Fuel check read from the food log (nothing to log by hand)', r.sheet && r.todayChip, JSON.stringify(r));
+    check('v205 fuel: food added from the Fuel check is normal food and counts in the day', r.banner && r.noLog && r.dayCounts && r.dayStill, JSON.stringify(r));
+    check('v205 fuel: at Finish the food from the 4 h before goes with the workout; Workout wrapped shows it', r.saved && r.wrap && r.card, JSON.stringify(r));
+    check('v180 fuel: energy vs fuel analysis groups by timing and food, with sample sizes', r.stats.n === 7 && r.stats.fuelled === 7 && r.stats.best === '1–2 h' && r.stats.bestN === 3 && r.stats.oats === 3, JSON.stringify(r.stats));
     check('v180 fuel: Fuel and energy card + page on Train; insights go to Muse', r.insCard && r.insPage && r.museIns === true, JSON.stringify(r));
     check('v180 Train look: area colour + set ring on live cards, energy on history', r.ring && r.histEn, JSON.stringify(r));
     check('v180 sounds: three sound sets in Settings, choice saved, every sound plays without error', r.packs === 3 && r.pack === 'glass' && r.sfx === true, JSON.stringify(r));

@@ -9,7 +9,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v204**.
+Current version: **v205**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -47,6 +47,24 @@ Current version: **v204**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v205: fuel without logging it, fuel reminders, Tomorrow's tank, Fuel snapshot
+- Bailey: pre-workout food should be worked out from when food was logged and when the workout happened, not logged separately.
+  `trPreAsk` is now a **Fuel check** at Start (gauge, top lifts/drags, "Ate something not logged? Add it to today" = normal food that counts).
+  `trPreCard` shows the gauge on the live workout (tap → Fuel page). `trFinishSave` wrapper stores `fuel: {auto: 1, items, ago}` from the day's
+  food in the 4 h before the start (`fuelAutoFor`); `fuelFoods` skips `auto` fuel so nothing counts twice. Old hand-logged fuel still read.
+- **Tomorrow's tank** (`fuelRenderTomorrow`): Home card on a day with no session when tomorrow is planned: today's carbs vs 90% of target,
+  what's left, foods you eat that would cover it (`fuelCarbIdeas`, from history: mostly carbs, low fat, food not drink), or "carbs the base of
+  every meal" when the gap is big. Tap → tomorrow's Fuel page.
+- **Fuel reminders** (switch in the plan sheet, `fuelPushOn/Off/Test`): Jot's reminder helper (`jot-push`, same as HQ), device id `coachpush:dev`.
+  One alert 3 h before each planned session in the next 2 weeks (`fuelRemList`, id `f-YYYY-MM-DD`), none if you already trained that day.
+  Words (`fuelRemText`: tank if today, carbs to have with foods you eat, when to go light on fat) are written to the `coach-rem` cache and
+  refreshed on open, after food changes and plan saves; sw.js `push` reads them; `notificationclick` opens `#fuel-<date>` or posts `fuel-snap`.
+  sw.js keeps `coach-rem` on update. The helper gets ids and times only (test).
+- **Fuel snapshot** (`fuelSnapOpen`, `#fg-snap`): drops in from the top over a blurred app: countdown ring to the session, gauge, advice,
+  one-tap "Log it" food ideas, Lifts & drags / Got it.
+- Advice lines now name foods you eat ("Bagel + Banana would do it").
+- Tests: `v205` (6); `fuel` and `finish` rewritten for the automatic flow.
 
 ## v204: "Lighter on fat" swaps only suggest foods you already eat (same aisle) plus a hand-picked list of plain carb snacks for snacks/sweets (`FUEL_CARB_PICKS`); no chain-menu guesses. Swap rows get the bolt icon.
 

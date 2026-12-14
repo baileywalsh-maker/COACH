@@ -73,6 +73,15 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - Fuel Gauge (worked out, never stored): Stores 30 (carbs yesterday + today before the session vs 90% of target for that stretch), Top-up 50 (carbs in the 4 h before vs 1 g per kg), Light 20 (fat in the 2 h before: full up to 15 g, none at 40 g). `insights.json` has `fuelGaugeToday` and `formula` (energy 1–5 by gauge band, carbs before, fat before, time of day, rest days).
 - HQ link: COACH also writes `coach-plan.json` to the private **HQ-sync** repo (plan + days trained, last 35 days). HQ's Gym habit follows it. Change the plan in `coachplan:weeks`, not in that file (COACH rewrites it).
 
+## Food before training is read, not logged; fuel reminders (v205)
+- There's no hand-made pre-workout log any more. COACH reads food before a session from the day's food (using `eat`, else `at`).
+  At Finish a workout gets `fuel: {auto: 1, items: [...], ago}` = a copy of the day's food from the 4 h before it started
+  (for history and the trainer). Those items are already in the day, so never count them twice. Older workouts keep their
+  hand-logged `fuel` (no `auto`), which was never in the day's food.
+- `coachpush:dev` / `coachpush:on` (fuel reminders on this phone) are phone-only and never sync.
+- Fuel reminders go out 3 h before each planned session in `coachplan:weeks` (via Jot's reminder helper; ids and times only).
+  To change when they come, change the plan.
+
 ### Muse's app changes
 - (none yet)
 

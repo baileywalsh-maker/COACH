@@ -72,7 +72,7 @@ function fuelFoods(T, wid){
   });
   // The pre-workout log, when it isn't already one of the day's foods.
   let w = null; try{ w = wid ? (trLoadW(wid) || ((trActive() || {}).id === wid ? trActive() : null)) : null; }catch(e){}
-  if(w && w.fuel && Array.isArray(w.fuel.items)){
+  if(w && w.fuel && !w.fuel.auto && Array.isArray(w.fuel.items)){
     const have = new Set(out.filter(x => x.at >= T - 4 * FUEL_H).map(x => x.name.toLowerCase()));
     const ago = w.fuel.ago != null ? Number(w.fuel.ago) : 45;
     w.fuel.items.forEach(i => { if(have.has(String(i.name).toLowerCase())) return;
@@ -138,7 +138,8 @@ function fuelAdvice(m){
   if(!m.upcoming) return m.src === 'live' ? 'You started on ' + m.score + ' (' + m.word.toLowerCase() + ').' : 'You started this session on ' + m.score + ' (' + m.word.toLowerCase() + ').';
   const more = Math.max(0, m.need - Math.round(m.cWin)), from = m.T - 4 * FUEL_H, to = m.T - 30 * 60000;
   const a = [];
-  if(more > 5) a.push('Have about <b>' + more + ' g carbs</b> ' + (Date.now() >= from ? 'before ' + fuelHM(to) : 'between ' + fuelHM(from) + ' and ' + fuelHM(to)));
+  if(more > 5){ let ideas = []; try{ ideas = fuelCarbIdeas(more); }catch(e){}
+    a.push('Have about <b>' + more + ' g carbs</b> ' + (Date.now() >= from ? 'before ' + fuelHM(to) : 'between ' + fuelHM(from) + ' and ' + fuelHM(to)) + (ideas.length ? ' (' + esc(ideas.map(x => x.name).join(' + ')) + ' would do it)' : '')); }
   if(m.c24 < m.stoNeed * 0.7 && Date.now() < m.T - 4 * FUEL_H) a.push('a proper carb meal first');
   if(m.f2 > 15 || Date.now() > m.T - 2 * FUEL_H) a.push('keep fat light from ' + fuelHM(m.T - 2 * FUEL_H));
   return a.length ? a.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : 'You\'re set. Keep it light until you go.';
@@ -171,7 +172,9 @@ function fuelRenderHome(){
   let box = document.getElementById('fg-card');
   const ds = ymd(currentDate), isToday = ds === todayYMD();
   let m = null; try{ m = isToday ? fuelModel(ds) : null; }catch(e){}
+  if(!m && isToday){ try{ if(fuelRenderTomorrow(day, box)) return; }catch(e){} }
   if(!m){ if(box) box.remove(); return; }
+  if(box && box.dataset.kind === 'tmr'){ box.remove(); box = null; }
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card';
     const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
   const when = m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
@@ -185,6 +188,36 @@ function fuelRenderHome(){
     '<em>Lifts &amp; drags ›</em></div>';
   if(first) box.classList.add('fg-in');
   box.onclick = () => { try{ tick(); }catch(e){} fuelOpen(ds, 'fuel'); };
+}
+
+/* ---- v205: Tomorrow's tank. A rest day before a planned session: today's carbs are tomorrow's stores. ---- */
+function fuelRenderTomorrow(day, box){
+  const tds = ymd(addDays(new Date(), 1)); let pt = null; try{ pt = planTimeFor(tds); }catch(e){}
+  if(pt == null) return false;
+  const t = snapFor(new Date()), cT = (t && t.carbs) || (targets && targets.carbs) || 300, need = Math.round(cT * 0.9);
+  const c = loadEntries(new Date()).reduce((a, e) => a + (e.supp ? 0 : Number(e.carbs) || 0), 0), p = Math.min(1, c / need), left = Math.max(0, need - Math.round(c));
+  const sig = 'tmr|' + Math.round(c) + '|' + pt;
+  if(box && box.dataset.sig === sig) return true;
+  if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card fg-in'; const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
+  box.dataset.sig = sig; box.dataset.kind = 'tmr';
+  const ideas = left > 20 && left <= 120 ? fuelCarbIdeas(left) : [];
+  box.innerHTML = '<div class="fg-glow" style="--c:#8fb4ff"></div><div class="fg-h"><span class="fg-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank</span><span class="fg-when">Gym tomorrow' + (pt ? ' at ' + pt : '') + '</span></div>' +
+    '<div class="fg-tm"><div class="fg-tm-n"><b>' + Math.round(p * 100) + '<s>%</s></b><small>stores filled</small></div><div class="fg-side"><b>' + (left > 20 ? 'Fill up today' : 'Stores on track') + '</b><p>' +
+    (left > 20 ? 'About <b>' + left + ' g more carbs</b> today fills tomorrow\'s stores' + (ideas.length ? ', like ' + esc(ideas.map(x => x.name).join(' and ')) + '.' : left > 120 ? '. Make carbs the base of every meal left today.' : '.') : 'Today\'s carbs have tomorrow covered. A carb-based dinner keeps it that way.') + '</p></div></div>' +
+    '<div class="fg-tmbar"><i style="width:' + Math.round(p * 100) + '%"></i></div><div class="fg-mini"><span>' + Math.round(c) + ' of ' + need + ' g carbs today</span><em>Tomorrow\'s fuel ›</em></div>';
+  box.onclick = () => { try{ tick(); }catch(e){} fuelOpen(tds, 'fuel'); };
+  return true;
+}
+// Carb foods you already eat, picked to cover about `need` grams (one or two of them).
+function fuelCarbIdeas(need){
+  let hist = []; try{ hist = eatenHistory(); }catch(e){}
+  const pool = hist.slice().sort((a, b) => b.rank - a.rank).slice(0, 120).map(r => { const e = r.last || {}, k = Number(e.kcal) || 0, c = Number(e.carbs) || 0, f = Number(e.fat) || 0;
+    return {name: r.name, c, f, k, e}; }).filter(x => x.k > 0 && x.c >= 15 && x.c * 4 >= 0.6 * x.k && x.f * 9 <= 0.2 * x.k && fuelKind(x.e) === 'food').slice(0, 12);
+  if(!pool.length) return [];
+  const one = pool.filter(x => x.c >= need * 0.8 && x.c <= need * 1.4)[0];
+  if(one) return [one];
+  for(let i = 0; i < pool.length; i++) for(let j = i + 1; j < pool.length; j++){ const t = pool[i].c + pool[j].c; if(t >= need * 0.8 && t <= need * 1.4) return [pool[i], pool[j]]; }
+  return [pool[0]];
 }
 
 /* ---- the page: Lifts & Drags, Carbs & fat, swaps ---- */

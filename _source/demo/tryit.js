@@ -1,4 +1,4 @@
-// "Try v202" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v205" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
   const closeAll = () => { try{ if(document.getElementById('pt-root')) ptClose(); }catch(e){} if(window.__dv){ dayVerdict = window.__dv; window.__dv = null; } try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
@@ -57,6 +57,10 @@
     if(changed) trSave(TR_IDX, ix);
   }
   window.TRYIT = [
+    ['Fuel snapshot (alert)', () => { closeAll(); fuelDemo(); fuelSnapOpen(todayYMD()); }],
+    ['Fuel check at Start', go(() => { fuelDemo(); setMode('train'); gymOk(); trSaveActive(null); trStart('r1'); })],
+    ["Tomorrow's tank", () => { closeAll(); trSaveActive(null); fuelDemo(); const mon = planMon(new Date()), w = planWeek(mon), days = Object.assign({}, w ? w.days : {}); delete days[todayYMD()]; const tm = ymd(addDays(new Date(), 1)); if(planMon(tm) === mon) days[tm] = '17:30'; else planSave(planMon(tm), {[tm]: '17:30'}); planSave(mon, days); setMode('eat'); currentDate = new Date(); renderDay(); setTimeout(() => { const c = document.getElementById('fg-card'); if(c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 120); }, 300); }],
+    ['Fuel reminder switch', () => { closeAll(); fuelDemo(); planOpen(planMon(new Date())); setTimeout(() => { const e = document.querySelector('.fr-wrap'); if(e) e.scrollIntoView({block: 'center'}); }, 400); }],
     ['Score breakdown', () => { closeAll(); fuelDemo(); setMode('eat'); currentDate = new Date(); renderDay(); scoreOpen(todayYMD()); }],
     ['Training insights: energy', () => { closeAll(); fuelDemo(); setMode('eat'); try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { insShow('train'); TRX.range = 91; insTrainRender(); setTimeout(() => { const e = document.querySelector('.it-fuel'); if(e) e.scrollIntoView({block: 'center'}); }, 300); }, 300); }],
     ['Fuel Gauge', () => { closeAll(); fuelDemo(); setMode('eat'); try{ c2Go('day'); }catch(e){ switchView('day'); } currentDate = new Date(); renderDay(); setTimeout(() => { const c = document.getElementById('fg-card'); if(c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 120); }, 300); }],

@@ -80,4 +80,5 @@ js/49b-train-reports.js
 js/50-keep-safe.js
 js/51-fuel-gauge.js
 js/52-week-plan.js
+js/53-fuel-auto-remind.js
 99-tail.html
