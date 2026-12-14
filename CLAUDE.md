@@ -1,7 +1,7 @@
 # COACH — notes for Claude
 
-Read this first in any chat about COACH. The full handover (how the app works,
-version history, open items) is imported at the bottom.
+Read this first in any chat about COACH. The short handover (current state, rules, open items) is imported at the bottom.
+Full version history: `_source/HISTORY.md`, read only when needed.
 
 ## The setup (same as Jot, from Nov 2026)
 1. **This repo IS the current app.** `baileywalsh-maker/COACH`, hosted on GitHub Pages at
