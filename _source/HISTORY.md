@@ -48,7 +48,7 @@ Current version: **v204**.
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
 
-## v204: swaps skip chain menu items you don't already eat (vague names like "Five Guys Chocolate"); swap rows get the bolt icon.
+## v204: "Lighter on fat" swaps only suggest foods you already eat (same aisle) plus a hand-picked list of plain carb snacks for snacks/sweets (`FUEL_CARB_PICKS`); no chain-menu guesses. Swap rows get the bolt icon.
 
 ## v203: swaps also treat anything served as a drink (unit drink/cup/glass…) or with an accented drink name (frappé) as a drink. Test in `v202`.
 

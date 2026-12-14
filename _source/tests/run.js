@@ -2574,7 +2574,7 @@ const TESTS = {
       // swaps: food for food, drink for drink
       const choc = {name: 'Milk chocolate bar', kcal100: 530, p100: 7, c100: 57, f100: 30};
       o.noDrinks = fuelMacroSwaps(choc, 4).every(x => fuelKind(x.food) === 'food');
-      o.noChains = fuelMacroSwaps(choc, 4).every(x => !IDEA_CHAIN.test(x.name)) && fuelMacroSwaps(choc, 4).length >= 1;
+      o.noChains = fuelMacroSwaps(choc, 4).length >= 1 && fuelMacroSwaps(choc, 4).every(x => x.where === 'you eat this' || x.where === 'your food' || FUEL_CARB_PICKS.indexOf(x.name) >= 0);
       o.kinds = fuelKind({name: 'Iced latte', basis: 'ml'}) === 'drink' && fuelKind({name: 'Cheddar cheese'}) === 'food' && fuelKind({name: 'Costa Chocolate Fudge Frappé, Medium', unit: 'drink'}) === 'drink' && fuelKind({name: 'Choc frappé'}) === 'drink';
       // Insights energy line comes from Your formula
       const ix = []; for(let i = 1; i <= 10; i++){ const dd = addDays(new Date(), -i * 2), t = new Date(dd); t.setHours(i % 2 ? 9 : 17, 0, 0, 0); ix.push({id: 'f' + i, d: ymd(dd), s: t.getTime(), n: 'S', en: i % 2 ? 2 : 5, x: []}); }

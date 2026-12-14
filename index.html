@@ -35253,14 +35253,15 @@ function fuelOpen(ds, focus){
 }
 
 /* ---- Smart swaps ----
-   1. Lighter on fat, more fuel: a fat-heavy food (40%+ of its calories from fat) gets the
-      nearest same-aisle foods that are mostly carbs and score no worse.
+   1. Lighter on fat, more fuel: a fat-heavy food (40%+ of its calories from fat) gets foods you
+      already eat from the same aisle that are mostly carbs and score no worse; snacks and sweets also
+      get plain carb snacks (FUEL_CARB_PICKS). Food for food, drink for drink, never a chain-menu guess.
    2. Good food, wrong time: a well-scored but fatty food with a session under 2.5 h away is
       fine, just better after training.
    3. Your biggest fat sources (last 14 days), each with a swap where one exists.
    Only ever suggestions: nothing changes until you pick something. */
 const FUEL_FAT_SHARE = 0.4;
-const FUEL_CARB_PICKS = ['Banana', 'Bagel, plain', 'Rice cakes', 'Jaffa Cakes', 'Crumpet', 'Dried mango', 'Porridge oats', 'Honey', 'Jam', 'Sorbet', 'Fruit pastilles', 'Pretzels', 'Malt loaf', 'Raisins', 'Dates, medjool', 'Grapes', 'Apple', 'Low fat yogurt, fruit'];
+const FUEL_CARB_PICKS = ['Jaffa Cakes', 'Banana', 'Rice cake', 'Pretzels', 'Crumpet', 'Bagel, plain', 'Raisins', 'Dates, medjool', 'Grapes', 'Apple', 'Jelly', 'Cereal bar', 'Honey', 'Jam'];
 const FUEL_SNACKY = /chocolate|choc\b|biscuit|cookie|cake|brownie|bar\b|bueno|kitkat|twix|snickers|crisps|ice cream|magnum|pastry|croissant|donut|doughnut|muffin|granola|flapjack|shake|huel|milkshake|pillows|sweets/i;
 // A drink is swapped for a drink and a food for a food (a chocolate bar never gets an iced latte).
 const FUEL_DRINKY = /\b(drink|latte|cappuccino|mocha|frappuccino|macchiato|americano|coffee|tea|hot chocolate|shake|milkshake|smoothie|juice|cola|soda|lemonade|squash|frappe|chai)\b/i;
@@ -35284,16 +35285,15 @@ function fuelMacroSwaps(food, limit){
   const consider = (name, mk, where, anyAisle) => {
     const low = String(name || '').toLowerCase(), head = low.split(',')[0].trim(); if(!low || seen.has(low) || seen.has(head)) return;
     if(!anyAisle){ const cf = swapFamily(name); if(!fam || !cf || cf.k !== fam.k) return; }
-    // Chain menu items only when you already eat them: "Five Guys Chocolate" isn't a swap for a bar.
-    if(where !== 'you eat this' && where !== 'your food'){ try{ if(IDEA_CHAIN.test(String(name))) return; }catch(e){} }
     let f = null; try{ f = mk(); }catch(e){ return; } if(!ok(f)) return;
     const h = fuelHealth(f); if(h0 != null && h != null && h < h0 - 5) return;
     seen.add(low); seen.add(head); out.push({food: f, name: f.name, where, h});
   };
+  // Only foods you already eat (same aisle), then a short hand-picked list of plain carb snacks.
+  // No guessing from chain menus: "Wendy's Frosty" is not a fair swap for a bar of chocolate.
   if(fam){
     try{ eatenHistory().forEach(r => consider(r.name, () => per100From(r.last), 'you eat this')); }catch(e){}
     try{ loadMyFoods().forEach(x => consider(x.name, () => myFoodToFood(x), 'your food')); }catch(e){}
-    try{ for(const row of LOCAL_FOODS) consider(row[0], () => localToFood(row), ''); }catch(e){}
   }
   // Other aisles only for snacks and sweets: a banana for a chocolate bar is a fair swap, for cheese it isn't.
   if(out.length < 2 && FUEL_SNACKY.test(String(food.name))) FUEL_CARB_PICKS.forEach(n => { const row = LOCAL_FOODS.find(r => r[0] === n); if(row) consider(row[0], () => localToFood(row), 'more fuel', true); });
