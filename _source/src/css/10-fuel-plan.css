@@ -197,3 +197,5 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
 .sc-row > em small{display:block; margin-top:3px; font:600 11.5px/1 var(--ui); color:var(--t3, #8e959f);}
 .sc-note{margin:12px 4px 0; font:500 13px/1.45 var(--ui); color:var(--t3, #8e959f);}
 .sc-note:empty{display:none;}
+.sw-th.fg-swi{display:grid; place-items:center; color:#ffd36b; background:rgba(255,211,107,.1);}
+.sw-th.fg-swi svg{width:18px; height:18px;}

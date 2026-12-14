@@ -2574,6 +2574,7 @@ const TESTS = {
       // swaps: food for food, drink for drink
       const choc = {name: 'Milk chocolate bar', kcal100: 530, p100: 7, c100: 57, f100: 30};
       o.noDrinks = fuelMacroSwaps(choc, 4).every(x => fuelKind(x.food) === 'food');
+      o.noChains = fuelMacroSwaps(choc, 4).every(x => !IDEA_CHAIN.test(x.name)) && fuelMacroSwaps(choc, 4).length >= 1;
       o.kinds = fuelKind({name: 'Iced latte', basis: 'ml'}) === 'drink' && fuelKind({name: 'Cheddar cheese'}) === 'food' && fuelKind({name: 'Costa Chocolate Fudge Frappé, Medium', unit: 'drink'}) === 'drink' && fuelKind({name: 'Choc frappé'}) === 'drink';
       // Insights energy line comes from Your formula
       const ix = []; for(let i = 1; i <= 10; i++){ const dd = addDays(new Date(), -i * 2), t = new Date(dd); t.setHours(i % 2 ? 9 : 17, 0, 0, 0); ix.push({id: 'f' + i, d: ymd(dd), s: t.getTime(), n: 'S', en: i % 2 ? 2 : 5, x: []}); }
@@ -2591,7 +2592,7 @@ const TESTS = {
       return o; });
     check('v202 gauge: a planned time that has passed says so (no "you started on")', r.passed, JSON.stringify(r));
     check('v202 score: tapping the day score on Home lists every part; Carbs & fat opens the Fuel page', r.rows >= 6 && r.sheet && r.toFuel, JSON.stringify(r));
-    check('v202 swaps: a food is never swapped for a drink', r.noDrinks && r.kinds, JSON.stringify(r));
+    check('v202 swaps: a food is never swapped for a drink, or for a chain item you don\'t eat', r.noDrinks && r.kinds && r.noChains, JSON.stringify(r));
     check('v202 one formula: the wrap names the gauge it started on; Insights uses Your formula', r.wrapTip && r.oneFormula, JSON.stringify(r));
     check('v202 reviews: Carbs & fat and planned sessions get their line in For next week', r.macroFocus && r.inReview, JSON.stringify(r));
     check('v202: no errors', !p.errs.length, p.errs.join(' | '));

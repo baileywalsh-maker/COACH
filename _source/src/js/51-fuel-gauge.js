@@ -287,6 +287,8 @@ function fuelMacroSwaps(food, limit){
   const consider = (name, mk, where, anyAisle) => {
     const low = String(name || '').toLowerCase(), head = low.split(',')[0].trim(); if(!low || seen.has(low) || seen.has(head)) return;
     if(!anyAisle){ const cf = swapFamily(name); if(!fam || !cf || cf.k !== fam.k) return; }
+    // Chain menu items only when you already eat them: "Five Guys Chocolate" isn't a swap for a bar.
+    if(where !== 'you eat this' && where !== 'your food'){ try{ if(IDEA_CHAIN.test(String(name))) return; }catch(e){} }
     let f = null; try{ f = mk(); }catch(e){ return; } if(!ok(f)) return;
     const h = fuelHealth(f); if(h0 != null && h != null && h < h0 - 5) return;
     seen.add(low); seen.add(head); out.push({food: f, name: f.name, where, h});
@@ -317,7 +319,7 @@ function fuelSwapHTML(food){
     const a = fuelPer100k(food);
     h += '<div class="sc-sec">Lighter on fat, more fuel</div><p class="sw-note">Same calories, more carbs. Only a suggestion.</p>' +
       list.map((x, i) => { const b = fuelPer100k(x.food);
-        return '<div class="sw-item"><span class="sw-th"><i class="ti ti-bolt" aria-hidden="true"></i></span><button class="sw-row" data-mswap="' + i + '"><span class="sw-n">' + esc(x.name) +
+        return '<div class="sw-item"><span class="sw-th fg-swi">' + TR_FUEL_I.bolt + '</span><button class="sw-row" data-mswap="' + i + '"><span class="sw-n">' + esc(x.name) +
           (x.where ? '<span class="sr-tag">' + x.where + '</span>' : '') + '<s>per 100 kcal: fat ' + Math.round(a.f) + ' → ' + Math.round(b.f) + ' g · carbs ' + Math.round(a.c) + ' → ' + Math.round(b.c) + ' g</s></span></button></div>'; }).join('');
   }
   return h;
