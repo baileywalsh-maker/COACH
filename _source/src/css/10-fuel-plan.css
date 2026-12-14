@@ -252,3 +252,15 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
 .fs-more{background:rgba(255,255,255,.08); color:var(--text);}
 .fs-ok{background:linear-gradient(135deg,#ffd36b,#7fe0b0); color:#0b1014;}
 @media (prefers-reduced-motion: reduce){ .fs-card{transition:none;} }
+
+/* v206: trainer request check gives an answer every time */
+.pt-req{margin:10px 0 4px; padding:14px; border-radius:18px; background:linear-gradient(135deg,rgba(127,224,176,.14),rgba(143,180,255,.08)); box-shadow:inset 0 0 0 .5px rgba(127,224,176,.35);}
+.pt-req > b{display:block; font:700 15.5px/1.3 var(--ui);}
+.pt-req ol{margin:8px 0 0; padding-left:20px; font:500 13.5px/1.5 var(--ui); color:var(--t2, #b1b8c1);}
+.pt-req li{margin:3px 0;} .pt-req li b{color:var(--text);}
+.pt-req p{margin:8px 0 0; font:500 12.5px/1.4 var(--ui); color:var(--t3, #8e959f);}
+.pt-req.pt-flash{animation:ptFlash 1.2s ease 2;}
+@keyframes ptFlash{50%{box-shadow:inset 0 0 0 2px rgba(127,224,176,.9);}}
+.pt-res{margin:10px 0 0; padding:10px 12px; border-radius:14px; font:500 13px/1.45 var(--ui); background:rgba(255,255,255,.05); color:var(--t2, #b1b8c1);}
+.pt-res b{color:var(--text);}
+.pt-res.ok{background:rgba(127,224,176,.1); color:#bfeed6;} .pt-res.bad{background:rgba(255,138,122,.1); color:#ffb3a8;}

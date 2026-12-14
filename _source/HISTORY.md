@@ -9,7 +9,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v205**.
+Current version: **v206**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -47,6 +47,13 @@ Current version: **v205**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v206: Check for a request always answers
+- Bailey: tapping "Check for a request" (Settings → Your trainer) looked like nothing happened. Now it says "Checking…", waits for any
+  check already running, then shows a line under the buttons: "No request yet (checked 19:51)" with the code the trainer must type, or
+  "Request found from Sam" with a steps box (Tap Allow; then the "log food and make changes" switch if wanted; Decline if unknown), which
+  flashes and scrolls into view. Allow/Decline confirm in the same line. A connection error says so. `PT.msg`; `ptRefresh` now clears an
+  old error after a good check (it used to stick). Tests: 2 in `pt`.
 
 ## v205: fuel without logging it, fuel reminders, Tomorrow's tank, Fuel snapshot
 - Bailey: pre-workout food should be worked out from when food was logged and when the workout happened, not logged separately.

@@ -38,7 +38,7 @@ async function ptRefresh(){
   PT.busy = true;
   try{
     const st = await ptPost('/client/state', {code: me.code, key: me.key});
-    PT.state = st;
+    PT.state = st; PT.err = '';
     lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, edit: !!st.edit, at: Date.now()}));
     if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); await ptSendSnap(true); } }
     const notes = st.notes || []; if(JSON.stringify(notes) !== CS.getItem(PT_NOTES)) lsSet(PT_NOTES, JSON.stringify(notes));
@@ -222,20 +222,38 @@ function ptRenderSettings(){
     h = '<div class="pt-code"><small>Your code</small><b>' + esc(me.code.slice(0, 3) + ' ' + me.code.slice(3)) + '</b></div>';
     if(st.trainer) h += '<p class="st-note"><b>' + esc(st.trainer.name) + '</b> can see your COACH' + (st.edit ? ' and log food for you' : ' (view only)') + (PT.snapT ? ', last sent ' + ptAgo(PT.snapT) : '') + '.</p>' +
       '<label class="st-row pt-sw"><span class="st-l">Let ' + esc(st.trainer.name) + ' log food and make changes<small>Food, amounts, water and weigh-ins. You see every change on Today.</small></span><input type="checkbox" class="st-sw" id="pt-edit"' + (st.edit ? ' checked' : '') + '></label><div class="pt-row"><button class="pt-btn" data-pts="send">Send now</button><button class="pt-btn warn" data-pts="stop">Stop sharing</button></div>';
-    else if(st.pending) h += '<p class="st-note"><b>' + esc(st.pending.name) + '</b> is waiting for you to allow them.</p><div class="pt-row"><button class="pt-btn" data-pts="no">Decline</button><button class="pt-btn p" data-pts="yes">Allow</button></div>';
+    else if(st.pending) h += '<div class="pt-req"><b>' + esc(st.pending.name) + ' wants to see your COACH</b><ol><li>Tap <b>Allow</b> below. ' + esc(st.pending.name) + ' can then see your food, training and weight (view only).</li>' +
+      '<li>Want them to log food or change your plan too? Switch on <b>Let ' + esc(st.pending.name) + ' log food and make changes</b>, which shows up here once you allow.</li></ol>' +
+      '<p>Don\'t know them? Tap Decline.</p></div><div class="pt-row"><button class="pt-btn" data-pts="no">Decline</button><button class="pt-btn p" data-pts="yes">Allow</button></div>';
     else h += '<p class="st-note">Give this code to your trainer. They open COACH, tap <b>I\'m a personal trainer</b> and type it in. You\'ll be asked to allow them.</p><div class="pt-row"><button class="pt-btn" data-pts="check">Check for a request</button><button class="pt-btn warn" data-pts="stop">Turn off</button></div>';
   }
+  if(PT.msg) h += '<p class="pt-res ' + PT.msg.kind + '">' + PT.msg.t + '</p>';
+  else if(PT.err) h += '<p class="pt-res bad">Couldn\'t reach COACH sharing just now. Check your signal and try again.</p>';
   h += '<button class="pt-link" data-pts="trainer">I\'m a personal trainer</button>';
-  if(PT.err) h += '<p class="st-note" style="color:var(--caution)">Couldn\'t reach COACH sharing just now.</p>';
   box.innerHTML = h;
   const ed = box.querySelector('#pt-edit');
   if(ed) ed.onchange = async () => { const m = ptJ(PT_ME, null); try{ await ptPost('/client/edit', {code: m.code, key: m.key, allow: ed.checked}); PT.err = ''; }catch(e){ PT.err = e.message; ed.checked = !ed.checked; } ptRefresh(); };
   box.querySelectorAll('[data-pts]').forEach(b => b.onclick = async () => {
     const a = b.dataset.pts; try{ tick(); }catch(e){}
     try{
+      if(a === 'start' || a === 'stop') PT.msg = null;
       if(a === 'start'){ const nm = (document.getElementById('pt-myname') || {}).value; if(nm && nm.trim()){ const pf = loadProfile(); pf.name = nm.trim().slice(0, 30); saveProfile(pf); }
         b.textContent = 'Making your code…'; await ptRegister(); PT.err = ''; }
-      if(a === 'check' || a === 'send'){ if(a === 'send') await ptSendSnap(true); }
+      if(a === 'check'){
+        // v206: always say what happened (it used to look like nothing happened).
+        b.textContent = 'Checking…'; b.disabled = true; PT.msg = null; PT.err = '';
+        for(let i = 0; i < 25 && PT.busy; i++) await new Promise(r => setTimeout(r, 200));
+        const st2 = await ptRefresh(), at = new Date().toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}), m2 = ptJ(PT_ME, {});
+        if(PT.err) PT.msg = {kind: 'bad', t: 'Couldn\'t check just now (no connection?). Try again in a moment.'};
+        else if(st2 && st2.pending) PT.msg = {kind: 'ok', t: 'Request found from <b>' + esc(st2.pending.name) + '</b>. Follow the steps above.'};
+        else if(st2 && st2.trainer) PT.msg = {kind: 'ok', t: esc(st2.trainer.name) + ' is already connected.'};
+        else PT.msg = {kind: 'none', t: 'No request yet (checked ' + at + '). Make sure your trainer tapped <b>I\'m a personal trainer</b> and typed <b>' + esc(String(m2.code || '').slice(0, 3) + ' ' + String(m2.code || '').slice(3)) + '</b>. COACH also checks by itself every few minutes.'};
+        ptRenderSettings();
+        if(st2 && st2.pending){ try{ sfx('protein'); buzz(); }catch(e){} const q = document.querySelector('#pt-box .pt-req'); if(q){ q.classList.add('pt-flash'); q.scrollIntoView({behavior: 'smooth', block: 'center'}); } }
+        return;
+      }
+      if(a === 'send'){ await ptSendSnap(true); }
+      if(a === 'yes' || a === 'no') PT.msg = {kind: 'ok', t: a === 'yes' ? 'Allowed. Your trainer can see your COACH now.' : 'Declined. They\'ve been told.'};
       if(a === 'yes' || a === 'no'){ const m = ptJ(PT_ME, null); await ptPost('/client/answer', {code: m.code, key: m.key, allow: a === 'yes'}); }
       if(a === 'stop'){ if(!confirm('Stop sharing? Your trainer loses access and the copy and notes are deleted.')) return;
         const m = ptJ(PT_ME, null); await ptPost('/client/stop', {code: m.code, key: m.key}); CS.removeItem(PT_ME); lsSet(PT_STATE, '{}'); PT.state = null; PT.snapHash = ''; }

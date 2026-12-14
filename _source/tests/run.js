@@ -1864,6 +1864,9 @@ const TESTS = {
       return (JSON.parse(CS.getItem('coachptkey:me')) || {}).code; });
     const shown = await c.evaluate(()=>{ const e = document.querySelector('#pt-box .pt-code b'); return e ? e.textContent.replace(/\s/g, '') : 'ERR ' + PT.err + ' ' + document.getElementById('pt-box').innerHTML.slice(0, 200); });
     check('v184 client: Settings makes a 6-character code and shows it', /^[A-Z2-9]{6}$/.test(code) && shown === code, code + ' / ' + shown);
+    // v206: Check for a request always answers
+    const n0 = await c.evaluate(async ()=>{ document.querySelector('#pt-box [data-pts=check]').click(); await new Promise(r => setTimeout(r, 1500)); return (document.querySelector('#pt-box .pt-res') || {}).textContent || ''; });
+    check('v206 client: Check for a request with none says so (time + what the trainer must type)', /No request yet \(checked \d\d:\d\d\)/.test(n0) && n0.indexOf(code.slice(0, 3) + ' ' + code.slice(3)) > 0, n0);
     // trainer on a fresh phone: Welcome → I'm a personal trainer → name + code
     const tctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}}); await route(tctx);
     const t = await page(b, s.url, {ctx: tctx});
@@ -1873,6 +1876,9 @@ const TESTS = {
       document.getElementById('pt-tgo').click(); await Wt(900);
       return {role: CS.getItem('coachpt:role'), waiting: /Waiting for your client/.test(document.getElementById('pt-root').textContent)}; }, code);
     check('v184 trainer: "I\'m a personal trainer" asks for name + code, then waits to be allowed', t1.role === 'trainer' && t1.waiting, JSON.stringify(t1));
+    const n1 = await c.evaluate(async ()=>{ document.querySelector('#pt-box [data-pts=check]').click(); await new Promise(r => setTimeout(r, 1500));
+      const q = document.querySelector('#pt-box .pt-req'); return {req: !!q && /Sam wants to see your COACH/.test(q.textContent) && /Tap Allow/.test(q.textContent) && !!document.querySelector('#pt-box [data-pts=yes]'), res: (document.querySelector('#pt-box .pt-res') || {}).textContent || ''}; });
+    check('v206 client: Check for a request finds it and shows the steps to allow', n1.req && /Request found from Sam/.test(n1.res), JSON.stringify(n1));
     // client sees the request on Today and allows it
     const c2 = await c.evaluate(async ()=>{ const Wt = ms => new Promise(r => setTimeout(r, ms));
       document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){} }); await ptRefresh(); await Wt(300);
