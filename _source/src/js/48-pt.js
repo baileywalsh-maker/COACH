@@ -88,7 +88,7 @@ function ptApply(queue){
 function ptChangesHTML(){
   const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
   const day = ds => ds === ymd(new Date()) ? '' : ' (' + asDate(ds).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'}) + ')';
-  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : 'Weigh-in ' + x.kg + ' kg';
+  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : x.t === 'plan' ? 'Training plan: ' + esc(x.txt || '') : x.t === 'macros' ? 'Targets: fat ' + x.fat + ' g, carbs ' + x.carbs + ' g' : 'Weigh-in ' + x.kg + ' kg';
   return '<div class="pt-chg"><div class="pt-chg-h"><b>' + esc(L[L.length - 1].by) + ' made ' + L.length + ' change' + (L.length > 1 ? 's' : '') + '</b><button data-pt="chok">Got it</button></div>' + L.slice(-6).reverse().map(x => '<div>' + line(x) + day(x.d) + '</div>').join('') + '</div>';
 }
 

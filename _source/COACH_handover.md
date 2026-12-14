@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v199**.
+Current version: **v200**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,17 @@ Current version: **v199**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v200: Fuel Gauge, Carbs & fat in the score, smarter swaps, Your formula, Week Lock + HQ, trainer plan/targets
+- Bailey's trainer: fat over, carbs under, energy low and training inconsistent. Research: ACSM/AND/DC 2016 joint position (5–7 g/kg/day carbs for ~1 h a day; 1–4 g/kg in the 1–4 h before; low-fat, low-fibre before training; fat not under ~20% of energy); King et al. 2022 Sports Medicine meta-analysis (carbs before lifting add volume, mostly in sessions over 45 min and after an 8 h+ fast).
+- `js/51-fuel-gauge.js` + `css/10-fuel-plan.css`: **Fuel Gauge** (0–100: Stores 30, Top-up 50, Light 20; see COACH_SYNC.md). Home card on gym days only (`fuelRenderHome`, `#fg-card`), with one line of advice ("Have about 51 g carbs between 14:30 and 16:30"). Page (`fuelOpen`, reuses `tr-fin-backdrop`): big gauge, three part bars, **Lifting it / Dragging it** per food with points, tap a time → "ate it earlier" (saves `eat` on the entry), Carbs & fat bars, **biggest fat sources** (14 days) with a swap each, How this works + sources.
+- **Day score** (`28-day-verdict-and-score.js`): `DS_WEIGHTS_FUEL` from `coachfuelstart`; `macroDay()`; `fuelDayScore()`; ceiling now uses the parts' total weight (95 on rest days). Old days unchanged. Tapping Carbs & fat / Fuelled opens the page.
+- **Swaps:** `swapPanelHTML`/`wireSwaps` wrapped: "Lighter on fat, more fuel" for foods with 40%+ of calories from fat (same aisle; other aisles only for snacks/sweets, `FUEL_SNACKY`), and "Good food, better after training" when a fatty, well-scored food is added within 2.5 h of a session. Suggestions only.
+- **Your formula** replaces "What fuels your best sessions" (`trFuelCardHTML`/`trFuelOpen`/`trFuelTip` overridden; `trFuelStats` kept for Muse/Insights): rated sessions grouped by gauge, carbs 4 h before, fat 2 h before, time of day, rest days. Early read under 10.
+- `js/52-week-plan.js`: **Week Lock** (`coachplan:weeks`): planner sheet (`planOpen`, This/Next week, day toggles + times), Train This week card shows planned days/times and "N of M planned", Week wrapped gets "Next week's training", Home card offers to move a missed planned day (or skip; not counted as missed) and nudges Sun/Mon–Tue when unplanned. Insights Consistency judges planned weeks against the plan.
+- **HQ:** `planPushHQ` writes `coach-plan.json` to HQ-sync with the sync GitHub key (Bailey added HQ-sync to it, 14 Dec 2026) after plan changes and workouts. HQ hq-v22 reads it (Gym habit due only on planned days in planned weeks, ticked on days trained).
+- **Trainer:** snapshot has `plan` + `fuelToday`; Overview shows the plan, today's gauge, and (when allowed) tap days to change the plan and a fat target stepper (carbs fill the rest, kcal/protein same). New worker ops `plan`, `macros` (redeploy: bump jot `coach-share-retry.txt`).
+- Tests: `v200` suite (11). `compat` allows `coachfuelstart`.
 
 ## v199: the wrapped drop-downs
 - Week/Month (and Day) wrapped: "What to change" and "Every nutrient" summaries are rows with an icon tile, title and a line under it, and a round arrow (`.dn-ic`, CSS end of `09-type-v193.css`). The old `.de-nut summary` rule (small capitals, flex) also hit the tips' own summaries and squashed them into columns; it is now `.de-nut > summary`. Tips show as numbered cards (CSS counter), with a "Show what to eat" pill and a tidy ideas list. Every nutrient: bigger section headings and small print. Trainer queue box renamed `.pt-pend` (clashed with the trainer's waiting screen `.pt-wait`).
@@ -417,7 +428,7 @@ Current version: **v199**.
 - Day / Week / Data. The day card has four views you slide between: Today (ring), Body, Living day, Cockpit. Food log by meal, supplements, water card plus Hydration card.
 - Same calorie and protein target every day. The training/rest tick is data only (+0.5 L water).
 - Weekly review runs once Sunday is ticked complete. Weekly and monthly reviews have a calendar of unfinished days.
-- Day score: calories 27, protein 23, quality 23, body systems 17, hydration 10.
+- Day score (v200): calories 22, protein 20, carbs & fat 15, quality 18, body systems 12, hydration 8, fuelled 5 (gym days only).
 - Hydration: water in each drink from its own figures. Dairy milk ×1.5, no coffee penalty, alcohol never counts, and wine/spirits lose 1 ml per g. There's a "Count as a drink" switch per food.
 - Scanner: keeps scanning past unknown barcodes, needs two matching reads on iPhone, checks the phone first. Camera goes off as soon as a scan lands (v152).
 - Speed: a loading screen covers the warm-up, day scores are remembered, and summaries are pre-built.

@@ -29,7 +29,7 @@ function renderOnTarget(){
   const v = ds.verdict;
 
   const COL = {cal:'var(--accent)', protein:'var(--prot)', quality:'var(--carb)',
-               systems:'var(--fat)', hyd:'#5aa8e0'};
+               systems:'var(--fat)', hyd:'#5aa8e0', macro:'#f3a65a', fuel:'#ffd36b'};
   const band = dsBand(ds.score);
   const scoreCol = ds.score === null ? 'var(--text3)'
     : (typeof scoreColour === 'function' ? scoreColour(band.cls) : 'var(--text)');
@@ -108,6 +108,7 @@ function renderOnTarget(){
         }
         else if(k === 'quality'){ renderDayReview(currentDate); }
         else if(k === 'hyd'){ renderHydSheet(); openSheet('hyd-backdrop'); }
+        else if(k === 'macro' || k === 'fuel'){ fuelOpen(ymd(currentDate), k); }
         else if(k === 'systems'){
           setNutrientView('body');
           const el = document.getElementById('body-panel');

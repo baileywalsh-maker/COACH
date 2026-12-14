@@ -55,6 +55,11 @@ function proteinFloorFor(t){ return (Number(t && t.protein) || 0) * proteinFloor
    ============================================================ */
 const DS_WEIGHTS = {cal: 30, protein: 25, quality: 25, systems: 20};
 const DS_WEIGHTS_HYD = {cal: 27, protein: 23, quality: 23, systems: 17, hyd: 10};
+/* v200: two more parts, from the day this version first ran (past scores never move).
+   Carbs & fat (15): carbs near target and fat not far over it, the swap his trainer asked for.
+   Fuelled (5): the Fuel Gauge at the start of the day's workout - only on days you trained.
+   On a rest day Fuelled isn't there at all (out of 95, not "missing"), so rest days can still read 100. */
+const DS_WEIGHTS_FUEL = {cal: 22, protein: 20, macro: 15, quality: 18, systems: 12, hyd: 8, fuel: 5};
 
 /* Outside the band you lose points at a rate, rather than falling off a cliff -
    but the rate is tied to the SAME bands the ring and the week strip use, so a
@@ -111,7 +116,8 @@ function dayScoreParts(dateOrStr){
   // v128: from the day hydration arrived, it is a fifth part worth 10. Days
   // before that keep the four-part weights, so no past score moves.
   const hydOn = hydInScore(ymd(d));
-  const W = hydOn ? DS_WEIGHTS_HYD : DS_WEIGHTS;
+  let fuelOn = false; try{ fuelOn = hydOn && fuelInScore(ymd(d)); }catch(e){}
+  const W = fuelOn ? DS_WEIGHTS_FUEL : hydOn ? DS_WEIGHTS_HYD : DS_WEIGHTS;
   const parts = [
     {k:'cal', label:'Calories', weight: W.cal,
      pct: v.logged ? dsCalorieScore(v.kcal, v.band, t.kcal) : null,
@@ -140,6 +146,17 @@ function dayScoreParts(dateOrStr){
       sub: h ? 'of ' + fmtL(h.target) + ' L' : 'nothing logged'});
   }
 
+  if(fuelOn){
+    let m = null; try{ m = macroDay(es, t); }catch(e){}
+    parts.splice(2, 0, {k:'macro', label:'Carbs & fat', weight: W.macro,
+      pct: v.logged && m ? m.pct : null,
+      value: m ? fmt0(m.c) + ' g · ' + fmt0(m.f) + ' g' : '—',
+      sub: m ? 'carbs of ' + fmt0(t.carbs) + ' · fat of ' + fmt0(t.fat) : 'nothing logged'});
+    let g = null; try{ g = fuelDayScore(ymd(d)); }catch(e){}
+    if(g) parts.push({k:'fuel', label:'Fuelled', weight: W.fuel, pct: g.score,
+      value: g.score + '/100', sub: g.word + ' at the start'});
+  }
+  const wTotal = parts.reduce((a, x)=>a + x.weight, 0) || 100;
   const measured = parts.filter(x=>x.pct !== null);
   const wMeasured = measured.reduce((a, x)=>a + x.weight, 0);
   if(!v.logged || !wMeasured){
@@ -157,12 +174,12 @@ function dayScoreParts(dateOrStr){
   });
   // Measured on half the evidence, capped near four fifths. All 100 weight
   // measured, no cap at all.
-  const ceiling = Math.round(60 + 40 * (wMeasured / 100));
+  const ceiling = Math.round(60 + 40 * Math.min(1, wMeasured / wTotal));
   const capped = Math.min(Math.round(score), ceiling);
 
   return {score: capped, raw: Math.round(score), logged: true, parts: parts,
           verdict: v, measuredWeight: wMeasured, ceiling: ceiling,
-          provisional: wMeasured < 100, sys: sys};
+          provisional: wMeasured < wTotal, sys: sys};
 }
 
 function dsBand(n){

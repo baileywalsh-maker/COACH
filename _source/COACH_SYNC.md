@@ -65,6 +65,14 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - `coachpt:role` is only set on a trainer's phone. The secrets `coachptkey:me` / `coachptkey:trainer` never sync and never go in a backup.
 - The trainer sees a read-only copy kept on Bailey's Cloudflare Worker `coach-share` (code in `_source/share-worker/` of the COACH repo, deployed by the "COACH trainer helper" workflow in the jot repo). Stop sharing (Settings → Your trainer) deletes it.
 
+## Fuel Gauge, Carbs & fat, Week Lock (v200)
+- `coachfuelstart` (in `store`, raw text `YYYY-MM-DD`): the day the two new day-score parts began. Days before it keep their old score.
+- A food entry may carry `eat` (ms): when Bailey says he actually ate it ("ate it earlier" in Lifts & drags). Without it, `at` (when logged) is used. Nothing else about the entry changes.
+- `coachplan:weeks` (in `store`): `{"<Monday YYYY-MM-DD>": {days: {"YYYY-MM-DD": "HH:MM" or ""}, skip: [dates], set: ms, by?: trainer name, hush?: 1}}`. `days` = planned gym sessions ("" = no time; COACH assumes 17:00). `skip` = planned days he chose to skip (not counted as missed). `hush` = he dismissed the "plan your week" card. Muse may plan or move days here.
+- Day score (from `coachfuelstart`): Calories 22, Protein 20, **Carbs & fat 15**, Food quality 18, Body systems 12, Hydration 8, **Fuelled 5** (only on days with a workout; rest days are scored out of 95). Carbs & fat = full marks from 90% of the carb target and up to 110% of the fat target.
+- Fuel Gauge (worked out, never stored): Stores 30 (carbs yesterday + today before the session vs 90% of target for that stretch), Top-up 50 (carbs in the 4 h before vs 1 g per kg), Light 20 (fat in the 2 h before: full up to 15 g, none at 40 g). `insights.json` has `fuelGaugeToday` and `formula` (energy 1–5 by gauge band, carbs before, fat before, time of day, rest days).
+- HQ link: COACH also writes `coach-plan.json` to the private **HQ-sync** repo (plan + days trained, last 35 days). HQ's Gym habit follows it. Change the plan in `coachplan:weeks`, not in that file (COACH rewrites it).
+
 ### Muse's app changes
 - (none yet)
 

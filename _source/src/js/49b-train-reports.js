@@ -276,10 +276,12 @@ function insTrainHTML(){
     '<div><b>' + t.prs + '</b><span>PBs</span>' + d(t.prs, prev.prs, n => n) + '</div></div>';
   // Consistency: sessions a week against the 3–5 aim.
   const wkB = []; for(let i = Math.ceil(wks) - 1; i >= 0; i--){ const s = exAdd(exMonday(to), -7 * i), e = exAdd(s, 6); wkB.push({s, n: m.ws.filter(w => w.d >= ymd(s) && w.d <= ymd(e)).length, vol: m.ws.filter(w => w.d >= ymd(s) && w.d <= ymd(e)).reduce((a, w) => a + w._st.vol, 0)}); }
-  const shownW = wkB.slice(-26), inAim = shownW.filter(w => w.n >= 3).length, cmax = Math.max(5, ...shownW.map(w => w.n));
+  // v200: a week you planned is judged against your plan; others against 3.
+  wkB.forEach(w => { let p = 0; try{ p = planCount(ymd(w.s)); }catch(e){} w.aim = p || 3; w.pl = !!p; });
+  const shownW = wkB.slice(-26), inAim = shownW.filter(w => w.n >= w.aim).length, cmax = Math.max(5, ...shownW.map(w => Math.max(w.n, w.aim)));
   h += '<div class="c2-sh it-sh"><h2>Consistency</h2><span>' + inAim + ' of ' + shownW.length + ' weeks at 3+</span></div><div class="it-card"><div class="it-cons">' +
     '<i class="it-aim" style="bottom:calc(18px + ' + (3 / cmax) + ' * (100% - 18px))"><em>aim 3</em></i>' +
-    shownW.map((w, i) => '<div class="it-col' + (i === shownW.length - 1 ? ' now' : '') + '"><i style="height:' + Math.max(4, w.n / cmax * 100) + '%" class="' + (w.n >= 3 ? 'ok' : w.n ? 'lo' : 'no') + '"></i><b>' + (w.n || '') + '</b></div>').join('') + '</div>' +
+    shownW.map((w, i) => '<div class="it-col' + (i === shownW.length - 1 ? ' now' : '') + '">' + (w.pl ? '<u class="it-plan" style="bottom:calc(18px + ' + (w.aim / cmax) + ' * (100% - 18px))"></u>' : '') + '<i style="height:' + Math.max(4, w.n / cmax * 100) + '%" class="' + (w.n >= w.aim ? 'ok' : w.n ? 'lo' : 'no') + '"></i><b>' + (w.n || '') + '</b></div>').join('') + '</div>' +
     '<div class="it-foot"><span>' + (shownW.length > 9 ? exShort(shownW[0].s) : 'Week of ' + exShort(shownW[0].s)) + '</span><span>this week</span></div></div>';
   // Volume trend.
   const vmax = Math.max(1, ...shownW.map(w => w.vol)), half = Math.floor(shownW.length / 2), a1 = shownW.slice(0, half).reduce((a, w) => a + w.vol, 0) / Math.max(1, half), a2 = shownW.slice(half).reduce((a, w) => a + w.vol, 0) / Math.max(1, shownW.length - half);

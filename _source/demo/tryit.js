@@ -1,6 +1,6 @@
-// "Try v199" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v200" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
-  const closeAll = () => { if(window.__dv){ dayVerdict = window.__dv; window.__dv = null; } try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
+  const closeAll = () => { try{ if(document.getElementById('pt-root')) ptClose(); }catch(e){} if(window.__dv){ dayVerdict = window.__dv; window.__dv = null; } try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
   // Sample training so the demo has history, ranks and routines to show.
   function seed(){
@@ -37,7 +37,37 @@
     CS.removeItem('caloriecomplete:' + ymd(addDays(new Date(), -1))); lnState = null; window.COACH_LAUNCH_ON = true; lnOpen(); };
   const gymOk = () => { const g = trGyms(); trJSON(TR_RT, []).forEach(r => r.ex.forEach(e => g.asked[e.n] = 1)); trGymSave(g); };
   { const st = document.createElement('style'); st.id = 'c2demo'; st.textContent = '#c2-tabs{bottom:72px !important} html.c2 .wrap{padding-bottom:190px !important}'; document.head.appendChild(st); }
+  // v200 demo: a gym session later today, a plan for the week, food with times, rated sessions.
+  function fuelDemo(){
+    seed();
+    const now = new Date(), T = new Date(now); T.setHours(Math.min(21, now.getHours() + 3), 30, 0, 0);
+    const mon = planMon(now), days = {}; days[todayYMD()] = String(T.getHours()).padStart(2, '0') + ':30';
+    [1, 3, 5].forEach(i => { const d = ymd(addDays(parseYMD(mon), i)); if(d !== todayYMD()) days[d] = '17:30'; });
+    if(!planCount(mon)) planSave(mon, days);
+    const es = loadEntries(now);
+    if(!es.some(e => e.at && e.at > Date.now() - 6 * 3600e3)){
+      const row = n => LOCAL_FOODS.find(f => f[0] === n), mk = (n, g, meal, h) => { const f = row(n); if(!f) return null; const k = g / 100, t = new Date(); t.setHours(h, 0, 0, 0);
+        return {name: n, grams: g, kcal: f[1] * k, protein: f[2] * k, carbs: f[3] * k, fat: f[4] * k, unit: f[5], meal, at: Math.min(Date.now() - 60000, t.getTime())}; };
+      const h = now.getHours();
+      [mk('Porridge, made with water', 300, 'Breakfast', Math.max(7, h - 6)), mk('Cheddar cheese', 60, 'Lunch', Math.max(8, h - 1)), mk('Banana', 120, 'Snack', Math.max(8, h))].filter(Boolean).forEach(e => es.push(e));
+      saveEntries(now, es);
+    }
+    const ix = trIdx(); let changed = false;
+    ix.forEach((x, i) => { if(!x.en){ x.en = [4, 3, 5, 2, 4, 5, 3][i % 7]; changed = true; } });
+    if(changed) trSave(TR_IDX, ix);
+  }
   window.TRYIT = [
+    ['Fuel Gauge', () => { closeAll(); fuelDemo(); setMode('eat'); try{ c2Go('day'); }catch(e){ switchView('day'); } currentDate = new Date(); renderDay(); setTimeout(() => { const c = document.getElementById('fg-card'); if(c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 120); }, 300); }],
+    ['Lifts & drags', () => { closeAll(); fuelDemo(); setMode('eat'); fuelOpen(todayYMD(), 'fuel'); }],
+    ['Carbs & fat + swaps', () => { closeAll(); fuelDemo(); setMode('eat'); fuelOpen(todayYMD(), 'macro'); }],
+    ['Swap on a food', () => { closeAll(); fuelDemo(); setMode('eat'); const r = LOCAL_FOODS.find(x => /^milk chocolate/i.test(x[0])) || LOCAL_FOODS.find(x => /chocolate/i.test(x[0])); if(r) openPortion(localToFood(r)); setTimeout(() => { const e = document.querySelector('#portion-backdrop [data-mswap], #portion-backdrop .fg-when-tip'); if(e) e.scrollIntoView({block: 'center'}); }, 700); }],
+    ['Plan your week', () => { closeAll(); fuelDemo(); planOpen(planMon(new Date())); }],
+    ['Train: your plan', go(() => { fuelDemo(); setMode('train'); trSaveActive(null); trShow('workout'); setTimeout(() => { const c = document.querySelector('.tx-week'); if(c) c.scrollIntoView({block: 'center'}); }, 300); })],
+    ['Missed day: move it', () => { closeAll(); fuelDemo(); const mon = planMon(new Date()), w = planWeek(mon), days = Object.assign({}, w ? w.days : {}), y = ymd(addDays(new Date(), -1)); if(planMon(y) === mon){ days[y] = '18:00'; planSave(mon, Object.assign(days), {skip: []}); } setMode('eat'); currentDate = new Date(); renderDay(); setTimeout(() => { const c = document.getElementById('pl-card'); if(c) c.scrollIntoView({block: 'center'}); }, 300); }],
+    ['Your formula', go(() => { fuelDemo(); setMode('train'); trShow('workout'); setTimeout(() => { const c = document.getElementById('fu-ins'); if(c) c.scrollIntoView({block: 'center'}); }, 300); })],
+    ['Formula page', go(() => { fuelDemo(); setMode('train'); trShow('workout'); setTimeout(trFuelOpen, 200); })],
+    ['Score: carbs & fat', () => { closeAll(); fuelDemo(); setMode('eat'); currentDate = new Date(); lsSet('coachscorefold', '0'); renderDay(); setTimeout(() => { const c = document.getElementById('ontarget'); if(c) c.scrollIntoView({block: 'center'}); }, 300); }],
+    ['Trainer: plan + fat', () => { closeAll(); fuelDemo(); const s0 = ptSnapshot(); PT.view = {s: s0, at: Date.now() - 60000, notes: [], edit: true, queue: []}; PTV.tab = 'over'; const el = ptRoot(); ptDash(el, {name: 'Sam', code: 'ABC123', key: 'x'}); setTimeout(() => { const c = el.querySelector('.pt-plan'); if(c) c.scrollIntoView({block: 'center'}); }, 300); }],
     ['Week wrapped drop-downs', () => { closeAll(); deOpen(addDays(new Date(), -1), {tabs: ['day', 'week'], tab: 'week'}); setTimeout(() => { const d = document.getElementById('de-tips'); if(d){ d.querySelector('summary').click(); d.scrollIntoView({block: 'start'}); } }, 1200); }],
     ['Trainer view', () => { closeAll(); const s0 = ptSnapshot(); PT.view = {s: s0, at: Date.now() - 60000, notes: [{id: '1', from: 'trainer', text: 'Great week. Push protein at lunch.', at: Date.now() - 3600000, read: Date.now()}, {id: '2', from: 'client', text: 'Will do!', at: Date.now() - 1800000, read: null}]}; PTV.tab = 'over'; const el = ptRoot(); ptDash(el, {name: 'Sam', code: 'DEMO12', key: 'x'}); el.querySelectorAll('[data-ptx]').forEach(b => b.onclick = () => ptClose()); }],
     ['Trainer can edit', () => { closeAll(); const s0 = ptSnapshot(); PT.view = {s: s0, at: Date.now() - 60000, notes: [], edit: true, queue: [{id: 'q1', op: 'add', d: ymd(new Date()), entry: {name: 'Greek yoghurt', meal: 'Snack'}, by: 'Sam'}]}; PTV.tab = 'food'; PTV.day = ymd(new Date()); const el = ptRoot(); ptDash(el, {name: 'Sam', code: 'DEMO12', key: 'x'}); el.querySelectorAll('[data-ptx]').forEach(b => b.onclick = () => ptClose()); }],

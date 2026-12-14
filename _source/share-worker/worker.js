@@ -11,7 +11,7 @@
 const ORIGINS = ['https://baileywalsh-maker.github.io'];
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000;
-const OPS = ['add', 'del', 'amt', 'water', 'weight'];
+const OPS = ['add', 'del', 'amt', 'water', 'weight', 'plan', 'macros'];
 
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s || ''))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function code(){ const a = new Uint8Array(6); crypto.getRandomValues(a); return [...a].map(x => ALPH[x % ALPH.length]).join(''); }
