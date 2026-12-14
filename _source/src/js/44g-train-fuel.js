@@ -251,7 +251,7 @@ function trWrapOpen(w, st, prs, ups){
   const f = trFuelOf(w), fs = trFuelSum(f.items);
   const en = w.energy ? '<div class="tw-en-big e' + w.energy + '"><b>' + w.energy + '</b><small>' + TR_ENERGY[w.energy - 1] + '</small></div>' : '<div class="tw-en-big"><b>–</b><small>not rated</small></div>';
   const fuel = f.none ? '<b>Empty stomach</b><small>trained fasted</small>' : f.items.length ? '<b>' + esc(f.items.map(i => i.name).slice(0, 3).join(', ')) + '</b><small>' + Math.round(fs.carbs) + ' g carbs' + (f.ago != null ? ' · ' + trFuelWhenTxt(f.ago) + ' before' : '') + '</small>' : '<b>No pre-workout log</b><small>add one next time at Start</small>';
-  let tip = ''; try{ tip = trFuelTip(); }catch(e){}
+  let tip = ''; try{ tip = trFuelTip(w); }catch(e){}
   h += '<div class="ln-card ln-rise" style="--d:3"><div class="ln-lab">Energy and fuel</div><div class="tw-ef">' + en + '<div class="tw-fuel"><span class="fu-ic sm">' + TR_FUEL_I.bolt + '</span><div>' + fuel + '</div></div></div>' +
     (tip ? '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + tip + '</span></div>' : '') + '</div>';
   if(prs.length) h += '<div class="ln-card ln-rise tw-pbs" style="--d:4"><div class="ln-lab">New bests</div>' + prs.map(p => '<div class="tw-pb">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';

@@ -63,6 +63,7 @@ async function planPushHQ(){
       const put = await fetch(PLAN_HQ.api, {method: 'PUT', headers: Object.assign({'Content-Type': 'application/json'}, H),
         body: JSON.stringify({message: 'COACH training plan', content: museSyncB64(JSON.stringify(Object.assign({at: new Date().toISOString()}, body), null, 1) + '\n'), sha})});
       if(put.status === 409 || put.status === 422) continue;
+      if(put.status === 404 || put.status === 403) throw new Error('Your GitHub key can\'t open HQ-sync. Add it to the key on GitHub.');
       if(!put.ok) throw new Error('GitHub said ' + put.status);
       lsSet(PLAN_HQ.key, sig); PLAN_HQ.msg = ''; break;
     }

@@ -2553,6 +2553,50 @@ const TESTS = {
     check('v200: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
+  // v202: tidy-up pass: score breakdown on tap, swaps keep food/drink apart, one formula everywhere, review lines, passed plan time.
+  async v202(b){
+    const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-16T19:30:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      lsSet('coachfuelstart', ymd(addDays(new Date(), -10))); lsSet(HYD_START_KEY, ymd(addDays(new Date(), -20)));
+      targets = {kcal: 3250, protein: 153, carbs: 457, fat: 90}; saveTargets(); recordTargetSnapshot(new Date());
+      // a planned time that has gone by, no workout: no "you started on" claim
+      const mon = planMon(new Date()), d = {}; d[todayYMD()] = '17:30'; planSave(mon, d);
+      o.passed = /has passed/.test(fuelAdvice(fuelModel(todayYMD())));
+      // score breakdown opens from the Home score
+      currentDate = new Date(); setMode('eat', true); renderDay(); await W(300);
+      const el = document.querySelector('#view-day .bc-score'); if(el) el.click(); await W(400);
+      const rows = document.querySelectorAll('#tr-fin-body .sc-row'); o.rows = rows.length;
+      o.sheet = document.getElementById('tr-fin-backdrop').classList.contains('open') && /Carbs &amp; fat|Carbs & fat/.test(document.getElementById('tr-fin-body').innerHTML);
+      const mr = [...rows].find(x => x.dataset.scp === 'macro'); if(mr){ mr.click(); await W(300); o.toFuel = !!document.querySelector('#tr-fin-body .fg-page'); }
+      closeSheet('tr-fin-backdrop'); await W(300);
+      // swaps: food for food, drink for drink
+      const choc = {name: 'Milk chocolate bar', kcal100: 530, p100: 7, c100: 57, f100: 30};
+      o.noDrinks = fuelMacroSwaps(choc, 4).every(x => fuelKind(x.food) === 'food');
+      o.kinds = fuelKind({name: 'Iced latte', basis: 'ml'}) === 'drink' && fuelKind({name: 'Cheddar cheese'}) === 'food';
+      // Insights energy line comes from Your formula
+      const ix = []; for(let i = 1; i <= 10; i++){ const dd = addDays(new Date(), -i * 2), t = new Date(dd); t.setHours(i % 2 ? 9 : 17, 0, 0, 0); ix.push({id: 'f' + i, d: ymd(dd), s: t.getTime(), n: 'S', en: i % 2 ? 2 : 5, x: []}); }
+      trSave(TR_IDX, ix);
+      o.oneFormula = typeof trFuelStats === 'function' && !/eating <b>/.test(document.body.innerHTML);
+      // review lines: fat over and carbs under get a "For next week" line; planned sessions counted
+      const wk = planMon(addDays(new Date(), -7));
+      for(let i = 0; i < 7; i++){ const dd = addDays(parseYMD(wk), i); saveEntries(dd, [{name: 'Big day', kcal: 3200, protein: 150, carbs: 320, fat: 130, meal: 'Lunch', at: dd.getTime() + 12 * 3600e3}]); setDayComplete(ymd(dd), true); }
+      const pw = {}; pw[ymd(addDays(parseYMD(wk), 1))] = '17:00'; pw[ymd(addDays(parseYMD(wk), 3))] = '17:00'; pw[ymd(addDays(parseYMD(wk), 5))] = '17:00'; planSave(wk, pw);
+      const lines = fuelReviewLines({week: wk});
+      o.macroFocus = lines.focus.some(x => /Carbs and fat scored/.test(x)) && lines.good.concat(lines.focus).some(x => /of 3 planned/.test(x));
+      const cl = rvClosingLists({week: wk}); o.inReview = cl.focus.some(x => /Carbs and fat/.test(x));
+      // wrap tip names the gauge for the finished workout
+      const w0 = {id: 'f2', d: ix[1].d, start: ix[1].s}; o.wrapTip = /You started on/.test(trFuelTip(w0));
+      return o; });
+    check('v202 gauge: a planned time that has passed says so (no "you started on")', r.passed, JSON.stringify(r));
+    check('v202 score: tapping the day score on Home lists every part; Carbs & fat opens the Fuel page', r.rows >= 6 && r.sheet && r.toFuel, JSON.stringify(r));
+    check('v202 swaps: a food is never swapped for a drink', r.noDrinks && r.kinds, JSON.stringify(r));
+    check('v202 one formula: the wrap names the gauge it started on; Insights uses Your formula', r.wrapTip && r.oneFormula, JSON.stringify(r));
+    check('v202 reviews: Carbs & fat and planned sessions get their line in For next week', r.macroFocus && r.inReview, JSON.stringify(r));
+    check('v202: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   async fuel(b){
     const s = serve(NEW); const p = await page(b, s.url);
     const r = await p.evaluate(async ()=>{

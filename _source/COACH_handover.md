@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v201**.
+Current version: **v202**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,15 @@ Current version: **v201**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v202: tidy-up pass (Bailey: "run over everything, no overlaps, bulletproof")
+- **Day score taken apart:** tap the score on Home (`.bc-score` → `scoreOpen`, CSS `.sc-*`): every part with points and share, a bar, why any part is unmeasured; tapping a part opens the thing that moves it (Carbs & fat / Fuelled → Fuel page). Home hides the old `#ontarget` breakdown, so this is where the parts live now.
+- **One formula everywhere:** Insights → Training → Energy now reads `fuelFormula()` (was the older `trFuelStats` grouping); Workout wrapped's tip names the gauge that workout started on (`trFuelTip(w)`). `trFuelStats` stays for Muse's `fuelAndEnergy` only.
+- **Swaps:** food for food, drink for drink (`fuelKind`: `nsIsDrink`, ml basis, drink words).
+- **Gauge:** a planned time that has passed with no workout started says so (no "you started on"); "ate it earlier" counts back from the same time the gauge uses (`fuelEatAt`); a past day with no session says "No session this day".
+- **Week/Month wrapped:** "Done well / For next week" now include Carbs & fat (avg part score: 85+ good, under 70 a focus line with the numbers) and planned sessions done (`fuelReviewLines`, wraps `rvClosingLists`).
+- HQ hq-v23: plan weeks and trained days are merged, never replaced, so old habit scores can't flip back.
+- Tests: `v202` suite (6).
 
 ## v201: advice says "before 18:00" once the 4 h window has opened.
 

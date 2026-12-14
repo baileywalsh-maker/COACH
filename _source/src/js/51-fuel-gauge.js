@@ -134,7 +134,8 @@ function fuelDayScore(ds){
 // The one thing to do next, in plain words.
 function fuelAdvice(m){
   if(!m) return '';
-  if(!m.upcoming) return m.src === 'live' ? 'You started on ' + m.score + '. Fuel for next time shows after.' : 'You started this session on ' + m.score + ' (' + m.word.toLowerCase() + ').';
+  if(m.src === 'plan' && !m.upcoming) return 'Your planned time (' + fuelHM(m.T) + ') has passed. Start your workout in Train and the gauge locks in, or move the session in your plan.';
+  if(!m.upcoming) return m.src === 'live' ? 'You started on ' + m.score + ' (' + m.word.toLowerCase() + ').' : 'You started this session on ' + m.score + ' (' + m.word.toLowerCase() + ').';
   const more = Math.max(0, m.need - Math.round(m.cWin)), from = m.T - 4 * FUEL_H, to = m.T - 30 * 60000;
   const a = [];
   if(more > 5) a.push('Have about <b>' + more + ' g carbs</b> ' + (Date.now() >= from ? 'before ' + fuelHM(to) : 'between ' + fuelHM(from) + ' and ' + fuelHM(to)));
@@ -178,7 +179,7 @@ function fuelRenderHome(){
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
   box.innerHTML = '<div class="fg-glow" style="--c:' + fuelCol(m.score) + '"></div><div class="fg-h"><span class="fg-k">' + TR_FUEL_I.bolt + 'Fuel Gauge</span><span class="fg-when">' + esc(when) + '</span></div>' +
-    '<div class="fg-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + (m.upcoming ? 'so far' : 'at the start') + '</small></div></div>' +
+    '<div class="fg-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + (m.upcoming ? 'so far' : m.src === 'plan' ? 'at ' + fuelHM(m.T) : 'at the start') + '</small></div></div>' +
     '<div class="fg-side"><b>' + esc(m.word) + '</b><p>' + fuelAdvice(m) + '</p></div></div>' +
     '<div class="fg-mini"><span><i style="--p:' + Math.round(m.pts.stores / 30 * 100) + '%"></i>Stores</span><span><i style="--p:' + Math.round(m.pts.topup / 50 * 100) + '%"></i>Top-up</span><span><i style="--p:' + Math.round(m.pts.light / 20 * 100) + '%"></i>Light</span>' +
     '<em>Lifts &amp; drags ›</em></div>';
@@ -214,7 +215,8 @@ function fuelOpen(ds, focus){
     if(rest.length) h += '<details class="fg-rest"><summary>No effect · ' + rest.length + '</summary>' + rest.map(x => row(x, 'no')).join('') + '</details>';
     h += '<p class="fg-tip">Times are when you logged it. Ate it earlier? Tap the time.</p>';
   } else {
-    h += '<div class="fg-empty"><b>No session today</b><span>Plan one in Train and the gauge shows what your food is doing for it.</span><button class="fg-btn" id="fg-plan">Plan this week</button></div>';
+    h += ds === todayYMD() ? '<div class="fg-empty"><b>No session today</b><span>Plan one and the gauge shows what your food is doing for it.</span><button class="fg-btn" id="fg-plan">Plan this week</button></div>'
+      : '<div class="fg-empty"><b>No session this day</b><span>The gauge only scores days you trained or planned to.</span></div>';
   }
   // Carbs & fat (the day score part), and the swaps that move it.
   if(md){
@@ -240,7 +242,7 @@ function fuelOpen(ds, focus){
     b.parentNode.nextElementSibling.querySelectorAll('[data-fgs]').forEach(c => c.onclick = () => {
       const list = loadEntries(asDate(d0)), e = list.find(x => x.id === id); if(!e) return;
       const mins = Number(c.dataset.fgs);
-      if(!mins) delete e.eat; else e.eat = (Number(e.at) || Date.now()) - mins * 60000;
+      if(!mins) delete e.eat; else { const base = Object.assign({}, e); delete base.eat; e.eat = fuelEatAt(base, d0) - mins * 60000; }
       saveEntries(asDate(d0), list); try{ tick(); dataEpoch++; scoreEpoch++; }catch(err){}
       fuelOpen(ds, focus); try{ renderDay(); }catch(err){}
     });
@@ -263,6 +265,9 @@ function fuelOpen(ds, focus){
 const FUEL_FAT_SHARE = 0.4;
 const FUEL_CARB_PICKS = ['Banana', 'Bagel, plain', 'Rice cakes', 'Jaffa Cakes', 'Crumpet', 'Dried mango', 'Porridge oats', 'Honey', 'Jam', 'Sorbet', 'Fruit pastilles', 'Pretzels', 'Malt loaf', 'Raisins', 'Dates, medjool', 'Grapes', 'Apple', 'Low fat yogurt, fruit'];
 const FUEL_SNACKY = /chocolate|choc\b|biscuit|cookie|cake|brownie|bar\b|bueno|kitkat|twix|snickers|crisps|ice cream|magnum|pastry|croissant|donut|doughnut|muffin|granola|flapjack|shake|huel|milkshake|pillows|sweets/i;
+// A drink is swapped for a drink and a food for a food (a chocolate bar never gets an iced latte).
+const FUEL_DRINKY = /\b(drink|latte|cappuccino|mocha|frappuccino|macchiato|americano|coffee|tea|hot chocolate|shake|milkshake|smoothie|juice|cola|soda|lemonade|squash|frappe|chai)\b/i;
+function fuelKind(f){ if(!f) return 'food'; let d = false; try{ d = nsIsDrink(f); }catch(e){} return d || f.basis === 'ml' || FUEL_DRINKY.test(String(f.name || '')) ? 'drink' : 'food'; }
 function fuelFatty(f){ return f && f.kcal100 > 0 && (Number(f.f100) || 0) * 9 >= FUEL_FAT_SHARE * f.kcal100 && (Number(f.f100) || 0) >= 8; }
 function fuelHealth(f){ try{ const s = foodScores(f); return s && s.health != null ? s.health : null; }catch(e){ return null; } }
 let fuelSwapCache = {};
@@ -271,7 +276,8 @@ function fuelMacroSwaps(food, limit){
   const key = String(food.name).toLowerCase(); if(fuelSwapCache[key]) return fuelSwapCache[key].slice(0, limit || 2);
   const h0 = fuelHealth(food), fam = typeof swapFamily === 'function' ? swapFamily(food.name) : null;
   const out = [], seen = new Set([key]);
-  const ok = f => f && f.kcal100 > 20 && (Number(f.f100) || 0) * 9 <= 0.25 * f.kcal100 && (Number(f.c100) || 0) * 4 >= 0.5 * f.kcal100;
+  const kind = fuelKind(food);
+  const ok = f => f && fuelKind(f) === kind && f.kcal100 > 20 && (Number(f.f100) || 0) * 9 <= 0.25 * f.kcal100 && (Number(f.c100) || 0) * 4 >= 0.5 * f.kcal100;
   const consider = (name, mk, where, anyAisle) => {
     const low = String(name || '').toLowerCase(), head = low.split(',')[0].trim(); if(!low || seen.has(low) || seen.has(head)) return;
     if(!anyAisle){ const cf = swapFamily(name); if(!fam || !cf || cf.k !== fam.k) return; }
@@ -399,17 +405,77 @@ trFuelOpen = function(){
   openSheet('tr-fin-backdrop');
 };
 // One line in the Before you lift sheet: the gauge now and what your best sessions had.
-trFuelTip = function(){
-  let s = ''; try{ const a = trActive(); const m = a ? fuelModel(a.d) : null; if(m) s += 'Fuel Gauge <b>' + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){}
+trFuelTip = function(w){
+  let s = '';
+  try{ const a = w && w.start ? null : trActive(), m = w && w.start ? fuelModel(w.d, {T: w.start, wid: w.id}) : a ? fuelModel(a.d) : null;
+    if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){}
   try{ const R = fuelFormula(), b = R.factors.filter(f => f.best && f.lift >= 0.05).sort((x, y) => y.lift - x.lift)[0];
     if(b) s += (s ? '. ' : '') + 'Your best sessions: <b>' + esc(b.best.k) + '</b> ' + esc(b.name.toLowerCase()) + ' <span>(' + b.best.n + ' sessions, ' + trFuelConf(b.best.n) + ')</span>'; }catch(e){}
   return s;
 };
 
+/* ---- the day score, taken apart (Home hides the old breakdown, so the score opens it) ---- */
+const SCORE_COL = {cal: '#7fe0b0', protein: '#c49bff', macro: '#f3a65a', quality: '#f3c969', systems: '#8fb4ff', hyd: '#5aa8e0', fuel: '#ffd36b'};
+function scoreOpen(ds){
+  ds = ds || ymd(currentDate);
+  const body = document.getElementById('tr-fin-body'); if(!body) return;
+  const S = dayScoreParts(ds), band = dsBand(S.score), total = S.parts.reduce((a, x) => a + x.weight, 0);
+  let h = '<div class="sc-page"><div class="sc-hero"><b style="color:' + (S.score == null ? 'var(--t3)' : scoreColour(band.cls)) + '">' + (S.score == null ? '–' : S.score) + '</b><div><span>' + esc(band.word) + '</span><small>' +
+    esc(asDate(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})) + (S.provisional ? ' · most it can reach: ' + S.ceiling : '') + '</small></div></div>';
+  h += '<div class="sc-bar">' + S.parts.filter(x => x.points > 0).map(x => '<i style="width:' + x.points + '%;background:' + SCORE_COL[x.k] + '"></i>').join('') + '</div>';
+  h += '<div class="sc-rows">' + S.parts.map(x => '<button class="sc-row" data-scp="' + x.k + '"><i style="background:' + (x.pct == null ? 'var(--border)' : SCORE_COL[x.k]) + '"></i><span><b>' + esc(x.label) + '</b><small>' + esc(x.value) + ' · ' + esc(x.sub) + '</small></span>' +
+    '<em><b style="color:' + (x.pct == null ? 'var(--t3)' : scoreColour(dsBand(x.pct).cls)) + '">' + (x.pct == null ? '–' : x.points) + '</b><small>of ' + Math.round(x.weight / total * 100) + '</small></em></button>').join('') + '</div>';
+  const miss = S.parts.filter(x => x.pct == null);
+  h += '<p class="sc-note">' + (total < 100 ? 'Rest day: Fuelled only counts on days you train, so today is out of the other parts. ' : '') +
+    (miss.length ? esc(miss.map(x => x.label.toLowerCase()).join(' and ')) + ' couldn\'t be measured yet, so ' + (miss.length === 1 ? 'its' : 'their') + ' share is spread over the rest.' : '') + '</p>';
+  h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
+  body.innerHTML = h;
+  body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
+  body.querySelectorAll('[data-scp]').forEach(b => b.onclick = () => { const k = b.dataset.scp; try{ tick(); }catch(e){}
+    if(k === 'macro' || k === 'fuel') return fuelOpen(ds, k);
+    closeSheet('tr-fin-backdrop');
+    setTimeout(() => { try{
+      if(k === 'hyd'){ renderHydSheet(); openSheet('hyd-backdrop'); }
+      else if(k === 'quality') renderDayReview(asDate(ds));
+      else if(k === 'protein' || k === 'cal'){ const c = document.querySelector('[data-bdmacro="' + (k === 'cal' ? 'kcal' : 'protein') + '"]'); if(c) c.click(); }
+      else if(k === 'systems'){ setNutrientView('body'); const el = document.getElementById('body-panel'); if(el && el.scrollIntoView) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    }catch(e){} }, HANDOFF); });
+  if(!document.getElementById('tr-fin-backdrop').classList.contains('open')) openSheet('tr-fin-backdrop');
+}
+function scoreWire(){
+  const el = document.querySelector('#view-day .bc-score'); if(!el || el.dataset.scw) return;
+  el.dataset.scw = '1'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Day score breakdown'); el.style.cursor = 'pointer';
+  el.addEventListener('click', ev => { ev.stopPropagation(); try{ tick(); }catch(e){} scoreOpen(ymd(currentDate)); });
+}
+
+/* ---- Week/Month wrapped: Carbs & fat and the training plan get their line in Done well / For next week ---- */
+function fuelReviewLines(shown){
+  const s = reviewStats(shown) || shown.stats || {}, good = [], focus = [];
+  const days = (s.days || []).filter(x => x.logged && fuelInScore(x.date));
+  if(days.length >= 3){
+    const ms = days.map(x => { try{ return macroDay(loadEntries(asDate(x.date)), snapFor(asDate(x.date))); }catch(e){ return null; } }).filter(Boolean);
+    if(ms.length >= 3){
+      const avg = k => ms.reduce((a, m) => a + m[k], 0) / ms.length, sc = avg('pct'), c = avg('c'), f = avg('f'), t = snapFor(asDate(days[days.length - 1].date));
+      if(sc >= 85) good.push('Carbs and fat on point: ' + fmt0(c) + ' g carbs and ' + fmt0(f) + ' g fat a day.');
+      else if(sc < 70){ const tc = Math.round(t.carbs * 0.9), tf = Math.round(t.fat * 1.1);
+        focus.push('Carbs and fat scored ' + Math.round(sc) + '/100: ' + (c < tc ? fmt0(c) + ' g carbs a day (aim ' + tc + '+)' : '') + (c < tc && f > tf ? ', ' : '') + (f > tf ? fmt0(f) + ' g fat (aim under ' + tf + ')' : '') + '. Swap a fatty snack for a carby one. Fuel page has ideas.'); }
+    }
+  }
+  try{
+    const mon = shown.week; if(mon && (s.nDays || 7) === 7){ const n = planCount(planMon(parseYMD(mon))), end = ymd(addDays(parseYMD(mon), 6));
+      if(n){ const done = trIdx().filter(x => x.d >= mon && x.d <= end).length;
+        if(done >= n) good.push('Trained ' + done + ' of ' + n + ' planned sessions.');
+        else focus.push('Trained ' + done + ' of ' + n + ' planned sessions. Plan days you can keep, and move one as soon as plans change.'); } }
+  }catch(e){}
+  return {good, focus};
+}
+
 /* ---- hooks ---- */
 (function(){
   const rd = renderDay;
-  renderDay = function(){ const r = rd.apply(this, arguments); try{ fuelRenderHome(); }catch(e){} return r; };
+  renderDay = function(){ const r = rd.apply(this, arguments); try{ fuelRenderHome(); }catch(e){} try{ scoreWire(); }catch(e){} return r; };
+  const cl = rvClosingLists;
+  rvClosingLists = function(shown){ const r = cl.apply(this, arguments); try{ const x = fuelReviewLines(shown); r.good = r.good.concat(x.good); r.focus = x.focus.concat(r.focus); }catch(e){} return r; };
   setInterval(() => { if(!document.hidden){ try{ const c = document.getElementById('fg-card'); if(c) c.dataset.sig = ''; fuelRenderHome(); }catch(e){} } }, 300000);
   // Read-only figures for Muse.
   const mi = museSyncInsights;

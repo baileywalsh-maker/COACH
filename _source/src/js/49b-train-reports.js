@@ -298,10 +298,12 @@ function insTrainHTML(){
   h += '<div class="c2-sh it-sh"><h2>Balance</h2><span>sets a week · line = aim</span></div><div class="it-card it-areas">' + Object.keys(m.areas).map(k => { const v = m.areas[k] / wks, a = TR_CAT_AIM[k] || 10;
     return '<div class="it-ar"><span>' + k + '</span><div class="it-tr"><i style="width:' + Math.min(100, v / amax * 100).toFixed(1) + '%;background:' + (TR_AREA_COL[k] || '#8fb4ff') + '"></i><u style="left:' + (a / amax * 100).toFixed(1) + '%"></u></div><b class="' + (v >= a ? 'ok' : '') + '">' + v.toFixed(1) + '</b></div>'; }).join('') + '</div>';
   // Energy: by time of day, and fuel.
-  const tod = trxTimeOfDay(m.ws); let fu = null; try{ fu = trFuelStats(); }catch(e){}
+  const tod = trxTimeOfDay(m.ws);
   h += '<div class="c2-sh it-sh"><h2>Energy</h2><span>' + (t.energy ? t.energy.toFixed(1) + ' of 5 on average' : 'rate sessions when you finish') + '</span></div><div class="it-card"><div class="it-tod">' +
     tod.map(q => '<div><b>' + (q.avg ? q.avg.toFixed(1) : '–') + '</b><span>' + q.k + '</span><small>' + q.n + ' session' + (q.n === 1 ? '' : 's') + '</small></div>').join('') + '</div>' +
-    (fu && (fu.bestWhen || fu.bestCarbs) ? '<div class="it-fuel">' + (fu.bestWhen ? 'Best sessions: eating <b>' + esc(fu.bestWhen.k.toLowerCase()) + '</b>' : '') + (fu.bestCarbs ? (fu.bestWhen ? ', ' : 'Best sessions: ') + '<b>' + esc(fu.bestCarbs.k.toLowerCase()) + '</b> carbs' : '') + '.</div>' : '') + '</div>';
+    // v202: one answer everywhere: Your formula (same as the Train card), not the older fuel-log grouping.
+    (() => { let R = null; try{ R = fuelFormula(); }catch(e){} const b = R ? R.factors.filter(f => f.best && f.lift >= 0.05).sort((x, y) => y.lift - x.lift).slice(0, 2) : [];
+      return b.length ? '<div class="it-fuel">Best sessions: ' + b.map(f => '<b>' + esc(f.best.k) + '</b> ' + esc(f.name.toLowerCase())).join(', ') + (R.ready ? '' : ' (early read)') + '.</div>' : ''; })() + '</div>';
   // Recent PBs.
   const prs = []; m.ws.slice().reverse().forEach(w => w._prs.forEach(p => prs.push({w, p})));
   h += '<div class="c2-sh it-sh"><h2>Recent PBs</h2><span>' + prs.length + ' in this time</span></div><div class="it-card it-list">' + (prs.length ? prs.slice(0, 6).map(q => '<div class="it-row"><span class="it-star">★</span><span><b>' + esc(q.p.n) + '</b><small>' + esc(EX_DAY[asDate(q.w.d).getDay()] + ' ' + exShort(asDate(q.w.d))) + ' · ' + (q.p.s.pk === 'kg' ? 'heaviest ever' : q.p.s.pk === 'reps' ? 'most reps' : 'most load in a set') + '</small></span><em class="pb">' + esc(trFmtSet(q.p.s, trEx(q.p.n))) + '</em></div>').join('')
