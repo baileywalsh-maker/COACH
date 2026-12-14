@@ -7,7 +7,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v200**.
+Current version: **v201**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -45,6 +45,8 @@ Current version: **v200**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v201: advice says "before 18:00" once the 4 h window has opened.
 
 ## v200: Fuel Gauge, Carbs & fat in the score, smarter swaps, Your formula, Week Lock + HQ, trainer plan/targets
 - Bailey's trainer: fat over, carbs under, energy low and training inconsistent. Research: ACSM/AND/DC 2016 joint position (5–7 g/kg/day carbs for ~1 h a day; 1–4 g/kg in the 1–4 h before; low-fat, low-fibre before training; fat not under ~20% of energy); King et al. 2022 Sports Medicine meta-analysis (carbs before lifting add volume, mostly in sessions over 45 min and after an 8 h+ fast).

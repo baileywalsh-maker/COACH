@@ -137,7 +137,7 @@ function fuelAdvice(m){
   if(!m.upcoming) return m.src === 'live' ? 'You started on ' + m.score + '. Fuel for next time shows after.' : 'You started this session on ' + m.score + ' (' + m.word.toLowerCase() + ').';
   const more = Math.max(0, m.need - Math.round(m.cWin)), from = m.T - 4 * FUEL_H, to = m.T - 30 * 60000;
   const a = [];
-  if(more > 5) a.push('Have about <b>' + more + ' g carbs</b> between ' + fuelHM(Math.max(from, Date.now())) + ' and ' + fuelHM(to));
+  if(more > 5) a.push('Have about <b>' + more + ' g carbs</b> ' + (Date.now() >= from ? 'before ' + fuelHM(to) : 'between ' + fuelHM(from) + ' and ' + fuelHM(to)));
   if(m.c24 < m.stoNeed * 0.7 && Date.now() < m.T - 4 * FUEL_H) a.push('a proper carb meal first');
   if(m.f2 > 15 || Date.now() > m.T - 2 * FUEL_H) a.push('keep fat light from ' + fuelHM(m.T - 2 * FUEL_H));
   return a.length ? a.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : 'You\'re set. Keep it light until you go.';
