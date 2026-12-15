@@ -472,10 +472,10 @@ function scoreOpen(ds){
     esc(asDate(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})) + (S.provisional ? ' · most it can reach: ' + S.ceiling : '') + '</small></div></div>';
   h += '<div class="sc-bar">' + S.parts.filter(x => x.points > 0).map(x => '<i style="width:' + x.points + '%;background:' + SCORE_COL[x.k] + '"></i>').join('') + '</div>';
   h += '<div class="sc-rows">' + S.parts.map(x => '<button class="sc-row" data-scp="' + x.k + '"><i style="background:' + (x.pct == null ? 'var(--border)' : SCORE_COL[x.k]) + '"></i><span><b>' + esc(x.label) + '</b><small>' + esc(x.value) + ' · ' + esc(x.sub) + '</small></span>' +
-    '<em><b style="color:' + (x.pct == null ? 'var(--t3)' : scoreColour(dsBand(x.pct).cls)) + '">' + (x.pct == null ? '–' : x.points) + '</b><small>of ' + Math.round(x.weight / total * 100) + '</small></em></button>').join('') + '</div>';
+    '<em><b style="color:' + (x.pct == null ? 'var(--t3)' : scoreColour(dsBand(x.pct).cls)) + '">' + (x.pct == null ? '–' : x.points) + '</b><small>' + (x.pct == null ? 'not yet' : 'of ' + Math.round(x.share * 100)) + '</small></em></button>').join('') + '</div>';
   const miss = S.parts.filter(x => x.pct == null);
   h += '<p class="sc-note">' + (total < 100 ? 'Rest day: Fuelled only counts on days you train, so today is out of the other parts. ' : '') +
-    (miss.length ? esc(miss.map(x => x.label.toLowerCase()).join(' and ')) + ' couldn\'t be measured yet, so ' + (miss.length === 1 ? 'its' : 'their') + ' share is spread over the rest.' : '') + '</p>';
+    (miss.length ? esc(miss.map(x => x.label.toLowerCase()).join(' and ')) + ' couldn\'t be measured yet, so ' + (miss.length === 1 ? 'its' : 'their') + ' points went to the rest.' + (S.raw > S.score ? ' Capped at ' + S.ceiling + ' until more is measured.' : '') : '') + '</p>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
   body.innerHTML = h;
   body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');

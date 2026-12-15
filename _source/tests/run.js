@@ -2599,6 +2599,11 @@ const TESTS = {
       const lines = fuelReviewLines({week: wk});
       o.macroFocus = lines.focus.some(x => /Carbs and fat scored/.test(x)) && lines.good.concat(lines.focus).some(x => /of 3 planned/.test(x));
       const cl = rvClosingLists({week: wk}); o.inReview = cl.focus.some(x => /Carbs and fat/.test(x));
+      { const S = dayScoreParts(ymd(addDays(parseYMD(wk), 2))); o.adds = Math.abs(S.parts.filter(x => x.points != null).reduce((a, x) => a + x.points, 0) - S.raw) <= 3; }
+      // v210: Day wrapped shows carbs and fat in The numbers, and how the score was made
+      try{ deOpen(addDays(parseYMD(wk), 2)); await W(600); const t = document.getElementById('ln-in').textContent;
+        o.wrapMacro = /Carbs320g/.test(t.replace(/\s+/g, '')) && /Fat130g/.test(t.replace(/\s+/g, '')) && /g over/.test(t) && /How the \d+ was made/.test(t) && /Carbs & fat/.test(t);
+        if(!o.wrapMacro) o.wrapT = t.replace(/\s+/g, ' ').slice(0, 900); lnClose('eat'); await W(300); }catch(e){ o.wrapErr = e.message; }
       // wrap tip names the gauge for the finished workout
       const w0 = {id: 'f2', d: ix[1].d, start: ix[1].s}; o.wrapTip = /You started on/.test(trFuelTip(w0));
       return o; });
@@ -2607,6 +2612,7 @@ const TESTS = {
     check('v202 swaps: a food is never swapped for a drink, or for a chain item you don\'t eat', r.noDrinks && r.kinds && r.noChains, JSON.stringify(r));
     check('v202 one formula: the wrap names the gauge it started on; Insights uses Your formula', r.wrapTip && r.oneFormula, JSON.stringify(r));
     check('v202 reviews: Carbs & fat and planned sessions get their line in For next week', r.macroFocus && r.inReview, JSON.stringify(r));
+    check('v210 Day wrapped: carbs and fat in The numbers (with grams over/short) and the score made part by part (points add up)', r.wrapMacro && r.adds, JSON.stringify(r));
     check('v202: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },

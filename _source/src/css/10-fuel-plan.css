@@ -264,3 +264,17 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
 .pt-res{margin:10px 0 0; padding:10px 12px; border-radius:14px; font:500 13px/1.45 var(--ui); background:rgba(255,255,255,.05); color:var(--t2, #b1b8c1);}
 .pt-res b{color:var(--text);}
 .pt-res.ok{background:rgba(127,224,176,.1); color:#bfeed6;} .pt-res.bad{background:rgba(255,138,122,.1); color:#ffb3a8;}
+
+/* v210: carbs and fat in the wrapped numbers, and the score parts */
+.de-bar.carb i{background:linear-gradient(90deg,#f3a65a,#ffd36b);}
+.de-bar.fat i{background:linear-gradient(90deg,#8fb4ff,#c49bff);}
+.de-bar.fat.over i{background:linear-gradient(90deg,#c49bff,#ff8a7a); opacity:1;}
+.de-parts{margin-top:16px; padding-top:14px; border-top:.5px solid rgba(255,255,255,.08); display:grid; gap:8px;}
+.de-parts-h{font:650 13px/1 var(--ui); color:var(--t2, #b1b8c1); margin-bottom:2px;}
+.de-pt{display:grid; grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.4em; align-items:center; gap:10px; font:600 13px/1 var(--ui); color:var(--t2, #b1b8c1);}
+.de-pt i{height:6px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden;}
+.de-pt i em{display:block; height:100%; border-radius:3px; background:#8fb4ff;}
+.de-pt.ok i em{background:#7fe0b0;} .de-pt.bad i em{background:#ff8a7a;} .de-pt.mac{color:var(--text);}
+.de-pt b{text-align:right; font:750 14px/1 var(--ui); color:var(--text);} .de-pt b s{text-decoration:none; font-weight:600; font-size:11.5px; color:var(--t3, #8e959f);}
+.de-pt.q{opacity:.55;}
+.de-parts-n{margin-top:2px; font:500 12px/1.4 var(--ui); color:var(--t3, #8e959f);}

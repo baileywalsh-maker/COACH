@@ -68,6 +68,26 @@ function deEndDay(btn, ds){
   setTimeout(() => deNight(true), 420);
 }
 
+/* v210: carbs and fat in "The numbers", and how the day score was made (Bailey: carbs and fat must show
+   where the numbers are, and count in the weighted day score, which they do from v200: 15 of 100). */
+function deMacroPair(c, cT, f, fT, bar){
+  const cOk = c >= cT * 0.9, fOver = f > fT * 1.1;
+  return bar('Carbs', Math.round(c) + ' g', 'of ' + Math.round(cT) + ' g' + (cOk ? '' : ' · ' + Math.round(cT * 0.9 - c) + ' g short'), cT ? c / cT : 0, 'carb' + (cOk ? ' ok' : '')) +
+    bar('Fat', Math.round(f) + ' g', 'of ' + Math.round(fT) + ' g' + (fOver ? ' · ' + Math.round(f - fT * 1.1) + ' g over' : ''), fT ? f / fT : 0, 'fat' + (fOver ? ' over' : ' ok'));
+}
+function deMacroBars(d, bar){
+  try{ const es = loadEntries(d).filter(e => !e.supp), t = snapFor(d); if(!es.length || !t || !t.carbs || !t.fat) return '';
+    return deMacroPair(es.reduce((a, e) => a + (Number(e.carbs) || 0), 0), t.carbs, es.reduce((a, e) => a + (Number(e.fat) || 0), 0), t.fat, bar); }catch(e){ return ''; }
+}
+function deScoreParts(ds){
+  let S = null; try{ S = dayScoreParts(ds); }catch(e){}
+  if(!S || S.score == null) return '';
+  // Points as the score uses them: an unmeasured part's share is spread over the measured ones, so they add up to the score.
+  const miss = S.parts.filter(x => x.pct == null);
+  return '<div class="de-parts"><div class="de-parts-h">How the ' + S.score + ' was made</div>' + S.parts.map(x => { const w = x.pct == null ? null : Math.round(x.share * 100), got = x.pct == null ? null : x.points;
+    return '<div class="de-pt' + (x.pct == null ? ' q' : x.pct >= 85 ? ' ok' : x.pct < 50 ? ' bad' : '') + (x.k === 'macro' ? ' mac' : '') + '"><span>' + esc(x.label) + '</span><i><em style="width:' + (x.pct == null ? 0 : x.pct) + '%"></em></i><b>' + (got == null ? '–' : got + '<s>/' + w + '</s>') + '</b></div>'; }).join('') +
+    (miss.length ? '<div class="de-parts-n">' + esc(miss.map(x => x.label).join(' and ')) + ' couldn\'t be measured, so ' + (miss.length === 1 ? 'its' : 'their') + ' points went to the rest.' + (S.raw > S.score ? ' Capped at ' + S.ceiling + ' until more is measured.' : '') + '</div>' : '') + '</div>';
+}
 function deWrap(d){
   const ds = ymd(d), isToday = ds === todayYMD();
   const box = document.getElementById('ln-in');
@@ -97,7 +117,7 @@ function deWrap(d){
     bar('Protein', Math.round(r.pro) + ' g', 'of ' + Math.round(t.protein || 0) + ' g', t.protein ? r.pro / t.protein : 0, 'pro' + (v.protein ? ' ok' : '')) +
     bar('Hydration', r.hydL.toFixed(1) + ' L', 'of ' + r.hydTL.toFixed(1) + ' L', hydP, 'h2o' + (hydP >= 1 ? ' ok' : '')) +
     bar('Food quality', r.food.score == null ? '–' : String(r.food.score), r.food.score == null ? 'not enough label data' : r.food.used + ' of ' + r.food.of + ' items scored', (r.food.score || 0) / 100, 'hq') +
-    '</div></div>';
+    deMacroBars(d, bar) + '</div>' + deScoreParts(ds) + '</div>';
   // training
   try{
     const ws = trIdx().filter(x => x.d === ds).map(x => trLoadW(x.id)).filter(Boolean);
@@ -220,6 +240,7 @@ function dePeriod(monthly){
       bar('Protein', fmt0(s.avgProtein || 0) + ' g', 'of ' + fmt0(s.avgPTarget || 0) + ' g · hit ' + (s.proteinHit || 0) + ' of ' + (s.daysLogged || 0) + ' days', s.avgPTarget ? (s.avgProtein || 0) / s.avgPTarget : 0, 'pro' + (s.daysLogged && s.proteinHit >= s.daysLogged * 0.7 ? ' ok' : '')) +
       bar('Hydration', s.hydDays ? (s.avgHyd / 1000).toFixed(1) + ' L' : '–', hydT ? 'of ' + hydT.toFixed(1) + ' L · hit ' + (s.hydHit || 0) + ' of ' + n + ' days' : 'no drinks logged', hydT ? s.avgHyd / 1000 / hydT : 0, 'h2o' + (s.hydDays && s.hydHit >= n * 0.7 ? ' ok' : '')) +
       bar('Food quality', s.avgHealth == null ? '–' : String(s.avgHealth), 'out of 100', (s.avgHealth || 0) / 100, 'hq') +
+      (s.daysLogged && s.avgCTarget && s.avgFTarget ? deMacroPair(s.avgCarbs, s.avgCTarget, s.avgFat, s.avgFTarget, bar) : '') +
       '</div><div class="de-weight"><span>Weight</span><b>' + (s.latestKg ? s.latestKg + ' kg' : '–') + '</b><small>' +
         (wc == null ? (s.weighIns || 0) + ' weigh-in' + (s.weighIns === 1 ? '' : 's') : (Math.abs(wc) < 0.05 ? 'level' : (wc > 0 ? '+' : '−') + Math.abs(wc).toFixed(2) + ' kg') + ' on last ' + word + ' · ' + s.weighIns + ' weigh-ins') + '</small></div></div>';
     // training

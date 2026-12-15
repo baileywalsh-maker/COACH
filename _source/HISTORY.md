@@ -6,6 +6,13 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v210 — Carbs and fat in The numbers; how the day score is made
+- Day wrapped "The numbers" now has Carbs (of target, shows grams short under 90%) and Fat (of target, shows grams over above 110%).
+- Week/Month wrapped "The numbers · daily average" gets the same two bars.
+- Day wrapped has a new "How the N was made" list: every score part with its points, e.g. Carbs & fat 10/16. Points use the real shares, so they add up to the score (an unmeasured part's points are spread over the rest; the note says so, and says when the score is capped).
+- Day score sheet (tap the score) now shows the same real shares ("of 16", not the base 15) and says "not yet" for unmeasured parts.
+- No data change. Test: v210 Day wrapped check in the v202 suite.
+
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
