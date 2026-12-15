@@ -2569,7 +2569,10 @@ const TESTS = {
       targets = {kcal: 3250, protein: 153, carbs: 457, fat: 90}; saveTargets(); recordTargetSnapshot(new Date());
       // a planned time that has gone by, no workout: no "you started on" claim
       const mon = planMon(new Date()), d = {}; d[todayYMD()] = '17:30'; planSave(mon, d);
-      o.passed = /has passed/.test(fuelAdvice(fuelModel(todayYMD())));
+      // v208: past the planned time with no workout started, it keeps counting until Start
+      const mp = fuelModel(todayYMD()); o.passed = mp.late && Math.abs(mp.T - Date.now()) < 5000 && /keeps counting until you press Start/.test(fuelAdvice(mp));
+      const es0 = loadEntries(new Date()); es0.push({name: 'Late banana', kcal: 105, protein: 1, carbs: 27, fat: 0.4, meal: 'Snack', at: Date.now() - 60000}); saveEntries(new Date(), es0);
+      o.stillCounts = fuelModel(todayYMD()).foods.some(x => x.name === 'Late banana' && x.fx > 0);
       // score breakdown opens from the Home score
       currentDate = new Date(); setMode('eat', true); renderDay(); await W(300);
       const el = document.querySelector('#view-day .bc-score'); if(el) el.click(); await W(400);
@@ -2596,7 +2599,7 @@ const TESTS = {
       // wrap tip names the gauge for the finished workout
       const w0 = {id: 'f2', d: ix[1].d, start: ix[1].s}; o.wrapTip = /You started on/.test(trFuelTip(w0));
       return o; });
-    check('v202 gauge: a planned time that has passed says so (no "you started on")', r.passed, JSON.stringify(r));
+    check('v208 gauge: past the planned time with no workout started, it keeps counting (food eaten now still lifts it)', r.passed && r.stillCounts, JSON.stringify(r));
     check('v202 score: tapping the day score on Home lists every part; Carbs & fat opens the Fuel page', r.rows >= 6 && r.sheet && r.toFuel, JSON.stringify(r));
     check('v202 swaps: a food is never swapped for a drink, or for a chain item you don\'t eat', r.noDrinks && r.kinds && r.noChains, JSON.stringify(r));
     check('v202 one formula: the wrap names the gauge it started on; Insights uses Your formula', r.wrapTip && r.oneFormula, JSON.stringify(r));

@@ -9,7 +9,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v207**.
+Current version: **v208**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -47,6 +47,12 @@ Current version: **v207**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v208: the gauge keeps counting past a planned time until you press Start
+- Bailey: the gauge "stopped counting" once his planned time passed, though he hadn't started. `fuelModel`: today, a planned session whose time
+  has gone by with no workout started is `late`: the session time is "now", so food eaten since still counts and the 4 h / 2 h windows move
+  with the clock. Card: "Planned 17:30 · not started", "right now"; advice says it keeps counting until Start, with a small quick-snack nudge
+  if the top-up is short. Fuel snapshot shows "Now · planned for 17:30". Pressing Start locks the gauge at the real start. Test in `v202`.
 
 ## v207: get-ready alert 30 min before each planned session
 - Bailey: a notification 30 min before his set gym times to have a pre-workout snack and get ready to leave. `fuelRemList` adds `g-YYYY-MM-DD`

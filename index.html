@@ -6054,7 +6054,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "207";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "208";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -35167,10 +35167,14 @@ function fuelFoods(T, wid){
 function fuelModel(ds, opts){
   opts = opts || {};
   const S = opts.T ? {t: opts.T, src: 'done', id: opts.wid} : fuelSession(ds); if(!S) return null;
-  const T = S.t, kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75;
+  // v208: a planned time that has gone by with no workout started keeps counting until you press Start
+  // (today only): the session hasn't happened yet, so "now" is the start.
+  const nowT = opts.now || Date.now();
+  const late = S.src === 'plan' && !opts.T && ds === todayYMD() && nowT > S.t;
+  const T = late ? nowT : S.t, kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75;
   let tg = null; try{ tg = snapFor(asDate(ds)); }catch(e){}
   const cT = (tg && tg.carbs) || (targets && targets.carbs) || 300;
-  const now = opts.now || Date.now(), upto = S.src === 'plan' && now < T ? now : T;
+  const now = nowT, upto = S.src === 'plan' && now < T ? now : T;
   const foods = fuelFoods(T, S.id).filter(x => x.at <= upto);
   const win = foods.filter(x => x.at >= T - 4 * FUEL_H), near = foods.filter(x => x.at >= T - 2 * FUEL_H);
   const sum = (a, k) => a.reduce((n, x) => n + x[k], 0);
@@ -35190,7 +35194,7 @@ function fuelModel(ds, opts){
     if(x.at >= T - 2 * FUEL_H && f2 > 0) v -= (20 - pts.light) * x.f / f2;
     x.fx = v; x.inWin = x.at >= T - 4 * FUEL_H; x.near = x.at >= T - 2 * FUEL_H;
   });
-  return {ds, T, src: S.src, timed: S.timed !== false, kg, cT, need, stoNeed, c24, cWin, f2, pts, score, word: fuelWord(score), foods, upcoming: S.src === 'plan' && now < T};
+  return {ds, T, src: S.src, timed: S.timed !== false, kg, cT, need, stoNeed, c24, cWin, f2, pts, score, word: fuelWord(score), foods, upcoming: S.src === 'plan' && (now < T || late), late, planT: S.t};
 }
 // The Fuelled part of the day score: only on a day you trained.
 // Remembered per day until that day's food, the day before's, or the workout list changes
@@ -35214,6 +35218,9 @@ function fuelDayScore(ds){
 // The one thing to do next, in plain words.
 function fuelAdvice(m){
   if(!m) return '';
+  if(m.late){ const more = Math.max(0, m.need - Math.round(m.cWin)), snack = Math.min(35, more);
+    return 'Planned for ' + fuelHM(m.planT) + ', not started yet, so this keeps counting until you press Start. ' +
+      (snack >= 15 ? 'Short on top-up: about <b>' + snack + ' g easy carbs</b> before you go.' : 'You\'re fuelled. Go when you\'re ready.'); }
   if(m.src === 'plan' && !m.upcoming) return 'Your planned time (' + fuelHM(m.T) + ') has passed. Start your workout in Train and the gauge locks in, or move the session in your plan.';
   if(!m.upcoming) return m.src === 'live' ? 'You started on ' + m.score + ' (' + m.word.toLowerCase() + ').' : 'You started this session on ' + m.score + ' (' + m.word.toLowerCase() + ').';
   const more = Math.max(0, m.need - Math.round(m.cWin)), from = m.T - 4 * FUEL_H, to = m.T - 30 * 60000;
@@ -35257,12 +35264,12 @@ function fuelRenderHome(){
   if(box && box.dataset.kind === 'tmr'){ box.remove(); box = null; }
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card';
     const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
-  const when = m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
+  const when = m.late ? 'Planned ' + fuelHM(m.planT) + ' · not started' : m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
   const sig = m.score + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
   box.innerHTML = '<div class="fg-glow" style="--c:' + fuelCol(m.score) + '"></div><div class="fg-h"><span class="fg-k">' + TR_FUEL_I.bolt + 'Fuel Gauge</span><span class="fg-when">' + esc(when) + '</span></div>' +
-    '<div class="fg-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + (m.upcoming ? 'so far' : m.src === 'plan' ? 'at ' + fuelHM(m.T) : 'at the start') + '</small></div></div>' +
+    '<div class="fg-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + (m.late ? 'right now' : m.upcoming ? 'so far' : m.src === 'plan' ? 'at ' + fuelHM(m.T) : 'at the start') + '</small></div></div>' +
     '<div class="fg-side"><b>' + esc(m.word) + '</b><p>' + fuelAdvice(m) + '</p></div></div>' +
     '<div class="fg-mini"><span><i style="--p:' + Math.round(m.pts.stores / 30 * 100) + '%"></i>Stores</span><span><i style="--p:' + Math.round(m.pts.topup / 50 * 100) + '%"></i>Top-up</span><span><i style="--p:' + Math.round(m.pts.light / 20 * 100) + '%"></i>Light</span>' +
     '<em>Lifts &amp; drags ›</em></div>';
@@ -36055,7 +36062,7 @@ function fuelSnapOpen(ds){
   const ring = (() => { const span = 4 * 60, p = Math.max(0, Math.min(1, 1 - mins / span)), C = 2 * Math.PI * 44; return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - p)).toFixed(1) + '"/></svg>'; })();
   el.innerHTML = '<div class="fs-back"></div><div class="fs-card" style="--c:' + fuelCol(m.score) + '"><div class="fs-glow"></div>' +
     '<div class="fs-top"><span>' + TR_FUEL_I.bolt + 'Fuel check</span><button class="fs-x" aria-label="Close">' + TR_FUEL_I.x + '</button></div>' +
-    '<div class="fs-row"><div class="fs-count">' + ring + '<div><b>' + (m.upcoming ? (mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + 'm') : 'Now') + '</b><small>' + (m.upcoming ? 'to gym at ' + fuelHM(m.T) : 'gym at ' + fuelHM(m.T)) + '</small></div></div>' +
+    '<div class="fs-row"><div class="fs-count">' + ring + '<div><b>' + (m.late ? 'Now' : m.upcoming ? (mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + 'm') : 'Now') + '</b><small>' + (m.late ? 'planned for ' + fuelHM(m.planT) : m.upcoming ? 'to gym at ' + fuelHM(m.T) : 'gym at ' + fuelHM(m.T)) + '</small></div></div>' +
     '<div class="fs-tank"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div></div></div>' +
     '<p class="fs-adv">' + fuelAdvice(m) + '</p>' +
     (ideas.length ? '<div class="fs-lab">Log it in one tap</div><div class="fs-ideas">' + ideas.map((x, i) => '<button data-fsi="' + i + '"><b>' + esc(x.name) + '</b><small>' + Math.round(x.c) + ' g carbs</small></button>').join('') + '</div>' : '') +
