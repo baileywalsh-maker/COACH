@@ -6054,7 +6054,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "208";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "209";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -30455,9 +30455,8 @@ function trToggleSet(key){
     if((x.t === 'c' || x.t === 't') && !(Number(s.sec) > 0) && !(Number(s.km) > 0)){ const r = document.querySelector('[data-in="' + ei + ':' + si + ':' + (x.t === 'c' ? 'km' : 'min') + '"]'); if(r) r.focus(); return; }
     s.done = true; s.at = Date.now();
     // v189: a new best on ANY set: the heaviest weight, or the most load in one set (kg x reps).
-    const had = e.sets.findIndex(q => q.pr);
     trPBMark(e, a.id);
-    if(s.pr && had !== si) trPBToast(e.n, s, x);
+    if(s.pr) trPBToast(e.n, s, x);
     try{ sfx(s.pr ? 'pb' : 'set'); buzz(s.pr ? 'big' : undefined); }catch(_){}
     const rest = trSsRest(a, ei);
     if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
@@ -30482,17 +30481,19 @@ function trPBKind(s, b, x){
   return null;
 }
 function trPBMark(e, excludeId){
+  // v209: every set is checked in order against your best so far, earlier sets today included. Set 1 can be a PB
+  // and set 3 can be another (heavier weight, or more load in one set). Was: one PB per lift per session.
   const x = trEx(e.n);
   const hist = trGymHistory(e.n, excludeId);
   e.sets.forEach(q => { q.pr = false; delete q.pk; });
-  if(!hist.length) return null;            // first time: nothing to beat (Finish asks instead)
-  const b = trBests(e.n, excludeId);
-  let best = -1, bestV = -1;
-  e.sets.forEach((q, i) => { const k = trPBKind(q, b, x); if(!k) return;
-    const v = (Number(q.kg) || 0) * (Number(q.reps) || 0) * 1000 + (Number(q.kg) || 0) + (Number(q.reps) || 0) / 1000;
-    if(v > bestV){ bestV = v; best = i; } });
-  if(best >= 0){ const q = e.sets[best]; q.pr = true; q.pk = trPBKind(q, b, x); }
-  return best;
+  if(!hist.length) return -1;              // first time: nothing to beat (Finish asks instead)
+  const b0 = trBests(e.n, excludeId), run = {kg: b0.kg, vol: b0.vol, reps: b0.reps};
+  let last = -1;
+  e.sets.forEach((q, i) => { const k = trPBKind(q, run, x); if(!k) return;
+    q.pr = true; q.pk = k; last = i;
+    const kg = Number(q.kg) || 0, r = Number(q.reps) || 0;
+    run.kg = Math.max(run.kg, kg); run.vol = Math.max(run.vol, kg * r); run.reps = Math.max(run.reps, r); });
+  return last;
 }
 function trSetMenu(key){
   const [ei, si] = key.split(':').map(Number);

@@ -9,7 +9,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v208**.
+Current version: **v209**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -47,6 +47,12 @@ Current version: **v208**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v209: every set can be a PB
+- Bailey: after a PB on set 1, later sets stopped counting. `trPBMark` now walks the sets in order against a running best (history best,
+  raised by each PB set): any set that beats the heaviest weight (`pk: 'kg'`) or the most load in one set (`'load'`), or bodyweight reps,
+  so far is a PB. Was one PB per lift per session (the set with most load), which dropped a heavier set after a high-load set.
+  Toast on every new PB set. Saved workouts keep their old marks (re-marked only if edited). Tests `v189`, `finish` updated.
 
 ## v208: the gauge keeps counting past a planned time until you press Start
 - Bailey: the gauge "stopped counting" once his planned time passed, though he hadn't started. `fuelModel`: today, a planned session whose time

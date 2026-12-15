@@ -1707,7 +1707,7 @@ const TESTS = {
       const html = document.getElementById('view-train').innerHTML;
       const r = {x, dot: (html.match(/pb-dot/g) || []).length, emoji: /🏆<\/span><\/button>/.test(html), toast: !!document.getElementById('pb-toast')};
       trSaveActive(null); setMode('eat'); return r; });
-    check('v175 PB: one PB per lift per session (the best set), a gold star badge and a "New PB" toast', r4.x === 'false,true' && r4.dot === 1 && !r4.emoji && r4.toast, JSON.stringify(r4));
+    check('v175 PB: a gold star badge and a "New PB" toast (v209: 200 then 210 kg are both PBs)', r4.x === 'true,true' && r4.dot === 2 && !r4.emoji && r4.toast, JSON.stringify(r4));
     check('v173 finish: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
   },
@@ -2282,11 +2282,14 @@ const TESTS = {
       put(0, 70, 8); trToggleSet('0:0');                      // 560 load: no PB
       o.none = !trActive().ex[0].sets[0].pr;
       put(1, 70, 10); trToggleSet('0:1');                     // 700 load beats 640: PB on set 2
-      put(2, 82.5, 3); trToggleSet('0:2');                    // heaviest ever, but less load: set 2 keeps the one PB
+      put(2, 82.5, 3); trToggleSet('0:2');                    // v209: heaviest ever is its own PB too (each set vs the best so far)
       let e = trActive().ex[0];
-      o.anySet = e.sets[1].pr && e.sets[1].pk === 'load' && !e.sets[0].pr && !e.sets[2].pr;
-      trToggleSet('0:1');                                      // untick set 2: the heaviest (set 3) takes it
+      o.anySet = e.sets[1].pr && e.sets[1].pk === 'load' && !e.sets[0].pr && e.sets[2].pr && e.sets[2].pk === 'kg';
+      trToggleSet('0:1');                                      // untick set 2: set 3 is still a PB
       e = trActive().ex[0]; o.moves = e.sets[2].pr && e.sets[2].pk === 'kg' && !e.sets[1].pr;
+      // a set that only beats an older record, not today's earlier PB, isn't a PB
+      { const t = {n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 100, reps: 10, done: true}, {t: 'n', kg: 100, reps: 9, done: true}, {t: 'n', kg: 102.5, reps: 6, done: true}, {t: 'n', kg: 100, reps: 11, done: true}]};
+        trPBMark(t, trActive().id); o.inOrder = t.sets.map(q => q.pr ? q.pk : '-').join(',') === 'kg,-,kg,load'; }
       trToggleSet('0:1');
       // v195: a PB row must hide the red Delete that sits behind it (its gold tint was see-through)
       await W(150);
@@ -2324,7 +2327,7 @@ const TESTS = {
       return o;
     });
     check('v195 a PB set hides the Delete button behind it', r.pbOpaque && /pr/.test(r.pbCls), r.pbBg + ' ' + r.pbCls);
-    check('v189 PBs: any set can be a PB, by most load in a set or heaviest weight; one per lift, moves when unticked', r.none && r.anySet && r.moves && r.highReps, JSON.stringify(r));
+    check('v209 PBs: every set is checked against the best so far (earlier sets today too): heaviest weight or most load in a set', r.none && r.anySet && r.moves && r.highReps && r.inOrder, JSON.stringify(r));
     check('v189 delete a set: from its menu and by swiping it left', r.menu && r.del && r.swipe, JSON.stringify(r));
     check('v189 the live workout stays on the phone (not synced half-done)', r.notSynced, JSON.stringify(r));
     check('v189 review asks to save session changes to the routine; Update saves them', r.ask && r.updated && r.savedPk, JSON.stringify(r));
