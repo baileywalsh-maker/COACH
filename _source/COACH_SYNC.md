@@ -78,7 +78,7 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
   At Finish a workout gets `fuel: {auto: 1, items: [...], ago}` = a copy of the day's food from the 4 h before it started
   (for history and the trainer). Those items are already in the day, so never count them twice. Older workouts keep their
   hand-logged `fuel` (no `auto`), which was never in the day's food.
-- `coachpush:dev` / `coachpush:on` (fuel reminders on this phone) are phone-only and never sync.
+- `coachpush:dev` / `coachpush:on` / `coachpush:ready` (fuel reminders and the 30-min get-ready alert on this phone) are phone-only and never sync.
 - Fuel reminders go out 3 h before each planned session in `coachplan:weeks` (via Jot's reminder helper; ids and times only).
   To change when they come, change the plan.
 

@@ -6054,7 +6054,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "206";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "207";</script>
 <script src="foods.22bb7cd688.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -35871,7 +35871,9 @@ function ptPlanWire(el, t){
    ---------------------------------------------------------------------------------------------- */
 const PUSH_URL = 'https://jot-push.bailey-walsh.workers.dev/';
 const PUSH_DEV = 'coachpush:dev', PUSH_ON = 'coachpush:on', REM_CACHE = 'coach-rem';
-const PUSH_LEAD = 3 * 3600000;
+const PUSH_LEAD = 3 * 3600000, PUSH_READY = 30 * 60000, PUSH_READY_ON = 'coachpush:ready';
+// v207: a second alert 30 min before the session (get ready: small snack, water, go). On unless switched off.
+const pushReadyOn = () => CS.getItem(PUSH_READY_ON) !== '0';
 
 /* ---- 1. Fuel check at Start (replaces the hand-made pre-workout log) ---- */
 trPreAsk = function(id){
@@ -35931,12 +35933,14 @@ function fuelRemList(){
     const ds = ymd(addDays(new Date(), i)); let pt = null; try{ pt = planTimeFor(ds); }catch(e){}
     if(pt == null || (ds === todayYMD() && trIdx().some(x => x.d === ds))) continue;
     const d = parseYMD(ds), hm = String(pt || '17:00').split(':').map(Number); d.setHours(hm[0] || 17, hm[1] || 0, 0, 0);
-    const at = d.getTime() - PUSH_LEAD; if(at > now) out.push({id: 'f-' + ds, at, T: d.getTime(), ds});
+    const at = d.getTime() - PUSH_LEAD; if(at > now) out.push({id: 'f-' + ds, at, T: d.getTime(), ds, kind: 'fuel'});
+    if(pushReadyOn() && d.getTime() - PUSH_READY > now) out.push({id: 'g-' + ds, at: d.getTime() - PUSH_READY, T: d.getTime(), ds, kind: 'ready'});
   }
   return out;
 }
 // The words for one alert (kept on the phone, read by sw.js when the alert arrives).
 function fuelRemText(r){
+  if(r.kind === 'ready') return fuelReadyText(r);
   const hm = fuelHM(r.T), fatFrom = fuelHM(r.T - 2 * FUEL_H), kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75;
   let need = Math.round(kg), tank = null;
   if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ need = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){} }
@@ -35944,6 +35948,17 @@ function fuelRemText(r){
   const title = '⚡ Fuel check · gym at ' + hm;
   const body = (tank != null ? 'Tank at ' + tank + '. ' : '') + (need > 10 ? 'Have about ' + need + ' g carbs in the next 2½ hours' + (ideas.length ? ' (' + ideas.map(x => x.name).join(' + ') + ')' : '') + '. ' : 'Carbs are covered. ') +
     'Keep fat light from ' + fatFrom + '.';
+  return {title, body, ds: r.ds};
+}
+// 30 min out: only a small, quick snack if the top-up is short (a big meal now would sit heavy), then water and go.
+function fuelReadyText(r){
+  const hm = fuelHM(r.T); let more = 25, tank = null;
+  if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ more = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){} }
+  const snack = Math.min(35, more);
+  let ideas = []; try{ ideas = snack >= 15 ? fuelCarbIdeas(snack).filter(x => x.c <= 50) : []; }catch(e){}
+  const title = '🏋️ Gym in 30 min · ' + hm;
+  const body = (snack >= 15 ? 'Quick snack now: about ' + snack + ' g easy carbs' + (ideas.length ? ' (' + ideas[0].name + ')' : ' (a banana is ideal)') + '. ' : (tank != null ? 'Tank at ' + tank + ', you\'re fuelled. ' : '')) +
+    'Drink some water, grab your bag and get going.';
   return {title, body, ds: r.ds};
 }
 let remBusy = false, remSig = '';
@@ -35992,8 +36007,9 @@ async function fuelPushTest(){
 }
 // The switch, in the plan sheet (where the sessions it's about are set).
 function fuelRemRowHTML(){
-  const on = pushOnNow(), n = fuelRemList().length;
+  const on = pushOnNow(), n = fuelRemList().filter(x => x.kind === 'fuel').length;
   return '<label class="st-row pt-sw fr-row"><span class="st-l">Fuel reminder<small>' + (on ? (n ? n + ' coming up · 3 h before each session' : 'On · plan a session to get one') : 'An alert 3 h before each session with what to eat') + '</small></span><input type="checkbox" class="st-sw" id="fr-on"' + (on ? ' checked' : '') + '></label>' +
+    (on ? '<label class="st-row pt-sw fr-row"><span class="st-l">Get-ready alert<small>30 min before: quick snack, water, time to go</small></span><input type="checkbox" class="st-sw" id="fr-ready"' + (pushReadyOn() ? ' checked' : '') + '></label>' : '') +
     (on ? '<button class="fr-test" id="fr-test">Send a test alert</button>' : '') + '<div class="fr-msg" id="fr-msg"></div>';
 }
 function fuelRemWire(box){
@@ -36002,6 +36018,8 @@ function fuelRemWire(box){
     if(sw.checked){ say('Turning on…'); try{ await fuelPushOn(); say('On. You\'ll get one 3 h before each planned session.'); }catch(e){ sw.checked = false; say(e.message, true); } }
     else { await fuelPushOff(); say('Off.'); }
     try{ const row = box.querySelector('.fr-wrap'); if(row){ row.innerHTML = fuelRemRowHTML(); fuelRemWire(box); } }catch(e){} };
+  const rd = box.querySelector('#fr-ready');
+  if(rd) rd.onchange = async () => { try{ tick(); }catch(e){} lsSet(PUSH_READY_ON, rd.checked ? '1' : '0'); say(rd.checked ? 'Get-ready alerts on.' : 'Get-ready alerts off.'); await fuelRemSync(true); };
   const t = box.querySelector('#fr-test');
   if(t) t.onclick = async () => { t.textContent = 'Sending…'; try{ await fuelPushTest(); t.textContent = 'Sent. Check your phone.'; }catch(e){ t.textContent = e.message; } };
 }

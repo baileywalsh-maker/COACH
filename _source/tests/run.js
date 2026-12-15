@@ -2628,12 +2628,14 @@ const TESTS = {
       d[todayYMD()] = '17:00'; planSave(mon, d); renderDay(); await W(200);
       o.home = (document.getElementById('fg-card') || {}).dataset.kind !== 'tmr';
       const L = fuelRemList(); o.rem = L.length >= 2 && L[0].id === 'f-' + todayYMD() && L[0].at === H(14);
+      const g = L.find(x => x.id === 'g-' + todayYMD()); o.ready = !!g && g.at === H(17) - 30 * 60000 && /Gym in 30 min · 17:00/.test(fuelRemText(g).title) && /water/.test(fuelRemText(g).body);
+      lsSet('coachpush:ready', '0'); o.readyOff = !fuelRemList().some(x => x.id.startsWith('g-')); lsSet('coachpush:ready', '1');
       const t = fuelRemText(L[0]); o.text = /Fuel check · gym at 17:00/.test(t.title) && /g carbs/.test(t.body) && /Keep fat light from 15:00/.test(t.body);
       o.ideas = fuelCarbIdeas(60).length >= 1;
       // switch on: only ids + times go to the helper; the words go to the phone's cache
       lsSet(PUSH_ON, '1'); await fuelRemSync(true); await W(200);
       const cache = await caches.open('coach-rem'); const hit = await cache.match('./rem/f-' + todayYMD()); o.cached = !!hit && /Fuel check/.test((await hit.json()).title);
-      o.synced = museSyncStoreKey('coachplan:weeks') && !museSyncStoreKey('coachpush:on') && !museSyncStoreKey('coachpush:dev');
+      o.synced = museSyncStoreKey('coachplan:weeks') && !museSyncStoreKey('coachpush:on') && !museSyncStoreKey('coachpush:dev') && !museSyncStoreKey('coachpush:ready');
       // the Fuel snapshot: opened from an alert, one tap logs a food
       const before = loadEntries(new Date()).length;
       location.hash = '#fuel-' + todayYMD(); await W(2200);
@@ -2647,7 +2649,7 @@ const TESTS = {
     const sw = fs.readFileSync(path.join(NEW, 'sw.js'), 'utf8');
     const sent = helper.calls.filter(c => c.path === 'sync').map(c => c.body).join(' ');
     check('v205 home: Tomorrow\'s tank on a rest day before a planned session, with foods you eat', r.tmr && r.tmrIdeas && r.home, JSON.stringify(r));
-    check('v205 reminders: one 3 h before each planned session, with what to eat and when to go light', r.rem && r.text && r.ideas && r.noneAfter, JSON.stringify(r));
+    check('v205 reminders: one 3 h before each planned session (what to eat), and a get-ready one 30 min before (v207)', r.rem && r.text && r.ideas && r.noneAfter && r.ready && r.readyOff, JSON.stringify(r));
     check('v205 reminders: the helper only gets ids and times; the words stay on the phone', r.cached && /"id":"f-/.test(sent) && !/carbs|Fuel|gym/i.test(sent), sent.slice(0, 160));
     check('v205 reminders: phone-only settings never sync; sw.js shows the alert and keeps its words', r.synced && /addEventListener\('push'/.test(sw) && /k!=='coach-rem'/.test(sw) && /fuel-snap/.test(sw), JSON.stringify(r));
     check('v205 snapshot: opens from an alert with the countdown and gauge; one tap logs a food', r.snap && r.logged && r.closed, JSON.stringify(r));

@@ -9,7 +9,7 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 ## What COACH is
 My own calorie, nutrition, hydration **and training** tracker, for personal use only (not a product). It's a PWA that runs from my iPhone home screen. All data lives on the phone, with a daily automatic backup to a private gist on my GitHub. **Everything syncs with Muse** through a private repo (see v146).
 
-Current version: **v206**.
+Current version: **v207**.
 
 ## Where it's hosted (changed in v142)
 - **GitHub Pages**, not Netlify. Repo **`COACH`** (capitals) on my account `baileywalsh-maker`. Live at **https://baileywalsh-maker.github.io/COACH/** (the link is case-sensitive).
@@ -47,6 +47,12 @@ Current version: **v206**.
   - The storage checks swap a v142+ `--old` build's store for plain localStorage, so they always test the move from a v141-style phone (v143).
   - Note: the v141 source was rebuilt in this chat from the v140 source plus the v141 app (it builds byte-for-byte the same). The ~14 extra checks written in v141 were lost with it. One v140 check was updated to the v141 budget wording.
 - `proto/`: concept prototypes, not part of the app.
+
+## v207: get-ready alert 30 min before each planned session
+- Bailey: a notification 30 min before his set gym times to have a pre-workout snack and get ready to leave. `fuelRemList` adds `g-YYYY-MM-DD`
+  at T−30 min next to the 3-hour `f-` alert; `fuelReadyText`: a small quick snack (up to 35 g easy carbs, only if the 4-hour top-up is short,
+  named from foods he eats or "a banana"), else "you're fuelled", then water, bag, go. Own switch under Fuel reminder (`coachpush:ready`,
+  on by default, phone only). sw.js opens the Fuel snapshot for either. Tests in `v205`.
 
 ## v206: Check for a request always answers
 - Bailey: tapping "Check for a request" (Settings → Your trainer) looked like nothing happened. Now it says "Checking…", waits for any

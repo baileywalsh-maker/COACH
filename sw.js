@@ -1,4 +1,4 @@
-const CACHE = 'coach-v206';
+const CACHE = 'coach-v207';
 // v132: the food tables and the UK packets sit in their own cache, which is
 // kept from one app version to the next. Their file names change only when
 // their contents do, so an app update no longer downloads ~7 MB again.
@@ -107,7 +107,7 @@ self.addEventListener('push', e=>{
   e.waitUntil((async()=>{
     let msg = null;
     try{ const c = await caches.open('coach-rem'); const r = await c.match('./rem/' + (d.kind === 'test' ? 'test' : d.id)); if(r) msg = await r.json(); }catch(x){}
-    const ds = (msg && msg.ds) || (/^f-(\d{4}-\d{2}-\d{2})$/.exec(d.id || '') || [])[1] || '';
+    const ds = (msg && msg.ds) || (/^[fg]-(\d{4}-\d{2}-\d{2})$/.exec(d.id || '') || [])[1] || '';
     const title = msg ? msg.title : (d.kind === 'test' ? 'COACH' : '⚡ Fuel check');
     const body = msg ? msg.body : (d.kind === 'test' ? 'Fuel reminders are working.' : 'Gym soon. Open COACH to see your Fuel Gauge.');
     return self.registration.showNotification(title, {body, tag: d.id || 'coach-fuel', icon: 'icon-192.png', badge: 'icon-192.png', data: {ds}});
