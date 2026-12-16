@@ -1757,7 +1757,9 @@
   .tr-ladder i.on{background:currentColor;}
   .tr-ladder-l{display:flex; justify-content:space-between; font-size:10.5px; color:var(--t3);}
   .tr-tag{display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:999px; font:700 11.5px var(--ui); background:var(--n2); white-space:nowrap;}
-  .rk0{color:#9aa3ae;} .rk1{color:#c2a07a;} .rk2{color:#e0b95f;} .rk3{color:#7fe0b0;} .rk4{color:#7fb2ff;} .rk5{color:#c79cff;}
+  .rk0{color:#9aa3ae;} .rk1{color:#c2a07a;} .rk2{color:#e0b95f;} .rk3{color:#d9dee6;} .rk4{color:#7fe0b0;} .rk5{color:#7fb2ff;} .rk6{color:#c79cff;}
+  .tr-row.tr-here{background:rgba(255,255,255,.04); border-radius:10px; margin:0 -8px; padding-left:8px; padding-right:8px;}
+  .tr-row.tr-avg{padding:0 0 10px 30px; margin-top:-2px;} .tr-row.tr-avg span:first-child::before{content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:#d9dee6; margin-right:8px; vertical-align:middle; opacity:.7;}
   .tr-menu-b{display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; color:var(--t1); font:600 15px var(--ui); padding:13px 4px; border-bottom:1px solid #1e222a; text-align:left;}
   .tr-menu-b.bad{color:var(--danger);}
   .tr-fld{width:100%; height:44px; border-radius:12px; border:0; background:var(--n2); color:var(--t1); font:600 16px var(--ui); padding:0 12px; margin:6px 0 12px;}
@@ -6098,7 +6100,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "212";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "213";</script>
 <script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -30281,11 +30283,19 @@ function trTopUpMl(d){
    --------------------------------------------------------------------- */
 let TR_STD = null;
 function trStd(){ if(TR_STD) return TR_STD; try{ TR_STD = JSON.parse(coachData('STRENGTH') || '{}').std || {}; }catch(e){ TR_STD = {}; } return TR_STD; }
+/* v213: an Average stage. Strength Level's middle line is the average lifter
+   (stronger than half). It used to be the step straight into "Above average",
+   so nobody could be average. Average is now the band around that line: from
+   halfway between the 20% and 50% lines to halfway between the 50% and 80%
+   lines (about the 35th to 65th percentile). Those two edges are worked out
+   between Strength Level's lines, the same straight-line way the "stronger
+   than ~X%" figure already was. */
 const TR_RANKS = [
   {n: 'Rookie',     plain: 'Weak',               icon: '🌱', pct: 0},
   {n: 'Apprentice', plain: 'Well below average', icon: '🔨', pct: 5},
   {n: 'Contender',  plain: 'Below average',      icon: '🥊', pct: 20},
-  {n: 'Strong',     plain: 'Above average',      icon: '💪', pct: 50},
+  {n: 'Solid',      plain: 'Average',            icon: '🧱', pct: 35, est: true},
+  {n: 'Strong',     plain: 'Above average',      icon: '💪', pct: 65, est: true},
   {n: 'Beast',      plain: 'Well above average', icon: '🦍', pct: 80},
   {n: 'Champion',   plain: 'Champion',           icon: '🏆', pct: 95}];
 function trLines(slug){
@@ -30298,7 +30308,9 @@ function trLines(slug){
   for(let i = 0; i < tab.length - 1; i++) if(bw >= tab[i][0] && bw <= tab[i + 1][0]){ lo = tab[i]; hi = tab[i + 1]; break; }
   if(bw < tab[0][0]){ lo = hi = tab[0]; } else if(bw > tab[tab.length - 1][0]){ lo = hi = tab[tab.length - 1]; }
   const f = hi[0] === lo[0] ? 0 : (bw - lo[0]) / (hi[0] - lo[0]);
-  return {u: s.u, v: [1, 2, 3, 4, 5].map(i => lo[i] + (hi[i] - lo[i]) * f), bw};
+  const v = [1, 2, 3, 4, 5].map(i => lo[i] + (hi[i] - lo[i]) * f);
+  // t: where each rank starts (Apprentice to Champion). v: Strength Level's own five lines.
+  return {u: s.u, v, t: [v[0], v[1], (v[1] + v[2]) / 2, (v[2] + v[3]) / 2, v[3], v[4]], bw};
 }
 // Your rank on one exercise, from your best set ever.
 function trRankOf(name){
@@ -30307,13 +30319,15 @@ function trRankOf(name){
   const b = trBests(name);
   const score = L.u === 'reps' ? b.reps : b.e1;
   if(!score) return {L, score: 0, tier: -1};
-  let tier = 0; L.v.forEach((v, i) => { if(v > 0 && score >= v) tier = i + 1; });
-  // Where you sit between two lines, as a rough "stronger than X%".
-  const P = [0, 5, 20, 50, 80, 95, 99.5], V = [0].concat(L.v);
+  let tier = 0; L.t.forEach((v, i) => { if(v > 0 && score >= v) tier = i + 1; });
+  // Where you sit between two of Strength Level's lines, as a rough "stronger than X%".
+  const P = [0, 5, 20, 50, 80, 95], V = [0].concat(L.v);
+  let k = 0; L.v.forEach((v, i) => { if(v > 0 && score >= v) k = i + 1; });
   let pct;
-  if(tier >= 5) pct = Math.min(99.5, 95 + 4.5 * Math.min(1, (score - L.v[4]) / Math.max(1, L.v[4] * 0.2)));
-  else { const a = V[tier], c = V[tier + 1]; pct = P[tier] + (P[tier + 1] - P[tier]) * Math.max(0, Math.min(1, (score - a) / Math.max(0.0001, c - a))); }
-  const next = tier < 5 ? L.v[tier] : null;
+  if(k >= 5) pct = Math.min(99.5, 95 + 4.5 * Math.min(1, (score - L.v[4]) / Math.max(1, L.v[4] * 0.2)));
+  else { const a = V[k], c = V[k + 1]; pct = P[k] + (P[k + 1] - P[k]) * Math.max(0, Math.min(1, (score - a) / Math.max(0.0001, c - a))); }
+  const top = TR_RANKS.length - 1;
+  const next = tier < top ? L.t[tier] : null;
   return {L, score, tier, pct: Math.min(99, Math.round(pct)), next, machine: x.e === 'Machine' || x.e === 'Cable'};
 }
 function trRankTag(r){
@@ -31023,8 +31037,10 @@ function trOpenExercise(name){
     } else {
       h += '<div class="tr-card"><div class="tr-rank"><div class="tr-badge">🏆</div><div><div style="font-weight:700;">Not ranked yet</div><div class="tr-rank-s">Log a set and COACH ranks you against lifters of your sex and weight.</div></div></div></div>';
     }
-    h += '<div class="tr-card"><div class="tr-sec" style="margin-top:0;">The lines for you</div>' + TR_RANKS.slice(1).map((q, i) => '<div class="tr-row"><span>' + q.icon + ' ' + q.n + ' <span class="tr-mini">' + q.plain.toLowerCase() + '</span></span><span>' + fmtKg(Math.round(L.v[i] * 2) / 2) + unit + '</span></div>').join('') +
-      '<div class="tr-mini" style="margin-top:6px;">From Strength Level’s standards for ' + (loadProfile().sex === 'female' ? 'women' : 'men') + ' at ' + Math.round(L.bw) + ' kg' + (L.u === 'reps' ? ' (reps in one set)' : ' (one-rep max, worked out from your best set)') + '.</div></div>';
+    const kg = v => fmtKg(Math.round(v * 2) / 2) + unit;
+    h += '<div class="tr-card"><div class="tr-sec" style="margin-top:0;">The lines for you</div>' + TR_RANKS.slice(1).map((q, i) => '<div class="tr-row' + (i + 1 === r.tier ? ' tr-here' : '') + '"><span>' + q.icon + ' ' + q.n + ' <span class="tr-mini">' + q.plain.toLowerCase() + '</span></span><span>' + (q.est ? '≈ ' : '') + kg(L.t[i]) + '</span></div>' +
+        (q.n === 'Solid' ? '<div class="tr-row tr-avg"><span class="tr-mini">The average lifter</span><span class="tr-mini">' + kg(L.v[2]) + '</span></div>' : '')).join('') +
+      '<div class="tr-mini" style="margin-top:6px;">From Strength Level’s standards for ' + (loadProfile().sex === 'female' ? 'women' : 'men') + ' at ' + Math.round(L.bw) + ' kg' + (L.u === 'reps' ? ' (reps in one set)' : ' (one-rep max, worked out from your best set)') + '. Average is the band around the average lifter; ≈ marks its edges, worked out between their lines.</div></div>';
   }
   // Progress chart.
   const pts = hist.map(hh => { const v = x.t === 'b' || x.t === 't' || x.t === 'c'
@@ -31181,7 +31197,7 @@ const TR_MU_FROM = {Traps: ['Traps', 'Neck'], Shoulders: ['Shoulders'], Chest: [
   Abs: ['Abs'], Obliques: ['Abs'], Quads: ['Quads'], Adductors: ['Adductors', 'Abductors'], Calves: ['Calves'], 'Upper Back': ['Upper Back'], Lats: ['Lats'],
   'Lower Back': ['Lower Back'], Glutes: ['Glutes', 'Abductors'], Hamstrings: ['Hamstrings']};
 const TR_MU_LOOK = {
-  weak:  {c: '#e2665f', n: 'Weak'},
+  weak:  {c: '#e2665f', n: 'Below average'},
   avg:   {c: '#e0b95f', n: 'Average'},
   strong:{c: '#7fe0b0', n: 'Strong'},
   champ: {c: 'url(#trmu-gold)', n: 'Champion'},
@@ -31208,7 +31224,7 @@ function trMuscleScores(){
     // helps (triceps on a press) count only when there's no main lift.
     const main = o.lifts.filter(l => l.main);
     const pct = main.length ? Math.round(main.reduce((s, l) => s + l.r.pct, 0) / main.length) : Math.round(o.sum / o.w);
-    const k = pct >= 95 ? 'champ' : pct >= 50 ? 'strong' : pct >= 20 ? 'avg' : 'weak';
+    const k = pct >= 95 ? 'champ' : pct >= 65 ? 'strong' : pct >= 35 ? 'avg' : 'weak';
     out[reg] = {k, pct, lifts: o.lifts.sort((a, b) => b.main - a.main || b.r.pct - a.r.pct)};
   });
   return out;

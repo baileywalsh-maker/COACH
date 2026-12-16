@@ -354,6 +354,10 @@ const TESTS = {
     check('v144: Day screen chip names the workout', /· 1h 30$/.test(r.chip || ''), r.chip);
     check('v144: rank uses Strength Level lines (bench 100x5 at 80 kg = Strong, line 98 kg)', r.rank === 'Strong' && r.e1 === 117 && r.line === 98, r.rank + ' ' + r.e1 + ' vs ' + r.line);
     check('v144: bodyweight lifts ranked by reps', r.pullRank >= 0);
+    const av = await p.evaluate(()=>{ const L = trLines('bench-press'); const mid = (L.v[1] + L.v[2]) / 2 + 1;
+      return {t: L.t.map(Math.round), v: L.v.map(Math.round), n: TR_RANKS.length, plain: TR_RANKS.map(q => q.plain), avgInBand: L.t[2] < L.v[2] && L.v[2] < L.t[3], mid: Math.round(mid)}; });
+    check('v213 ranks: an Average stage sits around the average lifter (7 stages, edges halfway between the lines)',
+      av.n === 7 && av.plain[3] === 'Average' && av.avgInBand && av.t[2] === Math.round((av.v[1] + av.v[2]) / 2) && av.t[4] === av.v[3], JSON.stringify(av));
     check('v144: calories burned estimated, not added to the target', r.burn > 200 && r.burn < 700, r.burn);
     check('v144: history and ranks show', r.hist === 1 && r.ranks);
     check('v144: nothing outside the expected keys changed', changed.length === 0, changed.join(', '));

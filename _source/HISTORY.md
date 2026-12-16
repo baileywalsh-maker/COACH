@@ -6,6 +6,14 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v213 — Average stage in the lift ranks
+- Ranks now have 7 stages: Rookie (weak), Apprentice (well below average), Contender (below average), **Solid (average, new)**, Strong (above average), Beast (well above), Champion.
+- Before, Strength Level's middle line (the average lifter, stronger than 50%) was the step straight into "Above average", so no lift could be average.
+- Average = the band around that line: from halfway between the 20% and 50% lines to halfway between the 50% and 80% lines (~35th–65th percentile). Those two edges are worked out between Strength Level's lines (straight line, same way the "stronger than ~X%" figure is), so they show with ≈. "The lines for you" also shows the average lifter's own figure inside the Average band, and highlights your stage.
+- Strong now starts at the ~65% edge (was 50%). Beast and Champion lines unchanged. Muscle map bands match: Below average <35%, Average 35–65%, Strong 65–95%, Champion 95%+.
+- `trLines()` returns `t` (where each rank starts) alongside `v` (Strength Level's five lines). Nothing saved changes; ranks are worked out live.
+- Test: v213 check in v144 suite.
+
 ## v212 — Clean food names, brand underneath, smarter search
 - **Names:** every chain item shows as the product, with the brand and the size/milk/crust on the line under it ("Rocket Fuel" / "Fuel Juice Bars · Small 450 ml", "Latte" / "Costa · Medium · Oat milk"). Done in `splitName()` (now returns `variant`) + new `brandLine()`, so search, the food log, recents, history, the portion sheet and the food sheet all match. Plain foods ("Chicken breast, cooked") and brand-is-the-product names ("Mars bar") stay whole. "Pizza Hut Pizza Hut …" no longer says the brand twice.
 - **Stored names are not changed** — display only, so saved entries, labels, overrides and Muse sync are untouched.

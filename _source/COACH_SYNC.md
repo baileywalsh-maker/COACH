@@ -310,3 +310,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v212 (16 Dec 2026)
 - Display only: food names are shown as product + `Brand · size` underneath. Stored names (entries, my foods, labels) are unchanged, so Muse keeps writing full names as before (e.g. `Costa Latte, Medium, oat milk`). No key or field changes.
+
+## v213 (16 Dec 2026)
+- Training ranks in the insights export now have 7 names: Rookie, Apprentice, Contender, Solid (Average, new), Strong, Beast, Champion. `meaning` says the plain word (e.g. "Average"). Nothing stored changed.
