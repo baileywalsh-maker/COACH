@@ -11,6 +11,7 @@ css/07-export.css
 css/08-train2.css
 css/09-type-v193.css
 css/10-fuel-plan.css
+css/11-search-v212.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js

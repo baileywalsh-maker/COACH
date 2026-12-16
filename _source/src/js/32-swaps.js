@@ -618,7 +618,7 @@ function openPortion(food){
   // there is an amount to score.
   document.getElementById('portion-name').textContent = shownName(food.name, food);
   const pb = document.getElementById('portion-brand');
-  if(pb){ const b = splitName(food.name, food).brand; pb.textContent = b; pb.style.display = b ? '' : 'none'; }
+  if(pb){ const b = brandLine(food.name, food); pb.textContent = b; pb.style.display = b ? '' : 'none'; }
   renderPortionCode(food);
   // What it is for, before you have even logged it.
   renderFoodSystems(food, 'portion-sys');

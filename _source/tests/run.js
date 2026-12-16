@@ -1176,6 +1176,23 @@ const TESTS = {
       r4.rocket.some(n => /^Fuel Juice Bars Rocket Fuel, small 450 ml$/.test(n)) && r4.fuel.some(n => /Fuel Juice Bars Gym Junkie/.test(n)) && r4.boost.some(n => /^Boost Juice Gym Junkie/.test(n)) &&
       r4.rk === 149 && r4.unit === 'drink' && r4.sug === 7.8 && !r4.green, JSON.stringify(r4));
     check('v211 sweep: rows whose own figures disagreed are fixed (carbs ≥ sugars, sugar per 100 g from the serving)', r4.nandos === 36.2 && r4.nero === 2, JSON.stringify(r4));
+    // v212: product on top, brand and size underneath; nicknames and spellings find the chain.
+    const r5 = await p.evaluate(()=>{ const nm = q => searchLocal(q).map(x => String(x.name || x[0] || x));
+      const sp = n => { const x = splitName(n); return [x.name, x.brand, x.variant].join('|'); };
+      openSheet('add-backdrop'); renderSearch('rocket fuel');
+      const row = document.querySelector('#search-results .sr-row');
+      const out = {fuel: sp('Fuel Juice Bars Rocket Fuel, small 450 ml'), costa: sp('Costa Latte, Medium, oat milk'), dup: sp('Pizza Hut Pizza Hut Cheesy Fries'),
+        kfc: sp('KFC Regular Popcorn Chicken'), plain: sp('Chicken breast, cooked'), mars: sp('Mars bar'),
+        row: row ? [row.querySelector('.nm').textContent, row.querySelector('.br').textContent, !!row.querySelector('.sr-av.b')] : null,
+        maccies: nm('maccies fries').slice(0, 3), pe: nm('pizza express margherita').slice(0, 3), sbux: nm('sbux latte').slice(0, 3), kk: nm('krispy cream original glazed').slice(0, 3), oj: nm('oj').slice(0, 3)};
+      closeSheet('add-backdrop'); return out; });
+    check('v212 names: product on top, brand and size underneath; plain foods and brand-named foods left whole',
+      r5.fuel === 'Rocket Fuel|Fuel Juice Bars|Small 450 ml' && r5.costa === 'Latte|Costa|Medium \u00b7 Oat milk' && r5.dup === 'Cheesy Fries|Pizza Hut|' &&
+      r5.kfc === 'Popcorn Chicken|KFC|Regular' && r5.plain === 'Chicken breast, cooked||' && r5.mars === 'Mars bar||' &&
+      r5.row && r5.row[0] === 'Rocket Fuel' && /Fuel Juice Bars/.test(r5.row[1]) && r5.row[2], JSON.stringify(r5).slice(0, 700));
+    check('v212 search: nicknames and spellings (maccies, pizza express, sbux, krispy cream, oj) find the right things',
+      r5.maccies.some(n => /^McDonald's Fries/.test(n)) && r5.pe.some(n => /^PizzaExpress .*Margherita/i.test(n)) && r5.sbux.some(n => /^Starbucks .*Latte/.test(n)) &&
+      r5.kk.some(n => /^Krispy Kreme Original Glazed/.test(n)) && r5.oj.some(n => /orange juice/i.test(n)), JSON.stringify(r5).slice(0, 900));
     await p.evaluate(()=>packetsLoad()); await p.waitForTimeout(1500);
     const r3 = await p.evaluate(()=>{ packetWords(); return {aldi: packetSearch('aldi', 400).length}; });
     check('v167 packets: Aldi and Lidl own-label barcodes now carry the store as brand', r3.aldi >= 300, JSON.stringify(r3));

@@ -126,7 +126,7 @@ function renderRecents(){
   wrap.style.display='';
   row.innerHTML = recents.map((r,i)=>
     '<button class="recent-chip" data-i="'+i+'"><div class="n">'+esc(shownName(r.name, r))+'</div><div class="k">'+
-      (splitName(r.name, r).brand ? esc(splitName(r.name, r).brand)+' \u00b7 ' : '')+fmt0(r.kcal)+' kcal</div></button>'
+      (brandLine(r.name, r) ? esc(brandLine(r.name, r))+' \u00b7 ' : '')+fmt0(r.kcal)+' kcal</div></button>'
   ).join('');
   row.querySelectorAll('.recent-chip').forEach(btn=>{
     btn.onclick = ()=>{

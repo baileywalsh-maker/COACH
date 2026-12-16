@@ -86,7 +86,8 @@ const BRANDS = new RegExp('\\b(' + [
   "myprotein","optimum nutrition","huel","bulk","protein works",
   "ben & jerry'?s","haagen-?dazs","magnum","cornetto","mars","snickers","twix",
   "kitkat|kit kat","galaxy","maltesers","haribo","oreo","pringles","doritos",
-  "tim hortons","wendy'?s","taco bell","popeyes"
+  "tim hortons","wendy'?s","taco bell","popeyes",
+  "pizzaexpress","caff[eè] nero","krispy kreme","fuel juice bars","boost juice","joe (?:&|and) the juice","bundaberg"
 ].join('|') + ')\\b', 'i');
 
 // Capitalised words in a USDA name that are not a brand: nutrient acronyms,
@@ -99,7 +100,9 @@ const NOT_A_BRAND = new Set(['USDA','DHA','ARA','EPA','RTE','NFS','UPC','GTIN',
 const BRAND_SHOW = {"mcdonald's":"McDonald's","mcdonalds":"McDonald's","kfc":"KFC",
   "m&s":"M&S","marks & spencer":"M&S","m&s food":"M&S","marks and spencer":"M&S","co-op":"Co-op","coop":"Co-op","itsu":"itsu",
   "yo! sushi":"YO! Sushi","yo sushi":"YO! Sushi","irn-bru":"Irn-Bru","irn bru":"Irn-Bru",
-  "mcvitie's":"McVitie's","mcvities":"McVitie's"};
+  "mcvitie's":"McVitie's","mcvities":"McVitie's","pizzaexpress":"PizzaExpress","pizza express":"PizzaExpress",
+  "caffe nero":"Caffè Nero","caffè nero":"Caffè Nero","nero":"Caffè Nero","leon":"LEON","nandos":"Nando's","dominos":"Domino's",
+  "papa johns":"Papa John's","sainsburys":"Sainsbury's","wetherspoon":"Wetherspoons","wetherspoons":"Wetherspoons"};
 
 /* v117: the brand goes UNDER the name, not in it. "McDonald's Big Mac" is shown
    as "Big Mac" with McDonald's on the line below; "Fettuccine (M&S)" from a
@@ -120,7 +123,8 @@ const SHOP_BRANDS = new RegExp('^(' + [
   "tim hortons","five guys","pret","pret a manger","wagamama","leon","itsu","wendy's",
   "taco bell","popeyes","pizza express","wetherspoons?","toby carvery","harvester",
   "caffe nero","nero","tesco","sainsbury's","sainsburys","asda","morrisons","aldi",
-  "lidl","waitrose","m&s","marks & spencer","co-op","iceland"
+  "lidl","waitrose","m&s","marks & spencer","co-op","iceland",
+  "caff[eè] nero","pizzaexpress","krispy kreme","fuel juice bars","boost juice","joe & the juice"
 ].join('|') + ')\\s+(?=[A-Za-z0-9])', 'i');
 const LEAD_BRAND = new RegExp('^' + BRANDS.source + '\\s+(?=[A-Za-z0-9])', 'i');
 const NAME_SPLIT = new Map();
@@ -162,13 +166,46 @@ function splitName(name, food){
     if(/^(kfc|m&s)$/i.test(brand)) brand = brand.toUpperCase();
   }
   if(!brand && fb) brand = fb;
+  /* v212: a chain's item reads as the product, with its size or milk on a line
+     of its own. "Costa Latte, Medium, oat milk" is Latte / Costa / Medium · Oat
+     milk. Only for a brand's own items: "Rice, white, cooked" stays whole. */
+  let variant = '';
+  if(brand){
+    const bl = brand.toLowerCase().replace(/[^a-z]/g, '');
+    // "Pizza Hut Pizza Hut Cheesy Fries": the brand said twice.
+    for(let k = 0; k < 2; k++){
+      const w = shown.match(/^([^\s,]+(?:\s+[^\s,]+)?)\s+/);
+      if(w && w[1].toLowerCase().replace(/[^a-z]/g, '') === bl && shown.length - w[0].length >= 2) shown = shown.slice(w[0].length);
+      else break;
+    }
+    const bits = [];
+    const c = shown.indexOf(', ');
+    let head = c < 0 ? shown : shown.slice(0, c);
+    const tail = c < 0 ? '' : shown.slice(c + 2);
+    const SZ = '(?:small|medium|large|regular|kids?|tall|grande|venti|short|bottle|can|\\d+\\s?(?:oz|ml|cl|l|g))';
+    let m = head.match(/^(.*\S)\s+\(([^()]*\bmilk)\)$/i);
+    if(m){ head = m[1]; bits.push(m[2]); }
+    m = head.match(new RegExp('^(.*\\S)\\s+\\((' + SZ + ')\\)$', 'i'));
+    if(m){ head = m[1]; bits.unshift(m[2]); }
+    m = head.match(/^(.*\S)\s+(\d+\s?(?:oz|ml))$/i);
+    if(m){ head = m[1]; bits.unshift(m[2]); }
+    m = head.match(/^(small|medium|large|regular)\s+(\S.*)$/i);
+    if(m && m[2].split(/\s+/).length >= 1 && !/^(fries|chips)$/i.test(m[2])){ bits.unshift(m[1]); head = m[2]; }
+    if(tail) tail.split(/,\s+/).forEach(t => { if(t.trim()) bits.push(t.trim()); });
+    if(bits.length && head.trim().length >= 2){
+      shown = head;
+      variant = bits.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(' \u00b7 ');
+    }
+  }
   shown = shown.charAt(0).toUpperCase() + shown.slice(1);
-  hit = {name: shown, brand: brand};
+  hit = {name: shown, brand: brand, variant: variant};
   if(NAME_SPLIT.size > 20000) NAME_SPLIT.clear();
   NAME_SPLIT.set(key, hit);
   return hit;
 }
 function shownName(name, food){ return splitName(name, food).name; }
+// The grey line under a name: whose it is, then which one ("Costa · Medium · Oat milk").
+function brandLine(name, food){ const s = splitName(name, food); return [s.brand, s.variant].filter(Boolean).join(' \u00b7 '); }
 
 function brandOf(food, name){
   const n = String((food && food.name) || name || '');
@@ -228,15 +265,48 @@ function foodKind(food, name){
    and a column of thumbnails is forty things to look at instead of twenty.
    A photograph earns its place where you are being asked to CHOOSE something
    new - the swap rows - and not where you are looking up what you just ate. */
+/* v212: one result, three lines. The product, then whose it is (and which
+   size or milk), then the serving. A small monogram tile on the left says the
+   brand at a glance - or, for a plain food, what kind of thing it is - so a
+   column of results reads like a menu rather than a spreadsheet. */
+const SR_KIND_I = {
+  drink: '<path d="M7 3h10l-1.4 16.2a2 2 0 0 1-2 1.8h-3.2a2 2 0 0 1-2-1.8L7 3Z"/><path d="M7.6 9h8.8"/>',
+  meal: '<path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>',
+  snack: '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="14.5" cy="9.5" r="1"/><circle cx="13" cy="14.5" r="1"/>',
+  ingredient: '<path d="M6 21c0-6 3-11 6-14 3 3 6 8 6 14"/><path d="M12 7V3"/>',
+  food: '<path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 13-10-1 9-5 13-10 13"/><path d="M4 20 13 11"/>'
+};
+// A hue that suits each chain's own colours, so the tiles tell them apart.
+const SR_HUES = {"costa":345,"starbucks":152,"mcdonald's":4,"kfc":356,"greggs":214,"nando's":12,"pret":338,"subway":118,
+  "domino's":208,"pizza hut":0,"papa john's":135,"burger king":28,"five guys":352,"wagamama":6,"caffè nero":222,"krispy kreme":150,
+  "taco bell":276,"tim hortons":358,"wendy's":200,"leon":36,"itsu":326,"pizzaexpress":196,"fuel juice bars":342,"boost juice":318};
+function srHue(s){ s = String(s); if(SR_HUES[s] != null) return SR_HUES[s]; let h = 0; for(const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return Math.round((h * 137.508) % 360); }
+function srMono(b){
+  const w = String(b).replace(/['’]s\b/g, '').replace(/[^A-Za-z0-9&\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if(!w.length) return '';
+  if(/^[A-Z&]{2,4}$/.test(w[0])) return w[0];
+  if(/^Mc/.test(w[0])) return 'Mc';
+  const camel = w[0].match(/[A-Z]/g);
+  if(w.length === 1 && camel && camel.length >= 2) return camel.slice(0, 2).join('');
+  return (w[0][0] + (w[1] ? w[1][0] : '')).toUpperCase();
+}
 function srRowHTML(c, i){
   const sc = c.food ? (function(){ try{ return foodScores(c.food); }catch(e){ return null; } })() : null;
   const v = sc ? (sc.overall == null ? sc.protein : sc.overall) : null;
   const band = (v == null) ? null : scoreBand(v);
   const kcal = c.kcal;
-  return '<button class="sr-row" data-r="'+i+'">'+
+  const sp = splitName(c.name, c.food);
+  const brand = sp.brand || brandOf(c.food, c.name);
+  const line2 = [brand, sp.variant].filter(Boolean);
+  const mine = c.kind === 'hist' || c.kind === 'mine';
+  const av = brand
+    ? '<span class="sr-av b" style="--h:' + srHue(brand.toLowerCase()) + '">' + esc(srMono(brand)) + '</span>'
+    : '<span class="sr-av k"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (SR_KIND_I[c.tag] || SR_KIND_I.food) + '</svg></span>';
+  return '<button class="sr-row v2' + (mine ? ' mine' : '') + '" data-r="'+i+'">'+
+    '<span class="sr-avw">' + av + (c.kind === 'hist' ? '<i class="sr-badge" title="You eat this"></i>' : c.kind === 'mine' ? '<i class="sr-badge sv" title="Saved by you"></i>' : '') + '</span>'+
     '<span class="mid">'+
-      '<span class="nm">'+esc(shownName(c.name, c.food))+
-        (c.tag ? '<span class="sr-tag">'+esc(c.tag)+'</span>' : '')+'</span>'+
+      '<span class="nm">'+esc(sp.name)+'</span>'+
+      (line2.length ? '<span class="br">' + (brand ? '<b>' + esc(brand) + '</b>' : '') + (sp.variant ? (brand ? '<em> · </em>' : '') + esc(sp.variant) : '') + '</span>' : '')+
       '<span class="sb">'+c.sub+'</span>'+
     '</span>'+
     '<span class="rt">'+
@@ -263,9 +333,8 @@ function searchCandidates(q){
   const push = (kind, name, cost, sub, food, onAdd, kcal, kcalUnit)=>{
     if(cost === null || cost === undefined) return;
     // Whose it is, first, because that is what tells one row from another.
-    const brand = brandOf(food, name);
     out.push({kind: kind, name: name, cost: cost + (SRC_BIAS[kind] || 0),
-              sub: brand ? (brand + ' \u00b7 ' + sub) : sub,
+              sub: sub,
               food: food, onAdd: onAdd,
               kcal: kcal, kcalUnit: kcalUnit, tag: foodKind(food, name)});
   };
@@ -390,11 +459,33 @@ function searchRender(){
     // v113: a brand you set yourself keeps a food its own row.
     const k = String(c.name).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim() +
       ((c.kind === 'hist' || c.kind === 'mine') && c.food && c.food.brand ? '|' + String(c.food.brand).toLowerCase() : '');
+    /* v212: the same item filed twice (an older row and the chain's own sheet)
+       shows once: same brand, same name, same calories. */
+    if(c.kind === 'local'){
+      const sp = splitName(c.name, c.food);
+      if(sp.brand){
+        const dk = 'dup|' + sp.brand.toLowerCase() + '|' + sp.name.toLowerCase() + '|' + Math.round(c.kcal || 0);
+        const had2 = best[dk];
+        if(had2){ if(!splitName(had2.name, had2.food).variant && sp.variant){ delete best[dk]; } else continue; }
+        best[dk] = c; continue;
+      }
+    }
     const had = best[k];
     if(!had){ best[k] = c; continue; }
     if(c.cost <= had.cost + 3 && nutrients(c) > nutrients(had) + 2) best[k] = c;
   }
-  const sorted = Object.keys(best).map(k=>best[k]).sort((a,b)=>a.cost - b.cost);
+  const sorted0 = Object.keys(best).map(k=>best[k]).sort((a,b)=>a.cost - b.cost);
+  /* v212: one product in several sizes reads smallest to largest, together,
+     where the best of them ranked. */
+  const grpKey = c => { const sp = splitName(c.name, c.food); return sp.brand && sp.variant ? (sp.brand + '|' + sp.name).toLowerCase() : null; };
+  const sorted = [], placed = new Set();
+  sorted0.forEach(c => {
+    if(placed.has(c)) return;
+    const g = grpKey(c);
+    if(!g){ sorted.push(c); placed.add(c); return; }
+    const fam = sorted0.filter(x => !placed.has(x) && grpKey(x) === g).sort((a, b) => (a.kcal || 0) - (b.kcal || 0));
+    fam.forEach(x => { sorted.push(x); placed.add(x); });
+  });
   /* v135: once a row is on screen it stays where it is. Results that arrive
      later (live packets, USDA) are added BELOW what you can already see, so
      the row under your finger never changes. A new search starts fresh. */
@@ -509,7 +600,6 @@ function pushBrandRow(p, brand, cost, note){
   const kc = Math.round(kcalFrom(p.nutriments, p));
   const food = offToFood(p);
   const bits = ['per 100 ' + (food.basis === 'ml' ? 'ml' : 'g')];
-  if(brand) bits.push(brand);
   if(p.quantity) bits.push(String(p.quantity).trim());
   if(note) bits.push(note);
   searchExtra.push({kind: 'brand', name: p.product_name,
@@ -749,6 +839,16 @@ function num(n, keys){
 // to stored names, so nothing saved changes.
 function brandAlias(s){
   return String(s == null ? '' : s)
+    // v212: what people actually call them, and PizzaExpress written as one word.
+    .replace(/\b(?:maccies|maccys|maccas|mackies|mcds?|micky\s*d'?s|mcdonalds?)\b/gi, 'mcdonalds')
+    .replace(/\bpizza\s*express\b/gi, 'pizzaexpress')
+    .replace(/\b(?:sbux|starbs)\b/gi, 'starbucks')
+    .replace(/\b(?:spoons|weatherspoons?)\b/gi, 'wetherspoons')
+    .replace(/\b(?:timmies|timmys|timmy\s*hos)\b/gi, 'tim hortons')
+    .replace(/\bcaf(?:e|é|è)\s+nero\b/gi, 'caffe nero')
+    .replace(/\bkrispy\s*(?:creme|cream|kream)\b/gi, 'krispy kreme')
+    .replace(/\bdominoes\b/gi, 'dominos')
+    .replace(/\bfuel\s+juice\s+bars?\b/gi, 'fuel juice bars')
     .replace(/\bmarks\s*(?:&|and|\+)?\s*spencers?\b/gi, 'marks spencer')
     .replace(/\bm\s*(?:&|and|\+)\s*s\b/gi, 'marks spencer')
     .replace(/\bm\s*&amp;\s*s\b/gi, 'marks spencer');

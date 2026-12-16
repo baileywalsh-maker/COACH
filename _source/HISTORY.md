@@ -6,6 +6,14 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v212 — Clean food names, brand underneath, smarter search
+- **Names:** every chain item shows as the product, with the brand and the size/milk/crust on the line under it ("Rocket Fuel" / "Fuel Juice Bars · Small 450 ml", "Latte" / "Costa · Medium · Oat milk"). Done in `splitName()` (now returns `variant`) + new `brandLine()`, so search, the food log, recents, history, the portion sheet and the food sheet all match. Plain foods ("Chicken breast, cooked") and brand-is-the-product names ("Mars bar") stay whole. "Pizza Hut Pizza Hut …" no longer says the brand twice.
+- **Stored names are not changed** — display only, so saved entries, labels, overrides and Muse sync are untouched.
+- **Search rows redesigned:** monogram tile in the chain's own colour (or a kind icon for plain foods), product / brand · size / serving, calories with their unit, score ring. Tick badge = you eat this, gold = saved by you. Duplicate rows (same brand, name and calories) show once; one product in several sizes is grouped smallest → largest.
+- **Smarter search:** nicknames (maccies/maccas/mcds, sbux/starbs, spoons, timmies, cafe nero, krispy cream, dominoes), "pizza express" now finds PizzaExpress (stored as one word), typed shorthand (oj, hot choc, cuppa, coca cola, brekky), and same-thing spellings (donut/doughnut, frappe/frappuccino, coke/cola, nuggets/McNuggets, burger/cheeseburger, shake/milkshake, tea/chai). Typed side only; `normalise()` untouched.
+- Chains added to the brand lists: PizzaExpress, Caffè Nero, Krispy Kreme, Fuel Juice Bars, Boost Juice, Joe & The Juice, Bundaberg.
+- Tests: 2 new v212 checks in `chains`.
+
 ## v211 — Juice bars (Fuel first) + food data sweep
 - **Fuel Juice Bars:** 62 drinks (31 drinks × small 450 ml / large 700 ml) from fueljuicebars.com's own drink pages, with sugar, sat fat, fibre and salt. Sizes from their nutrition booklet. Their site labels kcal and kJ the wrong way round; the per-100 g kcal was checked against the macros. Green Machine left out: its own figures don't add up.
 - **Boost Juice UK:** 42 drinks (regular 18 oz / small 12 oz) from boostjuicebars.co.uk drink pages. Salt left blank (their sodium units are wrong). Watermelon Crush and Wild Berry Juice left out: figures don't add up.

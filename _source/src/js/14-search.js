@@ -61,6 +61,13 @@ const WORD_SYNONYMS = {
   veggie:['vegetarian'], vegetarian:['veggie'],
   doner:['kebab'], kebab:['doner','shish'],
   avo:['avocado'], avocado:['avo'],
+  // v212: the same thing, spelled the way different menus spell it
+  donut:['doughnut'], doughnut:['donut'], donuts:['doughnuts'], doughnuts:['donuts'],
+  frappe:['frappuccino','frap'], frappuccino:['frappe','frap'], frap:['frappe','frappuccino'],
+  coke:['cola'], burger:['hamburger','cheeseburger'], nuggets:['mcnuggets','nugget'], nugget:['mcnuggets','nuggets'],
+  shake:['milkshake'], milkshake:['shake'], sub:['sandwich'],
+  tea:['chai'], chai:['tea'],
+  pud:['pudding'], sarnies:['sandwich'], tatties:['potato'], crisp:['chips','crisps'],
   chocolate:['choc'], choc:['chocolate'],
 
   /* ---- the words a dish is filed under, when they are not the words you
@@ -268,8 +275,13 @@ function searchLocal(q, source, withScore){
    built-in list, the reference tables, a shelf of packets off Open Food Facts -
    is judged by the SAME function against this, which is the only way one
    merged list can be ordered honestly. */
+/* v212: everyday shorthand, read from what you TYPE only. normalise() is not
+   touched, because saved keys are built from it. */
+const QUERY_PHRASES = [[/\boj\b/g, 'orange juice'], [/\bhot choc\b/g, 'hot chocolate'], [/\bcuppa\b/g, 'tea'],
+  [/\bcoca\s*cola\b/g, 'coke'], [/\bvoddy\b/g, 'vodka'], [/\bbrekky\b/g, 'breakfast']];
+function queryPhrases(s){ for(const [re, to] of QUERY_PHRASES) s = s.replace(re, to); return s; }
 function queryCtx(q){
-  const raw = foldAccents(brandAlias(String(q||'').toLowerCase())).trim();
+  const raw = queryPhrases(foldAccents(brandAlias(String(q||'').toLowerCase()))).trim();
   if(!raw) return null;
   const qTokens = tokenise(raw);
   if(!qTokens.length) return null;

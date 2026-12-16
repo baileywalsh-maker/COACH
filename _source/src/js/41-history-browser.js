@@ -163,7 +163,7 @@ function renderHistory(){
       if(!meals[m]) continue;
       html += '<div class="hist-meal">'+m+'</div>';
       html += meals[m].map(e=>'<button class="hist-entry hist-entry-tap" data-histidx="'+e.__i+'"><span>'+esc(shownName(e.name, e))+
-        (splitName(e.name, e).brand ? '<small class="hist-brand">'+esc(splitName(e.name, e).brand)+'</small>' : '')+'</span>'+
+        (brandLine(e.name, e) ? '<small class="hist-brand">'+esc(brandLine(e.name, e))+'</small>' : '')+'</span>'+
         '<span>'+fmt0(e.kcal)+' <i class="ti ti-chevron-right" aria-hidden="true" style="color:var(--text3); font-size:12px;"></i></span></button>').join('');
     }
     body.innerHTML = html;

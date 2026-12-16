@@ -307,3 +307,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v211 (16 Dec 2026)
 - Built-in foods only: Fuel Juice Bars (names `Fuel Juice Bars <drink>, small 450 ml` / `large 700 ml`) and Boost Juice (`Boost Juice <drink>, regular 18 oz` / `small 12 oz`) added. No change to any saved key or field.
+
+## v212 (16 Dec 2026)
+- Display only: food names are shown as product + `Brand · size` underneath. Stored names (entries, my foods, labels) are unchanged, so Muse keeps writing full names as before (e.g. `Costa Latte, Medium, oat milk`). No key or field changes.

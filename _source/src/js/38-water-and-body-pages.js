@@ -894,7 +894,7 @@ function openFoodDetail(idx, raw){
 
   document.getElementById('fd-name').textContent = e.name ? shownName(e.name, e) : 'Food';
   fdAmtSetup(e);
-  const fdBrand = e.name ? splitName(e.name, e).brand : '';
+  const fdBrand = e.name ? brandLine(e.name, e) : '';
   const unitPart = (fdBrand ? fdBrand + ' \u00b7 ' : '') +
     ((e.qty && e.unit) ? round2(e.qty) + ' ' + pluralUnit(e.unit, e.qty) + ' \u00b7 ' : '');
   document.getElementById('fd-sub').textContent =
