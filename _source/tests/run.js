@@ -2647,6 +2647,46 @@ const TESTS = {
     s.close(); await p.context().close();
   },
   // v205: Tomorrow's tank, fuel reminders (words on the phone, only ids to the helper), the Fuel snapshot.
+  // v214: food had at a different time than logged moves the gauge, the day score and a finished workout's saved fuel.
+  async v214(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-16T19:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {}, H = (h, m) => { const d = new Date(); d.setHours(h, m || 0, 0, 0); return d.getTime(); };
+      targets = {kcal: 3250, protein: 153, carbs: 457, fat: 90}; saveTargets(); recordTargetSnapshot(new Date());
+      const ds = todayYMD(), id = 'tw214';
+      trSave(TR_W + id, {id, name: 'Push', d: ds, start: H(17), end: H(18), ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 80, reps: 6, done: true}]}]});
+      trSave(TR_IDX, [{id, d: ds, n: 'Push', s: H(17), m: 60, en: 3}]);
+      // The shake logged at breakfast, but (wrongly) counted 2 h before the gym.
+      saveEntries(new Date(), [{id: 'e1', name: 'Huel Black Edition', kcal: 400, protein: 40, carbs: 24, fat: 17, meal: 'Breakfast', at: H(8), eat: H(15)},
+                               {id: 'e2', name: 'Rice', kcal: 400, protein: 8, carbs: 88, fat: 1, meal: 'Lunch', at: H(13)}]);
+      o.autoBefore = (trLoadW(id).fuel || {}).items.map(i => i.name);
+      const m0 = fuelModel(ds, {T: H(17), wid: id}); o.f2Before = Math.round(m0.f2); o.cwBefore = Math.round(m0.cWin);
+      // Open the shake, tap "After gym".
+      currentDate = new Date(); renderDay(); openFoodDetail(0, true); await W(300);
+      o.card = !!document.querySelector('#fd-when .fw-card'); o.chips = [...document.querySelectorAll('#fd-when [data-fw]')].map(b => b.dataset.fw);
+      o.noteBefore = (document.querySelector('#fd-when .fw-n') || {}).textContent;
+      document.querySelector('#fd-when [data-fw="post"]').click(); await W(300);
+      const e = loadEntries(new Date()).find(x => x.id === 'e1'); o.eat = e.eat === H(18, 10);
+      o.noteAfter = (document.querySelector('#fd-when .fw-n') || {}).textContent;
+      o.autoAfter = (trLoadW(id).fuel || {}).items.map(i => i.name);
+      const m1 = fuelModel(ds, {T: H(17), wid: id}); o.f2After = Math.round(m1.f2); o.cwAfter = Math.round(m1.cWin);
+      // Back to when logged: 08:00, outside the 4 h window but still in the day's stores.
+      document.querySelector('#fd-when [data-fw="log"]').click(); await W(300);
+      o.cleared = !('eat' in loadEntries(new Date()).find(x => x.id === 'e1'));
+      try{ closeSheet('fooddet-backdrop'); }catch(x){}
+      // Moving food to another meal offers to set the time.
+      const es = loadEntries(new Date()); es[1].meal = 'Dinner'; saveEntries(new Date(), es); await W(400);
+      const t = document.getElementById('fw-toast'); o.toast = !!t && t.className === 'on' && /Moved to Dinner/.test(t.textContent) && !!t.querySelector('button');
+      return o; });
+    check('v214 eaten: the food sheet has an Eaten row (when logged, before gym, after gym, pick a time)', r.card && ['log', 'pre', 'post'].every(k => r.chips.includes(k)) && /fuel/i.test(r.noteBefore), JSON.stringify(r));
+    check('v214 eaten: moving the shake to after the gym takes it out of the pre-gym fuel and the finished workout\'s saved food',
+      r.eat && r.autoBefore.includes('Huel Black Edition') && !r.autoAfter.includes('Huel Black Edition') && r.f2After < r.f2Before && r.cwAfter < r.cwBefore && /recovery/.test(r.noteAfter), JSON.stringify(r));
+    check('v214 eaten: "when logged" puts it back; moving food to another meal offers to set the time', r.cleared && r.toast, JSON.stringify(r));
+    check('v214: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v205(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const helper = {calls: []};

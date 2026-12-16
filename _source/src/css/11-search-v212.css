@@ -28,3 +28,19 @@
 #add-backdrop .sr-row.v2 .rt .kc{grid-column:2; grid-row:1; line-height:1;}
 #add-backdrop .sr-row.v2 .rt .kcu{display:block; grid-column:2; grid-row:2; font-size:10px; color:var(--t3, #8e959f); margin-top:3px; white-space:nowrap;}
 #add-backdrop .sr-row.v2 .rt .sd{grid-column:1; grid-row:1 / span 2; width:30px; height:30px;}
+
+/* v214: Eaten row on the food sheet, and the toast with a button */
+.fw-card{margin:14px 0 4px; padding:13px 14px 12px; border-radius:18px; background:linear-gradient(160deg,rgba(255,211,107,.07),rgba(255,255,255,.025)); border:1px solid rgba(255,211,107,.14);}
+.fw-top{display:flex; align-items:baseline; justify-content:space-between;}
+.fw-l{font:650 12px/1 var(--ui, inherit); letter-spacing:.08em; text-transform:uppercase; color:#c9b17a;}
+.fw-t{font:750 22px/1 var(--ui, inherit); letter-spacing:-.02em; color:#fff; font-variant-numeric:tabular-nums;}
+.fw-n{margin-top:6px; font-size:12.5px; color:#9fe3bf;} .fw-n.after{color:#a9b3c0;}
+.fw-chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:11px;}
+.fw-chip{position:relative; padding:8px 12px; border-radius:999px; font-size:12.5px; font-weight:650; color:#d5dae1; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);}
+.fw-chip.on{color:#16120a; background:#ffd36b; border-color:#ffd36b;}
+.fw-pick input{position:absolute; inset:0; opacity:0; width:100%; height:100%;}
+#fw-toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 28px); z-index:9700; transform:translate(-50%, 20px); opacity:0; pointer-events:none;
+  display:flex; align-items:center; gap:12px; max-width:calc(100vw - 32px); padding:10px 10px 10px 16px; border-radius:999px; background:rgba(30,32,38,.96);
+  color:#fff; font-size:13px; box-shadow:0 10px 30px rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.08); transition:opacity .2s, transform .2s;}
+#fw-toast.on{opacity:1; transform:translate(-50%, 0); pointer-events:auto;}
+#fw-toast button{flex:none; padding:7px 12px; border-radius:999px; background:#ffd36b; color:#16120a; font-weight:750; font-size:12.5px;}

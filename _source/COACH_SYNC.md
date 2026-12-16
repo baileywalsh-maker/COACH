@@ -313,3 +313,7 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v213 (16 Dec 2026)
 - Training ranks in the insights export now have 7 names: Rookie, Apprentice, Contender, Solid (Average, new), Strong, Beast, Champion. `meaning` says the plain word (e.g. "Average"). Nothing stored changed.
+
+## v214 (16 Dec 2026)
+- Entries: `eat` (ms timestamp, optional) = when the food was actually had, if not when it was logged (`at`). Set from the food sheet's Eaten card. If Muse logs something eaten at another time, set `eat`.
+- Workouts: `fuel` with `auto: 1` is now re-worked whenever that day's (or the day before's) food changes. Hand-entered `fuel` (no `auto`) is left alone.

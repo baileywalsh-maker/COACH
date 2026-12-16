@@ -6,6 +6,13 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v214 — When you actually had it (everything recalibrates)
+- Food sheet: new **Eaten** card. Time it counts as eaten (big), what that means for the day's workout ("Counts as fuel for your workout" / "towards your stores" / "After your workout: counts for recovery, not the Fuel Gauge"), and chips: When logged · HH:MM, Just now (today), Before gym (start − 30 min), After gym (end + 10 min), Pick time. Sets the entry's `eat` (ms); When logged clears it.
+- Moving food to another meal (drag or the edit sheet) shows a toast: "Moved to Dinner. Had it at a different time?" with Set time, which opens the food on its Eaten card.
+- Any change to a day's food re-works the automatic pre-gym food saved on that day's finished workouts and the next day's (`w.fuel` with `auto: 1`), so the workout review, history, the trainer and Muse match the gauge. Pre-gym food typed in by hand is never touched.
+- Already live before and now fed by the right time: Fuel Gauge, the day score's fuel part, Carbs & fat timing, Tomorrow's tank, Your formula.
+- New file `js/54-eaten-when.js`; styles in `css/11-search-v212.css`. Tests: suite `v214` (4).
+
 ## v213 — Average stage in the lift ranks
 - Ranks now have 7 stages: Rookie (weak), Apprentice (well below average), Contender (below average), **Solid (average, new)**, Strong (above average), Beast (well above), Champion.
 - Before, Strength Level's middle line (the average lifter, stronger than 50%) was the step straight into "Above average", so no lift could be average.
