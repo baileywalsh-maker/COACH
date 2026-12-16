@@ -73,7 +73,7 @@ function deEndDay(btn, ds){
 function deMacroPair(c, cT, f, fT, bar){
   const cOk = c >= cT * 0.9, fOver = f > fT * 1.1;
   return bar('Carbs', Math.round(c) + ' g', 'of ' + Math.round(cT) + ' g' + (cOk ? '' : ' · ' + Math.round(cT * 0.9 - c) + ' g short'), cT ? c / cT : 0, 'carb' + (cOk ? ' ok' : '')) +
-    bar('Fat', Math.round(f) + ' g', 'of ' + Math.round(fT) + ' g' + (fOver ? ' · ' + Math.round(f - fT * 1.1) + ' g over' : ''), fT ? f / fT : 0, 'fat' + (fOver ? ' over' : ' ok'));
+    bar('Fat', Math.round(f) + ' g', 'of ' + Math.round(fT) + ' g' + (fOver ? ' · ' + Math.round(f - fT) + ' g over' : ''), fT ? f / fT : 0, 'fat' + (fOver ? ' over' : ' ok'));
 }
 function deMacroBars(d, bar){
   try{ const es = loadEntries(d).filter(e => !e.supp), t = snapFor(d); if(!es.length || !t || !t.carbs || !t.fat) return '';
@@ -85,7 +85,7 @@ function deScoreParts(ds){
   // Points as the score uses them: an unmeasured part's share is spread over the measured ones, so they add up to the score.
   const miss = S.parts.filter(x => x.pct == null);
   return '<div class="de-parts"><div class="de-parts-h">How the ' + S.score + ' was made</div>' + S.parts.map(x => { const w = x.pct == null ? null : Math.round(x.share * 100), got = x.pct == null ? null : x.points;
-    return '<div class="de-pt' + (x.pct == null ? ' q' : x.pct >= 85 ? ' ok' : x.pct < 50 ? ' bad' : '') + (x.k === 'macro' ? ' mac' : '') + '"><span>' + esc(x.label) + '</span><i><em style="width:' + (x.pct == null ? 0 : x.pct) + '%"></em></i><b>' + (got == null ? '–' : got + '<s>/' + w + '</s>') + '</b></div>'; }).join('') +
+    return '<div class="de-pt' + (x.pct == null ? ' q' : x.pct >= 85 ? ' ok' : x.pct < 50 ? ' bad' : '') + (x.k === 'macro' ? ' mac' : '') + '" data-k="' + x.k + '"><span>' + esc(x.label) + '</span><i><em style="width:' + (x.pct == null ? 0 : x.pct) + '%"></em></i><b>' + (got == null ? '–' : got + '<s>/' + w + '</s>') + '</b></div>'; }).join('') +
     (miss.length ? '<div class="de-parts-n">' + esc(miss.map(x => x.label).join(' and ')) + ' couldn\'t be measured, so ' + (miss.length === 1 ? 'its' : 'their') + ' points went to the rest.' + (S.raw > S.score ? ' Capped at ' + S.ceiling + ' until more is measured.' : '') + '</div>' : '') + '</div>';
 }
 function deWrap(d){

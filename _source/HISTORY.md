@@ -6,6 +6,14 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v217 — Day wrapped: tap any number for what made it
+- In Day wrapped, every bar in The numbers (Calories, Protein, Hydration, Food quality, Carbs, Fat) and every line of "How the N was made" is tappable (› on each; "tap any line" hint).
+- Calories / Protein / Carbs / Fat open a sheet: total vs target with a target marker and verdict (on target / N over / N short), "your top 3 gave N%" line, a By meal strip with % per meal, then every item logged, biggest first, with brand · meal · time eaten, amount, share % and a bar. Fat tags items that are mostly fat; protein tags protein-rich ones.
+- Hydration: water logged plus each drink, in ml and share. Food quality: each meal's plate score, how much of the day it counted for, which meal cost the most points, and each item's own score ("no label" when it can't be scored).
+- Score lines: Carbs & fat shows its score with both sides and opens either list; Fuelled opens the Fuel page; Body systems opens the score sheet.
+- Fat over now reads against the target itself on the card too (e.g. 49 g over 85 g), same as the sheet.
+- Read-only, nothing stored. New `js/55-day-breakdown.js`; styles in `css/11-search-v212.css`. Test: v217 check in suite `v202`.
+
 ## v216 — Fuel Gauge on every workout, nothing missed, slim Home card
 - **History:** every finished workout's review (history and Workout wrapped) has a live Fuel Gauge card: dial + word + one line, Stores / Top-up / Light bars, the food in the 4 h before and earlier (your stores) with times and what each added. Tap a food to open it on its day at the Eaten card and fix the time; the workout updates straight away. Hidden when that day and the day before have no food logged (so old Hevy imports don't show a misleading "Running low").
 - **Recalibration, every path:** a write to any day's food or any workout (food sheet, drag between meals, sync from Muse or another phone, backup restore, food recovered by the ledger, Hevy import, editing a workout's times or sets) queues that day and the next; the saved automatic pre-gym food (`w.fuel`, `auto: 1`) is re-worked 0.4 s later, never mid-sync, and only written when it actually changed. Plus one full check every time the app opens. Hand-entered pre-gym food is never touched; a workout with no food near it gets nothing written.

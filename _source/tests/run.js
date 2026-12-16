@@ -2642,6 +2642,25 @@ const TESTS = {
     check('v202 swaps: a food is never swapped for a drink, or for a chain item you don\'t eat', r.noDrinks && r.kinds && r.noChains, JSON.stringify(r));
     check('v202 one formula: the wrap names the gauge it started on; Insights uses Your formula', r.wrapTip && r.oneFormula, JSON.stringify(r));
     check('v202 reviews: Carbs & fat and planned sessions get their line in For next week', r.macroFocus && r.inReview, JSON.stringify(r));
+    const r217 = await p.evaluate(async ()=>{ const W = ms => new Promise(r => setTimeout(r, ms)); const o = {};
+      const wk = planMon(addDays(new Date(), -7)); const d = addDays(parseYMD(wk), 2);
+      deOpen(d); await W(600);
+      const box = document.getElementById('ln-in'); o.taps = [...box.querySelectorAll('.de-stat.db-tap')].map(x => x.dataset.dbk); o.parts = box.querySelectorAll('.de-pt.db-tap').length;
+      box.querySelector('.de-stat.db-tap[data-dbk="fat"]').click(); await W(500);
+      const bd = document.getElementById('db-bd'); o.open = !!bd && bd.classList.contains('on');
+      const rows = [...bd.querySelectorAll('.db-row')]; o.rows = rows.length;
+      const es = loadEntries(d).filter(e => !e.supp && (Number(e.fat) || 0) > 0.05); o.want = es.length;
+      const vals = rows.map(r => parseFloat(r.querySelector('.db-r1 b').textContent)); o.sorted = vals.every((v, i) => !i || vals[i - 1] >= v);
+      o.sum = Math.round(es.reduce((a, e) => a + (Number(e.fat) || 0), 0)); o.hero = bd.querySelector('.db-hero b').textContent; o.over = /over/.test(bd.querySelector('.db-hero').textContent);
+      o.strip = bd.querySelectorAll('.db-strip i').length;
+      bd.click(); await W(450); o.closed = !bd.classList.contains('on');
+      box.querySelector('.de-pt.db-tap[data-k="quality"]').click(); await W(400); o.quality = /Food quality/.test(bd.textContent) && bd.querySelectorAll('.db-meal').length > 0;
+      dbClose(); await W(300);
+      box.querySelector('.de-pt.db-tap[data-k="macro"]').click(); await W(400); const go = bd.querySelector('[data-dbgo="carbs"]'); o.macro = !!go; if(go){ go.click(); await W(300); o.toCarbs = /Carbs/.test(bd.querySelector('.db-k').textContent); }
+      dbClose(); lnClose('eat'); await W(300); return o; });
+    check('v217 Day wrapped: every number opens what made it (fat: each item biggest first, adds up, says how far over; by-meal strip; quality by meal; Carbs & fat leads to both lists)',
+      ['kcal', 'protein', 'hyd', 'quality', 'carbs', 'fat'].every(k => r217.taps.includes(k)) && r217.parts >= 5 && r217.open && r217.rows === r217.want && r217.sorted && parseFloat(r217.hero) === r217.sum && r217.over &&
+      r217.strip >= 1 && r217.closed && r217.quality && r217.macro && r217.toCarbs, JSON.stringify(r217));
     check('v210 Day wrapped: carbs and fat in The numbers (with grams over/short) and the score made part by part (points add up)', r.wrapMacro && r.adds, JSON.stringify(r));
     check('v202: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
