@@ -6,6 +6,13 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v216 — Fuel Gauge on every workout, nothing missed, slim Home card
+- **History:** every finished workout's review (history and Workout wrapped) has a live Fuel Gauge card: dial + word + one line, Stores / Top-up / Light bars, the food in the 4 h before and earlier (your stores) with times and what each added. Tap a food to open it on its day at the Eaten card and fix the time; the workout updates straight away. Hidden when that day and the day before have no food logged (so old Hevy imports don't show a misleading "Running low").
+- **Recalibration, every path:** a write to any day's food or any workout (food sheet, drag between meals, sync from Muse or another phone, backup restore, food recovered by the ledger, Hevy import, editing a workout's times or sets) queues that day and the next; the saved automatic pre-gym food (`w.fuel`, `auto: 1`) is re-worked 0.4 s later, never mid-sync, and only written when it actually changed. Plus one full check every time the app opens. Hand-entered pre-gym food is never touched; a workout with no food near it gets nothing written.
+- **The gauge score is never saved on a workout** (it depends on bodyweight, which changes) — it is worked out live wherever it shows: history, Workout wrapped, the trainer's view (now shows "Fuel Gauge: N / 100" per workout) and Muse insights (`workoutFuel`: last 20 workouts with gauge, word, carbs 4 h before, fat 2 h before).
+- **Home:** the Fuel Gauge card is now a slim row: small score ring, "Fuel Gauge · Gym at 17:00", the word and one short line, chevron. Tomorrow's tank the same. Tap for the full Fuel page.
+- Tests: 2 new in suite `v214`; v173 and v205 checks updated for the new card and the history gauge.
+
 ## v215 — The meal follows the time
 - Setting when a food was had (Eaten card) to a time its meal doesn't cover moves it to Snack: e.g. a breakfast shake set to "After gym · 18:15" becomes a Snack. Windows are COACH's own meal-guess hours with 30 min slack: Breakfast 04:00–11:30, Lunch 10:30–15:30, Dinner 16:30–01:00, Snack any time.
 - A time that still fits keeps the meal (dinner after the gym at 19:00 stays Dinner).

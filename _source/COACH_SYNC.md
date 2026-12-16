@@ -320,3 +320,7 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v215 (16 Dec 2026)
 - Entries: `mealWas` (optional) = the meal a food was logged under before its `eat` time moved it to Snack. Keep it when editing an entry; COACH uses it to move the food back.
+
+## v216 (16 Dec 2026)
+- Insights: `workoutFuel` = last 20 workouts with their Fuel Gauge at the start (live from the food log: `gauge`, `word`, `carbs4hBefore`, `fat2hBefore`). Read-only.
+- Workouts: the automatic `fuel` is re-worked after any change to that day's or the day before's food, including food Muse writes. If Muse edits food times (`eat`), the workout follows on the phone's next open or sync.

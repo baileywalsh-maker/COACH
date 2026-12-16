@@ -131,7 +131,8 @@ function ptSnapshot(){
         ex: (w.ex || []).map(e => ({n: e.n, note: e.note ? String(e.note).slice(0, 200) : '', ss: e.ss || '',
           sets: e.sets.filter(s => s.done).map(s => [s.kg == null ? null : s.kg, s.reps == null ? null : s.reps]),
           all: e.sets.map(s => ({kg: s.kg == null ? null : s.kg, r: s.reps == null ? null : s.reps, t: s.t || 'n', done: !!s.done, pr: s.pr ? (s.pk || 1) : 0, sec: s.sec || null, km: s.km || null}))})),
-        fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null};
+        fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null,
+        gauge: (function(){ try{ const m = fwWorkoutGauge(w); return m ? m.score : null; }catch(e){ return null; } })()};
     }).filter(Boolean).sort((a, b) => (a.start || 0) - (b.start || 0));
   }catch(e){}
   let routines = []; try{ routines = trJSON(TR_RT, []).map(r => ({name: r.name, ex: (r.ex || []).map(e => ({n: e.n, sets: e.sets || 0, rest: e.rest || null, ss: e.ss || ''}))})); }catch(e){}
@@ -494,6 +495,7 @@ function ptTrain(s, dlong){
         return '<div class="pt-exr"><b>' + esc(e.n) + (e.ss ? ' <s>superset ' + esc(e.ss) + '</s>' : '') + '</b><div class="pt-sets">' + all.map((x, i) =>
           '<span class="' + (x.done ? '' : 'miss') + (x.pr ? ' pr' : '') + '">' + (x.t === 'w' ? '<u>W</u>' : x.t === 'd' ? '<u>D</u>' : x.t === 'f' ? '<u>F</u>' : '') + (x.km != null ? x.km + ' km' : x.sec != null ? x.sec + ' s' : (x.kg == null ? 'BW' : x.kg) + ' × ' + (x.r == null ? '–' : x.r)) + (x.pr ? ' ★' : '') + '</span>').join('') + '</div>' + (e.note ? '<div class="pt-sub">' + esc(e.note) + '</div>' : '') + '</div>'; }).join('') +
       (w.missed && Object.keys(w.missed).length ? '<div class="pt-sub"><b>Missed:</b> ' + esc(Object.keys(w.missed).map(k => k + (w.missed[k] ? ' (' + w.missed[k] + ')' : '')).join(', ')) + '</div>' : '') +
+      (w.gauge != null ? '<div class="pt-sub"><b>Fuel Gauge:</b> ' + w.gauge + ' / 100</div>' : '') +
       (w.fuel ? '<div class="pt-sub"><b>Before:</b> ' + (w.fuel.none ? 'empty stomach' : esc(w.fuel.items.join(', ')) + (w.fuel.ago ? ' · ' + w.fuel.ago + ' min before' : '')) + '</div>' : '') +
       (w.note ? '<div class="pt-sub"><b>Note:</b> ' + esc(w.note) + '</div>' : '') + '</details>'; }).join('') + '</div>';
   if((s.routines || []).length) h += '<div class="pt-sh"><h2>Routines</h2><span>' + s.routines.length + '</span></div><div class="pt-grp">' + s.routines.map(r =>

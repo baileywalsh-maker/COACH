@@ -254,6 +254,8 @@ function trWrapOpen(w, st, prs, ups){
   let tip = ''; try{ tip = trFuelTip(w); }catch(e){}
   h += '<div class="ln-card ln-rise" style="--d:3"><div class="ln-lab">Energy and fuel</div><div class="tw-ef">' + en + '<div class="tw-fuel"><span class="fu-ic sm">' + TR_FUEL_I.bolt + '</span><div>' + fuel + '</div></div></div>' +
     (tip ? '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + tip + '</span></div>' : '') + '</div>';
+  // v216: the gauge for this session, live.
+  try{ const g = fwGaugeCard(w, true); if(g) h += '<div class="ln-card ln-rise" style="--d:3">' + g + '</div>'; }catch(e){}
   if(prs.length) h += '<div class="ln-card ln-rise tw-pbs" style="--d:4"><div class="ln-lab">New bests</div>' + prs.map(p => '<div class="tw-pb">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
   if(ups.length) h += '<div class="ln-card ln-rise" style="--d:4"><div class="ln-lab">' + (ups.some(u => u.was >= 0) ? 'Rank up' : 'Ranked') + '</div>' + ups.map(u => '<div class="tr-row"><span>' + esc(u.n) + '</span><span>' + trRankTag(u.r) + '</span></div>').join('') + '</div>';
   // the existing detail (next time, vs last time, balance) and the links to the day

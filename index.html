@@ -4819,6 +4819,35 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
   color:#fff; font-size:13px; box-shadow:0 10px 30px rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.08); transition:opacity .2s, transform .2s;}
 #fw-toast.on{opacity:1; transform:translate(-50%, 0); pointer-events:auto;}
 #fw-toast button{flex:none; padding:7px 12px; border-radius:999px; background:#ffd36b; color:#16120a; font-weight:750; font-size:12.5px;}
+
+/* v216: Fuel Gauge on a workout */
+.fw-g .fw-gtop{display:flex; align-items:center; gap:14px; margin:4px 0 10px;}
+.fw-g .fg-dial{position:relative; flex:none;}
+.fw-gside{display:flex; flex-direction:column; gap:3px; min-width:0;} .fw-gside b{font-size:17px; font-weight:750;} .fw-gside span{font-size:12.5px; color:var(--t2, #b1b8c1); line-height:1.35;}
+.fw-fh{margin:12px 0 4px; font:650 11px/1 var(--ui, inherit); letter-spacing:.08em; text-transform:uppercase; color:var(--t3, #8e959f);}
+.fw-food{-webkit-appearance:none; appearance:none; background:none; border:0; border-bottom:1px solid rgba(255,255,255,.05); color:inherit; font:inherit; border-radius:0; display:grid; grid-template-columns:auto 1fr auto; grid-template-rows:auto auto; column-gap:10px; width:100%; text-align:left; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05);}
+.fw-food .fw-ft{grid-row:1 / span 2; align-self:center; font:700 12.5px/1 var(--ui, inherit); color:#c9b17a; font-variant-numeric:tabular-nums; min-width:40px;}
+.fw-food .fw-fn{font-size:14px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.fw-food .fw-fc{grid-column:2; font-size:11.5px; color:var(--t3, #8e959f);}
+.fw-food .fw-fx{grid-column:3; grid-row:1 / span 2; align-self:center; font:750 13px/1 var(--ui, inherit); color:#8e959f;} .fw-fx.up{color:#7fe0b0;} .fw-fx.dn{color:#ff8a7a;}
+.fw-food:disabled{opacity:.75;}
+
+/* v216: slim Fuel Gauge card on Home */
+.fg-card.fg-slim{display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:20px; margin-top:12px;}
+.fg-slim .fs2-ring{position:relative; flex:none; width:46px; height:46px;}
+.fg-slim .fs2-ring svg{display:block;}
+.fg-slim .fs2-ring b{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 14px/1 var(--ui, inherit); letter-spacing:-.02em;}
+.fg-slim .fs2-ring b s{text-decoration:none; font-size:9px; font-weight:700; margin-left:1px; opacity:.7;}
+.fg-slim .fs2-t{flex:1; min-width:0;}
+.fg-slim .fs2-k{display:flex; align-items:center; gap:5px; font:650 11.5px/1 var(--ui, inherit); letter-spacing:.03em; color:#ffd36b;}
+.fg-slim .fs2-k.tm{color:#8fb4ff;}
+.fg-slim .fs2-k svg{width:12px; height:12px;}
+.fg-slim .fs2-k em{font-style:normal; color:var(--t3, #8e959f); font-weight:600; margin-left:4px;}
+.fg-slim .fs2-k em::before{content:'·'; margin-right:5px;}
+.fg-slim .fs2-w{display:flex; align-items:baseline; gap:7px; margin-top:5px; white-space:nowrap; overflow:hidden;}
+.fg-slim .fs2-w b{font:750 15px/1.2 var(--ui, inherit); flex:none;}
+.fg-slim .fs2-w span{font-size:12.5px; color:var(--t2, #b1b8c1); overflow:hidden; text-overflow:ellipsis;}
+.fg-slim .fs2-go{flex:none; font-size:22px; line-height:1; color:var(--t3, #8e959f);}
 </style>
 </head>
 <body>
@@ -6116,7 +6145,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "215";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "216";</script>
 <script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -32326,7 +32355,8 @@ function trReviewHTML(w){
   if(w.energy) h += '<div class="section-title">How it felt</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
   if(w.missed && w.missed.length) h += '<div class="section-title">Missed</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
     '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
-  if(w.fuel){ try{ h += trFuelReviewHTML(w); }catch(e){} }
+  // v216: every finished workout shows its Fuel Gauge, worked out live from the food log.
+  if(w.fuel || (w.start && !(w.pre && w.pre.length))){ try{ h += trFuelReviewHTML(w); }catch(e){} }
   else if(w.pre && w.pre.length){
     const k = w.pre.reduce((n, f) => n + (f.kcal || 0), 0), c = w.pre.reduce((n, f) => n + (f.carbs || 0), 0), p = w.pre.reduce((n, f) => n + (f.protein || 0), 0);
     h += '<div class="section-title">Before you lifted</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
@@ -32606,6 +32636,8 @@ function trWrapOpen(w, st, prs, ups){
   let tip = ''; try{ tip = trFuelTip(w); }catch(e){}
   h += '<div class="ln-card ln-rise" style="--d:3"><div class="ln-lab">Energy and fuel</div><div class="tw-ef">' + en + '<div class="tw-fuel"><span class="fu-ic sm">' + TR_FUEL_I.bolt + '</span><div>' + fuel + '</div></div></div>' +
     (tip ? '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + tip + '</span></div>' : '') + '</div>';
+  // v216: the gauge for this session, live.
+  try{ const g = fwGaugeCard(w, true); if(g) h += '<div class="ln-card ln-rise" style="--d:3">' + g + '</div>'; }catch(e){}
   if(prs.length) h += '<div class="ln-card ln-rise tw-pbs" style="--d:4"><div class="ln-lab">New bests</div>' + prs.map(p => '<div class="tw-pb">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
   if(ups.length) h += '<div class="ln-card ln-rise" style="--d:4"><div class="ln-lab">' + (ups.some(u => u.was >= 0) ? 'Rank up' : 'Ranked') + '</div>' + ups.map(u => '<div class="tr-row"><span>' + esc(u.n) + '</span><span>' + trRankTag(u.r) + '</span></div>').join('') + '</div>';
   // the existing detail (next time, vs last time, balance) and the links to the day
@@ -33914,7 +33946,8 @@ function ptSnapshot(){
         ex: (w.ex || []).map(e => ({n: e.n, note: e.note ? String(e.note).slice(0, 200) : '', ss: e.ss || '',
           sets: e.sets.filter(s => s.done).map(s => [s.kg == null ? null : s.kg, s.reps == null ? null : s.reps]),
           all: e.sets.map(s => ({kg: s.kg == null ? null : s.kg, r: s.reps == null ? null : s.reps, t: s.t || 'n', done: !!s.done, pr: s.pr ? (s.pk || 1) : 0, sec: s.sec || null, km: s.km || null}))})),
-        fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null};
+        fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null,
+        gauge: (function(){ try{ const m = fwWorkoutGauge(w); return m ? m.score : null; }catch(e){ return null; } })()};
     }).filter(Boolean).sort((a, b) => (a.start || 0) - (b.start || 0));
   }catch(e){}
   let routines = []; try{ routines = trJSON(TR_RT, []).map(r => ({name: r.name, ex: (r.ex || []).map(e => ({n: e.n, sets: e.sets || 0, rest: e.rest || null, ss: e.ss || ''}))})); }catch(e){}
@@ -34277,6 +34310,7 @@ function ptTrain(s, dlong){
         return '<div class="pt-exr"><b>' + esc(e.n) + (e.ss ? ' <s>superset ' + esc(e.ss) + '</s>' : '') + '</b><div class="pt-sets">' + all.map((x, i) =>
           '<span class="' + (x.done ? '' : 'miss') + (x.pr ? ' pr' : '') + '">' + (x.t === 'w' ? '<u>W</u>' : x.t === 'd' ? '<u>D</u>' : x.t === 'f' ? '<u>F</u>' : '') + (x.km != null ? x.km + ' km' : x.sec != null ? x.sec + ' s' : (x.kg == null ? 'BW' : x.kg) + ' × ' + (x.r == null ? '–' : x.r)) + (x.pr ? ' ★' : '') + '</span>').join('') + '</div>' + (e.note ? '<div class="pt-sub">' + esc(e.note) + '</div>' : '') + '</div>'; }).join('') +
       (w.missed && Object.keys(w.missed).length ? '<div class="pt-sub"><b>Missed:</b> ' + esc(Object.keys(w.missed).map(k => k + (w.missed[k] ? ' (' + w.missed[k] + ')' : '')).join(', ')) + '</div>' : '') +
+      (w.gauge != null ? '<div class="pt-sub"><b>Fuel Gauge:</b> ' + w.gauge + ' / 100</div>' : '') +
       (w.fuel ? '<div class="pt-sub"><b>Before:</b> ' + (w.fuel.none ? 'empty stomach' : esc(w.fuel.items.join(', ')) + (w.fuel.ago ? ' · ' + w.fuel.ago + ' min before' : '')) + '</div>' : '') +
       (w.note ? '<div class="pt-sub"><b>Note:</b> ' + esc(w.note) + '</div>' : '') + '</details>'; }).join('') + '</div>';
   if((s.routines || []).length) h += '<div class="pt-sh"><h2>Routines</h2><span>' + s.routines.length + '</span></div><div class="pt-grp">' + s.routines.map(r =>
@@ -35442,6 +35476,21 @@ function fuelAdvice(m){
   return a.length ? a.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : 'You\'re set. Keep it light until you go.';
 }
 
+/* v216: the small ring for the slim Home card, and its one line. */
+function fuelRingHTML(p, col, label){
+  const r = 19, L = 2 * Math.PI * r, v = Math.max(0, Math.min(1, p));
+  return '<span class="fs2-ring"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="23" cy="23" r="' + r + '" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>' +
+    '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * v).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 23 23)"/></svg><b>' + label + '</b></span>';
+}
+function fuelShort(m){
+  if(m.late) return 'Not started yet · still counting';
+  if(!m.upcoming) return m.src === 'live' ? 'Training now' : 'You started on ' + m.score;
+  const more = Math.max(0, m.need - Math.round(m.cWin));
+  if(more > 5) return '~' + more + ' g carbs before ' + fuelHM(m.T - 30 * 60000);
+  if(m.f2 > 15) return 'Keep fat light till you go';
+  return 'You\'re set';
+}
+
 /* ---- drawing ---- */
 function fuelGaugeSVG(score, big){
   const w = big ? 220 : 150, r = big ? 92 : 62, cx = w / 2, cy = r + 14, sw = big ? 14 : 11;
@@ -35478,11 +35527,12 @@ function fuelRenderHome(){
   const sig = m.score + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
-  box.innerHTML = '<div class="fg-glow" style="--c:' + fuelCol(m.score) + '"></div><div class="fg-h"><span class="fg-k">' + TR_FUEL_I.bolt + 'Fuel Gauge</span><span class="fg-when">' + esc(when) + '</span></div>' +
-    '<div class="fg-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + (m.late ? 'right now' : m.upcoming ? 'so far' : m.src === 'plan' ? 'at ' + fuelHM(m.T) : 'at the start') + '</small></div></div>' +
-    '<div class="fg-side"><b>' + esc(m.word) + '</b><p>' + fuelAdvice(m) + '</p></div></div>' +
-    '<div class="fg-mini"><span><i style="--p:' + Math.round(m.pts.stores / 30 * 100) + '%"></i>Stores</span><span><i style="--p:' + Math.round(m.pts.topup / 50 * 100) + '%"></i>Top-up</span><span><i style="--p:' + Math.round(m.pts.light / 20 * 100) + '%"></i>Light</span>' +
-    '<em>Lifts &amp; drags ›</em></div>';
+  /* v216: a slim row, not a hero. Score ring, when, the one thing to know; tap for the full page. */
+  box.classList.add('fg-slim');
+  box.innerHTML = fuelRingHTML(m.score / 100, fuelCol(m.score), m.score) +
+    '<div class="fs2-t"><div class="fs2-k">' + TR_FUEL_I.bolt + 'Fuel Gauge<em>' + esc(when) + '</em></div>' +
+    '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + fuelShort(m) + '</span></div></div>' +
+    '<span class="fs2-go">›</span>';
   if(first) box.classList.add('fg-in');
   box.onclick = () => { try{ tick(); }catch(e){} fuelOpen(ds, 'fuel'); };
 }
@@ -35498,10 +35548,11 @@ function fuelRenderTomorrow(day, box){
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card fg-in'; const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
   box.dataset.sig = sig; box.dataset.kind = 'tmr';
   const ideas = left > 20 && left <= 120 ? fuelCarbIdeas(left) : [];
-  box.innerHTML = '<div class="fg-glow" style="--c:#8fb4ff"></div><div class="fg-h"><span class="fg-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank</span><span class="fg-when">Gym tomorrow' + (pt ? ' at ' + pt : '') + '</span></div>' +
-    '<div class="fg-tm"><div class="fg-tm-n"><b>' + Math.round(p * 100) + '<s>%</s></b><small>stores filled</small></div><div class="fg-side"><b>' + (left > 20 ? 'Fill up today' : 'Stores on track') + '</b><p>' +
-    (left > 20 ? 'About <b>' + left + ' g more carbs</b> today fills tomorrow\'s stores' + (ideas.length ? ', like ' + esc(ideas.map(x => x.name).join(' and ')) + '.' : left > 120 ? '. Make carbs the base of every meal left today.' : '.') : 'Today\'s carbs have tomorrow covered. A carb-based dinner keeps it that way.') + '</p></div></div>' +
-    '<div class="fg-tmbar"><i style="width:' + Math.round(p * 100) + '%"></i></div><div class="fg-mini"><span>' + Math.round(c) + ' of ' + need + ' g carbs today</span><em>Tomorrow\'s fuel ›</em></div>';
+  box.classList.add('fg-slim');
+  box.innerHTML = fuelRingHTML(p, '#8fb4ff', Math.round(p * 100) + '<s>%</s>') +
+    '<div class="fs2-t"><div class="fs2-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank<em>Gym tomorrow' + (pt ? ' at ' + pt : '') + '</em></div>' +
+    '<div class="fs2-w"><b>' + (left > 20 ? 'Fill up today' : 'Stores on track') + '</b><span>' + (left > 20 ? 'About ' + left + ' g more carbs today' : Math.round(c) + ' of ' + need + ' g carbs in') + '</span></div></div>' +
+    '<span class="fs2-go">›</span>';
   box.onclick = () => { try{ tick(); }catch(e){} fuelOpen(tds, 'fuel'); };
   return true;
 }
@@ -35819,6 +35870,8 @@ function fuelReviewLines(shown){
   const mi = museSyncInsights;
   museSyncInsights = function(){ const o = mi.apply(this, arguments);
     try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){}
+    // v216: the gauge for each recent workout, worked out live from the food log.
+    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2)} : null; }).filter(Boolean); }catch(e){}
     try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){}
     return o; };
 })();
@@ -36402,8 +36455,10 @@ function fwRecalWorkouts(dsList){
     ids.forEach(x => {
       const w = trLoadW(x.id); if(!w) return;
       if(w.fuel && !w.fuel.auto && ((w.fuel.items || []).length || w.fuel.none)) return;
-      const nf = fuelAutoFor({start: Number(w.start) || x.s});
+      const nf = fuelAutoFor({start: Number(w.start) || x.s, id: x.id});
       if(!nf) return;
+      // A workout that never had food saved and still has none near it: nothing to write.
+      if(!w.fuel && !(nf.items || []).length) return;
       if(JSON.stringify(nf) === JSON.stringify(w.fuel || null)) return;
       w.fuel = nf; trSave(TR_W + x.id, w); changed++;
     });
@@ -36436,6 +36491,92 @@ function fwRecalWorkouts(dsList){
     return r;
   };
 })();
+
+
+/* ---- v216: the Fuel Gauge on every finished workout ----
+   Worked out live (fuelModel at the workout's start), so it is always what the food
+   log says now. Each food is tappable: it opens that food so its time can be fixed. */
+// Live gauge for a finished workout, or null when that day and the day before have no food logged.
+function fwWorkoutGauge(w){
+  if(!w || !w.start) return null;
+  const ds = ymd(new Date(Number(w.start)));
+  let any = false; try{ any = loadEntries(asDate(ds)).length > 0 || loadEntries(addDays(asDate(ds), -1)).length > 0; }catch(e){}
+  if(!any) return null;
+  try{ return fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){ return null; }
+}
+function fwGaugeCard(w, wrap){
+  if(!w || !w.start) return '';
+  const ds = ymd(new Date(Number(w.start)));
+  if(!fwWorkoutGauge(w)) return '';
+  let m = null; try{ m = fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){}
+  if(!m) return '';
+  const win = m.foods.filter(x => x.inWin), early = m.foods.filter(x => !x.inWin);
+  const tl = x => (ymd(new Date(x.at)) !== ds ? new Date(x.at).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + fwHM(x.at);
+  const row = x => '<button class="fw-food" ' + (x.src === 'day' && x.id ? 'data-fwd="' + x.ds + '" data-fwi="' + esc(x.id) + '"' : 'disabled') + '>' +
+    '<span class="fw-ft">' + tl(x) + '</span><span class="fw-fn">' + esc(shownName(x.name, x.e)) + '</span>' +
+    '<span class="fw-fc">' + Math.round(x.c) + ' g carbs' + (x.near && x.f >= 5 ? ' · ' + Math.round(x.f) + ' g fat' : '') + '</span>' +
+    '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span></button>';
+  return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge</div>' : '') +
+    '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
+    '<div class="fw-gside"><b>' + esc(m.word) + '</b><span>Started ' + fwHM(m.T) + '. ' + (m.score >= 60 ? 'Carbs were in the tank.' : m.cWin < m.need / 2 ? 'Light on carbs in the 4 h before.' : m.f2 > 15 ? 'Fat close to the session slowed it.' : 'Stores were low.') + '</span></div></div>' +
+    fuelPartBars(m) +
+    '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
+    (early.length ? '<div class="fw-fh">Earlier (your stores)</div>' + early.slice(-6).map(row).join('') + (early.length > 6 ? '<div class="tr-mini">+' + (early.length - 6) + ' earlier</div>' : '') : '') +
+    '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div></div>';
+}
+trFuelReviewHTML = function(w){
+  const g = fwGaugeCard(w, false);
+  if(!g) return '';
+  return '<div class="section-title">Fuel Gauge</div><div class="tr-card">' + g + '</div>';
+};
+// Tapping a food in a workout's gauge opens it on its own day.
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-fwi]'); if(!b) return;
+  const ds = b.dataset.fwd, id = b.dataset.fwi;
+  try{ ['tr-fin-backdrop', 'tw-wrap-backdrop'].forEach(x => { try{ closeSheet(x); }catch(e){} }); }catch(e){}
+  try{ const li = document.getElementById('ln-in'); if(li && li.offsetParent && typeof lnClose === 'function') lnClose('eat'); }catch(e){}
+  setTimeout(() => {
+    try{ setMode('eat', true); }catch(e){}
+    currentDate = asDate(ds); try{ switchView('day'); renderDay(); }catch(e){}
+    const i = loadEntries(currentDate).findIndex(e => e.id === id); if(i < 0) return;
+    detailIdx = i; detailId = id; openFoodDetail(i, true);
+    setTimeout(() => { const w = document.getElementById('fd-when'); if(w) w.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 350);
+  }, typeof HANDOFF === 'number' ? HANDOFF : 250);
+}, true);
+
+/* ---- v216: nothing missed. Food and workouts change in more ways than the food sheet:
+   sync from Muse or another phone, a restore, food recovered by the ledger, Hevy imports,
+   editing a workout's times or sets. Any write to a day's food or to a workout queues
+   that day (and the next) to be re-worked; and once each time the app opens, every
+   workout is checked. Re-work only writes when something actually changed. */
+let fwBusy = false, fwQueue = new Set(), fwTimer = null;
+function fwQueueDay(ds){
+  if(!ds) return; fwQueue.add(ds); fwQueue.add(ymd(addDays(parseYMD(ds), 1)));
+  clearTimeout(fwTimer); fwTimer = setTimeout(fwFlush, 400);
+}
+function fwFlush(){
+  // Never mid-sync: what arrives is applied first, then re-worked.
+  if(fwBusy || (typeof museSyncApplying !== 'undefined' && museSyncApplying)){ fwTimer = setTimeout(fwFlush, 400); return; }
+  const days = [...fwQueue]; fwQueue.clear(); if(!days.length) return;
+  fwBusy = true; try{ fwRecalWorkouts(days); }finally{ fwBusy = false; }
+}
+(function(){
+  const base = lsSet;
+  lsSet = function(k, v){
+    const r = base.apply(this, arguments);
+    if(!fwBusy){
+      try{
+        if(String(k).indexOf(STORE_KEY_PREFIX) === 0) fwQueueDay(String(k).slice(STORE_KEY_PREFIX.length));
+        else if(String(k).indexOf(TR_W) === 0){ const w = JSON.parse(v || 'null'); if(w && w.start) fwQueueDay(ymd(new Date(Number(w.start)))); }
+      }catch(e){}
+    }
+    return r;
+  };
+})();
+// fwRecalWorkouts writes through lsSet too; mark it busy so it doesn't queue itself.
+(function(){ const base = fwRecalWorkouts; fwRecalWorkouts = function(days){ const was = fwBusy; fwBusy = true; try{ return base(days); }finally{ fwBusy = was; } }; })();
+function fwRecalAll(){ try{ const days = [...new Set(trIdx().map(x => x.d))]; return fwRecalWorkouts(days); }catch(e){ return 0; } }
+setTimeout(() => { try{ fwRecalAll(); }catch(e){} }, 2500);
 </script>
 <script>COACH_BOOT();</script>
 </body>

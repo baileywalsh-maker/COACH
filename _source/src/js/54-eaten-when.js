@@ -111,8 +111,10 @@ function fwRecalWorkouts(dsList){
     ids.forEach(x => {
       const w = trLoadW(x.id); if(!w) return;
       if(w.fuel && !w.fuel.auto && ((w.fuel.items || []).length || w.fuel.none)) return;
-      const nf = fuelAutoFor({start: Number(w.start) || x.s});
+      const nf = fuelAutoFor({start: Number(w.start) || x.s, id: x.id});
       if(!nf) return;
+      // A workout that never had food saved and still has none near it: nothing to write.
+      if(!w.fuel && !(nf.items || []).length) return;
       if(JSON.stringify(nf) === JSON.stringify(w.fuel || null)) return;
       w.fuel = nf; trSave(TR_W + x.id, w); changed++;
     });
@@ -145,3 +147,89 @@ function fwRecalWorkouts(dsList){
     return r;
   };
 })();
+
+
+/* ---- v216: the Fuel Gauge on every finished workout ----
+   Worked out live (fuelModel at the workout's start), so it is always what the food
+   log says now. Each food is tappable: it opens that food so its time can be fixed. */
+// Live gauge for a finished workout, or null when that day and the day before have no food logged.
+function fwWorkoutGauge(w){
+  if(!w || !w.start) return null;
+  const ds = ymd(new Date(Number(w.start)));
+  let any = false; try{ any = loadEntries(asDate(ds)).length > 0 || loadEntries(addDays(asDate(ds), -1)).length > 0; }catch(e){}
+  if(!any) return null;
+  try{ return fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){ return null; }
+}
+function fwGaugeCard(w, wrap){
+  if(!w || !w.start) return '';
+  const ds = ymd(new Date(Number(w.start)));
+  if(!fwWorkoutGauge(w)) return '';
+  let m = null; try{ m = fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){}
+  if(!m) return '';
+  const win = m.foods.filter(x => x.inWin), early = m.foods.filter(x => !x.inWin);
+  const tl = x => (ymd(new Date(x.at)) !== ds ? new Date(x.at).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + fwHM(x.at);
+  const row = x => '<button class="fw-food" ' + (x.src === 'day' && x.id ? 'data-fwd="' + x.ds + '" data-fwi="' + esc(x.id) + '"' : 'disabled') + '>' +
+    '<span class="fw-ft">' + tl(x) + '</span><span class="fw-fn">' + esc(shownName(x.name, x.e)) + '</span>' +
+    '<span class="fw-fc">' + Math.round(x.c) + ' g carbs' + (x.near && x.f >= 5 ? ' · ' + Math.round(x.f) + ' g fat' : '') + '</span>' +
+    '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span></button>';
+  return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge</div>' : '') +
+    '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
+    '<div class="fw-gside"><b>' + esc(m.word) + '</b><span>Started ' + fwHM(m.T) + '. ' + (m.score >= 60 ? 'Carbs were in the tank.' : m.cWin < m.need / 2 ? 'Light on carbs in the 4 h before.' : m.f2 > 15 ? 'Fat close to the session slowed it.' : 'Stores were low.') + '</span></div></div>' +
+    fuelPartBars(m) +
+    '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
+    (early.length ? '<div class="fw-fh">Earlier (your stores)</div>' + early.slice(-6).map(row).join('') + (early.length > 6 ? '<div class="tr-mini">+' + (early.length - 6) + ' earlier</div>' : '') : '') +
+    '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div></div>';
+}
+trFuelReviewHTML = function(w){
+  const g = fwGaugeCard(w, false);
+  if(!g) return '';
+  return '<div class="section-title">Fuel Gauge</div><div class="tr-card">' + g + '</div>';
+};
+// Tapping a food in a workout's gauge opens it on its own day.
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-fwi]'); if(!b) return;
+  const ds = b.dataset.fwd, id = b.dataset.fwi;
+  try{ ['tr-fin-backdrop', 'tw-wrap-backdrop'].forEach(x => { try{ closeSheet(x); }catch(e){} }); }catch(e){}
+  try{ const li = document.getElementById('ln-in'); if(li && li.offsetParent && typeof lnClose === 'function') lnClose('eat'); }catch(e){}
+  setTimeout(() => {
+    try{ setMode('eat', true); }catch(e){}
+    currentDate = asDate(ds); try{ switchView('day'); renderDay(); }catch(e){}
+    const i = loadEntries(currentDate).findIndex(e => e.id === id); if(i < 0) return;
+    detailIdx = i; detailId = id; openFoodDetail(i, true);
+    setTimeout(() => { const w = document.getElementById('fd-when'); if(w) w.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 350);
+  }, typeof HANDOFF === 'number' ? HANDOFF : 250);
+}, true);
+
+/* ---- v216: nothing missed. Food and workouts change in more ways than the food sheet:
+   sync from Muse or another phone, a restore, food recovered by the ledger, Hevy imports,
+   editing a workout's times or sets. Any write to a day's food or to a workout queues
+   that day (and the next) to be re-worked; and once each time the app opens, every
+   workout is checked. Re-work only writes when something actually changed. */
+let fwBusy = false, fwQueue = new Set(), fwTimer = null;
+function fwQueueDay(ds){
+  if(!ds) return; fwQueue.add(ds); fwQueue.add(ymd(addDays(parseYMD(ds), 1)));
+  clearTimeout(fwTimer); fwTimer = setTimeout(fwFlush, 400);
+}
+function fwFlush(){
+  // Never mid-sync: what arrives is applied first, then re-worked.
+  if(fwBusy || (typeof museSyncApplying !== 'undefined' && museSyncApplying)){ fwTimer = setTimeout(fwFlush, 400); return; }
+  const days = [...fwQueue]; fwQueue.clear(); if(!days.length) return;
+  fwBusy = true; try{ fwRecalWorkouts(days); }finally{ fwBusy = false; }
+}
+(function(){
+  const base = lsSet;
+  lsSet = function(k, v){
+    const r = base.apply(this, arguments);
+    if(!fwBusy){
+      try{
+        if(String(k).indexOf(STORE_KEY_PREFIX) === 0) fwQueueDay(String(k).slice(STORE_KEY_PREFIX.length));
+        else if(String(k).indexOf(TR_W) === 0){ const w = JSON.parse(v || 'null'); if(w && w.start) fwQueueDay(ymd(new Date(Number(w.start)))); }
+      }catch(e){}
+    }
+    return r;
+  };
+})();
+// fwRecalWorkouts writes through lsSet too; mark it busy so it doesn't queue itself.
+(function(){ const base = fwRecalWorkouts; fwRecalWorkouts = function(days){ const was = fwBusy; fwBusy = true; try{ return base(days); }finally{ fwBusy = was; } }; })();
+function fwRecalAll(){ try{ const days = [...new Set(trIdx().map(x => x.d))]; return fwRecalWorkouts(days); }catch(e){ return 0; } }
+setTimeout(() => { try{ fwRecalAll(); }catch(e){} }, 2500);

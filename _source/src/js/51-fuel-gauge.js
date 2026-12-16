@@ -152,6 +152,21 @@ function fuelAdvice(m){
   return a.length ? a.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : 'You\'re set. Keep it light until you go.';
 }
 
+/* v216: the small ring for the slim Home card, and its one line. */
+function fuelRingHTML(p, col, label){
+  const r = 19, L = 2 * Math.PI * r, v = Math.max(0, Math.min(1, p));
+  return '<span class="fs2-ring"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="23" cy="23" r="' + r + '" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>' +
+    '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * v).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 23 23)"/></svg><b>' + label + '</b></span>';
+}
+function fuelShort(m){
+  if(m.late) return 'Not started yet · still counting';
+  if(!m.upcoming) return m.src === 'live' ? 'Training now' : 'You started on ' + m.score;
+  const more = Math.max(0, m.need - Math.round(m.cWin));
+  if(more > 5) return '~' + more + ' g carbs before ' + fuelHM(m.T - 30 * 60000);
+  if(m.f2 > 15) return 'Keep fat light till you go';
+  return 'You\'re set';
+}
+
 /* ---- drawing ---- */
 function fuelGaugeSVG(score, big){
   const w = big ? 220 : 150, r = big ? 92 : 62, cx = w / 2, cy = r + 14, sw = big ? 14 : 11;
@@ -188,11 +203,12 @@ function fuelRenderHome(){
   const sig = m.score + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
-  box.innerHTML = '<div class="fg-glow" style="--c:' + fuelCol(m.score) + '"></div><div class="fg-h"><span class="fg-k">' + TR_FUEL_I.bolt + 'Fuel Gauge</span><span class="fg-when">' + esc(when) + '</span></div>' +
-    '<div class="fg-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + (m.late ? 'right now' : m.upcoming ? 'so far' : m.src === 'plan' ? 'at ' + fuelHM(m.T) : 'at the start') + '</small></div></div>' +
-    '<div class="fg-side"><b>' + esc(m.word) + '</b><p>' + fuelAdvice(m) + '</p></div></div>' +
-    '<div class="fg-mini"><span><i style="--p:' + Math.round(m.pts.stores / 30 * 100) + '%"></i>Stores</span><span><i style="--p:' + Math.round(m.pts.topup / 50 * 100) + '%"></i>Top-up</span><span><i style="--p:' + Math.round(m.pts.light / 20 * 100) + '%"></i>Light</span>' +
-    '<em>Lifts &amp; drags ›</em></div>';
+  /* v216: a slim row, not a hero. Score ring, when, the one thing to know; tap for the full page. */
+  box.classList.add('fg-slim');
+  box.innerHTML = fuelRingHTML(m.score / 100, fuelCol(m.score), m.score) +
+    '<div class="fs2-t"><div class="fs2-k">' + TR_FUEL_I.bolt + 'Fuel Gauge<em>' + esc(when) + '</em></div>' +
+    '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + fuelShort(m) + '</span></div></div>' +
+    '<span class="fs2-go">›</span>';
   if(first) box.classList.add('fg-in');
   box.onclick = () => { try{ tick(); }catch(e){} fuelOpen(ds, 'fuel'); };
 }
@@ -208,10 +224,11 @@ function fuelRenderTomorrow(day, box){
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card fg-in'; const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
   box.dataset.sig = sig; box.dataset.kind = 'tmr';
   const ideas = left > 20 && left <= 120 ? fuelCarbIdeas(left) : [];
-  box.innerHTML = '<div class="fg-glow" style="--c:#8fb4ff"></div><div class="fg-h"><span class="fg-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank</span><span class="fg-when">Gym tomorrow' + (pt ? ' at ' + pt : '') + '</span></div>' +
-    '<div class="fg-tm"><div class="fg-tm-n"><b>' + Math.round(p * 100) + '<s>%</s></b><small>stores filled</small></div><div class="fg-side"><b>' + (left > 20 ? 'Fill up today' : 'Stores on track') + '</b><p>' +
-    (left > 20 ? 'About <b>' + left + ' g more carbs</b> today fills tomorrow\'s stores' + (ideas.length ? ', like ' + esc(ideas.map(x => x.name).join(' and ')) + '.' : left > 120 ? '. Make carbs the base of every meal left today.' : '.') : 'Today\'s carbs have tomorrow covered. A carb-based dinner keeps it that way.') + '</p></div></div>' +
-    '<div class="fg-tmbar"><i style="width:' + Math.round(p * 100) + '%"></i></div><div class="fg-mini"><span>' + Math.round(c) + ' of ' + need + ' g carbs today</span><em>Tomorrow\'s fuel ›</em></div>';
+  box.classList.add('fg-slim');
+  box.innerHTML = fuelRingHTML(p, '#8fb4ff', Math.round(p * 100) + '<s>%</s>') +
+    '<div class="fs2-t"><div class="fs2-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank<em>Gym tomorrow' + (pt ? ' at ' + pt : '') + '</em></div>' +
+    '<div class="fs2-w"><b>' + (left > 20 ? 'Fill up today' : 'Stores on track') + '</b><span>' + (left > 20 ? 'About ' + left + ' g more carbs today' : Math.round(c) + ' of ' + need + ' g carbs in') + '</span></div></div>' +
+    '<span class="fs2-go">›</span>';
   box.onclick = () => { try{ tick(); }catch(e){} fuelOpen(tds, 'fuel'); };
   return true;
 }
@@ -529,6 +546,8 @@ function fuelReviewLines(shown){
   const mi = museSyncInsights;
   museSyncInsights = function(){ const o = mi.apply(this, arguments);
     try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){}
+    // v216: the gauge for each recent workout, worked out live from the food log.
+    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2)} : null; }).filter(Boolean); }catch(e){}
     try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){}
     return o; };
 })();

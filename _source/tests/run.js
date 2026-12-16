@@ -1721,7 +1721,7 @@ const TESTS = {
       r2.full === 10 && r2.half === 8.5 && r2.down < r2.same && r2.same === 9 && r2.long === r2.same, JSON.stringify(r2));
     // Old workouts (no energy/missed/pre) still open fine.
     const r3 = await p.evaluate(()=>{ const w = {id: 'old1', name: 'Old', d: todayYMD(), start: Date.now() - 86400000, end: Date.now() - 86000000, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: 60, reps: 8, done: true}]}]};
-      trSave(TR_W + w.id, w); return trReviewHTML(w) === '' && trMissPenalty(w).pen === 0; });
+      trSave(TR_W + w.id, w); const rv = trReviewHTML(w); return (rv === '' || (/Fuel Gauge/.test(rv) && !/How it felt|Missed/.test(rv))) && trMissPenalty(w).pen === 0; });
     check('v173 finish: old workouts unchanged', r3, String(r3));
     const r4 = await p.evaluate(async ()=>{
       const W = ms => new Promise(r => setTimeout(r, ms));
@@ -2681,6 +2681,24 @@ const TESTS = {
       const es2 = loadEntries(new Date()); es2.push({id: 'e3', name: 'Chicken pasta', kcal: 600, protein: 45, carbs: 70, fat: 12, meal: 'Dinner', at: H(18, 30)}); saveEntries(new Date(), es2);
       const i3 = loadEntries(new Date()).findIndex(x => x.id === 'e3'); fwSet(i3, H(19)); o.dinnerStays = loadEntries(new Date()).find(x => x.id === 'e3').meal;
       try{ closeSheet('fooddet-backdrop'); }catch(x){} await W(200);
+      // v216: history shows the gauge, live; the saved workout carries the score.
+      o.savedG = (trLoadW(id).fuel || {}).g; o.liveG = fuelModel(ds, {T: H(17), wid: id}).score;
+      trOpenWorkout(id); await W(400);
+      const body = document.getElementById('tr-fin-body'); o.histGauge = !!body.querySelector('.fw-g .fg-dial') && /Fuel Gauge/.test(body.textContent);
+      o.histFoods = [...body.querySelectorAll('.fw-food[data-fwi]')].map(b => b.dataset.fwi);
+      closeSheet('tr-fin-backdrop'); await W(300);
+      // Food written without the food sheet (sync, restore, the ledger) still re-works the workout.
+      const raw = JSON.parse(CS.getItem(dkey(new Date())));
+      raw.push({id: 'e9', name: 'Bagel', kcal: 250, protein: 9, carbs: 48, fat: 1.5, meal: 'Snack', at: H(16, 15)}); lsSet(dkey(new Date()), JSON.stringify(raw)); await W(900);
+      o.syncPath = (trLoadW(id).fuel || {}).items.map(i => i.name).includes('Bagel');
+      // Moving the workout's start re-works it too.
+      trSetTimes(id, '16:00', '17:00'); await W(900);
+      o.timesPath = !(trLoadW(id).fuel || {}).items.map(i => i.name).includes('Bagel');
+      // An old workout with no saved fuel gets one on the next open.
+      trSave(TR_W + 'old1', {id: 'old1', name: 'Legs', d: ymd(addDays(new Date(), -3)), start: H(17) - 3 * 864e5, end: H(18) - 3 * 864e5, ex: []});
+      trSave(TR_IDX, trIdx().concat([{id: 'old1', d: ymd(addDays(new Date(), -3)), n: 'Legs', s: H(17) - 3 * 864e5, m: 60}])); await W(900);
+      const w0 = trLoadW('old1'); delete w0.fuel; CS.setItem(TR_W + 'old1', JSON.stringify(w0));
+      fwRecalAll(); o.oldGot = !!(trLoadW('old1').fuel && trLoadW('old1').fuel.auto);
       try{ closeSheet('fooddet-backdrop'); }catch(x){}
       // Moving food to another meal offers to set the time.
       const es = loadEntries(new Date()); es[1].meal = 'Dinner'; saveEntries(new Date(), es); await W(400);
@@ -2692,6 +2710,9 @@ const TESTS = {
     check('v214 eaten: "when logged" puts it back; moving food to another meal offers to set the time', r.cleared && r.toast, JSON.stringify(r));
     check('v215 eaten: a breakfast shake set to after an evening session moves to Snack; When logged puts it back; a dinner after the gym stays Dinner',
       r.mealAfter === 'Snack' && r.mealWas === 'Breakfast' && /Moved from Breakfast to Snack/.test(r.noteAfter) && r.mealBack === 'Breakfast' && r.dinnerStays === 'Dinner', JSON.stringify(r));
+    check('v216 history: every workout shows its Fuel Gauge (live) with tappable foods; the score is never frozen into the workout',
+      r.histGauge && r.histFoods.includes('e2') && r.savedG === undefined && r.liveG >= 0, JSON.stringify(r));
+    check('v216 nothing missed: food written by sync/restore, a moved start time, and old workouts on open all re-work the saved fuel', r.syncPath && r.timesPath && r.oldGot, JSON.stringify(r));
     check('v214: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
@@ -2713,7 +2734,7 @@ const TESTS = {
       const mon = planMon(new Date()), d = {}; d[ymd(addDays(new Date(), 1))] = '18:00'; planSave(mon, d);
       currentDate = new Date(); setMode('eat', true); renderDay(); await W(300);
       const c = document.getElementById('fg-card'); o.tmr = !!c && c.dataset.kind === 'tmr' && /Tomorrow's tank/.test(c.textContent) && /Gym tomorrow at 18:00/.test(c.textContent);
-      o.tmrIdeas = /g more carbs/.test(c ? c.textContent : '') && /base of every meal/.test(c ? c.textContent : '');
+      o.tmrIdeas = /g more carbs/.test(c ? c.textContent : '') && !!c.querySelector('.fs2-ring');   // v216: slim row; the full advice is a tap away
       // today planned at 17:00: reminder list, words, ideas
       d[todayYMD()] = '17:00'; planSave(mon, d); renderDay(); await W(200);
       o.home = (document.getElementById('fg-card') || {}).dataset.kind !== 'tmr';
