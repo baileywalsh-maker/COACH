@@ -317,3 +317,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 ## v214 (16 Dec 2026)
 - Entries: `eat` (ms timestamp, optional) = when the food was actually had, if not when it was logged (`at`). Set from the food sheet's Eaten card. If Muse logs something eaten at another time, set `eat`.
 - Workouts: `fuel` with `auto: 1` is now re-worked whenever that day's (or the day before's) food changes. Hand-entered `fuel` (no `auto`) is left alone.
+
+## v215 (16 Dec 2026)
+- Entries: `mealWas` (optional) = the meal a food was logged under before its `eat` time moved it to Snack. Keep it when editing an entry; COACH uses it to move the food back.

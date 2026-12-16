@@ -6,6 +6,12 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v215 — The meal follows the time
+- Setting when a food was had (Eaten card) to a time its meal doesn't cover moves it to Snack: e.g. a breakfast shake set to "After gym · 18:15" becomes a Snack. Windows are COACH's own meal-guess hours with 30 min slack: Breakfast 04:00–11:30, Lunch 10:30–15:30, Dinner 16:30–01:00, Snack any time.
+- A time that still fits keeps the meal (dinner after the gym at 19:00 stays Dinner).
+- The original meal is kept in `mealWas`; "When logged" (or a time that fits it again) puts it back. The card says "Moved from Breakfast to Snack to match the time"; the toast says it too.
+- Test: v215 check in suite `v214`.
+
 ## v214 — When you actually had it (everything recalibrates)
 - Food sheet: new **Eaten** card. Time it counts as eaten (big), what that means for the day's workout ("Counts as fuel for your workout" / "towards your stores" / "After your workout: counts for recovery, not the Fuel Gauge"), and chips: When logged · HH:MM, Just now (today), Before gym (start − 30 min), After gym (end + 10 min), Pick time. Sets the entry's `eat` (ms); When logged clears it.
 - Moving food to another meal (drag or the edit sheet) shows a toast: "Moved to Dinner. Had it at a different time?" with Set time, which opens the food on its Eaten card.

@@ -17,13 +17,34 @@ function fwSessionOn(ds){
   try{ const S = fuelSession(ds); if(S && S.src === 'plan') return {start: S.t, end: null, plan: true}; }catch(e){}
   return null;
 }
+/* v215: the meal follows the time. A food set to a time its meal doesn't cover
+   (a breakfast shake had after an evening session) moves to Snack, and the meal it
+   came from is kept in `mealWas`, so "When logged" puts it back. A time that still
+   fits its meal (dinner after the gym at 19:00) leaves it where it is. Windows are
+   the ones COACH already uses to pick a meal, with half an hour either side. */
+function fwMealFits(meal, ms){
+  const d = new Date(ms), h = d.getHours() + d.getMinutes() / 60;
+  if(meal === 'Breakfast') return h >= 4 && h < 11.5;
+  if(meal === 'Lunch') return h >= 10.5 && h < 15.5;
+  if(meal === 'Dinner') return h >= 16.5 || h < 1;
+  return true;
+}
 function fwSet(idx, ms){
   const es = loadEntries(currentDate), e = es[idx]; if(!e) return;
-  if(ms == null) delete e.eat; else e.eat = Math.round(ms);
+  let moved = '';
+  if(ms == null){
+    delete e.eat;
+    if(e.mealWas){ if(e.mealWas !== (e.meal || 'Snack')) moved = e.mealWas; e.meal = e.mealWas; delete e.mealWas; }
+  } else {
+    e.eat = Math.round(ms);
+    const cur = e.meal || 'Snack';
+    if(!fwMealFits(cur, ms)){ if(!e.mealWas) e.mealWas = cur; e.meal = 'Snack'; moved = 'Snack'; }
+    else if(e.mealWas && fwMealFits(e.mealWas, ms) && e.mealWas !== cur){ moved = e.mealWas; e.meal = e.mealWas; delete e.mealWas; }
+  }
   saveEntries(currentDate, es);
   try{ renderDay(); }catch(x){}
   try{ openFoodDetail(idx, true); }catch(x){}
-  fwToast(ms == null ? 'Back to when you logged it. Fuel Gauge updated' : 'Set to ' + fwHM(ms) + '. Fuel Gauge updated');
+  fwToast((ms == null ? 'Back to when you logged it' : 'Set to ' + fwHM(ms)) + (moved ? ', moved to ' + moved : '') + '. Fuel Gauge updated');
 }
 function fwHTML(e, ds){
   const at = Number(e.at) || 0, logged = at && ymd(new Date(at)) === ds ? at : null;
@@ -40,6 +61,7 @@ function fwHTML(e, ds){
       ? (when >= S.start - 4 * FUEL_H ? 'Counts as fuel for your ' + (S.plan ? 'planned ' : '') + 'workout' : 'Counts towards your stores for the workout')
       : 'After your workout: counts for recovery, not the Fuel Gauge';
   }
+  if(e.mealWas && e.mealWas !== (e.meal || 'Snack')) note = (note ? note + '. ' : '') + 'Moved from ' + e.mealWas + ' to ' + (e.meal || 'Snack') + ' to match the time';
   return '<div class="fw-card"><div class="fw-top"><span class="fw-l">Eaten</span><b class="fw-t">' + fwHM(when) + '</b></div>' +
     (note ? '<div class="fw-n' + (S && when >= S.start ? ' after' : '') + '">' + note + '</div>' : '') +
     '<div class="fw-chips">' + chips.map(c => '<button class="fw-chip' + (c.on ? ' on' : '') + '" data-fw="' + c.k + '">' + esc(c.l) + '</button>').join('') +

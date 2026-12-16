@@ -2670,11 +2670,17 @@ const TESTS = {
       document.querySelector('#fd-when [data-fw="post"]').click(); await W(300);
       const e = loadEntries(new Date()).find(x => x.id === 'e1'); o.eat = e.eat === H(18, 10);
       o.noteAfter = (document.querySelector('#fd-when .fw-n') || {}).textContent;
+      const e1b = loadEntries(new Date()).find(x => x.id === 'e1'); o.mealAfter = e1b.meal; o.mealWas = e1b.mealWas;
       o.autoAfter = (trLoadW(id).fuel || {}).items.map(i => i.name);
       const m1 = fuelModel(ds, {T: H(17), wid: id}); o.f2After = Math.round(m1.f2); o.cwAfter = Math.round(m1.cWin);
       // Back to when logged: 08:00, outside the 4 h window but still in the day's stores.
       document.querySelector('#fd-when [data-fw="log"]').click(); await W(300);
       o.cleared = !('eat' in loadEntries(new Date()).find(x => x.id === 'e1'));
+      o.mealBack = loadEntries(new Date()).find(x => x.id === 'e1').meal;
+      // A dinner had after the gym at 19:00 stays Dinner.
+      const es2 = loadEntries(new Date()); es2.push({id: 'e3', name: 'Chicken pasta', kcal: 600, protein: 45, carbs: 70, fat: 12, meal: 'Dinner', at: H(18, 30)}); saveEntries(new Date(), es2);
+      const i3 = loadEntries(new Date()).findIndex(x => x.id === 'e3'); fwSet(i3, H(19)); o.dinnerStays = loadEntries(new Date()).find(x => x.id === 'e3').meal;
+      try{ closeSheet('fooddet-backdrop'); }catch(x){} await W(200);
       try{ closeSheet('fooddet-backdrop'); }catch(x){}
       // Moving food to another meal offers to set the time.
       const es = loadEntries(new Date()); es[1].meal = 'Dinner'; saveEntries(new Date(), es); await W(400);
@@ -2684,6 +2690,8 @@ const TESTS = {
     check('v214 eaten: moving the shake to after the gym takes it out of the pre-gym fuel and the finished workout\'s saved food',
       r.eat && r.autoBefore.includes('Huel Black Edition') && !r.autoAfter.includes('Huel Black Edition') && r.f2After < r.f2Before && r.cwAfter < r.cwBefore && /recovery/.test(r.noteAfter), JSON.stringify(r));
     check('v214 eaten: "when logged" puts it back; moving food to another meal offers to set the time', r.cleared && r.toast, JSON.stringify(r));
+    check('v215 eaten: a breakfast shake set to after an evening session moves to Snack; When logged puts it back; a dinner after the gym stays Dinner',
+      r.mealAfter === 'Snack' && r.mealWas === 'Breakfast' && /Moved from Breakfast to Snack/.test(r.noteAfter) && r.mealBack === 'Breakfast' && r.dinnerStays === 'Dinner', JSON.stringify(r));
     check('v214: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
