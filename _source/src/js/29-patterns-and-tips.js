@@ -129,7 +129,7 @@ const NOT_A_MEAL_ADDITION = /(powder|isolate|gelatine|gelatin|bcaa|creatine|supp
    latte for potassium), butter and spreads, sauces and dips, raw herbs by the
    plateful, and reference-table oddities (salted frozen egg yolk, brain).
    No lookbehind in these patterns: older iPhones can't parse it. */
-const IDEA_CHAIN = /^(Starbucks|Domino['\u2019]s|McDonald['\u2019]s|Pizza Hut|Papa John['\u2019]s|Burger King|Costa|Tim Hortons|Nando['\u2019]s|Greggs|KFC|Subway|Five Guys)\b/i;
+const IDEA_CHAIN = /^(Starbucks|Domino['\u2019]s|McDonald['\u2019]s|Pizza Hut|Papa John['\u2019]s|Burger King|Costa|Tim Hortons|Nando['\u2019]s|Greggs|KFC|Subway|Five Guys|Fuel Juice Bars|Boost Juice)\b/i;
 const IDEA_SPREAD = /\b(butter|spreadable|spread|margarine|lurpak|flora|clover|mayonnaise|mayo|ketchup|sauce|sauces|dip|dressing|gravy|pickle|relish|chutney)\b/i;
 const IDEA_NUT_BUTTER = /\b(peanut|nut|almond|cashew|hazelnut|seed|sunflower|pumpkin|tahini) butter\b|\bbutter beans?\b|\bbutternut\b/i;
 const IDEA_ODD = /\b(cilantro|coriander, (fresh|leaves|raw)|frozen, (salted|sugared)|(salted|sugared), frozen|pasteuri[sz]ed|brains?|spleen|lungs?|pancreas|thymus|chitterlings?|suet|caviar|dried egg|egg powder|egg, (yolk|white|whole), dried)\b|^coriander\b(?!.*seed)/i;

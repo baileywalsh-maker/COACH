@@ -303,3 +303,7 @@ The copy sent to the trainer (Cloudflare `coach-share`, not GitHub) now holds mu
 
 ## v198: trainer changes
 New synced key `coachpt:changes`: the last 30 changes a trainer made through COACH sharing ([{t: add|del|amt|water|weight, n, m, g, ml, kg, d, by, at, seen}]). Foods a trainer added carry `by: "<trainer name>"`. Muse can keep logging the normal way (through these files); it doesn't need the trainer sharing.
+
+
+## v211 (16 Dec 2026)
+- Built-in foods only: Fuel Juice Bars (names `Fuel Juice Bars <drink>, small 450 ml` / `large 700 ml`) and Boost Juice (`Boost Juice <drink>, regular 18 oz` / `small 12 oz`) added. No change to any saved key or field.

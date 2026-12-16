@@ -6068,8 +6068,8 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "210";</script>
-<script src="foods.22bb7cd688.js"></script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "211";</script>
+<script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
    once, at the same point the old inline lists were defined. The block is then
@@ -11517,7 +11517,7 @@ function renderPortionCode(food, note){
    taken off that one and you are told which. Restaurant food has no barcode,
    so the line is not shown for it. Nothing that is already logged changes.
    ============================================================ */
-const NO_BARCODE_BRANDS = /^(McDonald's|KFC|Burger King|Greggs|Nando's|Subway|Domino's|Pizza Hut|Papa John's|Costa|Starbucks|Tim Hortons|Five Guys|Pret|Wagamama|LEON|Leon|itsu|Wendy's|Taco Bell|Popeyes|Pizza Express|Wetherspoons)$/i;
+const NO_BARCODE_BRANDS = /^(McDonald's|KFC|Burger King|Greggs|Nando's|Subway|Domino's|Pizza Hut|Papa John's|Costa|Starbucks|Tim Hortons|Five Guys|Pret|Wagamama|LEON|Leon|itsu|Wendy's|Taco Bell|Popeyes|Pizza Express|Wetherspoons|Fuel Juice Bars|Boost Juice)$/i;
 let barcodeLinkCb = null;     // set only while the scanner is open to link a barcode
 function barcodeDigits(v){ return String(v == null ? '' : v).replace(/\D/g, ''); }
 function foodTakesBarcode(food){
@@ -18574,7 +18574,7 @@ const NOT_A_MEAL_ADDITION = /(powder|isolate|gelatine|gelatin|bcaa|creatine|supp
    latte for potassium), butter and spreads, sauces and dips, raw herbs by the
    plateful, and reference-table oddities (salted frozen egg yolk, brain).
    No lookbehind in these patterns: older iPhones can't parse it. */
-const IDEA_CHAIN = /^(Starbucks|Domino['\u2019]s|McDonald['\u2019]s|Pizza Hut|Papa John['\u2019]s|Burger King|Costa|Tim Hortons|Nando['\u2019]s|Greggs|KFC|Subway|Five Guys)\b/i;
+const IDEA_CHAIN = /^(Starbucks|Domino['\u2019]s|McDonald['\u2019]s|Pizza Hut|Papa John['\u2019]s|Burger King|Costa|Tim Hortons|Nando['\u2019]s|Greggs|KFC|Subway|Five Guys|Fuel Juice Bars|Boost Juice)\b/i;
 const IDEA_SPREAD = /\b(butter|spreadable|spread|margarine|lurpak|flora|clover|mayonnaise|mayo|ketchup|sauce|sauces|dip|dressing|gravy|pickle|relish|chutney)\b/i;
 const IDEA_NUT_BUTTER = /\b(peanut|nut|almond|cashew|hazelnut|seed|sunflower|pumpkin|tahini) butter\b|\bbutter beans?\b|\bbutternut\b/i;
 const IDEA_ODD = /\b(cilantro|coriander, (fresh|leaves|raw)|frozen, (salted|sugared)|(salted|sugared), frozen|pasteuri[sz]ed|brains?|spleen|lungs?|pancreas|thymus|chitterlings?|suet|caviar|dried egg|egg powder|egg, (yolk|white|whole), dried)\b|^coriander\b(?!.*seed)/i;

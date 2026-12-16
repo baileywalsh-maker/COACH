@@ -1167,6 +1167,15 @@ const TESTS = {
     check('v167 chains: Krispy Kreme, Wendy\'s, LEON, itsu, PizzaExpress, wagamama and Subway found',
       r2.kk.some(n => /Krispy Kreme Original Glazed/.test(n)) && r2.wd.some(n => /Wendy's Baconator/.test(n)) && r2.leon.some(n => /LEON Chicken Aioli Wrap/.test(n)) &&
       r2.itsu.some(n => /itsu Chicken teriyaki/.test(n)) && r2.pe.some(n => /PizzaExpress American Hot \(Classic\)/.test(n)) && r2.wg.some(n => /Wagamama/.test(n)) && r2.sub.some(n => /Subway.*Meatball/.test(n)), JSON.stringify(r2).slice(0, 700));
+    // v211: juice bars (Fuel first), and the rows whose own figures disagreed are fixed.
+    const r4 = await p.evaluate(()=>{ const nm = q => searchLocal(q).map(x => String(x.name || x[0] || x)); const row = n => LOCAL_FOODS.find(x => x[0] === n);
+      const rf = localToFood(row('Fuel Juice Bars Rocket Fuel, small 450 ml'));
+      return {rocket: nm('rocket fuel').slice(0, 4), fuel: nm('fuel gym junkie').slice(0, 4), boost: nm('boost gym junkie').slice(0, 4), green: !!row('Fuel Juice Bars Green Machine, small 450 ml'),
+        rk: Math.round(rf.kcal100 * rf.unitGrams / 100), unit: rf.unitName, sug: rf.sug100, nandos: row("Nando's Strawberry Sunset")[3], nero: labelDbFor('Caffè Nero Synerchi Brain Boost Shot (NI)').sug}; });
+    check('v211 juice bars: Fuel (small/large) and Boost Juice found; a Fuel small Rocket Fuel is one 450 ml drink of 149 kcal',
+      r4.rocket.some(n => /^Fuel Juice Bars Rocket Fuel, small 450 ml$/.test(n)) && r4.fuel.some(n => /Fuel Juice Bars Gym Junkie/.test(n)) && r4.boost.some(n => /^Boost Juice Gym Junkie/.test(n)) &&
+      r4.rk === 149 && r4.unit === 'drink' && r4.sug === 7.8 && !r4.green, JSON.stringify(r4));
+    check('v211 sweep: rows whose own figures disagreed are fixed (carbs ≥ sugars, sugar per 100 g from the serving)', r4.nandos === 36.2 && r4.nero === 2, JSON.stringify(r4));
     await p.evaluate(()=>packetsLoad()); await p.waitForTimeout(1500);
     const r3 = await p.evaluate(()=>{ packetWords(); return {aldi: packetSearch('aldi', 400).length}; });
     check('v167 packets: Aldi and Lidl own-label barcodes now carry the store as brand', r3.aldi >= 300, JSON.stringify(r3));

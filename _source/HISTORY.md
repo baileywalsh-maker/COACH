@@ -6,6 +6,16 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v211 — Juice bars (Fuel first) + food data sweep
+- **Fuel Juice Bars:** 62 drinks (31 drinks × small 450 ml / large 700 ml) from fueljuicebars.com's own drink pages, with sugar, sat fat, fibre and salt. Sizes from their nutrition booklet. Their site labels kcal and kJ the wrong way round; the per-100 g kcal was checked against the macros. Green Machine left out: its own figures don't add up.
+- **Boost Juice UK:** 42 drinks (regular 18 oz / small 12 oz) from boostjuicebars.co.uk drink pages. Salt left blank (their sodium units are wrong). Watermelon Crush and Wild Berry Juice left out: figures don't add up.
+- **Joe & The Juice:** skipped, UK only publishes calories.
+- Both brands added to the chain lists (no barcode lookups, not used as food ideas).
+- **Sweep of all ~8,000 foods** (run through the real app): no duplicates, no negatives. Fixed 5 rows whose own figures contradicted each other: Nando's Strawberry Sunset and Savanna Beach carbs were 0 under 36–38 g sugar (carbs set to the published sugars, a floor); PizzaExpress Snowball Sharer GF and Caffè Nero Synerchi Brain Boost shot sugar per 100 g recalculated from their own per-serving figure; Subway Halal Rotisserie chicken's 19.7 g sugar with 0.2 g carbs blanked.
+- Gaps left on purpose (the chain doesn't publish it): fibre for Pizza Hut, Greggs, KFC, Costa drinks; sat fat for Caffè Nero. 230 basic foods log by weight (no portion size) — no reliable source to add one.
+- Pizza Hut's Nov 2026 sheet was read but its product names can't be tied to rows safely across page breaks; not refreshed.
+- Sources and dates in `import/chains/README.md`, rows in `import/chains/fuel.json` and `boost.json`.
+
 ## v210 — Carbs and fat in The numbers; how the day score is made
 - Day wrapped "The numbers" now has Carbs (of target, shows grams short under 90%) and Fat (of target, shows grams over above 110%).
 - Week/Month wrapped "The numbers · daily average" gets the same two bars.

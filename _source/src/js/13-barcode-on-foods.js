@@ -8,7 +8,7 @@
    taken off that one and you are told which. Restaurant food has no barcode,
    so the line is not shown for it. Nothing that is already logged changes.
    ============================================================ */
-const NO_BARCODE_BRANDS = /^(McDonald's|KFC|Burger King|Greggs|Nando's|Subway|Domino's|Pizza Hut|Papa John's|Costa|Starbucks|Tim Hortons|Five Guys|Pret|Wagamama|LEON|Leon|itsu|Wendy's|Taco Bell|Popeyes|Pizza Express|Wetherspoons)$/i;
+const NO_BARCODE_BRANDS = /^(McDonald's|KFC|Burger King|Greggs|Nando's|Subway|Domino's|Pizza Hut|Papa John's|Costa|Starbucks|Tim Hortons|Five Guys|Pret|Wagamama|LEON|Leon|itsu|Wendy's|Taco Bell|Popeyes|Pizza Express|Wetherspoons|Fuel Juice Bars|Boost Juice)$/i;
 let barcodeLinkCb = null;     // set only while the scanner is open to link a barcode
 function barcodeDigits(v){ return String(v == null ? '' : v).replace(/\D/g, ''); }
 function foodTakesBarcode(food){
