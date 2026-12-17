@@ -6,6 +6,31 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v221 — Food library (17 Dec 2026)
+- New `js/57-food-library.js` + `css/12-library.css`; four stacked pages in `50-page.html` (`lib-backdrop`, `libsys-backdrop`,
+  `libnut-backdrop`, `libfood-backdrop`), placed before `portion-backdrop` so Add to today opens on top.
+- **Home:** photo mosaic hero, sticky search, Fuel (8 macros), the 12 body systems as cards (their own drawings, `libArt`),
+  every nutrient A to Z. Way in: Insights card (`#lib-entry`) and "Every food for this system" on each body-system page (`#sysd-lib`).
+- **Nutrient tiles:** minerals as periodic-table squares (symbol + element number), vitamins as capsules, colour by kind.
+- **A system:** foods that feed it most in a normal portion (`libSysBest`: each nutrient counts up to a full day, 2+ hits needed),
+  each nutrient with what it does there and its top 3 foods, the system's tips.
+- **A nutrient:** your target / upper limit, what it does in each system, a top-3 podium, then every food ranked (`libRank`),
+  30 at a time. Amount bar: 1 g, 10 g, 100 g, 1 kg, Portion (`realisticPortion`, re-ranks by portion), Custom (g or kg).
+  Filters by food group plus "Foods I eat" (from `eatenHistory`). Bars are relative to the top food; % of your day;
+  "Over the safe upper limit" past the UL (vitamin A only for animal foods: the UL is for retinol, not beta-carotene).
+  Omega-3 and EPA + DHA link to each other (the tables file oily fish's omega-3 under EPA + DHA).
+- **A food:** photo hero, the same amount bar, kcal/protein/carbs/fat, normal portion, Good for (systemStrength), every
+  nutrient by % of your day, limits separately, Add to today (opens the portion sheet at the chosen amount).
+- **Data rules:** only table figures; blanks stay blanks. Pool ~20,000 foods (`libPool`): COACH list first, then UK, AU, USDA.
+  Always out: chain items (`BRANDS`), US capitals brands, baby food, nutrition bars, supplements, game/Alaska Native foods, raw meat.
+  Good nutrients also leave out herbs/spices, condiments, powders, dried/fortified/flour products (dried fruit stays), mixed
+  dishes (`LIB_NOTFOOD`, `LIB_MIXED`, `LIB_CONC`). Limits (salt, sugar, sat fat…) list everything. Near-duplicates collapse
+  (`libDedupe`: a name whose words sit inside one already listed).
+- **Photos:** a hand-picked Wikipedia article per food word (`LIB_PHOTO`, longest match first, so liver = the dish, salmon = the
+  fillet); exact title first, then Wikipedia search. Cached in `coachthumbs` as `wk:<title>`. No match = drawn tile with the
+  food's emoji (`LIB_EMO`) on its group colour.
+- Saved: `coachlib:amount` (synced; in SCORE_NEUTRAL_RE). Tests: suite `v221` (10).
+
 ## v220 — COACH suggests: clearer wording, page stays put (17 Dec 2026)
 - Every line in COACH suggests rewritten in plain sentences. Session links now each say their own phrase
   (`CS_NUM[].say`, `csSay`, `csSayHTML`): "Better after at least 60 g of carbs in the 4 hours before",

@@ -12,6 +12,7 @@ css/08-train2.css
 css/09-type-v193.css
 css/10-fuel-plan.css
 css/11-search-v212.css
+css/12-library.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
@@ -85,4 +86,5 @@ js/53-fuel-auto-remind.js
 js/54-eaten-when.js
 js/55-day-breakdown.js
 js/56-coach-suggests.js
+js/57-food-library.js
 99-tail.html

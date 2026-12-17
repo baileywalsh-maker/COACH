@@ -2799,6 +2799,86 @@ const TESTS = {
     check('v219: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
+  // v221: Food library - systems, nutrients, foods at any amount, nothing invented.
+  async v221(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-17T12:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      // Every nutrient COACH tracks is in the library, and every body system.
+      o.allNuts = MICROS.every(m => !!libNut(m.k)) && ['kcal','protein','carbs','fat'].every(k => !!libNut(k));
+      o.pool = libPool().length;
+      // Ranked from the tables, biggest first, every figure a real one.
+      const iron = libRank('iron');
+      o.ironSorted = iron.length > 100 && iron.every((x, i) => i === 0 || iron[i - 1].v >= x.v);
+      o.ironReal = iron.slice(0, 50).every(x => x.v === Number(x.e.f.micros100.iron));
+      // Good-nutrient lists are plain foods: no spices, powders, fortified cereals, baby food, game, chains.
+      const bad = /masala|powder|fortified|cereal|baby|toddler|alaska native|burger king|pret |whale|seal,/i;
+      o.clean = ['iron','protein','calcium','vitamin-c','fiber','magnesium','vitamin-b12'].every(k => libRank(k).slice(0, 40).every(x => !bad.test(x.e.f.name)));
+      o.cleanBad = ['iron','protein','calcium','vitamin-c','fiber'].map(k => libRank(k).slice(0, 40).filter(x => bad.test(x.e.f.name)).map(x => x.e.f.name)).flat().slice(0, 5);
+      // One line per food.
+      const om = libRank('omega3').slice(0, 15).map(x => libNouns(x.e.f.name).join(' '));
+      o.noDupes = om.filter(x => /flax/.test(x)).length === 1;
+      o.fishUnderEpa = libRank('epadha').slice(0, 15).some(x => /salmon|mackerel|sardine|herring|kipper/i.test(x.e.f.name));
+      // Amounts: 1 g, 10 g, 100 g, 1 kg, custom, portion. Values scale exactly.
+      const top = iron[0], base = top.v;
+      openLibrary(); await W(400); openLibNutrient('iron'); await W(500);
+      const live = document.getElementById('libnut-live');
+      const firstVal = () => document.querySelector('#libnut-live .lib-row .lib-rv b').firstChild.textContent;
+      live.querySelector('[data-libamt="g:1000"]').click(); await W(200);
+      o.kg = firstVal() === libFmt(base * 10, 'mg').n;
+      live.querySelector('[data-libamt="g:1"]').click(); await W(200);
+      o.g1 = firstVal() === libFmt(base / 100, 'mg').n;
+      document.querySelector('#libnut-live [data-libamt="custom"]').click(); await W(100);
+      document.querySelector('#libnut-live #lib-cg').value = '250'; document.querySelector('#libnut-live [data-libcgo]').click(); await W(200);
+      o.custom = firstVal() === libFmt(base * 2.5, 'mg').n && /250 g/.test(document.querySelector('#libnut-live [data-libamt="custom"]').textContent);
+      o.saved = JSON.parse(CS.getItem('coachlib:amount')).g === 250;
+      document.querySelector('#libnut-live [data-libamt="portion:0"]').click(); await W(200);
+      o.portion = libAmount().mode === 'portion' && /\d+ g/.test(document.querySelector('#libnut-live .lib-rs').textContent);
+      libSetAmount({mode: 'g', g: 100});
+      // Vitamin A: liver warns about the upper limit, carrots don't (beta-carotene).
+      o.ulLiver = libOverUL(5000, 'vitamin-a', {k: 'meat'}) && !libOverUL(5000, 'vitamin-a', {k: 'veg'});
+      // Search finds nutrients by any name, systems and foods.
+      const q = document.getElementById('lib-q');
+      const look = async t => { q.value = t; q.dispatchEvent(new Event('input')); await W(250); return document.getElementById('lib-body').textContent; };
+      o.sB12 = /Vitamin B12/.test(await look('cobalamin'));
+      o.sFolate = /Folate/.test(await look('folic'));
+      o.sFe = /Iron/.test(await look('fe'));
+      o.sBones = /Bones and teeth/.test(await look('bone'));
+      o.sFood = /Salmon/.test(await look('salmon'));
+      await look('');
+      // System page: its nutrients and the foods that feed it.
+      openLibSystem('blood'); await W(500);
+      const sb = document.getElementById('libsys-body');
+      o.sys = sb.querySelectorAll('.lib-nr').length === SYSTEMS.find(x => x.k === 'blood').all.length && sb.querySelectorAll('.lib-cc').length >= 4;
+      // A food: macros scale with the amount; Add opens the portion sheet on top, at that amount.
+      openLibFood(libPool().indexOf(top.e)); await W(500);
+      const fb = document.getElementById('libfood-body');
+      o.food = fb.querySelectorAll('.lib-mc').length === 4 && fb.querySelectorAll('.lib-fn').length > 3;
+      fb.querySelector('[data-libamt="g:10"]').click(); await W(200);
+      fb.querySelector('[data-libadd]').click(); await W(600);
+      o.add = document.getElementById('portion-backdrop').classList.contains('open') && document.getElementById('portion-grams').value === '10';
+      closeSheet('portion-backdrop'); ['libfood-backdrop','libsys-backdrop','libnut-backdrop','lib-backdrop'].forEach(closeSheet); await W(300);
+      libSetAmount({mode: 'g', g: 100});
+      // Ways in: the Insights card and the body-system page.
+      o.entry = !!document.getElementById('lib-entry');
+      openSystem('heart', []); await W(500); document.getElementById('sysd-lib').click(); await W(500);
+      o.sysLink = document.getElementById('libsys-backdrop').classList.contains('open');
+      return o;
+    });
+    check('v221 library: every nutrient and macro is in it; 10,000+ foods from the tables', r.allNuts && r.pool > 10000, 'foods ' + r.pool);
+    check('v221 ranking: biggest first, figures straight from the food tables', r.ironSorted && r.ironReal);
+    check('v221 clean lists: no spices, powders, fortified cereal, baby food, game meat or chain items for good nutrients', r.clean, JSON.stringify(r.cleanBad));
+    check('v221 one line per food; oily fish found under EPA + DHA', r.noDupes && r.fishUnderEpa);
+    check('v221 amounts: 1 g, 1 kg, custom 250 g and portion all scale exactly; choice remembered', r.kg && r.g1 && r.custom && r.saved && r.portion, JSON.stringify({kg: r.kg, g1: r.g1, c: r.custom, s: r.saved, p: r.portion}));
+    check('v221 vitamin A upper-limit warning only for animal foods', r.ulLiver);
+    check('v221 search: cobalamin, folic, Fe, bone, salmon all find the right thing', r.sB12 && r.sFolate && r.sFe && r.sBones && r.sFood, JSON.stringify(r));
+    check('v221 pages: system lists its nutrients + best foods; food card; Add opens the portion at the chosen amount', r.sys && r.food && r.add, JSON.stringify({sys: r.sys, food: r.food, add: r.add}));
+    check('v221 ways in: Insights card and the body-system page link', r.entry && r.sysLink);
+    check('v221: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v205(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const helper = {calls: []};

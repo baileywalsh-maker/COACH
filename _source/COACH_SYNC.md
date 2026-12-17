@@ -325,6 +325,14 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - Insights: `workoutFuel` = last 20 workouts with their Fuel Gauge at the start (live from the food log: `gauge`, `word`, `carbs4hBefore`, `fat2hBefore`). Read-only.
 - Workouts: the automatic `fuel` is re-worked after any change to that day's or the day before's food, including food Muse writes. If Muse edits food times (`eat`), the workout follows on the phone's next open or sync.
 
+## v221 — Food library
+- New saved key `coachlib:amount` = `{"mode":"g","g":100}` or `{"mode":"portion"}`: the amount last picked in the Food library
+  (1 g, 10 g, 100 g, 1 kg, any typed weight, or a normal portion). Synced like any coach key. A display choice only:
+  changes no food, target or score. Muse can leave it alone.
+- The library itself is read-only. It ranks foods per nutrient straight from the built-in food tables (UK CoFID,
+  Australian AFCD, USDA FoodData Central) and COACH's own food list. Nothing new is stored about foods.
+- Food photos come from Wikipedia on the phone and are cached in `coachthumbs` (never synced, as before).
+
 ## v220 — COACH suggests wording
 - No new keys. In `museSyncInsights().coachSuggests.links[]` each link now also has `says`: the full plain sentence
   shown in the app (e.g. "Better after at least 1.5 g per kg of carbs the day before"). `after` stays as before

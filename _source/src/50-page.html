@@ -257,6 +257,12 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
        burn to be, the long-range charts that used to live behind a button, what
        set your target, and the way into every logged day. -->
   <div id="view-data" style="display:none;">
+    <!-- v221: the way into the Food library -->
+    <button class="lib-entry" id="lib-entry" type="button">
+      <span class="lib-en-ph"></span>
+      <span class="lib-en-t"><span class="lib-kick">Explore</span><b>Food library</b><span>Every nutrient, by body system. The foods richest in each, at any amount.</span></span>
+      <i class="ti ti-chevron-right" aria-hidden="true"></i>
+    </button>
     <div class="learned" id="learned-card" style="display:none;">
       <div class="lh"><i class="ti ti-brain" aria-hidden="true"></i><span>What COACH has worked out</span></div>
       <div class="lfig" id="learned-fig">—</div>
@@ -615,6 +621,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
     <div class="sx-card help"><div id="sysd-tips"></div></div>
 
     <div id="sysd-super"></div>
+    <button class="lib-sx" id="sysd-lib" type="button"><i class="ti ti-book" aria-hidden="true"></i><span>Every food for this system<s>Open in the Food library</s></span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
 
     <details class="sx-fold"><summary><span>Signs of running short</span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
     <div id="sysd-signs"></div>
@@ -654,6 +661,52 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
       <button class="fd-btn" id="fd-numbers">Nutrients</button>
     </div>
     <button class="save-btn" id="fd-close" style="background:none; color:var(--text2); border:0.5px solid var(--border); margin-top:10px; font-weight:500;">Done</button>
+  </div>
+</div>
+
+<!-- v221: Food library. Four stacked pages: home, a body system, a nutrient, a food. -->
+<div class="sheet-backdrop pagemode lib-page" id="lib-backdrop">
+  <div class="sheet">
+    <div class="pagebar">
+      <button data-pageback aria-label="Back"><i class="ti ti-chevron-left" aria-hidden="true"></i> Back</button>
+      <span class="pt">Food library</span>
+    </div>
+    <div class="pagebody">
+      <div id="lib-hero" class="lib-hero"></div>
+      <div class="lib-search">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input id="lib-q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search iron, B12, omega-3, a food…" aria-label="Search the food library">
+        <button id="lib-qx" type="button" aria-label="Clear"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+      <div id="lib-body"></div>
+    </div>
+  </div>
+</div>
+<div class="sheet-backdrop pagemode lib-page" id="libsys-backdrop">
+  <div class="sheet">
+    <div class="pagebar">
+      <button data-pageback aria-label="Back"><i class="ti ti-chevron-left" aria-hidden="true"></i> Back</button>
+      <span class="pt" id="libsys-bt"></span>
+    </div>
+    <div class="pagebody"><div id="libsys-body"></div></div>
+  </div>
+</div>
+<div class="sheet-backdrop pagemode lib-page" id="libnut-backdrop">
+  <div class="sheet">
+    <div class="pagebar">
+      <button data-pageback aria-label="Back"><i class="ti ti-chevron-left" aria-hidden="true"></i> Back</button>
+      <span class="pt" id="libnut-bt"></span>
+    </div>
+    <div class="pagebody"><div id="libnut-body"></div></div>
+  </div>
+</div>
+<div class="sheet-backdrop pagemode lib-page" id="libfood-backdrop">
+  <div class="sheet">
+    <div class="pagebar">
+      <button data-pageback aria-label="Back"><i class="ti ti-chevron-left" aria-hidden="true"></i> Back</button>
+      <span class="pt" id="libfood-bt"></span>
+    </div>
+    <div class="pagebody"><div id="libfood-body"></div></div>
   </div>
 </div>
 
