@@ -6,6 +6,11 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v218 — No more "undefined" notification
+- sw.js had two push handlers: an old weigh-in one and the v205 fuel one. Every push ran both, and the old one showed `undefined` (the reminder helper's message carries only an id, no title) just before the real one.
+- Now one handler: a push with its own title (and no id) shows that; everything else is a fuel/get-ready reminder read from the coach-rem cache, as before.
+- Test: v218 check in suite `v214`.
+
 ## v217 — Day wrapped: tap any number for what made it
 - In Day wrapped, every bar in The numbers (Calories, Protein, Hydration, Food quality, Carbs, Fat) and every line of "How the N was made" is tappable (› on each; "tap any line" hint).
 - Calories / Protein / Carbs / Fat open a sheet: total vs target with a target marker and verdict (on target / N over / N short), "your top 3 gave N%" line, a By meal strip with % per meal, then every item logged, biggest first, with brand · meal · time eaten, amount, share % and a bar. Fat tags items that are mostly fat; protein tags protein-rich ones.

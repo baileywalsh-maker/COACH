@@ -2732,6 +2732,8 @@ const TESTS = {
     check('v216 history: every workout shows its Fuel Gauge (live) with tappable foods; the score is never frozen into the workout',
       r.histGauge && r.histFoods.includes('e2') && r.savedG === undefined && r.liveG >= 0, JSON.stringify(r));
     check('v216 nothing missed: food written by sync/restore, a moved start time, and old workouts on open all re-work the saved fuel', r.syncPath && r.timesPath && r.oldGot, JSON.stringify(r));
+    { const sw = require('fs').readFileSync(require('path').join(NEW, 'sw.js'), 'utf8');
+      check('v218 notifications: exactly one push handler (no extra "undefined" notification)', (sw.match(/addEventListener\('push'/g) || []).length === 1 && !/data\.title, \{body:data\.body\}/.test(sw)); }
     check('v214: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },

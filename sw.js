@@ -1,4 +1,4 @@
-const CACHE = 'coach-v217';
+const CACHE = 'coach-v218';
 // v132: the food tables and the UK packets sit in their own cache, which is
 // kept from one app version to the next. Their file names change only when
 // their contents do, so an app update no longer downloads ~7 MB again.
@@ -94,17 +94,15 @@ self.addEventListener('message', e=>{
   if(e.data === 'skipWaiting') self.skipWaiting();
 });
 
-self.addEventListener('push', e=>{
-  let data = {title:'Morning weigh-in', body:'Log your weight to keep your targets accurate.'};
-  try{ if(e.data) data = e.data.json(); }catch(err){}
-  e.waitUntil(self.registration.showNotification(data.title, {body:data.body}));
-});
-
 // v205: fuel reminders. Jot's reminder helper sends only an id like "f-2026-12-16"; the words
 // were written by COACH into the coach-rem cache. iPhone needs every push to show something.
 self.addEventListener('push', e=>{
   let d = {}; try{ d = e.data ? e.data.json() : {}; }catch(x){}
   e.waitUntil((async()=>{
+    // v218: ONE push handler. There used to be a second, older one (weigh-in) that also ran on
+    // every push and showed "undefined", because the helper's message has no title. A push that
+    // does carry its own words still shows them.
+    if(d.title && !d.id) return self.registration.showNotification(d.title, {body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png'});
     let msg = null;
     try{ const c = await caches.open('coach-rem'); const r = await c.match('./rem/' + (d.kind === 'test' ? 'test' : d.id)); if(r) msg = await r.json(); }catch(x){}
     const ds = (msg && msg.ds) || (/^[fg]-(\d{4}-\d{2}-\d{2})$/.exec(d.id || '') || [])[1] || '';
