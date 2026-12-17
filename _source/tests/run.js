@@ -2774,7 +2774,16 @@ const TESTS = {
       o.protNow = targets.protein; o.kcalSame = Math.round(targets.protein * 4 + targets.carbs * 4 + targets.fat * 9) <= 3010 && Math.round(targets.protein * 4 + targets.carbs * 4 + targets.fat * 9) >= 2990;
       o.logged = csJ(CS_LOG, []).some(x => x.key === 'protein'); o.quiet = !csTargets().some(x => x.key === 'protein');
       bd.querySelector('[data-cs-no="h-fat"]') && bd.querySelector('[data-cs-no="h-fat"]').click(); await W(300); o.fatQuiet = !csHabits().some(x => x.key === 'h-fat');
+      // v220: every sentence in the sheet reads cleanly, and the page behind stays put.
+      window.scrollTo(0, 400); await W(50); const y0 = window.scrollY;
+      csOpen(); await W(450);
+      const txt = document.getElementById('db-bd').textContent;
+      o.words = {bad: (txt.match(/\d\+ |g\/kg\+|days\+|days days| h before|avg vs|\(yet\)|undefined|NaN|\d\.0 of/g) || []), sent: [...document.querySelectorAll('#db-bd .cs-fs')].map(x => x.textContent)};
+      o.wordsOk = !o.words.bad.length && o.words.sent.length > 0 && o.words.sent.every(t => /^(Better|Worse) (after|when you train in the) [a-z0-9]/.test(t));
+      o.locked = document.body.style.position === 'fixed';
+      window.scrollBy(0, 300); await W(50);
       dbClose(); await W(300);
+      o.unlocked = document.body.style.position === '' && Math.abs(window.scrollY - y0) < 2;
       // Train insights card replaces Your formula
       o.card = /What fuels your best sessions/.test(trFuelCardHTML()) && !/Your formula/.test(trFuelCardHTML());
       o.muse = (museSyncInsights().coachSuggests || {}).links;
@@ -2785,6 +2794,8 @@ const TESTS = {
     check('v219 sessions: performance = lifts vs your recent best; high-carb day-before sessions found stronger (a day-before lag link)', r.ready && r.metric === 'strength' && r.cYgood, JSON.stringify(r));
     check('v219 asks, never moves: Accept sets protein and keeps calories; logged; that suggestion and a dismissed habit go quiet', r.protNow === 145 && r.kcalSame && r.logged && r.quiet && r.fatQuiet, JSON.stringify(r));
     check('v219 shows: Home row, the sheet with links, the Train card (no separate Your formula), Muse insights', r.row && r.sheet && r.card && r.muse, JSON.stringify(r));
+    check('v220 wording: links read as plain sentences (no "60 g+", "2 days+ days", "4 h", "avg vs", "(yet)")', r.wordsOk, JSON.stringify(r.words));
+    check('v220: the page behind is pinned while COACH suggests is open and goes back to the same spot after', r.locked && r.unlocked, JSON.stringify({l: r.locked, u: r.unlocked}));
     check('v219: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },

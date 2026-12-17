@@ -23,16 +23,17 @@ function dbSheet(html){
     document.body.appendChild(bd);
     bd.addEventListener('click', ev => { if(ev.target === bd || ev.target.closest('[data-db-close]')) dbClose(); });
     // Swipe down on the handle area to close.
+    bd.addEventListener('touchmove', ev => { if(!ev.target.closest('.db-sh')) ev.preventDefault(); }, {passive: false});
     let y0 = null; const sh = bd.querySelector('.db-sh');
     sh.addEventListener('touchstart', ev => { y0 = sh.scrollTop <= 0 ? ev.touches[0].clientY : null; }, {passive: true});
     sh.addEventListener('touchend', ev => { if(y0 != null && ev.changedTouches[0].clientY - y0 > 90) dbClose(); y0 = null; }, {passive: true});
   }
   bd.querySelector('.db-in').innerHTML = html;
   bd.querySelector('.db-sh').scrollTop = 0;
-  requestAnimationFrame(() => bd.classList.add('on'));
+  void bd.offsetHeight; bd.classList.add('on'); try{ syncScrollLock(); }catch(e){}  // v220: pin the page behind (reflow keeps the slide-in)
   try{ tick(); }catch(e){}
 }
-function dbClose(){ const bd = document.getElementById('db-bd'); if(bd) bd.classList.remove('on'); }
+function dbClose(){ const bd = document.getElementById('db-bd'); if(bd) bd.classList.remove('on'); try{ syncScrollLock(); }catch(e){} }
 
 // The by-meal strip and legend for one measure.
 function dbMealStrip(es, get, total){

@@ -403,7 +403,7 @@ var HANDOFF = 60;
    as long as anything is open and put back exactly where it was after. */
 var scrollLocked = false, scrollLockY = 0;
 function syncScrollLock(){
-  const any = !!document.querySelector('.sheet-backdrop.open');
+  const any = !!document.querySelector('.sheet-backdrop.open, #db-bd.on');  // v220: breakdown / COACH suggests sheets pin the page too
   const b = document.body;
   if(any && !scrollLocked){
     scrollLockY = window.scrollY || window.pageYOffset || 0;

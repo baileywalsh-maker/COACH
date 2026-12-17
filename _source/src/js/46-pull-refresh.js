@@ -29,7 +29,7 @@
   };
   const hide = () => { el.classList.remove('spin'); el.style.transition = 'transform .25s ease, opacity .25s ease'; 
     shift(0, 'transform .25s ease'); show(0); setTimeout(() => { el.style.transition = ''; shift(0); moving = []; }, 260); };
-  const blocked = t => !!(document.querySelector('.sheet-backdrop.open') || document.getElementById('launch') && document.getElementById('launch').offsetParent ||
+  const blocked = t => !!(document.querySelector('.sheet-backdrop.open, #db-bd.on') || document.getElementById('launch') && document.getElementById('launch').offsetParent ||
     (document.getElementById('boot-splash') && !document.getElementById('boot-splash').dataset.gone) || (t && t.closest && t.closest('.dv-slides, .c2-slide, .recents-row, input, textarea, select')));
 
   document.addEventListener('touchstart', e => {

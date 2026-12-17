@@ -6,6 +6,17 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v220 — COACH suggests: clearer wording, page stays put (17 Dec 2026)
+- Every line in COACH suggests rewritten in plain sentences. Session links now each say their own phrase
+  (`CS_NUM[].say`, `csSay`, `csSayHTML`): "Better after at least 60 g of carbs in the 4 hours before",
+  "Better when you train in the morning". Fixed "2 days+ days of rest", "1.5 g/kg+", "4 h", "avg vs", "(yet)", "4.0 of 4.0".
+- Habit cards: stat says what it counts ("Short on 7 of 14 days"), sub-line "a day on average · target 170 g".
+- Targets: calorie, protein, carbs and water reasons reworded; sources named plainly.
+- The page behind no longer scrolls while COACH suggests (or any Day wrapped breakdown) is open: `#db-bd.on` joins
+  `syncScrollLock`, drags on the dimmed area are stopped, pull-to-refresh is blocked while it's open.
+- Muse insights links also carry `says` (the full sentence). No new saved data.
+- Tests: v220 wording + scroll pin (in the v219 suite).
+
 ## v219 — COACH suggests
 - New `js/56-coach-suggests.js`. One place where COACH coaches across every measure. Asks, never moves anything itself; Accept or Not now quiets that item for 7 days.
 - **Targets to review:** calories (the existing weight-trend engine, `adaptSuggestion`), protein (outside 1.6–2.2 g/kg → 1.8 or 2.2 g/kg; carbs move to keep calories; Morton 2018, ISSN 2017), carbs for training (2.75+ sessions/week on under 4 g/kg → fat down to max(0.8 g/kg, 25% of kcal), the rest to carbs; ACSM/AND/DC 2016), water (a hand-set target 500 ml+ under 35 ml/kg → back to following weight).

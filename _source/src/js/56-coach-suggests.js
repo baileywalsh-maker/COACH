@@ -29,6 +29,7 @@ function csSnooze(key){ const s = csJ(CS_SNOOZE, {}); s[key] = ymd(addDays(new D
 function csLogPush(x){ const l = csJ(CS_LOG, []); l.unshift(Object.assign({date: todayYMD()}, x)); lsSet(CS_LOG, JSON.stringify(l.slice(0, 40))); }
 function csKg(){ const k = Number(loadProfile().weight); return k > 30 && k < 300 ? k : null; }
 const csR5 = v => Math.round(v / 5) * 5;
+const csN = v => Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1);  // v220: 4, not 4.0
 
 /* ---------- 1 + 2: targets and habits ---------- */
 function csDays(n){ // the last n confirmed or eaten days before today
@@ -45,18 +46,18 @@ function csTargets(){
   // Calories: the existing weight-trend engine.
   try{ const a = adaptSuggestion(); if(a && a.state === 'suggest' && !csQuiet('kcal'))
     out.push({key: 'kcal', icon: 'kcal', col: '#ffd36b', t: 'Calorie target', from: fmt0(a.from), to: fmt0(a.to), unit: 'kcal',
-      why: (a.weekly > 0.05 ? 'Weight up ' : a.weekly < -0.05 ? 'Weight down ' : 'Weight steady at ') + Math.abs(a.weekly).toFixed(2) + ' kg a week while you averaged ' + fmt0(a.avgIntake) + ' kcal, so you burn about ' + fmt0(a.tdee) + '.',
-      ev: 'From ' + a.weighIns + ' weigh-ins and ' + a.fullDays + ' confirmed days', apply: () => setTargets(macrosFor(a.to), 'adaptive', adaptWhy(a))}); }catch(e){}
+      why: (a.weekly > 0.05 ? 'Your weight is going up ' + Math.abs(a.weekly).toFixed(2) + ' kg a week' : a.weekly < -0.05 ? 'Your weight is going down ' + Math.abs(a.weekly).toFixed(2) + ' kg a week' : 'Your weight is holding steady') + ' on an average of ' + fmt0(a.avgIntake) + ' kcal a day. That puts your daily burn at about ' + fmt0(a.tdee) + ' kcal.',
+      ev: 'Based on ' + a.weighIns + ' weigh-ins and ' + a.fullDays + ' confirmed days', apply: () => setTargets(macrosFor(a.to), 'adaptive', adaptWhy(a))}); }catch(e){}
   if(kg && T.protein && T.kcal){
     // Protein: 1.6-2.2 g per kg (Morton 2018 meta-analysis; ISSN position stand 2017).
     const gk = T.protein / kg;
     let to = null, why = '';
-    if(gk < 1.55){ to = csR5(1.8 * kg); why = 'You\'re set at ' + gk.toFixed(1) + ' g per kg. Muscle gain from training levels off around 1.6 g/kg, so ' + gk.toFixed(1) + ' leaves some on the table.'; }
-    else if(gk > 2.45){ to = csR5(2.2 * kg); why = 'You\'re set at ' + gk.toFixed(1) + ' g per kg. Past about 2.2 there\'s no extra muscle to gain, and those calories work harder as carbs for training.'; }
+    if(gk < 1.55){ to = csR5(1.8 * kg); why = 'Your target is ' + gk.toFixed(1) + ' g per kg of bodyweight. Muscle growth keeps improving up to about 1.6 g per kg, so you\'re leaving some gains behind.'; }
+    else if(gk > 2.45){ to = csR5(2.2 * kg); why = 'Your target is ' + gk.toFixed(1) + ' g per kg of bodyweight. Above about 2.2 g there\'s no extra muscle to gain, and those calories do more as carbs for training.'; }
     if(to && Math.abs(to - T.protein) >= 10 && !csQuiet('protein')){
       const carbs = Math.max(0, Math.round((T.kcal - to * 4 - T.fat * 9) / 4));
       out.push({key: 'protein', icon: 'protein', col: '#c49bff', t: 'Protein target', from: Math.round(T.protein), to, unit: 'g', why,
-        ev: 'Evidence: 1.6–2.2 g/kg for people who lift · carbs move to ' + carbs + ' g to keep calories the same',
+        ev: 'Research range for people who lift: 1.6–2.2 g per kg. Carbs move to ' + carbs + ' g so your calories stay the same',
         apply: () => setTargets(Object.assign({}, T, {protein: to, carbs}), 'manual', 'Protein to ' + to + ' g (COACH suggests, ' + (to / kg).toFixed(1) + ' g/kg)')});
     }
     // Carbs for training: 3+ sessions a week wants roughly 4-7 g/kg (ACSM/AND/DC 2016).
@@ -66,8 +67,8 @@ function csTargets(){
       if(fatTo < T.fat - 5){
         const cTo = Math.max(0, Math.round((T.kcal - T.protein * 4 - fatTo * 9) / 4));
         if(cTo / kg >= ck + 0.4) out.push({key: 'carbs', icon: 'carbs', col: '#f3a65a', t: 'Carbs for your training', from: Math.round(T.carbs) + ' g carbs · ' + Math.round(T.fat) + ' g fat', to: cTo + ' g carbs · ' + fatTo + ' g fat', unit: '',
-          why: 'You\'re training ' + per.toFixed(1) + ' times a week on ' + ck.toFixed(1) + ' g of carbs per kg. Sports nutrition guidance for that is 4–7 g/kg. Same calories, more of them as carbs.',
-          ev: 'ACSM / Dietitians of Canada 2016 · fat stays at least 25% of calories',
+          why: 'You train about ' + csN(per) + ' times a week on ' + ck.toFixed(1) + ' g of carbs per kg. Sports nutrition guidelines suggest 4–7 g per kg for that much training. Your calories stay the same; more of them come from carbs.',
+          ev: 'Source: ACSM and Dietitians of Canada (2016). Fat stays at 25% of calories or more',
           apply: () => setTargets(Object.assign({}, T, {fat: fatTo, carbs: cTo}), 'manual', 'Carbs ' + cTo + ' g / fat ' + fatTo + ' g for training (COACH suggests)')});
       }
     }
@@ -75,8 +76,8 @@ function csTargets(){
     const p = loadProfile(), set = Number(p.waterTargetMl), rule = Math.round(kg * 35 / 250) * 250;
     if(set > 0 && set <= rule - 500 && !csQuiet('water'))
       out.push({key: 'water', icon: 'water', col: '#6fd3ff', t: 'Water target', from: (set / 1000).toFixed(2).replace(/0$/, '') + ' L', to: (rule / 1000).toFixed(2).replace(/0$/, '') + ' L', unit: '',
-        why: 'You set it by hand below the usual 35 ml per kg for your weight. Training days still add on top.',
-        ev: 'Back to following your weight; you can still change it on the Water card',
+        why: 'Your target was set by hand, below the usual 35 ml per kg for your weight. Gym days still add extra on top.',
+        ev: 'Accepting lets your target follow your weight again. You can still change it on the Water card',
         apply: () => { setWaterSetting('waterTargetMl', 0); }});
   }
   return out;
@@ -90,38 +91,38 @@ function csHabits(){
   const fat = sum('fat'), fOver = days.filter((d, i) => d.t.fat && fat[i] > d.t.fat * 1.1).length;
   if(fOver >= Math.ceil(n * 0.5) && !csQuiet('h-fat')){
     const avg = fat.reduce((a, b) => a + b, 0) / n, tg = days[0].t.fat || targets.fat;
-    out.push({key: 'h-fat', icon: 'fat', col: '#ff8a7a', t: 'Fat keeps running over', stat: fOver + ' of ' + n + ' days', big: Math.round(avg) + ' g', of: 'avg vs ' + Math.round(tg) + ' g',
-      why: 'Most of it came from: ' + top('fat').map(x => x.n + ' (' + x.v + ' g)').join(', ') + '. Trimming one of those does most of the work.', open: 'fat'});
+    out.push({key: 'h-fat', icon: 'fat', col: '#ff8a7a', t: 'Fat keeps going over', stat: 'Over on ' + fOver + ' of ' + n + ' days', big: Math.round(avg) + ' g', of: 'a day on average · target ' + Math.round(tg) + ' g',
+      why: 'Your biggest sources: ' + top('fat').map(x => x.n + ' (' + x.v + ' g)').join(', ') + '. Cutting back on just one of these does most of the work.', open: 'fat'});
   }
   // Protein short.
   const pro = sum('protein'), pShort = days.filter((d, i) => d.t.protein && pro[i] < d.t.protein * 0.85).length;
   if(pShort >= Math.ceil(n * 0.5) && !csQuiet('h-protein')){
     const avg = pro.reduce((a, b) => a + b, 0) / n;
     const dense = (function(){ const seen = {}; days.forEach(d => d.es.forEach(e => { const k = Number(e.kcal) || 0, pr = Number(e.protein) || 0; if(k > 40 && pr * 4 / k >= 0.35) seen[shownName(e.name, e)] = 1; })); return Object.keys(seen).slice(0, 3); })();
-    out.push({key: 'h-protein', icon: 'protein', col: '#c49bff', t: 'Protein keeps coming up short', stat: pShort + ' of ' + n + ' days', big: Math.round(avg) + ' g', of: 'avg vs ' + Math.round(days[0].t.protein || targets.protein) + ' g',
-      why: dense.length ? 'Your easiest wins are things you already eat: ' + dense.join(', ') + '. One more serving most days closes the gap.' : 'An extra protein-rich serving most days closes the gap.', open: 'protein'});
+    out.push({key: 'h-protein', icon: 'protein', col: '#c49bff', t: 'Protein keeps coming up short', stat: 'Short on ' + pShort + ' of ' + n + ' days', big: Math.round(avg) + ' g', of: 'a day on average · target ' + Math.round(days[0].t.protein || targets.protein) + ' g',
+      why: dense.length ? 'The easiest wins are foods you already eat: ' + dense.join(', ') + '. One extra serving on most days closes the gap.' : 'One extra protein-rich serving on most days closes the gap.', open: 'protein'});
   }
   // Carbs short on training days.
   const carbs = sum('carbs'), trainDays = new Set(trIdx().map(x => x.d));
   const tdays = days.map((d, i) => ({d, c: carbs[i]})).filter(x => trainDays.has(x.d.ds));
   const cShort = tdays.filter(x => x.d.t.carbs && x.c < x.d.t.carbs * 0.8).length;
   if(tdays.length >= 3 && cShort >= Math.ceil(tdays.length * 0.6) && !csQuiet('h-carbs'))
-    out.push({key: 'h-carbs', icon: 'carbs', col: '#f3a65a', t: 'Low carbs on gym days', stat: cShort + ' of ' + tdays.length + ' gym days', big: Math.round(tdays.reduce((a, x) => a + x.c, 0) / tdays.length) + ' g', of: 'avg on gym days',
-      why: 'Carbs are what your muscles run on in a session. A carb-based meal 2–4 hours before, plus a snack 30–60 minutes before, is the simple fix.', open: 'carbs'});
+    out.push({key: 'h-carbs', icon: 'carbs', col: '#f3a65a', t: 'Low carbs on gym days', stat: 'Low on ' + cShort + ' of ' + tdays.length + ' gym days', big: Math.round(tdays.reduce((a, x) => a + x.c, 0) / tdays.length) + ' g', of: 'a gym day on average',
+      why: 'Carbs are your muscles\' main fuel during a session. A carb-based meal 2–4 hours before, or a snack 30–60 minutes before, sorts it.', open: 'carbs'});
   // Water short.
   let hs = 0, hn = 0; days.forEach(d => { try{ const h = hydDay(asDate(d.ds)); if(h.any){ hn++; if(h.total < h.target * 0.75) hs++; } }catch(e){} });
   if(hn >= 7 && hs >= Math.ceil(hn * 0.5) && !csQuiet('h-water'))
-    out.push({key: 'h-water', icon: 'water', col: '#6fd3ff', t: 'Water under target', stat: hs + ' of ' + hn + ' days', big: '<75%', of: 'of target',
-      why: 'Even 2% dehydration takes the edge off strength and focus. A big glass with each meal gets most of the way.', open: 'hyd'});
+    out.push({key: 'h-water', icon: 'water', col: '#6fd3ff', t: 'Water keeps falling short', stat: 'Short on ' + hs + ' of ' + hn + ' days', big: 'Under 75%', of: 'of your target',
+      why: 'Losing just 2% of your body water dulls strength and focus. A big glass with each meal covers most of it.', open: 'hyd'});
   // Planned sessions missed.
   try{
     const weeks = [1, 2, 3, 4].map(k => planMon(addDays(new Date(), -7 * k))).map(m => ({m, p: planCount(m), d: trIdx().filter(x => x.d >= m && x.d < ymd(addDays(parseYMD(m), 7)) && x.s).length})).filter(w => w.p > 0);
     if(weeks.length >= 3 && !csQuiet('h-plan')){
       const p = weeks.reduce((a, w) => a + w.p, 0) / weeks.length, d = weeks.reduce((a, w) => a + w.d, 0) / weeks.length;
-      if(d <= p - 0.75) out.push({key: 'h-plan', icon: 'gym', col: '#7fe0b0', t: 'Plan what you\'ll hit', stat: d.toFixed(1) + ' of ' + p.toFixed(1) + ' a week', big: Math.round(d) + ' days', of: 'you actually train',
-        why: 'You\'ve planned about ' + Math.round(p) + ' and done about ' + d.toFixed(1) + ' over ' + weeks.length + ' weeks. Planning ' + Math.max(1, Math.round(d)) + ' and nailing them builds more than planning ' + Math.round(p) + ' and missing one.', plan: true});
-      else if(weeks.every(w => w.d >= w.p) && p < 5) out.push({key: 'h-plan', icon: 'gym', col: '#7fe0b0', t: 'Ready for one more?', stat: weeks.length + ' weeks, every session done', big: Math.round(p) + ' days', of: 'planned and hit',
-        why: 'You\'ve done every planned session for ' + weeks.length + ' weeks straight. If recovery feels good, one more day is the next step.', plan: true});
+      if(d <= p - 0.75) out.push({key: 'h-plan', icon: 'gym', col: '#7fe0b0', t: 'Plan sessions you\'ll hit', stat: csN(d) + ' of ' + csN(p) + ' a week', big: Math.round(d) + ' days', of: 'a week, actually trained',
+        why: 'Over the last ' + weeks.length + ' weeks you planned about ' + Math.round(p) + ' sessions a week and did about ' + csN(d) + '. Planning ' + Math.max(1, Math.round(d)) + ' and hitting every one builds more than planning ' + Math.round(p) + ' and missing some.', plan: true});
+      else if(weeks.every(w => w.d >= w.p) && p < 5) out.push({key: 'h-plan', icon: 'gym', col: '#7fe0b0', t: 'Ready for one more day?', stat: 'Every session, ' + weeks.length + ' weeks running', big: Math.round(p) + ' days', of: 'a week, planned and done',
+        why: 'You\'ve done every planned session for ' + weeks.length + ' weeks straight. If you\'re recovering well, adding one more day is the next step.', plan: true});
     }
   }catch(e){}
   return out;
@@ -181,17 +182,24 @@ function csSessions(){
   });
   return out;
 }
+/* v220: each measure says its own phrase, so every link reads as a plain sentence:
+   "Better after at least 60 g of carbs in the 4 hours before". hi = the higher side. */
+const csAt = (hi, x) => (hi ? 'at least ' : 'under ') + x;
+const csRestN = v => Math.round(v) + (Math.round(v) === 1 ? ' rest day' : ' rest days');
 const CS_NUM = [
-  {k: 'gauge', n: 'Fuel Gauge at the start', lag: 'same day', fmt: v => Math.round(v), unit: ''},
-  {k: 'c4', n: 'carbs in the 4 h before', lag: 'same day', fmt: v => Math.round(v) + ' g', unit: 'g'},
-  {k: 'f2', n: 'fat in the 2 h before', lag: 'same day', fmt: v => Math.round(v) + ' g', unit: 'g', low: true},
-  {k: 'cY', n: 'carbs the day before', lag: 'day before', fmt: v => v.toFixed(1) + ' g/kg'},
-  {k: 'cY2', n: 'carbs two days before', lag: '2 days before', fmt: v => v.toFixed(1) + ' g/kg'},
-  {k: 'k3', n: 'of target calories over the 3 days before', lag: 'last 3 days', fmt: v => Math.round(v) + '%'},
-  {k: 'pY', n: 'of target protein the day before', lag: 'day before', fmt: v => Math.round(v) + '%'},
-  {k: 'hY', n: 'of target water the day before', lag: 'day before', fmt: v => Math.round(v) + '%'},
-  {k: 'rest', n: 'days of rest before', lag: 'recovery', fmt: v => Math.round(v) + (Math.round(v) === 1 ? ' day' : ' days')}
+  {k: 'gauge', lag: 'same day', say: (hi, v) => hi ? 'a Fuel Gauge of ' + Math.round(v) + ' or more' : 'a Fuel Gauge under ' + Math.round(v)},
+  {k: 'c4', lag: 'same day', say: (hi, v) => csAt(hi, Math.round(v) + ' g') + ' of carbs in the 4 hours before'},
+  {k: 'f2', lag: 'same day', say: (hi, v) => csAt(hi, Math.round(v) + ' g') + ' of fat in the 2 hours before'},
+  {k: 'cY', lag: 'day before', say: (hi, v) => csAt(hi, v.toFixed(1).replace(/\.0$/, '') + ' g per kg') + ' of carbs the day before'},
+  {k: 'cY2', lag: '2 days before', say: (hi, v) => csAt(hi, v.toFixed(1).replace(/\.0$/, '') + ' g per kg') + ' of carbs two days before'},
+  {k: 'k3', lag: 'last 3 days', say: (hi, v) => 'eating ' + csAt(hi, Math.round(v) + '%') + ' of your calorie target over the 3 days before'},
+  {k: 'pY', lag: 'day before', say: (hi, v) => csAt(hi, Math.round(v) + '%') + ' of your protein target the day before'},
+  {k: 'hY', lag: 'day before', say: (hi, v) => csAt(hi, Math.round(v) + '%') + ' of your water target the day before'},
+  {k: 'rest', lag: 'recovery', say: (hi, v) => hi ? 'at least ' + csRestN(v) : Math.round(v) <= 1 ? 'no rest day' : 'fewer than ' + csRestN(v)}
 ];
+// The full sentence for a link: "Better after …", "Worse after …", "Better when you train in the morning".
+function csSay(f){ return f.when ? (f.d > 0 ? 'Better when you train in the ' : 'Worse when you train in the ') + f.when : (f.d > 0 ? 'Better after ' : 'Worse after ') + f.label; }
+function csSayHTML(f){ return esc(csSay(f)).replace(/^(Better|Worse) (after|when you train in the) /, '$1 $2 <b>') + '</b>'; }
 function csStats(a){ const n = a.length, m = a.reduce((x, y) => x + y, 0) / n, v = n > 1 ? a.reduce((x, y) => x + (y - m) * (y - m), 0) / (n - 1) : 0; return {n, m, sd: Math.sqrt(v)}; }
 function csCompare(hi, lo, floor){ // effect size (Cohen's d) with both sides big enough
   if(hi.length < CS_MIN_SIDE || lo.length < CS_MIN_SIDE) return null;
@@ -221,19 +229,17 @@ function csFindings(){
     const c = csCompare(hi, lo, R0()); if(!c) return;
     const better = c.d >= 0 ? 'hi' : 'lo', cut = nice(med);
     // Always told from the better side ("better after less fat"), so the size is what matters, not the sign.
-    const item = {k: F.k, lag: F.lag, conf: c.conf, d: Math.abs(c.d),
-      side: (better === 'hi' ? 'more than ' : 'less than ') + F.fmt(cut) + ' ' + F.n.replace(/^Fuel Gauge.*/, '').trim(),
-      label: F.k === 'gauge' ? (better === 'hi' ? 'a Fuel Gauge of ' + cut + '+' : 'a Fuel Gauge under ' + cut) : (better === 'hi' ? F.fmt(cut) + '+ ' : 'under ' + F.fmt(cut) + ' ') + F.n,
+    const item = {k: F.k, lag: F.lag, conf: c.conf, d: Math.abs(c.d), label: F.say(better === 'hi', cut),
       a: better === 'hi' ? c.A : c.B, b: better === 'hi' ? c.B : c.A};
     (c.conf ? res.found : res.weak).push(item);
   });
   // Time of day: best bucket vs the rest.
   ['Morning', 'Afternoon', 'Evening'].forEach(t => {
     const a = base.filter(s => s.f.tod === t).map(M), b = base.filter(s => s.f.tod !== t).map(M), c = csCompare(a, b, R0());
-    if(c && c.d > 0) (c.conf ? res.found : res.weak).push({k: 'tod-' + t, lag: 'timing', conf: c.conf, d: c.d, label: 'training in the ' + t.toLowerCase(), a: c.A, b: c.B});
+    if(c && c.d > 0) (c.conf ? res.found : res.weak).push({k: 'tod-' + t, lag: 'timing', conf: c.conf, d: c.d, when: t.toLowerCase(), label: 'training in the ' + t.toLowerCase(), a: c.A, b: c.B});
   });
   // Kinds of food, in the 4 h before and the evening before.
-  CS_GROUPS.forEach(G => [['gB', 'in the 4 h before', 'same day'], ['gY', 'the evening before', 'day before']].forEach(([w, when, lag]) => {
+  CS_GROUPS.forEach(G => [['gB', 'in the 4 hours before', 'same day'], ['gY', 'the evening before', 'day before']].forEach(([w, when, lag]) => {
     const a = base.filter(s => s[w].has(G.k)).map(M), b = base.filter(s => !s[w].has(G.k)).map(M), c = csCompare(a, b, R0()); if(!c) return;
     (c.conf ? res.found : res.weak).push({k: G.k + w, lag, conf: c.conf, d: c.d, food: true, label: G.n.toLowerCase() + ' ' + when, a: c.A, b: c.B, neg: c.d < 0});
   }));
@@ -243,7 +249,7 @@ function csFindings(){
 function csDiffText(R, f){ // "6% stronger" / "+0.7 energy"
   const diff = f.a.m - f.b.m;
   if(R.metric === 'strength') return (Math.abs(diff) < 0.5 ? 'about the same' : Math.abs(diff).toFixed(Math.abs(diff) < 3 ? 1 : 0) + '% ' + (diff > 0 ? 'stronger' : 'weaker'));
-  return (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + ' energy';
+  return (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + ' energy rating';
 }
 
 /* ---------- the sheet ---------- */
@@ -273,25 +279,25 @@ function csOpen(focus){
   if(!R.ready){
     h += '<div class="cs-learn"><div class="cs-top"><span class="cs-ic" style="--c:#8fb4ff">' + CS_I.lab + '</span><b>Still learning</b><em>' + R.n + ' of ' + CS_MIN_SESS + '</em></div>' +
       '<div class="db-tbar"><i style="width:' + Math.min(100, R.n / CS_MIN_SESS * 100) + '%;background:#8fb4ff"></i></div>' +
-      '<p class="cs-why">Every finished session with food logged around it counts. At ' + CS_MIN_SESS + ', COACH lines each one up with what you ate that day and the days before, and shows what your best sessions have in common.</p></div>';
+      '<p class="cs-why">Every finished session with food logged around it counts. Once you reach ' + CS_MIN_SESS + ', COACH compares each one with what you ate that day and the days before, and shows what your best sessions have in common.</p></div>';
   } else {
-    h += '<p class="cs-perf-how">Performance = ' + (R.metric === 'strength' ? 'your lifts against your own best of the last 60 days' : 'your energy rating after each session') + '. ' + R.n + ' sessions. Each link compares sessions with and without it.</p>';
+    h += '<p class="cs-perf-how">Performance is ' + (R.metric === 'strength' ? 'how your lifts compare with your own best from the past 60 days' : 'the energy rating you give each session') + '. Based on ' + R.n + ' sessions; each link compares the sessions that had it with the ones that didn\'t.</p>';
     if(!R.found.length) h += '<div class="cs-ok">' + CS_I.lab + '<span>No clear links yet. Nothing you eat stands out either way so far.</span></div>';
     R.found.slice(0, 8).forEach(f => {
       const good = f.d > 0, mx = Math.max(f.a.m, f.b.m) || 1, lo = R.metric === 'strength' ? Math.min(f.a.m, f.b.m) - 6 : 0;
       const w = v => Math.max(6, Math.min(100, (v - lo) / (mx - lo) * 100)).toFixed(0);
       h += '<div class="cs-find ' + (good ? 'up' : 'dn') + '"><div class="cs-ft"><span class="cs-lag">' + esc(f.lag) + '</span><span class="cs-conf ' + f.conf + '">' + f.conf + '</span></div>' +
-        '<div class="cs-fs">' + (good ? 'Better after ' : 'Worse after ') + '<b>' + esc(f.label) + '</b></div>' +
+        '<div class="cs-fs">' + csSayHTML(f) + '</div>' +
         '<div class="cs-cmp"><div><span>With</span><i><em style="width:' + w(f.a.m) + '%"></em></i><b>' + (R.metric === 'strength' ? f.a.m.toFixed(0) + '%' : f.a.m.toFixed(1)) + '</b><small>' + f.a.n + '</small></div>' +
         '<div><span>Without</span><i><em class="b" style="width:' + w(f.b.m) + '%"></em></i><b>' + (R.metric === 'strength' ? f.b.m.toFixed(0) + '%' : f.b.m.toFixed(1)) + '</b><small>' + f.b.n + '</small></div></div>' +
-        '<div class="cs-fd">' + csDiffText(R, f) + (good ? '' : ' with it') + '</div></div>';
+        '<div class="cs-fd">' + csDiffText(R, f) + (good ? ' on average' : ' on average with it') + '</div></div>';
     });
-    if(R.weak.length) h += '<p class="db-note">Checked and too small to call (yet): ' + esc(R.weak.slice(0, 6).map(f => f.label).join(', ')) + '.</p>';
+    if(R.weak.length) h += '<p class="db-note">Checked, but too small to call yet: ' + esc(R.weak.slice(0, 6).map(f => f.label).join(', ')) + '.</p>';
   }
   if(done.length) h += '<div class="db-sec">Changes you accepted</div><div class="cs-hist">' + done.slice(0, 5).map(x => '<div><span>' + esc(x.t) + '</span><small>' + esc(x.from) + ' → ' + esc(x.to) + ' · ' + parseYMD(x.date).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '</small></div>').join('') + '</div>';
-  h += '<details class="cs-how"><summary>How COACH decides</summary><p>Targets only change when you tap Accept. Each suggestion waits for enough data (calories: 6 weigh-ins and 10 confirmed days; habits: 7+ days; session links: ' + CS_MIN_SESS + ' sessions with 5+ on each side) and goes quiet for a week after Accept or Not now.</p>' +
-    '<p>Session links look at the same day (Fuel Gauge, carbs in the 4 h before, fat in the 2 h before), the day before and two days before (carbs per kg, protein, water), the 3 days before (calories), rest days and time of day, plus kinds of food in the 4 h before and the evening before. Your body lags, so the days before often matter more than the meal before.</p>' +
-    '<p><b>Strong</b> = a big difference with 8+ sessions each side. <b>Likely</b> = a clear difference, fewer sessions. These are your patterns, not proof of cause.</p></details>';
+  h += '<details class="cs-how"><summary>How COACH decides</summary><p>Your targets only change when you tap Accept. Each suggestion waits until there\'s enough data: 6 weigh-ins and 10 confirmed days for calories, 7 days for habits, and ' + CS_MIN_SESS + ' sessions (at least 5 on each side) for session links. After Accept or Not now, it stays quiet for a week.</p>' +
+    '<p>Session links check the same day (Fuel Gauge, carbs in the 4 hours before, fat in the 2 hours before), one and two days before (carbs, protein, water), the 3 days before (calories), rest days, time of day, and kinds of food in the 4 hours before and the evening before. Your body lags, so the days before often matter more than your last meal.</p>' +
+    '<p><b>Strong</b> means a big difference with 8 or more sessions on each side. <b>Likely</b> means a clear difference from fewer sessions. These are your own patterns, not proof of cause.</p></details>';
   dbSheet(h);
   const bd = document.getElementById('db-bd');
   bd.querySelectorAll('[data-cs-yes]').forEach(b => b.onclick = () => {
@@ -331,8 +337,8 @@ trFuelCardHTML = function(){
   const top = R.found.slice(0, 3);
   return '<div class="section-title">What fuels your best sessions<small class="tr-sh-r">' + (R.ready ? R.n + ' sessions' : R.n + ' of ' + CS_MIN_SESS) + '</small></div>' +
     '<button class="tr-card cs-tcard" id="fu-ins">' + (R.ready
-      ? (top.length ? top.map(f => '<span class="cs-tl ' + (f.d > 0 ? 'up' : 'dn') + '"><i>' + (f.d > 0 ? '▲' : '▼') + '</i><span>' + (f.d > 0 ? 'Better after ' : 'Worse after ') + '<b>' + esc(f.label) + '</b></span><em>' + csDiffText(R, f) + '</em></span>').join('') : '<span class="cs-tl"><span>No clear links yet. Keep logging.</span></span>')
-      : '<span class="cs-tl"><span>Learning: ' + R.n + ' of ' + CS_MIN_SESS + ' sessions with food logged around them.</span></span><span class="db-tbar" style="display:block;margin-top:8px"><i style="display:block;width:' + Math.min(100, R.n / CS_MIN_SESS * 100) + '%;background:#8fb4ff"></i></span>') +
+      ? (top.length ? top.map(f => '<span class="cs-tl ' + (f.d > 0 ? 'up' : 'dn') + '"><i>' + (f.d > 0 ? '▲' : '▼') + '</i><span>' + csSayHTML(f) + '</span><em>' + csDiffText(R, f) + '</em></span>').join('') : '<span class="cs-tl"><span>No clear links yet. Keep logging and they\'ll show here.</span></span>')
+      : '<span class="cs-tl"><span>Still learning: ' + R.n + ' of ' + CS_MIN_SESS + ' sessions with food logged around them.</span></span><span class="db-tbar" style="display:block;margin-top:8px"><i style="display:block;width:' + Math.min(100, R.n / CS_MIN_SESS * 100) + '%;background:#8fb4ff"></i></span>') +
     '<span class="cs-tgo">Open COACH suggests ›</span></button>';
 };
 trFuelOpen = function(){ csOpen('perf'); };
@@ -340,7 +346,7 @@ trFuelOpen = function(){ csOpen('perf'); };
 (function(){ const base = trFuelTip; trFuelTip = function(w){
   let s = ''; try{ const a = w && w.start ? null : trActive(), m = w && w.start ? fuelModel(w.d, {T: w.start, wid: w.id}) : a ? fuelModel(a.d) : null;
     if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){}
-  try{ const R = csFindings(), f = R.found.find(x => x.d > 0); if(f) s += (s ? '. ' : '') + 'Your best sessions follow <b>' + esc(f.label) + '</b> <span>(' + f.conf + ')</span>'; }catch(e){}
+  try{ const R = csFindings(), f = R.found.find(x => x.d > 0); if(f) s += (s ? '. ' : '') + 'Your pattern: <b>' + esc(csSay(f).replace(/^Better/, 'better')) + '</b> <span>(' + f.conf + ')</span>'; }catch(e){}
   return s || base.apply(this, arguments);
 }; })();
 
@@ -350,9 +356,9 @@ trFuelOpen = function(){ csOpen('perf'); };
     const items = csTargets().concat(csHabits()); let R = null; try{ R = csFindings(); }catch(e){}
     const f = R && R.found[0];
     if(!items.length && !f) return r;
-    at.insertAdjacentHTML('beforebegin', '<div class="ln-card ln-rise cs-wrap" style="--d:10"><div class="ln-lab">COACH suggests<span>' + (items.length ? items.length + ' to review' : 'one pattern') + '</span></div>' +
+    at.insertAdjacentHTML('beforebegin', '<div class="ln-card ln-rise cs-wrap" style="--d:10"><div class="ln-lab">COACH suggests<span>' + (items.length ? items.length + ' to look at' : '1 pattern') + '</span></div>' +
       items.slice(0, 3).map(x => '<div class="cs-wl"><span class="cs-ic" style="--c:' + x.col + '">' + CS_I[x.icon] + '</span><span>' + esc(x.t) + (x.to ? ' <em>→ ' + esc(String(x.to)) + (x.unit ? ' ' + x.unit : '') + '</em>' : '') + '</span></div>').join('') +
-      (f ? '<div class="cs-wl"><span class="cs-ic" style="--c:#8fb4ff">' + CS_I.lab + '</span><span>' + (f.d > 0 ? 'Best sessions follow ' : 'Weaker sessions follow ') + esc(f.label) + '</span></div>' : '') +
+      (f ? '<div class="cs-wl"><span class="cs-ic" style="--c:#8fb4ff">' + CS_I.lab + '</span><span>' + esc(csSay(f)) + '</span></div>' : '') +
       '<button class="pl-btn" id="cs-wrapgo">' + CS_I.coach + 'Open COACH suggests</button></div>');
     document.getElementById('cs-wrapgo').onclick = () => { try{ tick(); }catch(e){} csOpen(); };
   }catch(e){}
@@ -367,6 +373,6 @@ trFuelOpen = function(){ csOpen('perf'); };
   const mi = museSyncInsights; museSyncInsights = function(){ const o = mi.apply(this, arguments);
     try{ const R = csFindings(); o.coachSuggests = {targets: csTargets().map(x => ({key: x.key, title: x.t, from: String(x.from), to: String(x.to), unit: x.unit, why: x.why})),
       habits: csHabits().map(x => ({key: x.key, title: x.t, stat: x.stat, why: x.why})),
-      sessions: R.n, metric: R.metric, ready: R.ready, links: R.found.map(f => ({better: f.d > 0, after: f.label, lag: f.lag, confidence: f.conf, effect: Math.round(f.d * 100) / 100, with: Math.round(f.a.m * 10) / 10, without: Math.round(f.b.m * 10) / 10, sessionsWith: f.a.n, sessionsWithout: f.b.n}))}; }catch(e){}
+      sessions: R.n, metric: R.metric, ready: R.ready, links: R.found.map(f => ({better: f.d > 0, after: f.label, says: csSay(f), lag: f.lag, confidence: f.conf, effect: Math.round(f.d * 100) / 100, with: Math.round(f.a.m * 10) / 10, without: Math.round(f.b.m * 10) / 10, sessionsWith: f.a.n, sessionsWithout: f.b.n}))}; }catch(e){}
     return o; };
 })();
