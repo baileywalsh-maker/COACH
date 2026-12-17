@@ -84,4 +84,5 @@ js/52-week-plan.js
 js/53-fuel-auto-remind.js
 js/54-eaten-when.js
 js/55-day-breakdown.js
+js/56-coach-suggests.js
 99-tail.html

@@ -6,6 +6,15 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v219 — COACH suggests
+- New `js/56-coach-suggests.js`. One place where COACH coaches across every measure. Asks, never moves anything itself; Accept or Not now quiets that item for 7 days.
+- **Targets to review:** calories (the existing weight-trend engine, `adaptSuggestion`), protein (outside 1.6–2.2 g/kg → 1.8 or 2.2 g/kg; carbs move to keep calories; Morton 2018, ISSN 2017), carbs for training (2.75+ sessions/week on under 4 g/kg → fat down to max(0.8 g/kg, 25% of kcal), the rest to carbs; ACSM/AND/DC 2016), water (a hand-set target 500 ml+ under 35 ml/kg → back to following weight).
+- **Habits to tighten** (last 14 eaten days, 7+ needed): fat over 110% on half the days (with the top 3 sources), protein under 85% on half (with protein-rich foods you already eat), carbs under 80% on most gym days, water under 75% on half, planned sessions missed (or every one hit 3+ weeks → one more?). "See yesterday's breakdown" opens the v217 sheet; "Plan next week" opens Week Lock.
+- **What fuels your best sessions** (replaces Your formula's card, page and pre-lift tip; `fuelFormula` stays for older exports): each finished session with food logged around it gets a performance score = median of each lift's best set vs that lift's best in the 60 days before (est. max for loaded lifts, reps for bodyweight/assisted); falls back to the energy rating until 12 sessions have strength. Compared on: Fuel Gauge, carbs 4 h before, fat 2 h before (same day); carbs per kg the day before and 2 days before, protein and water the day before, calories over the 3 days before (the body lags); rest days; time of day; and kinds of food (starchy carbs, quick sugars, fruit, a fatty meal, dairy, a protein shake, fast food, caffeine) in the 4 h before and the evening before. Middle-value split (ties handled), 5+ sessions each side, Cohen's d with a noise floor (2% strength / 0.4 energy): strong = d ≥ 0.8 with 8+ each side, likely = d ≥ 0.5. Shown with a with/without bar pair and the difference; smaller ones listed as "too small to call".
+- **Where:** slim Home row (only when something needs a decision), the sheet (summary tiles, targets, habits, sessions, accepted changes, How COACH decides), Train insights card, Week wrapped card, trainer view (`coachSuggests`), Muse insights (`coachSuggests`).
+- New saved keys (sync automatically): `coachcs:snooze` {key: until date}, `coachcs:log` (accepted changes, newest first, 40 max).
+- Tests: suite `v219` (6); v180 and v200 checks moved to the new card.
+
 ## v218 — No more "undefined" notification
 - sw.js had two push handlers: an old weigh-in one and the v205 fuel one. Every push ran both, and the old one showed `undefined` (the reminder helper's message carries only an id, no title) just before the real one.
 - Now one handler: a push with its own title (and no id) shows that; everything else is a fuel/get-ready reminder read from the coach-rem cache, as before.

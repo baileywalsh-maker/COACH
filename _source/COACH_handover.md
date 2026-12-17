@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v218**.
+Current version: **v219**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -44,7 +44,8 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
   Insights), body card with time-of-day sky, glass body that fills with the day's food.
 - **Day score** (v200): calories 22, protein 20, carbs & fat 15, quality 18, body systems 12,
   hydration 8, fuelled 5 (gym days). Tap the score for the breakdown (`scoreOpen`).
-- **Fuel Gauge** (`51-fuel-gauge.js`): 0–100 on gym days; Your formula; swaps food for food,
+- **COACH suggests** (`56-coach-suggests.js`, v219): targets to review (ask only), habits to tighten, what fuels your best sessions (lags + food kinds).
+- **Fuel Gauge** (`51-fuel-gauge.js`): 0–100 on gym days; swaps food for food,
   drink for drink. **Week Lock** (`52-week-plan.js`) plans training days, pushed to HQ.
 - **Fuel, automatic** (`53-fuel-auto-remind.js`, v205): no pre-workout log; Start shows a Fuel check read from the food
   log; Finish stores `fuel.auto`. Tomorrow's tank card on rest days before a session. Fuel reminders 3 h (and a get-ready alert 30 min) before each

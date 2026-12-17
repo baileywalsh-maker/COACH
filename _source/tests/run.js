@@ -2569,7 +2569,7 @@ const TESTS = {
       // formula: ten rated sessions
       const ix = []; for(let i = 1; i <= 10; i++){ const dd = addDays(new Date(), -i * 2); const t = new Date(dd); t.setHours(i % 2 ? 9 : 17, 0, 0, 0); ix.push({id: 'f' + i, d: ymd(dd), s: t.getTime(), n: 'S', en: i % 2 ? 2 : 5}); }
       trSave(TR_IDX, ix); const R = fuelFormula(); o.formula = R.n === 10 && R.ready && R.factors.find(f => f.name === 'Time of day').best.k === 'Evening';
-      o.card2 = /Your formula/.test(trFuelCardHTML()) && !/What fuels your best sessions/.test(trFuelCardHTML());
+      o.card2 = /What fuels your best sessions/.test(trFuelCardHTML()) && !/Your formula/.test(trFuelCardHTML());   // v219: one card
       // trainer changes
       const done = ptApply([{id: 'c1', op: 'plan', d: mon, days: {[todayYMD()]: ''}, by: 'Sam', at: Date.now()}, {id: 'c2', op: 'macros', d: todayYMD(), fat: 70, by: 'Sam', at: Date.now()}]);
       o.pt = done.length === 2 && planCount(mon) === 1 && targets.fat === 70 && targets.carbs === Math.round((3250 - 153 * 4 - 70 * 9) / 4) && targets.kcal === 3250;
@@ -2737,6 +2737,57 @@ const TESTS = {
     check('v214: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
+  // v219: COACH suggests - targets that ask, habits, and what fuels your best sessions (with the days before).
+  async v219(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-17T12:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      const pr = loadProfile(); pr.weight = 80; saveProfile(pr);
+      targets = {kcal: 3000, protein: 110, carbs: 300, fat: 130}; saveTargets(); recordTargetSnapshot(new Date());
+      // 24 sessions over 48 days. Every other session follows a high-carb day and is ~8% stronger.
+      const idx = [];
+      for(let i = 0; i < 24; i++){
+        const d = addDays(new Date(), -2 * (24 - i)), ds = ymd(d), st = asDate(ds).getTime() + 17 * 3600e3, hiC = i % 2 === 0;
+        for(let k = 0; k < 2; k++) recordTargetSnapshot(addDays(d, -k));
+        saveEntries(addDays(d, -1), [{id: 'y' + i, name: hiC ? 'White rice, cooked' : 'Chicken breast', kcal: 1800, protein: 120, carbs: hiC ? 420 : 120, fat: 140, meal: 'Dinner', at: st - 86400e3}]);
+        saveEntries(d, [{id: 'd' + i, name: 'Cheddar cheese', kcal: 2600, protein: 90, carbs: 220, fat: 150, meal: 'Lunch', at: st - 5 * 3600e3}]);
+        const kg = 100 * (hiC ? 1.08 : 1) + i * 0.01;
+        const id = 'cs' + i; trSave(TR_W + id, {id, name: 'Push', d: ds, start: st, end: st + 3600e3, ex: [
+          {n: 'Bench Press (Barbell)', sets: [{t: 'n', kg: kg, reps: 5, done: true}]}, {n: 'Squat (Barbell)', sets: [{t: 'n', kg: kg * 1.3, reps: 5, done: true}]}]});
+        idx.push({id, d: ds, n: 'Push', s: st, m: 60, en: hiC ? 4 : 3});
+      }
+      trSave(TR_IDX, idx); try{ trUsageCache = null; }catch(e){}
+      const T = csTargets(); o.tKeys = T.map(x => x.key); o.protTo = (T.find(x => x.key === 'protein') || {}).to;
+      const H = csHabits(); o.hKeys = H.map(x => x.key);
+      const R = csFindings(); o.ready = R.ready; o.metric = R.metric; o.n = R.n;
+      o.dbg = {found: R.found.map(f => f.k + ':' + f.d.toFixed(2)), weak: R.weak.map(f => f.k + ':' + f.d.toFixed(2)), s0: csSessions().slice(0, 4).map(x => [x.str && Math.round(x.str), x.f.cY && x.f.cY.toFixed(1)])};
+      o.cY = R.found.find(f => f.k === 'cY'); o.cYgood = !!(o.cY && o.cY.d > 0 && o.cY.lag === 'day before');
+      o.cY = o.cY ? {conf: o.cY.conf, label: o.cY.label, a: Math.round(o.cY.a.m), b: Math.round(o.cY.b.m)} : null;
+      // Home row
+      currentDate = new Date(); setMode('eat', true); renderDay(); await W(300);
+      const row = document.getElementById('cs-row'); o.row = !!row && /COACH suggests/.test(row.textContent);
+      // Open, accept protein
+      csOpen(); await W(450); const bd = document.getElementById('db-bd'); o.sheet = bd.classList.contains('on') && /What fuels your best sessions/.test(bd.textContent) && bd.querySelectorAll('.cs-find').length > 0;
+      bd.querySelector('[data-cs-yes="protein"]').click(); await W(400);
+      o.protNow = targets.protein; o.kcalSame = Math.round(targets.protein * 4 + targets.carbs * 4 + targets.fat * 9) <= 3010 && Math.round(targets.protein * 4 + targets.carbs * 4 + targets.fat * 9) >= 2990;
+      o.logged = csJ(CS_LOG, []).some(x => x.key === 'protein'); o.quiet = !csTargets().some(x => x.key === 'protein');
+      bd.querySelector('[data-cs-no="h-fat"]') && bd.querySelector('[data-cs-no="h-fat"]').click(); await W(300); o.fatQuiet = !csHabits().some(x => x.key === 'h-fat');
+      dbClose(); await W(300);
+      // Train insights card replaces Your formula
+      o.card = /What fuels your best sessions/.test(trFuelCardHTML()) && !/Your formula/.test(trFuelCardHTML());
+      o.muse = (museSyncInsights().coachSuggests || {}).links;
+      o.muse = Array.isArray(o.muse) && o.muse.length > 0;
+      return o; });
+    check('v219 targets: protein under 1.6 g/kg is suggested at 1.8 g/kg (144 g), carbs for 3+ sessions a week asked about', r.tKeys.includes('protein') && r.protTo === 145 && r.tKeys.includes('carbs'), JSON.stringify(r));
+    check('v219 habits: fat running over most days is flagged with where it comes from', r.hKeys.includes('h-fat'), JSON.stringify(r));
+    check('v219 sessions: performance = lifts vs your recent best; high-carb day-before sessions found stronger (a day-before lag link)', r.ready && r.metric === 'strength' && r.cYgood, JSON.stringify(r));
+    check('v219 asks, never moves: Accept sets protein and keeps calories; logged; that suggestion and a dismissed habit go quiet', r.protNow === 145 && r.kcalSame && r.logged && r.quiet && r.fatQuiet, JSON.stringify(r));
+    check('v219 shows: Home row, the sheet with links, the Train card (no separate Your formula), Muse insights', r.row && r.sheet && r.card && r.muse, JSON.stringify(r));
+    check('v219: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v205(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const helper = {calls: []};
@@ -2835,10 +2886,9 @@ const TESTS = {
       out.stats = {n: S.n, fuelled: S.fuelled, best: S.bestWhen && S.bestWhen.k, bestN: S.bestWhen && S.bestWhen.n, oats: (S.foods.find(f => f.k === 'Oats test') || {}).n};
       trShow('workout'); await W(300);
       // v200: the card is now Your formula (same place, same data, more of it).
-      out.insCard = !!document.getElementById('fu-ins') && !!document.querySelector('#fu-ins .fm-t');
+      out.insCard = !!document.getElementById('fu-ins') && !!document.querySelector('#fu-ins.cs-tcard');   // v219: What fuels your best sessions
       document.getElementById('fu-ins').click(); await W(400);
-      out.insPage = /FUEL GAUGE/.test(document.getElementById('tr-fin-body').textContent) && /CARBS 4 H BEFORE/.test(document.getElementById('tr-fin-body').textContent) && document.getElementById('tr-fin-backdrop').classList.contains('open');
-      closeSheet('tr-fin-backdrop');
+      { const bd = document.getElementById('db-bd'); out.insPage = !!bd && bd.classList.contains('on') && /What fuels your best sessions/.test(bd.textContent); dbClose(); await W(300); }   // v219
       trShow('history'); await W(200); out.histEn = document.querySelectorAll('#view-train .tw-en').length >= 6 && document.querySelectorAll('#view-train .tw-h').length >= 6;
       try{ out.museIns = !!museSyncInsights().fuelAndEnergy && museSyncInsights().fuelAndEnergy.ratedSessions >= 7; }catch(e){ out.museIns = 'err ' + e.message; }
       // sound sets

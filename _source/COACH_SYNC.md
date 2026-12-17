@@ -324,3 +324,7 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 ## v216 (16 Dec 2026)
 - Insights: `workoutFuel` = last 20 workouts with their Fuel Gauge at the start (live from the food log: `gauge`, `word`, `carbs4hBefore`, `fat2hBefore`). Read-only.
 - Workouts: the automatic `fuel` is re-worked after any change to that day's or the day before's food, including food Muse writes. If Muse edits food times (`eat`), the workout follows on the phone's next open or sync.
+
+## v219 (17 Dec 2026)
+- New saved keys: `coachcs:snooze` = {suggestion key: 'YYYY-MM-DD' it stays quiet until}; `coachcs:log` = [{date, key, t, from, to}] changes accepted from COACH suggests. Keys: kcal, protein, carbs, water, h-fat, h-protein, h-carbs, h-water, h-plan.
+- Insights: `coachSuggests` = {targets[], habits[], sessions, metric ('strength' or 'energy'), ready, links[{better, after, lag, confidence, effect, with, without, sessionsWith, sessionsWithout}]}. Read-only; worked out from the log. Muse should never apply a suggestion without Bailey saying so.
