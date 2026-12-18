@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v225**.
+Current version: **v226**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -56,6 +56,7 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 - **Day / Week / Month wrapped** full-screen reviews; night page after End day.
 - **Trainer sharing** (`48-pt.js` + `share-worker/`, v222: Durable Object per code, not KV): one trainer per code, read-only unless I switch on edits. Changes carry a `cid`; meals must be Breakfast/Lunch/Snack/Dinner.
 - **Skip a day** (`58-skip-day.js`, v222): empty days can be skipped (`coachskipdays`); counts toward nothing, settles the day.
+- **Smoother** (`59-smooth.js`, `css/14-smooth.css`, v226): screens skip rebuilds when nothing was saved (`writeEpoch`, `viewFresh`); body-card slides lazy; static background glow; one .32 s screen fade.
 - **Morning page:** weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
 ## Open items

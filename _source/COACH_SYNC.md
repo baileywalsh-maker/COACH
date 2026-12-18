@@ -325,6 +325,9 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - Insights: `workoutFuel` = last 20 workouts with their Fuel Gauge at the start (live from the food log: `gauge`, `word`, `carbs4hBefore`, `fat2hBefore`). Read-only.
 - Workouts: the automatic `fuel` is re-worked after any change to that day's or the day before's food, including food Muse writes. If Muse edits food times (`eat`), the workout follows on the phone's next open or sync.
 
+## v226 — Smoother
+- Performance and motion only. No saved data changes.
+
 ## v225 — Food library on Today
 - A Library link and a nutrient spotlight card under "Your body today". Display only: no new saved data.
 

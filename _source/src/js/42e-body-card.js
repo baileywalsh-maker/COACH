@@ -410,9 +410,18 @@ function dvSwipe(bc){
   // A swipe that ends over a button must not also press it.
   sc.addEventListener('click', function(e){ if(moved){ moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
 }
+function dvEnsure(i){
+  var bc = bodyCard; if(!bc || !bc.stale || !bc.model) return;
+  [i - 1, i, i + 1].forEach(function(j){
+    if(!bc.stale[j] || !bc.slides || !bc.slides[j]) return;
+    bc.stale[j] = 0;
+    try{ if(j === 2) dvBuildLive(bc.slides[2], bc.model); else if(j === 3) dvBuildCockpit(bc.slides[3], bc.model); }catch(e){}
+  });
+}
 function dvGo(i, smooth){
   var bc = bodyCard, w = bc.scroller.clientWidth; if(!w) return false;
   bc.idx = Math.max(0, Math.min(3, i));
+  dvEnsure(bc.idx);
   bc.track.style.transition = smooth ? 'transform .34s cubic-bezier(.2,.8,.2,1)' : 'none';
   bc.track.style.transform = 'translate3d(' + (-bc.idx * w) + 'px,0,0)';
   dvBar();
@@ -448,7 +457,7 @@ function bcTick(ts){
   bc.raf = 0;
   if(!bc.scroller || !bc.model) return;
   var view = document.getElementById('view-day');
-  var showing = view && view.style.display !== 'none' && !document.hidden;
+  var showing = view && view.style.display !== 'none' && !document.hidden && bc.onScreen !== false;
   var target = bc.model.t.kcal > 0 ? bc.model.kcal / bc.model.t.kcal : 0;
   var still = false; try{ still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   var moving = bc.idx === 1 || bc.idx === 2;                    // only these two views move
@@ -468,8 +477,9 @@ function renderDayViews(){
   if(!bc.H) dvFit();
   bc.model = bcModel();
   bcBuild();
-  dvBuildLive(bc.slides[2], bc.model);
-  dvBuildCockpit(bc.slides[3], bc.model);
+  // v226: the Live and Cockpit slides are built only when they're on screen or next to it
+  // (most days only the body is ever shown), not on every redraw.
+  bc.stale = {2: 1, 3: 1};
   // The app opens on the view you chose. It can only be placed once the screen has a width.
   if(!bc.placed){ bc.idx = dvDefault(); if(dvGo(bc.idx, false)) bc.placed = true; }
   else dvGo(bc.idx, false);

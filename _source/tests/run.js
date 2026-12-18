@@ -1005,11 +1005,12 @@ const TESTS = {
       // taps go to the same sheets as before
       document.querySelector('.bc-m[data-bc="protein"]').click();
       o.sheet = !!document.querySelector('.sheet-backdrop.open'); document.querySelectorAll('.sheet-backdrop.open').forEach(x => closeSheet(x.id));
+      dvEnsure(3); // v226: built when shown (or beside the one shown)
       o.line = !host.querySelector('.bc-chart') && !!document.querySelector('.dv-cock .bc-chart svg');
       // level: fill follows eaten / target
       o.fill = Math.abs((dayTargets(new Date()).kcal ? tot / dayTargets(new Date()).kcal : 0) - (bodyCard.model.kcal / bodyCard.model.t.kcal)) < 1e-9;
       // an empty past day draws without a line and without errors
-      currentDate = addDays(new Date(), -200); renderDay();
+      currentDate = addDays(new Date(), -200); renderDay(); dvEnsure(3);
       o.empty = document.querySelector('.bc-kcal .bc-num').textContent === '0' && !document.querySelector('.dv-body .bc-chart') && document.querySelectorAll('.bc-chart').length === 1 && /Nothing logged/.test(document.querySelector('.dv-cock .bc-read').textContent);
       currentDate = new Date(); renderDay();
       // score fold
@@ -1033,6 +1034,7 @@ const TESTS = {
       o.slides = Array.from(document.querySelectorAll('.dv-track > .dv-slide')).map(x => x.className.replace('dv-slide ', '')).join(',');
       o.firstIsBody = dvDefault() === 1 && bodyCard.idx === 1 && (window.CS||localStorage).getItem('coachhomeview') === null;
       const tot = fmtK(loadEntries(new Date()).reduce((a, e)=>a + e.kcal, 0));
+      dvEnsure(2); dvEnsure(3); // v226: built when shown
       o.sameNumber = [document.getElementById('ring-num'), document.querySelector('.dv-body .bc-kcal .bc-num'), document.querySelector('.dv-live .bc-num'), document.querySelector('.dv-cock .bc-num')].filter(Boolean).every(x => x.textContent === tot);
       o.tiles = document.querySelectorAll('.dv-cock .dv-tile').length; o.week = document.querySelectorAll('.dv-cock .dv-week .d').length; o.canvas = !!document.querySelector('.dv-live canvas');
       const sc = bodyCard.scroller;
@@ -2827,6 +2829,43 @@ const TESTS = {
   // v221: Food library - systems, nutrients, foods at any amount, nothing invented.
   // v222: trainer sharing that can't lose or double food (Durable Object server), meal names
   // fixed on the phone, and skipping a day you can't log.
+  // v226: lighter and smoother - no rebuild when nothing changed, lazy body-card slides,
+  // one clean screen change, a glow painted once; library tiles stay centred squares.
+  async v226(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-18T12:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async () => {
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      currentDate = new Date(); renderDay();
+      let n = 0; const _r = renderDay; renderDay = function(){ n++; return _r.apply(this, arguments); };
+      c2Go('week'); await W(300); c2Go('today'); await W(300);
+      o.skipped = n === 0;
+      saveEntries(new Date(), loadEntries(new Date()).concat([{id: 'v226', name: 'Apple', kcal: 80, meal: 'Snack'}]));
+      c2Go('week'); await W(300); c2Go('today'); await W(300);
+      o.rebuiltAfterSave = n >= 1;
+      renderDay = _r;
+      // the cockpit slide is only built when it's shown (or next to it)
+      const bc = bodyCard; renderDay(); await W(100);
+      o.lazy = bc.idx === 1 ? (!bc.slides[3].innerHTML.trim()) : true;
+      dvGo(3, false); o.builtOnShow = !!bc.slides[3].innerHTML.trim(); dvGo(1, false);
+      // one transition, no live blur behind every screen
+      o.noBlur = getComputedStyle(document.querySelector('.app-amb')).filter === 'none' && getComputedStyle(document.querySelector('.app-amb i')).animationName === 'none';
+      // library tiles: centred squares everywhere, incl. the A-Z list
+      openLibrary(); await W(300);
+      const t = document.querySelector('#lib-body .lib-az .lib-tile');
+      const rc = t.getBoundingClientRect(), cs = getComputedStyle(t);
+      o.tile = Math.abs(rc.width - rc.height) < 1 && cs.display === 'grid';
+      closeSheet('lib-backdrop');
+      return o;
+    });
+    check('v226 switching back to a screen with nothing new skips the rebuild; a save rebuilds it', r.skipped && r.rebuiltAfterSave, JSON.stringify(r));
+    check('v226 body-card slides built only when shown', r.lazy && r.builtOnShow);
+    check('v226 no live blur or drift behind every screen', r.noBlur);
+    check('v226 library nutrient tiles are centred squares in every list', r.tile);
+    check('v226: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v222(b){
     // ---- the server: nothing lost when things happen at once; resends never double ----
     const {W, kv, env} = await ptWorker();

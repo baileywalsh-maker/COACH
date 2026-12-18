@@ -6,6 +6,24 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v226 — Lighter and smoother (18 Dec 2026)
+Measured at phone speed (4x CPU slow-down, 3 months of data) before and after.
+- **No rebuild when nothing changed** (`59-smooth.js`): every `CS.setItem/removeItem` moves `writeEpoch`; renderDay /
+  renderWeek / renderDataView are wrapped to remember when they drew (`VIEW_DRAWN`); `switchView` skips the rebuild
+  when nothing was saved since, same day, under 60 s (`viewFresh`). Tab-switch script time ~58 ms -> ~12 ms.
+- **Body card:** Live and Cockpit slides built only when shown or next to the shown one (`bc.stale`, `dvEnsure`
+  in dvGo); the animation loop and the figure's CSS animations pause while the card is off screen (`bc.onScreen`,
+  `.ring-card.c2-off`).
+- **Motion** (`css/14-smooth.css`): one screen change (fade + 8 px rise, .32 s) instead of a scaled .55 s fade plus a
+  staggered rise of every card (~0.8 s); the classic `view-in` forced reflow skipped under COACH 2; sheets .42 s,
+  pages .40 s (were .50/.48).
+- **Background glow** (`.app-amb`, morning page `.ln-bg`): no 70 px live blur, no drift: the phone was re-blurring
+  the whole background every frame, and the frosted bars over it too. Same gradients, painted once.
+- Tap sound's noise buffer built while idle 5 s after opening (was on the first tap, ~30 ms+).
+- **Library tiles:** the A-Z/search row style stretched the nutrient tile into a bar with its letter at the left;
+  tiles are now always centred squares (`span.lib-tile.lib-tile`).
+- Tests: suite `v226` (5).
+
 ## v225 — Food library on Today (18 Dec 2026)
 - "Your body today" heading gets a **Library** link (`#lib-home-link`).
 - Under the body rings, a **nutrient spotlight** card (`#lib-spot`, `libSpotPick` / `libSpotFoods` / `libSpotRender` in

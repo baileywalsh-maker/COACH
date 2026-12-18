@@ -118,8 +118,8 @@
 .lib-az{display:flex; flex-direction:column; border-radius:18px; overflow:hidden; border:0.5px solid var(--border); background:var(--card);}
 .lib-az button{display:flex; align-items:center; gap:12px; padding:11px 14px; border:0; background:none; text-align:left; font-size:15px; color:var(--text);}
 .lib-az button + button{border-top:0.5px solid var(--border);}
-.lib-az button span{flex:1; display:flex; justify-content:space-between; gap:8px;}
-.lib-az button span s{text-decoration:none; font-size:13px; opacity:.85;}
+.lib-az button span:not(.lib-tile){flex:1; display:flex; justify-content:space-between; gap:8px;}
+.lib-az button span:not(.lib-tile) s{text-decoration:none; font-size:13px; opacity:.85;}
 .lib-az button i{color:var(--text3);}
 .lib-empty{display:flex; flex-direction:column; gap:6px; align-items:center; text-align:center; padding:38px 20px; color:var(--text3); font-size:13.5px;}
 .lib-empty b{color:var(--text); font-size:16px;}
@@ -296,3 +296,6 @@
   background:rgba(255,255,255,.06); color:var(--text); font:600 14px inherit; font-family:inherit;}
 .lib-spot-go i{color:var(--text3);}
 .lib-spot-f button:active,.lib-spot-go:active{transform:scale(.97);}
+
+/* v226: a tile is always a centred square, whatever row it sits in. */
+span.lib-tile.lib-tile{display:grid; place-items:center; flex:none; justify-content:center; text-align:center;}

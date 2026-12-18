@@ -1,0 +1,20 @@
+/* ============================ Smoother (v226) ============================ */
+/* One clean change of screen: the page fades up as one piece. The old version ran two
+   animations at once (a scaled fade on the page + every card rising in turn, ~0.8 s). */
+html.c2 .view-in > *{animation:none !important;}
+html.c2 .c2-in{animation:c2In2 .32s cubic-bezier(.2,.8,.2,1);}
+@keyframes c2In2{from{opacity:0; transform:translate3d(0,8px,0);} to{opacity:1; transform:none;}}
+/* Sheets and pages: a touch quicker, the same curve. */
+html.c2 .sheet{animation-duration:.42s;}
+html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.4s;}
+/* The glow behind every screen: same colours, but painted once. A live 70px blur over
+   moving shapes made the phone redraw the whole background every frame (and the frosted
+   bars on top re-blur it too). The soft gradients carry the look without it. */
+.app-amb{filter:none !important; inset:-10% -15%;}
+.app-amb i{animation:none !important; transform:scale(1.45); opacity:.9;}
+@media (prefers-reduced-motion: reduce){ html.c2 .c2-in{animation:none;} }
+/* The morning page's glow: the same idea, painted once. */
+.ln-bg{filter:none !important; inset:-12%;}
+.ln-bg i{animation:none !important; transform:scale(1.5);}
+/* The body figure's own animations rest while it's scrolled off screen. */
+.ring-card.c2-off, .ring-card.c2-off *{animation-play-state:paused !important;}

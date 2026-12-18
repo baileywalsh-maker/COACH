@@ -5074,8 +5074,8 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
 .lib-az{display:flex; flex-direction:column; border-radius:18px; overflow:hidden; border:0.5px solid var(--border); background:var(--card);}
 .lib-az button{display:flex; align-items:center; gap:12px; padding:11px 14px; border:0; background:none; text-align:left; font-size:15px; color:var(--text);}
 .lib-az button + button{border-top:0.5px solid var(--border);}
-.lib-az button span{flex:1; display:flex; justify-content:space-between; gap:8px;}
-.lib-az button span s{text-decoration:none; font-size:13px; opacity:.85;}
+.lib-az button span:not(.lib-tile){flex:1; display:flex; justify-content:space-between; gap:8px;}
+.lib-az button span:not(.lib-tile) s{text-decoration:none; font-size:13px; opacity:.85;}
 .lib-az button i{color:var(--text3);}
 .lib-empty{display:flex; flex-direction:column; gap:6px; align-items:center; text-align:center; padding:38px 20px; color:var(--text3); font-size:13.5px;}
 .lib-empty b{color:var(--text); font-size:16px;}
@@ -5252,6 +5252,9 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
   background:rgba(255,255,255,.06); color:var(--text); font:600 14px inherit; font-family:inherit;}
 .lib-spot-go i{color:var(--text3);}
 .lib-spot-f button:active,.lib-spot-go:active{transform:scale(.97);}
+
+/* v226: a tile is always a centred square, whatever row it sits in. */
+span.lib-tile.lib-tile{display:grid; place-items:center; flex:none; justify-content:center; text-align:center;}
 /* ============================ Skip a day (v222) ============================ */
 .sk-card{margin:14px 0 0;}
 .sk-card:empty{display:none;}
@@ -5283,6 +5286,26 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
 .ln-yd-skip{margin-top:10px;}
 .c2-wd.t-skip i{background:repeating-linear-gradient(135deg, rgba(185,195,214,.2) 0 3px, transparent 3px 7px); color:#8c94a1;}
 .c2-wd.t-skip.sel i{background:var(--t1); color:#0a0b0e;}
+/* ============================ Smoother (v226) ============================ */
+/* One clean change of screen: the page fades up as one piece. The old version ran two
+   animations at once (a scaled fade on the page + every card rising in turn, ~0.8 s). */
+html.c2 .view-in > *{animation:none !important;}
+html.c2 .c2-in{animation:c2In2 .32s cubic-bezier(.2,.8,.2,1);}
+@keyframes c2In2{from{opacity:0; transform:translate3d(0,8px,0);} to{opacity:1; transform:none;}}
+/* Sheets and pages: a touch quicker, the same curve. */
+html.c2 .sheet{animation-duration:.42s;}
+html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.4s;}
+/* The glow behind every screen: same colours, but painted once. A live 70px blur over
+   moving shapes made the phone redraw the whole background every frame (and the frosted
+   bars on top re-blur it too). The soft gradients carry the look without it. */
+.app-amb{filter:none !important; inset:-10% -15%;}
+.app-amb i{animation:none !important; transform:scale(1.45); opacity:.9;}
+@media (prefers-reduced-motion: reduce){ html.c2 .c2-in{animation:none;} }
+/* The morning page's glow: the same idea, painted once. */
+.ln-bg{filter:none !important; inset:-12%;}
+.ln-bg i{animation:none !important; transform:scale(1.5);}
+/* The body figure's own animations rest while it's scrolled off screen. */
+.ring-card.c2-off, .ring-card.c2-off *{animation-play-state:paused !important;}
 </style>
 </head>
 <body>
@@ -6633,7 +6656,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "225";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "226";</script>
 <script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -11432,14 +11455,18 @@ function switchView(v){
   document.getElementById('view-week').style.display = v==='week' ? '' : 'none';
   const dv = document.getElementById('view-data');
   if(dv) dv.style.display = v==='data' ? '' : 'none';
-  if(v==='day') renderDay();
-  else if(v==='week') renderWeek();
-  else afterPaint(()=>{ if(currentView === 'data') renderDataView(); });
+  // v226: a screen you come back to is only rebuilt if something was saved since it was
+  // drawn (or it's over a minute old, or the day changed). Otherwise it's shown as it is.
+  const fresh = typeof viewFresh === 'function' && viewFresh(v);
+  if(v==='day'){ if(!fresh) renderDay(); }
+  else if(v==='week'){ if(!fresh) renderWeek(); }
+  else if(!fresh) afterPaint(()=>{ if(currentView === 'data') renderDataView(); });
   // v131: a short fade on the screen you switched to, so a change of page reads
   // as a change rather than a jump.
   try{
     const el = document.getElementById('view-' + v);
-    if(el){ el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in'); }
+    // (COACH 2 runs its own fade from the tab bar; this one only for the classic look.)
+    if(el && !document.documentElement.classList.contains('c2')){ el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in'); }
   }catch(e){}
 }
 
@@ -29141,9 +29168,18 @@ function dvSwipe(bc){
   // A swipe that ends over a button must not also press it.
   sc.addEventListener('click', function(e){ if(moved){ moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
 }
+function dvEnsure(i){
+  var bc = bodyCard; if(!bc || !bc.stale || !bc.model) return;
+  [i - 1, i, i + 1].forEach(function(j){
+    if(!bc.stale[j] || !bc.slides || !bc.slides[j]) return;
+    bc.stale[j] = 0;
+    try{ if(j === 2) dvBuildLive(bc.slides[2], bc.model); else if(j === 3) dvBuildCockpit(bc.slides[3], bc.model); }catch(e){}
+  });
+}
 function dvGo(i, smooth){
   var bc = bodyCard, w = bc.scroller.clientWidth; if(!w) return false;
   bc.idx = Math.max(0, Math.min(3, i));
+  dvEnsure(bc.idx);
   bc.track.style.transition = smooth ? 'transform .34s cubic-bezier(.2,.8,.2,1)' : 'none';
   bc.track.style.transform = 'translate3d(' + (-bc.idx * w) + 'px,0,0)';
   dvBar();
@@ -29179,7 +29215,7 @@ function bcTick(ts){
   bc.raf = 0;
   if(!bc.scroller || !bc.model) return;
   var view = document.getElementById('view-day');
-  var showing = view && view.style.display !== 'none' && !document.hidden;
+  var showing = view && view.style.display !== 'none' && !document.hidden && bc.onScreen !== false;
   var target = bc.model.t.kcal > 0 ? bc.model.kcal / bc.model.t.kcal : 0;
   var still = false; try{ still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   var moving = bc.idx === 1 || bc.idx === 2;                    // only these two views move
@@ -29199,8 +29235,9 @@ function renderDayViews(){
   if(!bc.H) dvFit();
   bc.model = bcModel();
   bcBuild();
-  dvBuildLive(bc.slides[2], bc.model);
-  dvBuildCockpit(bc.slides[3], bc.model);
+  // v226: the Live and Cockpit slides are built only when they're on screen or next to it
+  // (most days only the body is ever shown), not on every redraw.
+  bc.stale = {2: 1, 3: 1};
   // The app opens on the view you chose. It can only be placed once the screen has a width.
   if(!bc.placed){ bc.idx = dvDefault(); if(dvGo(bc.idx, false)) bc.placed = true; }
   else dvGo(bc.idx, false);
@@ -38939,6 +38976,60 @@ function skAfter(ds){
   const _rd = renderDay;
   renderDay = function(){ const r = _rd.apply(this, arguments); try{ skDayCard(); }catch(e){} return r; };
   try{ skDayCard(); }catch(e){}
+})();
+/* ============================ Smoother (v226) ============================
+   Small things that make COACH feel lighter:
+   1. Every save (any key, any way: food, sync, settings) moves `writeEpoch`. A screen
+      remembers the epoch, the day and the time it was drawn; switching back to it
+      skips the rebuild when nothing was saved since, it's the same day and it's under
+      a minute old (so clocks and "x hours ago" never go stale).
+   2. The body card's animation pauses while the card is scrolled off screen.
+=========================================================================== */
+var writeEpoch = 0;
+(function(){
+  try{
+    const s = CS.setItem.bind(CS), r = CS.removeItem.bind(CS);
+    CS.setItem = function(k, v){ writeEpoch++; return s(k, v); };
+    CS.removeItem = function(k){ writeEpoch++; return r(k); };
+  }catch(e){}
+})();
+const VIEW_DRAWN = {};
+function viewStamp(){
+  let d = ''; try{ d = ymd(currentDate); }catch(e){}
+  return writeEpoch + '|' + dataEpoch + '|' + d + '|' + todayYMD();
+}
+function viewFresh(v){
+  const x = VIEW_DRAWN[v];
+  return !!x && x.k === viewStamp() && Date.now() - x.t < 60000;
+}
+function viewMark(v){ VIEW_DRAWN[v] = {k: viewStamp(), t: Date.now()}; }
+(function(){
+  const wrap = (name, v) => {
+    try{
+      const f = window[name]; if(typeof f !== 'function') return;
+      window[name] = function(){ const r = f.apply(this, arguments); try{ viewMark(v); }catch(e){} return r; };
+    }catch(e){}
+  };
+  wrap('renderDay', 'day'); wrap('renderWeek', 'week'); wrap('renderDataView', 'data');
+  // Pause the body card's animation while it's off screen; pick it up again on the way back.
+  try{
+    const card = document.querySelector('#view-day .ring-card');
+    if(card && 'IntersectionObserver' in window){
+      new IntersectionObserver(xs => {
+        const on = xs.some(x => x.isIntersecting);
+        card.classList.toggle('c2-off', !on);
+        if(typeof bodyCard === 'undefined' || !bodyCard) return;
+        bodyCard.onScreen = on;
+        if(on && !bodyCard.raf) bodyCard.raf = requestAnimationFrame(bcTick);
+      }).observe(card);
+    }
+  }catch(e){}
+})();
+// The tap sound's first use built its noise buffer there and then (~30 ms on a fast
+// computer, more on a phone), right on your first tap. Build it while the app is idle.
+(function(){
+  const warm = () => { try{ if(typeof sfxCtx === 'function' && soundOn && soundOn()) sfxCtx(); }catch(e){} };
+  setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(warm, {timeout: 3000}) : warm()), 5000);
 })();
 </script>
 <script>COACH_BOOT();</script>

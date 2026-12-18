@@ -83,14 +83,18 @@ function switchView(v){
   document.getElementById('view-week').style.display = v==='week' ? '' : 'none';
   const dv = document.getElementById('view-data');
   if(dv) dv.style.display = v==='data' ? '' : 'none';
-  if(v==='day') renderDay();
-  else if(v==='week') renderWeek();
-  else afterPaint(()=>{ if(currentView === 'data') renderDataView(); });
+  // v226: a screen you come back to is only rebuilt if something was saved since it was
+  // drawn (or it's over a minute old, or the day changed). Otherwise it's shown as it is.
+  const fresh = typeof viewFresh === 'function' && viewFresh(v);
+  if(v==='day'){ if(!fresh) renderDay(); }
+  else if(v==='week'){ if(!fresh) renderWeek(); }
+  else if(!fresh) afterPaint(()=>{ if(currentView === 'data') renderDataView(); });
   // v131: a short fade on the screen you switched to, so a change of page reads
   // as a change rather than a jump.
   try{
     const el = document.getElementById('view-' + v);
-    if(el){ el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in'); }
+    // (COACH 2 runs its own fade from the tab bar; this one only for the classic look.)
+    if(el && !document.documentElement.classList.contains('c2')){ el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in'); }
   }catch(e){}
 }
 
