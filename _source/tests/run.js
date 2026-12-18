@@ -2985,6 +2985,15 @@ const TESTS = {
       o.entry = !!document.getElementById('lib-entry');
       openSystem('heart', []); await W(500); document.getElementById('sysd-lib').click(); await W(500);
       o.sysLink = document.getElementById('libsys-backdrop').classList.contains('open');
+      ['libsys-backdrop','lib-backdrop'].forEach(closeSheet);
+      // v225: on Today, a Library link on "Your body today" and the nutrient spotlight.
+      o.homeLink = !!document.getElementById('lib-home-link');
+      libSpotKey = ''; libSpotRender();
+      const sp = document.getElementById('lib-spot');
+      o.spot = !!sp && sp.querySelectorAll('[data-libspotfood]').length === 3 && /Shortest on|Nutrient of the day|All covered/.test(sp.textContent);
+      const pk = libSpotPick(); o.spotPick = !!libNut(pk.k) && !libNut(pk.k).limit;
+      sp.querySelector('[data-libspotgo]').click(); await W(400);
+      o.spotOpens = document.getElementById('libnut-backdrop').classList.contains('open') && libState.nut === pk.k;
       return o;
     });
     check('v221 library: every nutrient and macro is in it; 10,000+ foods from the tables', r.allNuts && r.pool > 10000, 'foods ' + r.pool);
@@ -2996,6 +3005,7 @@ const TESTS = {
     check('v221 search: cobalamin, folic, Fe, bone, salmon all find the right thing', r.sB12 && r.sFolate && r.sFe && r.sBones && r.sFood, JSON.stringify(r));
     check('v221 pages: system lists its nutrients + best foods; food card; Add opens the portion at the chosen amount', r.sys && r.food && r.add, JSON.stringify({sys: r.sys, food: r.food, add: r.add}));
     check('v221 ways in: Insights card and the body-system page link', r.entry && r.sysLink);
+    check('v225 Today: Library link + nutrient spotlight (3 foods, never a limit nutrient) opening that nutrient', r.homeLink && r.spot && r.spotPick && r.spotOpens, JSON.stringify({l: r.homeLink, s: r.spot, p: r.spotPick, o: r.spotOpens}));
     check('v221: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },

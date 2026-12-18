@@ -6,6 +6,15 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v225 — Food library on Today (18 Dec 2026)
+- "Your body today" heading gets a **Library** link (`#lib-home-link`).
+- Under the body rings, a **nutrient spotlight** card (`#lib-spot`, `libSpotPick` / `libSpotFoods` / `libSpotRender` in
+  57-food-library.js): the nutrient you're shortest on so far that day (% of your target, a small ring), or a nutrient of
+  the day when nothing is measured yet / all covered. Never a limit nutrient. Three foods that give the most in a normal
+  portion (from the 60 richest per 100 g, one per food), with photos; UV-grown mushrooms labelled. Tap a food → its
+  card; "Every food for …" → that nutrient's page, amount set to Portion. Built when the app is idle, then follows the day.
+- Tests: v221 suite + 1 check.
+
 ## v224 — Food library photo titles (18 Dec 2026)
 - Live check found 3 of 172 photo titles with no Wikipedia picture (Clam, Sardines as food, Asparagus). Now Clams casino,
   Sardine (sardines + pilchards), Asparagus as food. No data changes.

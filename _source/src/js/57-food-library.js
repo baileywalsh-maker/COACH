@@ -1048,5 +1048,105 @@ function libEntryPaint(){
     libHydrate(ph);
   }
 }
-if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', libInit);
-else libInit();
+// ---- on Today (v225) ---------------------------------------------------------
+/* Under "Your body today": a "Library" link on the heading, and a spotlight on the
+   nutrient you're shortest on so far that day, with the three foods that give the
+   most of it in a normal portion. Tap it to open that nutrient in the library.
+   A day with nothing measured yet gets a nutrient of the day instead. */
+function libSpotPick(){
+  const ds = ymd(currentDate), today = todayYMD();
+  let entries = []; try{ entries = loadEntries(currentDate); }catch(e){}
+  let by = {}; try{ by = systemSpecs(entries); }catch(e){}
+  const keys = [];
+  SYSTEMS.forEach(sy => sy.all.forEach(k => { if(keys.indexOf(k) < 0) keys.push(k); }));
+  let best = null;
+  keys.forEach(k => {
+    const nut = libNut(k), spec = by[k];
+    if(!nut || nut.limit || nut.info || !spec) return;
+    let tot = 0, any = false;
+    entries.forEach(e => {
+      const v = k === 'protein' ? (e.protein != null ? Number(e.protein) : undefined) : microValue(spec, e);
+      if(v !== undefined && v !== null && isFinite(v)){ any = true; tot += Number(v); }
+    });
+    const t = libTarget(k).t;
+    if(!any || !(t > 0)) return;
+    const pct = tot / t * 100;
+    if(!best || pct < best.pct) best = {k, pct, tot, t};
+  });
+  if(best && best.pct < 100) return Object.assign(best, {mode: ds === today ? 'short' : 'shortThen'});
+  // Nothing measured yet (or all covered): one nutrient a day, the same all day.
+  const pool = libNuts().filter(n => !n.limit && !n.info && n.kind !== 'macro' && n.sys.length);
+  const dayN = Math.floor(parseYMD(ds).getTime() / 864e5);
+  return {k: pool[dayN % pool.length].k, mode: best ? 'covered' : 'daily'};
+}
+function libSpotFoods(k){
+  // Richest per portion, from the 60 richest per 100 g; one of each food.
+  const rows = libRank(k).slice(0, 60).map(r => ({r, pv: r.v * libPortionOf(r.e.f) / 100}))
+    .sort((a, b) => b.pv - a.pv);
+  const out = [], seen = {};
+  for(const x of rows){
+    const n = (libNouns(x.r.e.f.name)[0] || libShort(x.r.e.f)).toLowerCase();
+    if(seen[n]) continue; seen[n] = 1; out.push(x);
+    if(out.length === 3) break;
+  }
+  return out;
+}
+let libSpotKey = '';
+function libSpotRender(){
+  const card = document.getElementById('lib-spot');
+  if(!card) return;
+  let pick; try{ pick = libSpotPick(); }catch(e){ return; }
+  const key = pick.k + '|' + pick.mode + '|' + Math.round(pick.pct || 0) + '|' + ymd(currentDate);
+  if(key === libSpotKey && card.childElementCount) return;
+  libSpotKey = key;
+  const n = libNut(pick.k);
+  const foods = libSpotFoods(pick.k);
+  const tf = libFmt(pick.t, n.u), have = libFmt(pick.tot, n.u);
+  const head = pick.mode === 'short' ? 'Shortest on today' : pick.mode === 'shortThen' ? 'Shortest on that day'
+             : pick.mode === 'covered' ? 'All covered \u00b7 nutrient of the day' : 'Nutrient of the day';
+  const line = (pick.mode === 'short' || pick.mode === 'shortThen')
+    ? have.n + ' ' + have.u + ' of your ' + tf.n + ' ' + tf.u + ' (' + Math.round(pick.pct) + '%). These give the most in a portion:'
+    : esc((n.sys.length ? libSys(n.sys[0]).does[pick.k] : '') || '') ;
+  card.className = 'lib-spot k-' + n.kind;
+  card.innerHTML =
+    '<div class="lib-spot-h">' + libTile(pick.k) + '<span><small>' + head + '</small><b>' + esc(n.n) + '</b></span>' +
+      (pick.mode === 'short' || pick.mode === 'shortThen' ? '<i class="lib-spot-ring" style="--p:' + Math.max(3, Math.min(100, pick.pct)).toFixed(0) + '"></i>' : '') + '</div>' +
+    '<p>' + line + '</p>' +
+    '<div class="lib-spot-f">' + foods.map(x => {
+      const v = libFmt(x.pv, n.u);
+      return '<button data-libspotfood="' + libPool().indexOf(x.r.e) + '">' + libPhotoHTML(x.r.e.f.name, 'spot', x.r.e.cat) +
+        '<span>' + esc(libShort(x.r.e.f) + (/ultraviolet|\bUV\b|vitamin d enhanced/i.test(x.r.e.f.name) ? ' (UV-grown)' : '')) + '</span><s>' + v.n + ' ' + v.u + '</s></button>';
+    }).join('') + '</div>' +
+    '<button class="lib-spot-go" data-libspotgo>Every food for ' + esc(n.kind === 'vitamin' ? n.n : n.n.toLowerCase()) + '<i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
+  libHydrate(card);
+  card.querySelectorAll('[data-libspotfood]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation(); libSetAmount({mode: 'portion'}); openLibrary();
+    setTimeout(() => { openLibNutrient(pick.k); openLibFood(Number(b.dataset.libspotfood)); }, 60);
+  });
+  card.querySelector('[data-libspotgo]').onclick = ev => { ev.stopPropagation(); libSetAmount({mode: 'portion'}); openLibrary(); setTimeout(() => openLibNutrient(pick.k), 60); };
+}
+function libHomeInit(){
+  const h = document.getElementById('c2-sh-body');
+  if(h && !h.querySelector('.c2-sha')){
+    const a = document.createElement('button');
+    a.className = 'c2-sha lib-sha'; a.id = 'lib-home-link'; a.type = 'button';
+    a.innerHTML = '<i class="ti ti-book" aria-hidden="true"></i> Library';
+    a.onclick = openLibrary;
+    h.appendChild(a);
+  }
+  const bp = document.getElementById('body-panel');
+  if(bp && !document.getElementById('lib-spot')){
+    const c = document.createElement('div'); c.id = 'lib-spot'; c.className = 'lib-spot';
+    bp.parentNode.insertBefore(c, bp.nextSibling);
+    // The food pool is big: build it once the app has settled, then keep up with the day.
+    const go = () => { try{ libSpotRender(); }catch(e){} };
+    // Only when you scroll near it (it's at the foot of Today), so opening the app stays quick.
+    if('IntersectionObserver' in window){
+      const io = new IntersectionObserver(xs => { if(xs.some(x => x.isIntersecting)){ io.disconnect(); setTimeout(go, 30); } }, {rootMargin: '500px'});
+      io.observe(c);
+    } else setTimeout(go, 4000);
+    try{ const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); if(libPoolCache) go(); return r; }; }catch(e){}
+  }
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { libInit(); libHomeInit(); });
+else { libInit(); libHomeInit(); }
