@@ -1,4 +1,4 @@
-// "Try v221" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v222" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
   const closeAll = () => { try{ if(document.getElementById('pt-root')) ptClose(); }catch(e){} if(window.__dv){ dayVerdict = window.__dv; window.__dv = null; } try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
@@ -57,6 +57,8 @@
     if(changed) trSave(TR_IDX, ix);
   }
   window.TRYIT = [
+    ['Skip a day', () => { closeAll(); const y = addDays(new Date(), -1); saveEntries(y, []); setDaySkipped(ymd(y), false); currentDate = y; renderDay(); setTimeout(() => { const a = document.getElementById('sk-ask'); if(a){ a.click(); a.scrollIntoView({block: 'center'}); } }, 300); }],
+    ['Skipped day', () => { closeAll(); const y = addDays(new Date(), -1); saveEntries(y, []); setDaySkipped(ymd(y), true); currentDate = y; renderDay(); setTimeout(() => { const a = document.getElementById('sk-card'); if(a) a.scrollIntoView({block: 'center'}); }, 300); }],
     ['Food library', () => { closeAll(); openLibrary(); }],
     ['Insights card', () => { closeAll(); try{ c2Go('data'); }catch(e){ switchView('data'); } window.scrollTo(0, 0); }],
     ['Iron', () => { closeAll(); openLibrary(); setTimeout(() => openLibNutrient('iron'), 450); }],
