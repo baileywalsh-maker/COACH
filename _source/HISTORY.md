@@ -6,6 +6,10 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v224 — Food library photo titles (18 Dec 2026)
+- Live check found 3 of 172 photo titles with no Wikipedia picture (Clam, Sardines as food, Asparagus). Now Clams casino,
+  Sardine (sardines + pilchards), Asparagus as food. No data changes.
+
 ## v223 — Trainer: "Ask to connect again" (18 Dec 2026)
 - After v222 the live server passed a full check, but Bruce (mum's trainer) still couldn't connect: the old KV bug had
   already dropped his connection, and the move carried that state over. The trainer's "Not connected" screen now has
