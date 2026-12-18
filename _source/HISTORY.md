@@ -6,6 +6,15 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v223 — Trainer: "Ask to connect again" (18 Dec 2026)
+- After v222 the live server passed a full check, but Bruce (mum's trainer) still couldn't connect: the old KV bug had
+  already dropped his connection, and the move carried that state over. The trainer's "Not connected" screen now has
+  **Ask to connect again** (same trainer key, re-sends `/trainer/request`); the client taps Allow on Today/Settings.
+  Clearer wording on that screen.
+- `share-worker/probe.mjs` + `photo-titles.json`: run by the jot workflow after every deploy. Full connect/allow/view/
+  change/stop with throwaway keys, plus a check that every Food library photo title has a Wikipedia picture.
+  Results in jot `coach-share-status.txt`.
+
 ## v222 — Trainer sharing fixed; skip a day (18 Dec 2026)
 - **Why sharing misbehaved** (reported from Bailey's mum's COACH with Muse as trainer "Bruce"): the share worker kept
   everything in Workers KV, which can serve a copy up to ~60 s old and different copies in different places, and every

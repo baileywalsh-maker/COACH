@@ -325,6 +325,11 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - Insights: `workoutFuel` = last 20 workouts with their Fuel Gauge at the start (live from the food log: `gauge`, `word`, `carbs4hBefore`, `fat2hBefore`). Read-only.
 - Workouts: the automatic `fuel` is re-worked after any change to that day's or the day before's food, including food Muse writes. If Muse edits food times (`eat`), the workout follows on the phone's next open or sync.
 
+## v223 — Reconnecting a trainer
+- If a trainer's screen says "Not connected", it now has **Ask to connect again**. The client then taps **Allow** on
+  Today (or Settings → Your trainer) and, to let the trainer log food, switches on "Let … log food and make changes".
+  No data changes.
+
 ## v222 — Trainer sharing fixed; skip a day
 - **Sharing server rebuilt** (`share-worker/worker.js`): one Cloudflare Durable Object per client code instead of KV.
   Same addresses, same requests, same answers. What changed for anyone acting as a trainer (Muse as Bruce):

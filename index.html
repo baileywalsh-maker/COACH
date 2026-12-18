@@ -6605,7 +6605,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "222";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "223";</script>
 <script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -34669,6 +34669,11 @@ function ptTrainerStart(){
 function ptWireX(el){ el.querySelectorAll('[data-ptx]').forEach(b => b.onclick = () => { const a = b.dataset.ptx;
   if(a === 'self'){ if(!confirm('Leave the trainer view? You can come back from Settings → Your trainer.')) return; CS.removeItem(PT_ROLE); ptClose(); try{ if(typeof obNeeded === 'function' && obNeeded()) obOpen(0); }catch(e){} }
   if(a === 'refresh') ptTrainerOpen(true);
+  // v223: a lost connection is mended in one tap: the same trainer asks again; the client taps Allow.
+  if(a === 'again'){ const t = ptJ(PT_TR, null); if(!t) return ptTrainerStart(); b.textContent = '…';
+    ptPost('/trainer/request', {code: t.code, key: t.key, name: t.name || 'Your trainer'})
+      .then(r => { if(r && r.error) throw new Error(r.error); ptTrainerOpen(true); })
+      .catch(e => { b.textContent = /already/.test(e.message) ? 'Another trainer is connected' : 'Try again'; }); }
   if(a === 'forget'){ if(!confirm('Disconnect from this client?')) return; const t = ptJ(PT_TR, null); if(t) ptPost('/trainer/leave', {code: t.code, key: t.key}).catch(() => {}); CS.removeItem(PT_TR); ptTrainerStart(); }
 }); }
 function ptClose(){ const el = document.getElementById('pt-root'); if(el){ el.style.display = 'none'; el.innerHTML = ''; } document.documentElement.classList.remove('pt-lock'); clearTimeout(PT.poll); }
@@ -34681,8 +34686,8 @@ async function ptTrainerOpen(manual){
   if(r.status === 'pending' || r.status === 'denied' || r.status === 'error'){
     el.innerHTML = '<div class="pt-sc"><div class="pt-amb"></div><div class="pt-w pt-wait"><div class="pt-orb"></div><div class="pt-q">' +
       (r.status === 'pending' ? 'Waiting for your client' : r.status === 'denied' ? 'Not connected' : 'Can\'t reach COACH sharing') + '</div><p class="pt-qs">' +
-      (r.status === 'pending' ? 'They\'ll see a request to allow you next time they open COACH. This page checks by itself.' : r.status === 'denied' ? 'Your client declined or stopped sharing.' : esc(r.error || '')) + '</p>' +
-      '<button class="pt-cta" data-ptx="refresh">Check again</button><button class="pt-x2" data-ptx="forget">Use a different code</button><button class="pt-x2" data-ptx="self">Use COACH for myself</button></div></div>';
+      (r.status === 'pending' ? 'They\'ll see a request to allow you next time they open COACH. This page checks by itself.' : r.status === 'denied' ? 'This code isn\'t connected to you right now. Tap Ask to connect again, then your client taps Allow in COACH.' : esc(r.error || '')) + '</p>' +
+      (r.status === 'denied' ? '<button class="pt-cta" data-ptx="again">Ask to connect again</button><button class="pt-x2" data-ptx="refresh">Check again</button>' : '<button class="pt-cta" data-ptx="refresh">Check again</button>') + '<button class="pt-x2" data-ptx="forget">Use a different code</button><button class="pt-x2" data-ptx="self">Use COACH for myself</button></div></div>';
     ptWireX(el);
     if(r.status === 'pending') PT.poll = setTimeout(() => { if(document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 15000);
     return;
