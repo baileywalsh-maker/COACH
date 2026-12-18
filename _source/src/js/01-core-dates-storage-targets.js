@@ -343,9 +343,13 @@ function computeStreak(){
   // Today being empty at 9am is not a broken streak — it is a day that has
   // not happened yet. Count back from yesterday until today has an entry.
   if(dayEntryCount(d) === 0) d = addDays(d,-1);
+  let hops = 0;
   while(true){
     const n = dayEntryCount(d);
-    if(n>0){ streak++; d = addDays(d,-1); } else break;
+    if(n>0){ streak++; d = addDays(d,-1); }
+    // v222: a skipped day neither adds to the streak nor breaks it.
+    else if(typeof isDaySkipped === 'function' && isDaySkipped(ymd(d)) && hops++ < 400){ d = addDays(d,-1); }
+    else break;
     if(streak>800) break;   // v160: room for the 2-year medal
   }
   return streak;

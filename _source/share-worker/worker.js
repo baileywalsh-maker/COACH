@@ -1,133 +1,202 @@
-// COACH trainer sharing (v184). A tiny Cloudflare Worker with one KV store (binding SHARE).
+// COACH trainer sharing (v222). A Cloudflare Worker + one Durable Object per client code.
 // One client (the COACH owner) and one trainer per code. Keys are random secrets kept on
 // each phone; only their SHA-256 hashes are stored here. Nothing personal is in this file.
 //
-// Records:
-//   c:<CODE>  {owner, trainer: {hash, name, since} | null, pending: {hash, name, at} | null, created}
-//   s:<CODE>  the client's latest read-only snapshot (JSON text) + its time
-//   n:<CODE>  notes: [{id, from: 'trainer'|'client', text, at, read}]
-//   q:<CODE>  v197: changes the trainer made, waiting for the client's phone to apply them
-//             [{id, op, d, ..., at, by}] — only accepted while the client has switched on c.edit
+// Why a Durable Object (v222): up to v221 everything lived in Workers KV. KV is "eventually
+// consistent": a read can return a copy up to a minute old, and different places can hold
+// different copies. Every change here reads a record, edits it and writes it back, so with KV
+//   - two foods sent close together could overwrite each other (one lost),
+//   - the phone marking foods as done could wipe a food the trainer had just added,
+//   - the trainer could read an old copy saying "no trainer" ("Not connected"), and a connect
+//     request on that old copy really did wipe the connection.
+// A Durable Object is one place per code that handles one request at a time and always reads
+// its own latest write. Free on Cloudflare's free plan (SQLite-backed).
+//
+// Records (one Durable Object per CODE, keys in its storage):
+//   c   {owner, trainer: {hash, name, since} | null, pending: {hash, name, at} | null, edit, created, seen}
+//   s   the client's latest read-only snapshot {at, data}
+//   n   notes [{id, from: 'trainer'|'client', text, at, read}]
+//   q   changes the trainer made, waiting for the client's phone [{id, op, d, ..., at, by, cid?}]
+//   done ids (and trainer cids) of changes already applied, newest last: a resend is never applied twice
+// On first use a code's old KV records are copied in once, then deleted from KV.
+import { DurableObject } from 'cloudflare:workers';
+
 const ORIGINS = ['https://baileywalsh-maker.github.io'];
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000;
+const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000, MAX_DONE = 600;
 const OPS = ['add', 'del', 'amt', 'water', 'weight', 'plan', 'macros'];
+const VERSION = 'do-1';
 
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s || ''))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function code(){ const a = new Uint8Array(6); crypto.getRandomValues(a); return [...a].map(x => ALPH[x % ALPH.length]).join(''); }
 function okKey(k){ return typeof k === 'string' && /^[a-f0-9]{48,128}$/.test(k); }
-async function getJ(env, k, d){ const v = await env.SHARE.get(k); if(v == null) return d; try{ return JSON.parse(v); }catch(e){ return d; } }
-const putJ = (env, k, v) => env.SHARE.put(k, JSON.stringify(v));
+function nid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+async function kvJ(env, k){ if(!env.SHARE) return null; const v = await env.SHARE.get(k); if(v == null) return null; try{ return JSON.parse(v); }catch(e){ return null; } }
+
+// ---------------------------------------------------------------------------------------
+export class Room extends DurableObject {
+  // Everything for one code. Runs one request at a time, so read-edit-write is safe.
+  async load(C){
+    const st = this.ctx.storage;
+    if(!(await st.get('mig'))){
+      // First visit since v222: bring this code's old KV records across, once.
+      const [c, s, n, q] = await Promise.all(['c:', 's:', 'n:', 'q:'].map(p => kvJ(this.env, p + C)));
+      await st.put({c: c || null, s: s || null, n: n || [], q: q || [], done: [], mig: Date.now()});
+      if(c && this.env.SHARE){ try{ await Promise.all(['c:', 's:', 'n:', 'q:'].map(p => this.env.SHARE.delete(p + C))); }catch(e){} }
+    }
+    const m = await st.get(['c', 's', 'n', 'q', 'done']);
+    return {c: m.get('c') || null, s: m.get('s') || null, n: m.get('n') || [], q: m.get('q') || [], done: m.get('done') || []};
+  }
+
+  async run(path, b, C){
+    const st = this.ctx.storage;
+    const R = await this.load(C);
+    const c = R.c;
+
+    if(path === 'exists') return {exists: !!c};
+    if(path === 'init'){
+      if(c) return {error: 'taken', status: 409};
+      await st.put('c', {owner: b.ownerHash, trainer: null, pending: null, edit: false, created: Date.now()});
+      return {code: C};
+    }
+
+    // ---- the client (the person being coached) ----
+    if(path === '/client/register'){
+      if(c && c.owner === await sha(b.key)) return {code: C};
+      return {error: 'not yours', status: 403};
+    }
+    if(path.startsWith('/client/')){
+      if(!c || !okKey(b.key) || c.owner !== await sha(b.key)) return {error: 'not yours', status: 403};
+      if(path === '/client/state'){
+        c.seen = Date.now(); await st.put('c', c);
+        const q = c.trainer && c.edit ? R.q : [];
+        return {trainer: c.trainer ? {name: c.trainer.name, since: c.trainer.since} : null, pending: c.pending ? {name: c.pending.name, at: c.pending.at} : null, notes: R.n.slice(-60), edit: !!c.edit, queue: q, v: VERSION};
+      }
+      if(path === '/client/edit'){
+        c.edit = !!b.allow; await st.put('c', c);
+        if(!c.edit) await st.put('q', []);
+        return {ok: true, edit: c.edit};
+      }
+      if(path === '/client/applied'){
+        const ids = new Set((b.ids || []).map(String));
+        const gone = R.q.filter(x => ids.has(String(x.id)));
+        const done = R.done.concat([...ids], gone.map(x => x.cid).filter(Boolean)).slice(-MAX_DONE);
+        await st.put({q: R.q.filter(x => !ids.has(String(x.id))), done});
+        return {ok: true};
+      }
+      if(path === '/client/snapshot'){
+        const t = typeof b.data === 'string' ? b.data : JSON.stringify(b.data || {});
+        if(t.length > MAX_SNAP) return {error: 'too big', status: 413};
+        c.seen = Date.now();
+        await st.put({s: {at: Date.now(), data: t}, c});
+        return {ok: true};
+      }
+      if(path === '/client/answer'){
+        if(!c.pending) return {error: 'nothing waiting', status: 409};
+        if(b.allow) c.trainer = {hash: c.pending.hash, name: c.pending.name, since: Date.now()};
+        c.pending = null; await st.put('c', c);
+        return {ok: true, trainer: c.trainer ? {name: c.trainer.name} : null};
+      }
+      if(path === '/client/stop'){
+        c.trainer = null; c.pending = null; c.edit = false;
+        await st.put({c, s: null, n: [], q: [], done: []});
+        return {ok: true};
+      }
+      if(path === '/client/read'){
+        const ids = new Set((b.ids || []).map(String));
+        R.n.forEach(n => { if(ids.has(n.id) && n.from === 'trainer') n.read = Date.now(); });
+        await st.put('n', R.n);
+        return {ok: true};
+      }
+      if(path === '/client/note'){
+        if(!c.trainer) return {error: 'no trainer', status: 409};
+        return this.note(R, 'client', b.text);
+      }
+      return {error: 'path', status: 404};
+    }
+
+    // ---- the trainer ----
+    if(path.startsWith('/trainer/')){
+      if(!okKey(b.key)) return {error: 'key', status: 400};
+      if(!c) return {error: 'no such code', status: 404};
+      const hash = await sha(b.key);
+      const mine = !!(c.trainer && c.trainer.hash === hash);
+      if(path === '/trainer/request'){
+        if(mine) return {status: 'ok'};
+        if(c.trainer) return {error: 'this client already has a trainer', status: 409};
+        // Asking again doesn't move an existing request's time (the client's prompt stays put).
+        if(!(c.pending && c.pending.hash === hash)) c.pending = {hash, name: String(b.name || 'Your trainer').slice(0, 40), at: Date.now()};
+        await st.put('c', c);
+        return {status: 'pending'};
+      }
+      if(!mine) return {status: c.pending && c.pending.hash === hash ? 'pending' : 'denied', seen: c.seen || null};
+      if(path === '/trainer/view'){
+        let ch = false;
+        R.n.forEach(n => { if(n.from === 'client' && !n.read){ n.read = Date.now(); ch = true; } });
+        if(ch) await st.put('n', R.n);
+        return {status: 'ok', at: R.s ? R.s.at : null, data: R.s ? R.s.data : null, notes: R.n.slice(-60), edit: !!c.edit, queue: c.edit ? R.q : [], seen: c.seen || null, v: VERSION};
+      }
+      if(path === '/trainer/change'){
+        if(!c.edit) return {error: 'your client hasn\'t switched on changes', status: 403};
+        const ch = b.change || {};
+        if(OPS.indexOf(ch.op) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(String(ch.d || ''))) return {error: 'bad change', status: 400};
+        const txt = JSON.stringify(ch); if(txt.length > MAX_OP) return {error: 'too big', status: 413};
+        // A resend of the same change (same cid) is the same change: never a second copy.
+        const cid = typeof ch.cid === 'string' && /^[\w-]{1,64}$/.test(ch.cid) ? ch.cid : null;
+        if(cid){
+          const had = R.q.find(x => x.cid === cid);
+          if(had) return {ok: true, change: had, again: true};
+          if(R.done.indexOf(cid) >= 0) return {ok: true, applied: true, again: true};
+        }
+        if(R.q.length >= MAX_Q) return {error: 'too many waiting', status: 429};
+        const item = Object.assign(JSON.parse(txt), {id: nid(), at: Date.now(), by: c.trainer.name});
+        R.q.push(item); await st.put('q', R.q);
+        return {ok: true, change: item};
+      }
+      if(path === '/trainer/note') return this.note(R, 'trainer', b.text);
+      if(path === '/trainer/leave'){ c.trainer = null; c.edit = false; await st.put({c, q: []}); return {ok: true}; }
+      return {error: 'path', status: 404};
+    }
+    return {error: 'path', status: 404};
+  }
+
+  async note(R, from, text){
+    text = String(text || '').trim().slice(0, MAX_NOTE); if(!text) return {error: 'empty', status: 400};
+    const n = {id: nid(), from, text, at: Date.now(), read: null};
+    R.n.push(n); await this.ctx.storage.put('n', R.n.slice(-MAX_NOTES));
+    return {ok: true, note: n};
+  }
+}
+
+// ---------------------------------------------------------------------------------------
+const room = (env, C) => env.ROOM.get(env.ROOM.idFromName(C));
 
 export async function handle(req, env){
   const origin = req.headers.get('Origin') || '';
   const allow = ORIGINS.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ? origin : ORIGINS[0];
-  const H = {'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin', 'Content-Type': 'application/json'};
+  const H = {'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin', 'Content-Type': 'application/json', 'Cache-Control': 'no-store'};
   const out = (o, st) => new Response(JSON.stringify(o), {status: st || 200, headers: H});
+  const send = r => { const s = r && r.status && typeof r.status === 'number' ? r.status : 200; if(r && typeof r.status === 'number') delete r.status; return out(r, s); };
   if(req.method === 'OPTIONS') return new Response(null, {headers: H});
   const path = new URL(req.url).pathname;
-  if(req.method === 'GET' && path === '/') return out({ok: true, app: 'coach-share'});
+  if(req.method === 'GET' && path === '/') return out({ok: true, app: 'coach-share', v: VERSION});
   if(req.method !== 'POST') return out({error: 'method'}, 405);
   let b = {}; try{ b = await req.json(); }catch(e){ return out({error: 'bad json'}, 400); }
   const C = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-  // ---- the client (the person being coached) ----
   if(path === '/client/register'){
     if(!okKey(b.key)) return out({error: 'key'}, 400);
-    const hash = await sha(b.key);
-    if(C){ const c = await getJ(env, 'c:' + C, null); if(c && c.owner === hash) return out({code: C}); }
-    let k = ''; for(let i = 0; i < 8; i++){ const t = code(); if(!(await env.SHARE.get('c:' + t))){ k = t; break; } }
-    if(!k) return out({error: 'busy'}, 503);
-    await putJ(env, 'c:' + k, {owner: hash, trainer: null, pending: null, created: Date.now()});
-    return out({code: k});
+    if(C){ const r = await room(env, C).run('/client/register', {key: b.key}, C); if(r.code) return out({code: C}); }
+    const ownerHash = await sha(b.key);
+    for(let i = 0; i < 8; i++){
+      const k = code();
+      const r = await room(env, k).run('init', {ownerHash}, k);
+      if(r.code) return out({code: k});
+    }
+    return out({error: 'busy'}, 503);
   }
-  if(path.startsWith('/client/')){
-    const c = await getJ(env, 'c:' + C, null);
-    if(!c || !okKey(b.key) || c.owner !== await sha(b.key)) return out({error: 'not yours'}, 403);
-    if(path === '/client/state'){
-      const notes = await getJ(env, 'n:' + C, []);
-      const q = c.trainer && c.edit ? await getJ(env, 'q:' + C, []) : [];
-      return out({trainer: c.trainer ? {name: c.trainer.name, since: c.trainer.since} : null, pending: c.pending ? {name: c.pending.name, at: c.pending.at} : null, notes: notes.slice(-60), edit: !!c.edit, queue: q});
-    }
-    if(path === '/client/edit'){
-      c.edit = !!b.allow; await putJ(env, 'c:' + C, c);
-      if(!c.edit) await env.SHARE.delete('q:' + C);
-      return out({ok: true, edit: c.edit});
-    }
-    if(path === '/client/applied'){
-      const ids = new Set((b.ids || []).map(String)); const q = await getJ(env, 'q:' + C, []);
-      await putJ(env, 'q:' + C, q.filter(x => !ids.has(x.id)));
-      return out({ok: true});
-    }
-    if(path === '/client/snapshot'){
-      const t = typeof b.data === 'string' ? b.data : JSON.stringify(b.data || {});
-      if(t.length > MAX_SNAP) return out({error: 'too big'}, 413);
-      await env.SHARE.put('s:' + C, JSON.stringify({at: Date.now(), data: t}));
-      return out({ok: true});
-    }
-    if(path === '/client/answer'){
-      if(!c.pending) return out({error: 'nothing waiting'}, 409);
-      if(b.allow) c.trainer = {hash: c.pending.hash, name: c.pending.name, since: Date.now()};
-      c.pending = null; await putJ(env, 'c:' + C, c);
-      return out({ok: true, trainer: c.trainer ? {name: c.trainer.name} : null});
-    }
-    if(path === '/client/stop'){
-      c.trainer = null; c.pending = null; c.edit = false; await putJ(env, 'c:' + C, c);
-      await env.SHARE.delete('s:' + C); await env.SHARE.delete('n:' + C); await env.SHARE.delete('q:' + C);
-      return out({ok: true});
-    }
-    if(path === '/client/read'){
-      const ids = new Set((b.ids || []).map(String)); const notes = await getJ(env, 'n:' + C, []);
-      notes.forEach(n => { if(ids.has(n.id) && n.from === 'trainer') n.read = Date.now(); }); await putJ(env, 'n:' + C, notes);
-      return out({ok: true});
-    }
-    if(path === '/client/note'){
-      if(!c.trainer) return out({error: 'no trainer'}, 409);
-      return addNote(env, C, 'client', b.text, out);
-    }
-    return out({error: 'path'}, 404);
-  }
-
-  // ---- the trainer ----
-  if(path.startsWith('/trainer/')){
-    if(!okKey(b.key)) return out({error: 'key'}, 400);
-    const c = await getJ(env, 'c:' + C, null);
-    if(!c) return out({error: 'no such code'}, 404);
-    const hash = await sha(b.key);
-    if(path === '/trainer/request'){
-      if(c.trainer && c.trainer.hash === hash) return out({status: 'ok'});
-      if(c.trainer) return out({error: 'this client already has a trainer'}, 409);
-      c.pending = {hash, name: String(b.name || 'Your trainer').slice(0, 40), at: Date.now()}; await putJ(env, 'c:' + C, c);
-      return out({status: 'pending'});
-    }
-    const mine = c.trainer && c.trainer.hash === hash;
-    if(!mine) return out({status: c.pending && c.pending.hash === hash ? 'pending' : 'denied'});
-    if(path === '/trainer/view'){
-      const s = await getJ(env, 's:' + C, null), notes = await getJ(env, 'n:' + C, []);
-      notes.forEach(n => { if(n.from === 'client' && !n.read) n.read = Date.now(); }); await putJ(env, 'n:' + C, notes);
-      const q = c.edit ? await getJ(env, 'q:' + C, []) : [];
-      return out({status: 'ok', at: s ? s.at : null, data: s ? s.data : null, notes: notes.slice(-60), edit: !!c.edit, queue: q});
-    }
-    if(path === '/trainer/change'){
-      if(!c.edit) return out({error: 'your client hasn\'t switched on changes'}, 403);
-      const ch = b.change || {}; if(OPS.indexOf(ch.op) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(String(ch.d || ''))) return out({error: 'bad change'}, 400);
-      const txt = JSON.stringify(ch); if(txt.length > MAX_OP) return out({error: 'too big'}, 413);
-      const q = await getJ(env, 'q:' + C, []); if(q.length >= MAX_Q) return out({error: 'too many waiting'}, 429);
-      const item = Object.assign(JSON.parse(txt), {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), by: c.trainer.name});
-      q.push(item); await putJ(env, 'q:' + C, q);
-      return out({ok: true, change: item});
-    }
-    if(path === '/trainer/note') return addNote(env, C, 'trainer', b.text, out);
-    if(path === '/trainer/leave'){ c.trainer = null; c.edit = false; await putJ(env, 'c:' + C, c); await env.SHARE.delete('q:' + C); return out({ok: true}); }
-    return out({error: 'path'}, 404);
-  }
+  if(!/^[A-Z0-9]{6}$/.test(C)) return out(path.startsWith('/trainer/') ? {error: 'no such code'} : {error: 'not yours'}, path.startsWith('/trainer/') ? 404 : 403);
+  if(path.startsWith('/client/') || path.startsWith('/trainer/')) return send(await room(env, C).run(path, b, C));
   return out({error: 'path'}, 404);
-}
-async function addNote(env, C, from, text, out){
-  text = String(text || '').trim().slice(0, MAX_NOTE); if(!text) return out({error: 'empty'}, 400);
-  const notes = await getJ(env, 'n:' + C, []);
-  const n = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), from, text, at: Date.now(), read: null};
-  notes.push(n); await putJ(env, 'n:' + C, notes.slice(-MAX_NOTES));
-  return out({ok: true, note: n});
 }
 export default { fetch: (req, env) => handle(req, env) };

@@ -5224,6 +5224,37 @@ html.c2 #view-day .bc-score:active{transform:scale(.96); transition:transform .3
 .lib-xl b{color:var(--text);}
 .lib-xl i{color:var(--text3);}
 .lib-ul{font-style:normal; color:#ef8f7e; font-weight:600; font-size:11px; white-space:normal; display:inline-block; max-width:96px; text-align:right; line-height:1.25;}
+/* ============================ Skip a day (v222) ============================ */
+.sk-card{margin:14px 0 0;}
+.sk-card:empty{display:none;}
+.sk-ask,.sk-on{display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; text-align:left; border-radius:18px;
+  border:0.5px solid var(--border); background:var(--card); color:var(--text); font-family:inherit;}
+.sk-ask{border-style:dashed; background:none;}
+.sk-ask > i{color:var(--text3); transition:transform .3s var(--ios, ease);}
+.sk-card.open .sk-ask > i{transform:rotate(90deg);}
+.sk-orb{flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:#b9c3d6;
+  background:radial-gradient(circle at 35% 30%, rgba(185,195,214,.28), rgba(185,195,214,.08));}
+.sk-orb svg{width:18px; height:18px;}
+.sk-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.sk-t b{font-size:15px; font-weight:600;}
+.sk-t span{font-size:12.5px; line-height:1.4; color:var(--text3);}
+.sk-sure{margin-top:8px; padding:14px; border-radius:18px; background:var(--card); border:0.5px solid var(--border); animation:skIn .3s var(--ios, ease) both;}
+.sk-sure p{margin:0 0 12px; font-size:13.5px; line-height:1.5; color:var(--text2);}
+.sk-row{display:flex; gap:8px;}
+.sk-row button{flex:1; height:44px; border-radius:13px; border:0; font:600 14.5px inherit; font-family:inherit;}
+.sk-no{background:var(--card2); color:var(--text);}
+.sk-yes{background:#b9c3d6; color:#12151b;}
+.sk-on{background:linear-gradient(110deg, rgba(185,195,214,.12), rgba(185,195,214,.03) 70%), var(--card); animation:skIn .4s var(--ios, ease) both;}
+.sk-undo{flex:none; height:34px; padding:0 14px; border-radius:17px; border:0.5px solid var(--border); background:none; color:var(--text); font:600 13px inherit; font-family:inherit;}
+@keyframes skIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion: reduce){ .sk-sure,.sk-on{animation:none;} }
+/* skipped days in the calendars: a quiet striped dot, never "missed" */
+.de-cd.skip,.rvc-d.skip{color:var(--text3); box-shadow:none;
+  background:repeating-linear-gradient(135deg, rgba(185,195,214,.16) 0 3px, transparent 3px 7px) !important;}
+.rvc-d.skip i{opacity:.7;}
+.ln-yd-skip{margin-top:10px;}
+.c2-wd.t-skip i{background:repeating-linear-gradient(135deg, rgba(185,195,214,.2) 0 3px, transparent 3px 7px); color:#8c94a1;}
+.c2-wd.t-skip.sel i{background:var(--t1); color:#0a0b0e;}
 </style>
 </head>
 <body>
@@ -6574,7 +6605,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "221";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "222";</script>
 <script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -7302,9 +7333,13 @@ function computeStreak(){
   // Today being empty at 9am is not a broken streak — it is a day that has
   // not happened yet. Count back from yesterday until today has an entry.
   if(dayEntryCount(d) === 0) d = addDays(d,-1);
+  let hops = 0;
   while(true){
     const n = dayEntryCount(d);
-    if(n>0){ streak++; d = addDays(d,-1); } else break;
+    if(n>0){ streak++; d = addDays(d,-1); }
+    // v222: a skipped day neither adds to the streak nor breaks it.
+    else if(typeof isDaySkipped === 'function' && isDaySkipped(ymd(d)) && hops++ < 400){ d = addDays(d,-1); }
+    else break;
     if(streak>800) break;   // v160: room for the 2-year medal
   }
   return streak;
@@ -11319,7 +11354,7 @@ function renderWeek(){
   let confSum = 0, confDays = 0;
   days.forEach((d,i)=>{ if(dayTotals[i]>0 && isDayComplete(ymd(d))){ confSum += dayTotals[i]; confDays++; } });
   document.getElementById('w-avg').textContent = confDays ? fmtK(confSum/confDays) : '0';
-  const judged = sofar.filter(d => d < today || isDayComplete(ymd(d))).length;
+  const judged = sofar.filter(d => !isDaySkipped(ymd(d)) && (d < today || isDayComplete(ymd(d)))).length;
   document.getElementById('w-hit').textContent = hitCount+'/'+judged;
   document.getElementById('w-total').textContent = fmtK(totalK);
 
@@ -18369,6 +18404,34 @@ function setDayComplete(dateStr, val){
   try{ museSyncSoon(); }catch(e){}
 }
 
+// v222: a skipped day. A day you couldn't log (away, ill, forgot) and don't want
+// counted: it never breaks a streak, never counts as a missed day, leaves the
+// weekly budget and every average, and settles anything waiting on that day
+// (the weekly review, the target check) the same way ticking it would.
+// Only a day with no food can be skipped; log food on it and it simply stops
+// being skipped. Saved as one list, `coachskipdays` (synced to Muse).
+let skipMemo = {raw: null, set: null};
+function skipDays(){
+  let raw = null; try{ raw = CS.getItem('coachskipdays'); }catch(e){}
+  if(raw === skipMemo.raw && skipMemo.set) return skipMemo.set;
+  let a = []; try{ a = JSON.parse(raw); }catch(e){}
+  skipMemo = {raw, set: new Set(Array.isArray(a) ? a.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [])};
+  return skipMemo.set;
+}
+function isDaySkipped(ds){
+  if(!skipDays().has(ds)) return false;
+  try{ return dayEntryCount(parseYMD(ds)) === 0; }catch(e){ return true; }
+}
+function setDaySkipped(ds, on){
+  const s = new Set(skipDays());
+  if(on) s.add(ds); else s.delete(ds);
+  lsSet('coachskipdays', JSON.stringify([...s].sort().slice(-800)));
+  dataEpoch++; scoreEpoch++; try{ logEpoch++; }catch(e){}
+  try{ histCache = null; }catch(e){}
+}
+// Settled: ticked complete, or skipped. What waits on a day waits for this.
+function isDayResolved(ds){ return isDayComplete(ds) || isDaySkipped(ds); }
+
 // One-time grandfathering. Every day logged before this feature existed is
 // treated as complete — there is no way to know retrospectively, and the
 // alternative wipes out all existing averages and the 14-day adaptive runway.
@@ -18511,7 +18574,7 @@ function tdeeAt(endDate){
 function burnAnchor(){
   const t = new Date(); t.setHours(0,0,0,0);
   for(let i = 1; i <= 7; i++){
-    if(isDayComplete(ymd(addDays(t, -i)))) return addDays(t, -i + 1);
+    if(isDayResolved(ymd(addDays(t, -i)))) return addDays(t, -i + 1);
   }
   return t;
 }
@@ -20098,8 +20161,8 @@ function dataSummary(nDays){
   const conf = s.filter(x=>x.complete);
   const avg = (arr, f) => arr.length ? arr.reduce((a,x)=>a+f(x),0)/arr.length : null;
   const hDays = s.filter(x=>x.finished && x.health !== null);
-  const wDays = s.filter(x=>x.water > 0 && (x.ds < todayYMD() || isDayComplete(x.ds)));
-  const yDays = s.filter(x=>x.hyd && x.hyd.any && (x.ds < todayYMD() || isDayComplete(x.ds)));
+  const wDays = s.filter(x=>x.water > 0 && !isDaySkipped(x.ds) && (x.ds < todayYMD() || isDayComplete(x.ds)));
+  const yDays = s.filter(x=>x.hyd && x.hyd.any && !isDaySkipped(x.ds) && (x.ds < todayYMD() || isDayComplete(x.ds)));
   const log = loadWeightLog().filter(e=>{
     const d = parseYMD(e.date);
     return d >= addDays(new Date(), -(nDays-1)) && d <= new Date();
@@ -23659,7 +23722,7 @@ function adaptSuggestion(){
   // v134: this morning's weight is the result of yesterday's eating. Until
   // yesterday is ticked complete, nothing is suggested - a weigh-in alone
   // never brings up a change.
-  if(!isDayComplete(ymd(addDays(today, -1)))) return Object.assign(base, {state:'yesterday'});
+  if(!isDayResolved(ymd(addDays(today, -1)))) return Object.assign(base, {state:'yesterday'});
   const t = burnNow();
   if(!t) return Object.assign(base, {state:'wait', needWeigh: 0, needDays: 0});
   const rate = planRate();
@@ -25837,7 +25900,7 @@ function pushReview(r){
 function summariseWeek(startDate){ return summariseRange(startDate, 7, 'week'); }
 
 function summariseRange(startDate, nDays, periodWord){
-  let spent = 0, daysLogged = 0, targetSum = 0, targetSumDone = 0, partialDays = 0;
+  let spent = 0, daysLogged = 0, targetSum = 0, targetSumDone = 0, partialDays = 0, skippedDays = 0;
   const water = [];
   // Per-day detail, and the macro sums built only from confirmed days — the
   // same rule the calorie average already followed, for the same reason.
@@ -25856,6 +25919,18 @@ function summariseRange(startDate, nDays, periodWord){
     const d = addDays(startDate,i);
     const ds = ymd(d);
     const k = getDailyIntake(ds);
+    // v222: a skipped day is in the charts (as skipped) and in nothing else.
+    if(isDaySkipped(ds)){
+      skippedDays++;
+      water.push({ day: d.toLocaleDateString(undefined,{weekday:'short'}), ml: 0 });
+      hydList.push({ day: d.toLocaleDateString(undefined,{weekday:'short'}), ml: 0, target: HYD_TARGET_ML });
+      const t0 = snapFor(d);
+      days.push({ day: d.toLocaleDateString(undefined,{weekday:'narrow'}), dayShort: d.toLocaleDateString(undefined,{weekday:'short'}),
+        date: ds, dom: d.getDate(), kcal: 0, target: t0.kcal, protein: 0, carbs: 0, fat: 0,
+        pTarget: t0.protein, pFloor: proteinFloorFor(t0), cTarget: t0.carbs, fTarget: t0.fat,
+        complete: false, logged: false, skipped: true, zone: null, verdict: dayVerdict(ds), tone: 'none', met: 0, health: null });
+      continue;
+    }
     // Averages are built only from days confirmed complete, so a day where
     // dinner never got logged cannot quietly pull the week's average down.
     if(k>0){
@@ -25923,7 +25998,7 @@ function summariseRange(startDate, nDays, periodWord){
     nDays: nDays, periodWord: periodWord || 'week',
     onTarget, avgMet: metDays ? metSum/metDays : 0, metDays,
     avgHealth: hDays ? Math.round(hSum/hDays) : null, healthDays: hDays,
-    spent, daysLogged, targetSum, partialDays,
+    spent, daysLogged, targetSum, partialDays, skippedDays,
     water, waterDays, waterTotal,
     avgWater: waterDays ? waterTotal/waterDays : 0,
     avgIntake: daysLogged ? spent/daysLogged : 0,
@@ -25958,7 +26033,7 @@ function reviewText(s){
   } else if(s.daysLogged === 0){
     parts.push('You did not log any food last '+(s.periodWord||'week')+', so there is nothing to measure against.');
   } else {
-    parts.push('You confirmed '+s.daysLogged+' of '+(s.nDays||7)+' days complete, averaging '+fmt0(s.avgIntake)+' kcal a day.' +
+    parts.push('You confirmed '+s.daysLogged+' of '+((s.nDays||7)-(s.skippedDays||0))+' days complete'+(s.skippedDays ? ' ('+s.skippedDays+' skipped)' : '')+', averaging '+fmt0(s.avgIntake)+' kcal a day.' +
       (s.partialDays ? ' '+s.partialDays+' further '+(s.partialDays===1?'day has':'days have')+' food logged but '+
         (s.partialDays===1?'was':'were')+" never confirmed, so "+(s.partialDays===1?'it is':'they are')+' not in that average.' : ''));
     if(s.daysLogged >= 5){
@@ -27342,6 +27417,7 @@ function reviewCalendarHTML(shown, monthly){
     let cls, tag;
     if(ds > today){ cls = 'fut'; tag = ''; }
     else if(isDayComplete(ds)){ cls = 'done'; tag = '✓'; }
+    else if(isDaySkipped(ds)){ cls = 'skip'; tag = 'skip'; }
     else if(getDailyIntake(ds) > 0){ cls = 'part'; tag = 'tick'; part++; }
     else { cls = 'none'; tag = 'log'; none++; }
     cells.push({d, ds, cls, tag});
@@ -27908,7 +27984,7 @@ function reviewableWeek(today){
   // v126: Sunday only counts as the end of the week once Sunday itself is
   // ticked complete. Before that the review ran first thing Sunday morning and
   // could only ever see 6 of the 7 days. Until then, it is still last week.
-  if(isSunday && isDayComplete(ymd(t))) return weekStart(t);
+  if(isSunday && isDayResolved(ymd(t))) return weekStart(t);
   return addDays(weekStart(t), -7);
 }
 
@@ -27920,7 +27996,7 @@ function reviewableWeek(today){
 function weekEndReview(ds){
   if(ds !== todayYMD()) return null;
   const d = parseYMD(ds);
-  if(d.getDay() !== 0 || !isDayComplete(ds)) return null;
+  if(d.getDay() !== 0 || !isDayResolved(ds)) return null;
   const wk = ymd(weekStart(d));
   if(CS.getItem(LASTREVIEW_KEY) === wk){
     const r = loadReviews().find(x => String(x.week) === wk);
@@ -27948,9 +28024,11 @@ function renderBudget(){
   // Sum the target that actually applied on each day. Multiplying today's
   // target by 7 re-judged Monday and Tuesday against a number that did not
   // exist yet whenever the target moved mid-week.
-  let weekTarget = 0, spent = 0, spentBefore = 0;
+  let weekTarget = 0, spent = 0, spentBefore = 0, skipAhead = 0;
   for(let i=0;i<7;i++){
     const d = addDays(start,i);
+    // v222: a skipped day isn't part of the week's budget at all.
+    if(isDaySkipped(ymd(d))){ if(d >= today) skipAhead++; continue; }
     weekTarget += targetForDay(d);
     if(d <= today) spent += getDailyIntake(ymd(d));
     if(d < today) spentBefore += getDailyIntake(ymd(d));
@@ -27966,7 +28044,7 @@ function renderBudget(){
   // today, so the rest of today's food still has to come out of `left`.
   // The old `7 - daysElapsed` divided the remainder across tomorrow onwards,
   // which inflated the per-day figure every day except Sunday.
-  const daysLeft = 8 - daysElapsed;
+  const daysLeft = Math.max(1, 8 - daysElapsed - skipAhead);
 
   // Same band, applied to the week's totals. A build week that finishes
   // above the weekly target has done what it set out to do.
@@ -33318,7 +33396,7 @@ function dePeriod(monthly){
     const todayS = todayYMD(); let part = 0, none = 0;
     const cells = []; for(let i = 0; i < n; i++){ const d = addDays(start, i), ds = ymd(d), x = days[i] || {};
       let cls = 'fut';
-      if(ds <= todayS){ if(isDayComplete(ds)) cls = x.verdict ? x.verdict.tone : 'none'; else if(x.logged){ cls = 'tick'; part++; } else { cls = 'log'; none++; } }
+      if(ds <= todayS){ if(isDayComplete(ds)) cls = x.verdict ? x.verdict.tone : 'none'; else if(isDaySkipped(ds)) cls = 'skip'; else if(x.logged){ cls = 'tick'; part++; } else { cls = 'log'; none++; } }
       cells.push({d, ds, cls}); }
     const lead = monthly ? (start.getDay() + 6) % 7 : 0;
     h += '<div class="ln-card ln-rise" style="--d:2"><div class="ln-lab">Every day<span>' + (part || none ? (none ? none + ' not logged' : '') + (part && none ? ' · ' : '') + (part ? part + ' to tick' : '') : 'all confirmed') + '</span></div>' +
@@ -33658,7 +33736,9 @@ function lnTapeWire(){
 function lnYesterday(){
   const y = addDays(new Date(), -1), ys = ymd(y);
   const v = dayVerdict(ys);
-  if(!v.logged) return '<div class="ln-lab">Yesterday<span>' + esc(prettyDate(ys)) + '</span></div><div class="ln-empty">Nothing logged yesterday. Fresh start today.</div>';
+  if(!v.logged) return '<div class="ln-lab">Yesterday<span>' + esc(prettyDate(ys)) + '</span></div>' +
+    (isDaySkipped(ys) ? '<div class="ln-empty">Skipped. Yesterday doesn\u2019t count toward anything.</div>'
+      : '<div class="ln-empty">Nothing logged yesterday. Fresh start today.</div><button class="ln-yd-tick ln-yd-skip" id="ln-yd-skip"><i></i>Skip yesterday<small>so it doesn\u2019t count as a missed day</small></button>');
   const sc = dayScoreParts(ys).score, t = v.targets || {};
   const pct = Math.max(0, Math.min(1, (sc || 0) / 100)), C = 2 * Math.PI * 26;
   const complete = isDayComplete(ys), trained = isTrainingDay(y);
@@ -33671,6 +33751,13 @@ function lnYesterday(){
               : '<button class="ln-yd-tick" id="ln-yd-tick"><i></i>Tick yesterday complete<small>so it counts toward your targets</small></button>');
 }
 function lnYesterdayWire(){
+  const sk = document.getElementById('ln-yd-skip');
+  if(sk) sk.onclick = () => {
+    setDaySkipped(ymd(addDays(new Date(), -1)), true);
+    try{ sfx('dayDone'); }catch(e){}
+    sk.classList.add('on');
+    setTimeout(() => { const c = document.getElementById('ln-yday'); c.innerHTML = lnYesterday(); lnYesterdayWire(); try{ renderDay(); renderStreak(); }catch(e){} }, 420);
+  };
   const b = document.getElementById('ln-yd-tick'); if(!b) return;
   b.onclick = () => {
     setDayComplete(ymd(addDays(new Date(), -1)), true);
@@ -34162,6 +34249,7 @@ function c2Week(){
   const days = []; for(let i = 6; i >= 0; i--) days.push(addDays(end, -i));
   box.innerHTML = days.map(d => {
     let tone = 'none'; try{ if(loadEntries(d).length) tone = dayVerdict(ymd(d)).tone; }catch(e){}
+    try{ if(isDaySkipped(ymd(d))) tone = 'skip'; }catch(e){}
     const sel = ymd(d) === ymd(cur), isT = ymd(d) === ymd(today), fut = d > today;
     return '<button class="c2-wd t-' + tone + (sel ? ' sel' : '') + (isT ? ' today' : '') + (fut ? ' fut' : '') + '" data-c2d="' + ymd(d) + '"' + (fut ? ' disabled' : '') + '><span>' +
       d.toLocaleDateString('en-GB', {weekday: 'narrow'}) + '</span><i>' + d.getDate() + '</i></button>'; }).join('');
@@ -34305,13 +34393,34 @@ function ptScale(e, g){
   if(e.qty) out.qty = Math.round(e.qty * f * 100) / 100;
   return out;
 }
+/* v222: COACH's meals are exactly Breakfast, Lunch, Snack, Dinner. A food sent as "breakfast",
+   "Drinks" or with no meal was saved but sat in no meal on Today, so it looked like it never
+   came. Names are matched loosely; anything else goes by the time it was sent. */
+function ptMeal(m, at){
+  const s = String(m || '').trim().toLowerCase();
+  const hit = (typeof MEALS !== 'undefined' ? MEALS : ['Breakfast', 'Lunch', 'Snack', 'Dinner']).find(x => x.toLowerCase() === s);
+  if(hit) return hit;
+  if(/break|morning|brekk/.test(s)) return 'Breakfast';
+  if(/lunch|midday|noon/.test(s)) return 'Lunch';
+  if(/dinner|tea\b|supper|evening/.test(s)) return 'Dinner';
+  if(/snack|drink|coffee|shake|supp/.test(s)) return 'Snack';
+  if(!at) return 'Snack';
+  const h = new Date(at).getHours();
+  return h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 17 ? 'Snack' : 'Dinner';
+}
+// Ids of changes already applied on this phone: a change that comes round again
+// (the server hadn't heard it was done) is never applied twice.
+const PT_APPLIED = 'coachpt:applied';
 function ptApply(queue){
-  const done = [], log = ptJ(PT_CH, []);
+  const done = [], log = ptJ(PT_CH, []), seen = ptJ(PT_APPLIED, []), tries = PT.tries || (PT.tries = {});
+  let changed = false;
   queue.forEach(c => {
+    if(seen.indexOf(c.id) >= 0 || (c.cid && seen.indexOf(c.cid) >= 0)){ done.push(c.id); return; }
     try{
       const d = asDate(c.d), es = loadEntries(d), who = String(c.by || 'Your trainer').slice(0, 40);
       if(c.op === 'add' && c.entry && c.entry.name){
         const e = Object.assign({}, c.entry, {by: who}); delete e.id; delete e.upd;
+        e.meal = ptMeal(e.meal, c.at);
         es.push(e); saveEntries(d, es); log.push({t: 'add', n: e.name, m: e.meal || '', d: c.d, by: who, at: c.at});
       } else if(c.op === 'del'){
         const i = es.findIndex(e => e.id === c.id2); if(i >= 0){ const n = es[i].name; es.splice(i, 1); saveEntries(d, es); log.push({t: 'del', n, d: c.d, by: who, at: c.at}); }
@@ -34323,11 +34432,31 @@ function ptApply(queue){
       } else if(c.op === 'weight'){
         const kg = Number(c.kg); if(kg >= 25 && kg <= 350){ pushWeight(Math.round(kg * 10) / 10, c.d); log.push({t: 'weight', kg, d: c.d, by: who, at: c.at}); }
       }
-    }catch(e){}
-    done.push(c.id);
+    }catch(e){
+      // Didn't go in: try again next time (it stays waiting), and only give up after 3 goes.
+      tries[c.id] = (tries[c.id] || 0) + 1;
+      if(tries[c.id] < 3) return;
+    }
+    done.push(c.id); seen.push(c.id); if(c.cid) seen.push(c.cid); changed = true;
   });
-  if(done.length){ lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} }
+  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} }
   return done;
+}
+/* v222: one-off repair. Foods a trainer sent before this fix with a meal COACH doesn't
+   use ("breakfast", "Drinks", none) were saved but shown in no meal. Put them in theirs. */
+function ptFixMeals(){
+  if(CS.getItem('coachpt:mealfix') === '1') return;
+  let n = 0;
+  try{
+    for(let i = 0; i < 120; i++){
+      const d = addDays(new Date(), -i), es = loadEntries(d);
+      let ch = false;
+      es.forEach(e => { if(e && e.by && MEALS.indexOf(e.meal) < 0){ e.meal = ptMeal(e.meal, e.at); ch = true; n++; } });
+      if(ch) saveEntries(d, es);
+    }
+  }catch(e){ return; }
+  lsSet('coachpt:mealfix', '1');
+  if(n){ try{ histCache = null; renderDay(); }catch(e){} }
 }
 function ptChangesHTML(){
   const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
@@ -34353,10 +34482,10 @@ function ptSnapshot(){
     let v = null, sp = null; try{ v = dayVerdict(ds); }catch(e){} try{ sp = dayScoreParts(d); }catch(e){}
     const food = es.filter(e => !e.supp);
     const sum = k => Math.round(food.reduce((n, e) => n + (Number(e[k]) || 0), 0));
-    let done = false, train = false; try{ done = isDayComplete(ds); }catch(e){} try{ train = isTrainingDay(d); }catch(e){}
+    let done = false, train = false, skip = false; try{ done = isDayComplete(ds); }catch(e){} try{ train = isTrainingDay(d); }catch(e){} try{ skip = isDaySkipped(ds); }catch(e){}
     let wg = 0; try{ wg = waterGoalMl(d) || 0; }catch(e){}
     days.push({d: ds, kcal: sum('kcal'), p: sum('protein'), c: sum('carbs'), f: sum('fat'),
-      score: sp ? sp.score : null, tone: v ? v.tone : 'none', done, train, water: wml, wgoal: wg,
+      score: sp ? sp.score : null, tone: v ? v.tone : 'none', done, train, skip, water: wml, wgoal: wg,
       t: v && v.targets ? {kcal: R(v.targets.kcal), protein: R(v.targets.protein), carbs: R(v.targets.carbs), fat: R(v.targets.fat)} : null,
       parts: sp && sp.parts ? sp.parts.map(x => ({l: x.label, pct: x.pct == null ? null : R(x.pct)})) : [],
       foods: es.map(e => { let q = null; if(!e.supp){ try{ const m = mealScore([e]); q = m ? m.score : null; }catch(err){} }
@@ -34559,7 +34688,7 @@ async function ptTrainerOpen(manual){
     return;
   }
   let s = null; try{ s = r.data ? JSON.parse(r.data) : null; }catch(e){}
-  PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || []};
+  PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || [], seen: r.seen || null};
   ptDash(el, t);
   PT.poll = setTimeout(() => { if(!document.hidden && document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 120000);
 }
@@ -34606,6 +34735,7 @@ function ptDash(el, t){
    client's phone through the sharing helper and is applied there (shown as "waiting" here
    until it is). */
 async function ptChange(t, ch){
+  if(!ch.cid) ch = Object.assign({}, ch, {cid: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)});
   const r = await ptPost('/trainer/change', {code: t.code, key: t.key, change: ch});
   if(r && r.change){ PT.view.queue = (PT.view.queue || []).concat([r.change]); }
   return r;
@@ -34691,7 +34821,7 @@ function ptFood(s, fmt, tone, dlong){
   const x = days.find(d => d.d === PTV.day);
   if(!x){ return h + '<p class="pt-qs">Nothing logged yet.</p>'; }
   const T = x.t || s.targets;
-  h += '<div class="pt-sh"><h2>' + dlong(x.d) + '</h2><span>' + (x.done ? 'finished ✓' : x.d === today ? 'in progress' : 'not finished') + (x.train ? ' · training day' : '') + '</span></div>';
+  h += '<div class="pt-sh"><h2>' + dlong(x.d) + '</h2><span>' + (x.done ? 'finished ✓' : x.skip ? 'skipped (counts toward nothing)' : x.d === today ? 'in progress' : 'not finished') + (x.train ? ' · training day' : '') + '</span></div>';
   h += '<div class="pt-card"><div class="pt-stat3"><div><b>' + fmt(x.kcal) + '</b><span>of ' + fmt(T.kcal) + ' kcal</span>' + ptBar(x.kcal, T.kcal, '#7fe0b0') + '</div><div><b>' + fmt(x.p) + 'g</b><span>of ' + fmt(T.protein) + 'g protein</span>' + ptBar(x.p, T.protein, '#c49bff') + '</div><div><b>' + (x.score == null ? '–' : x.score) + '</b><span>day score</span>' + ptBar(x.score || 0, 100, '#f6c86b') + '</div></div>' +
     '<div class="pt-line"><span>Carbs · fat</span><b>' + fmt(x.c) + 'g · ' + fmt(x.f) + 'g</b></div>' +
     '<div class="pt-line"><span>Water</span><b>' + ((x.water || 0) / 1000).toFixed(1) + (x.wgoal ? ' / ' + (x.wgoal / 1000).toFixed(1) : '') + ' L</b></div>' +
@@ -34704,7 +34834,7 @@ function ptFood(s, fmt, tone, dlong){
   if(E){
     const q = (PT.view.queue || []).filter(c => c.d === x.d);
     h += '<div class="pt-acts"><button data-pta="add" data-m="' + (typeof guessMeal === 'function' && x.d === today ? guessMeal() : 'Snack') + '">+ Log food</button><button data-pta="water">+ 250 ml water</button><button data-pta="weigh">Weigh-in</button></div>';
-    if(q.length) h += '<div class="pt-pend"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH.</small></div>';
+    if(q.length) h += '<div class="pt-pend"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH' + (PT.view && PT.view.seen ? ' (last opened ' + ptAgo(PT.view.seen) + ')' : '') + '.</small></div>';
   }
   if(!x.foods.length) h += '<div class="pt-card"><p class="pt-sub">Nothing logged this day.' + (E ? ' Use + Log food above.' : '') + '</p></div>';
   else h += '<div class="pt-grp">' + meals.concat(other.length ? ['Other'] : []).map(m => { const f = m === 'Other' ? other : x.foods.filter(z => z.m === m && !z.s); if(!f.length) return '';
@@ -34785,8 +34915,9 @@ function ptNotesHTML(s, V){
   if(ptTrainerOn()){ setTimeout(() => ptTrainerOpen(), 0); return; }
   try{ ptRenderSettings(); ptRenderHome(); }catch(e){}
   if(ptJ(PT_ME, null)){
-    setTimeout(() => ptRefresh(), 2500);
-    setInterval(() => { if(!document.hidden) ptRefresh(); }, 180000);
+    setTimeout(() => { try{ ptFixMeals(); }catch(e){} ptRefresh(); }, 2500);
+    // Every minute while your trainer can make changes (so theirs come in quickly), else every 3.
+    setInterval(() => { const st = ptJ(PT_STATE, {}); if(!document.hidden && (st.edit || Date.now() - (PT.lastT || 0) > 170000)){ PT.lastT = Date.now(); ptRefresh(); } }, 60000);
     document.addEventListener('visibilitychange', () => { if(!document.hidden) ptRefresh(); });
   }
   // Sends a fresh copy after changes (renderDay runs after every change to the day).
@@ -38617,6 +38748,65 @@ function libEntryPaint(){
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', libInit);
 else libInit();
+/* ============================ Skip a day (v222) ============================
+   A day with no food on it can be skipped: away, ill, forgot, couldn't log it.
+   It then counts toward nothing: not a missed day, not a streak break, not in
+   any average, the weekly budget or the reviews, and anything waiting on it
+   (the weekly review on a Sunday, the target check after yesterday) goes ahead.
+   The day screen offers it under the day; the morning page offers it for
+   yesterday. Logging food on a skipped day makes it count again by itself.
+   Storage and rules: isDaySkipped / setDaySkipped in 27-burn-engine.
+=========================================================================== */
+function skDayCard(){
+  let box = document.getElementById('sk-card');
+  if(!box){
+    const anchor = document.getElementById('c2-slide') || document.getElementById('day-complete');
+    if(!anchor || !anchor.parentNode) return;
+    box = document.createElement('div');
+    box.id = 'sk-card'; box.className = 'sk-card';
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  }
+  const ds = ymd(currentDate), today = todayYMD();
+  const empty = (()=>{ try{ return dayEntryCount(currentDate) === 0; }catch(e){ return false; } })();
+  const skipped = isDaySkipped(ds);
+  const slide = document.getElementById('c2-slide');
+  if(slide) slide.style.display = skipped ? 'none' : '';
+  // Only a day that's here (or gone) and has nothing logged.
+  if(ds > today || !empty){ box.innerHTML = ''; box.className = 'sk-card'; return; }
+  if(skipped){
+    box.className = 'sk-card on';
+    box.innerHTML = '<div class="sk-on"><span class="sk-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>' +
+      '<span class="sk-t"><b>Day skipped</b><span>It doesn\u2019t count toward anything. Log food here and it counts again.</span></span>' +
+      '<button type="button" class="sk-undo" id="sk-undo">Undo</button></div>';
+    document.getElementById('sk-undo').onclick = ()=>{ setDaySkipped(ds, false); try{ sfx('tap'); }catch(e){} skAfter(ds); };
+    return;
+  }
+  box.className = 'sk-card';
+  box.innerHTML = '<button type="button" class="sk-ask" id="sk-ask"><span class="sk-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>' +
+    '<span class="sk-t"><b>Not logging this day?</b><span>Skip it so it doesn\u2019t count</span></span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>' +
+    '<div class="sk-sure" id="sk-sure" hidden><p>A skipped day won\u2019t count as a missed day, won\u2019t break your streak, and is left out of every average, your weekly budget and your reviews.</p>' +
+    '<div class="sk-row"><button type="button" class="sk-no" id="sk-no">Cancel</button><button type="button" class="sk-yes" id="sk-yes">Skip ' + (ds === today ? 'today' : 'this day') + '</button></div></div>';
+  const sure = document.getElementById('sk-sure');
+  document.getElementById('sk-ask').onclick = ()=>{ sure.hidden = !sure.hidden; box.classList.toggle('open', !sure.hidden); };
+  document.getElementById('sk-no').onclick = ()=>{ sure.hidden = true; box.classList.remove('open'); };
+  document.getElementById('sk-yes').onclick = ()=>{
+    setDaySkipped(ds, true);
+    try{ buzz(); sfx('dayDone'); }catch(e){}
+    skAfter(ds);
+  };
+}
+// After a skip or an undo: everything that reads days redraws; a skipped Sunday ends the week.
+function skAfter(ds){
+  try{ renderDay(); }catch(e){}
+  try{ renderStreak(); }catch(e){}
+  try{ renderBudget(); }catch(e){}
+  try{ if(isDaySkipped(ds) && parseYMD(ds).getDay() === 0) showWeekEndReview(ds); }catch(e){}
+}
+(function skInit(){
+  const _rd = renderDay;
+  renderDay = function(){ const r = _rd.apply(this, arguments); try{ skDayCard(); }catch(e){} return r; };
+  try{ skDayCard(); }catch(e){}
+})();
 </script>
 <script>COACH_BOOT();</script>
 </body>

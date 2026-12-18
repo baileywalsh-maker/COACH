@@ -143,6 +143,7 @@ function c2Week(){
   const days = []; for(let i = 6; i >= 0; i--) days.push(addDays(end, -i));
   box.innerHTML = days.map(d => {
     let tone = 'none'; try{ if(loadEntries(d).length) tone = dayVerdict(ymd(d)).tone; }catch(e){}
+    try{ if(isDaySkipped(ymd(d))) tone = 'skip'; }catch(e){}
     const sel = ymd(d) === ymd(cur), isT = ymd(d) === ymd(today), fut = d > today;
     return '<button class="c2-wd t-' + tone + (sel ? ' sel' : '') + (isT ? ' today' : '') + (fut ? ' fut' : '') + '" data-c2d="' + ymd(d) + '"' + (fut ? ' disabled' : '') + '><span>' +
       d.toLocaleDateString('en-GB', {weekday: 'narrow'}) + '</span><i>' + d.getDate() + '</i></button>'; }).join('');

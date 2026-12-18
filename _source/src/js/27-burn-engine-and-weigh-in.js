@@ -54,6 +54,34 @@ function setDayComplete(dateStr, val){
   try{ museSyncSoon(); }catch(e){}
 }
 
+// v222: a skipped day. A day you couldn't log (away, ill, forgot) and don't want
+// counted: it never breaks a streak, never counts as a missed day, leaves the
+// weekly budget and every average, and settles anything waiting on that day
+// (the weekly review, the target check) the same way ticking it would.
+// Only a day with no food can be skipped; log food on it and it simply stops
+// being skipped. Saved as one list, `coachskipdays` (synced to Muse).
+let skipMemo = {raw: null, set: null};
+function skipDays(){
+  let raw = null; try{ raw = CS.getItem('coachskipdays'); }catch(e){}
+  if(raw === skipMemo.raw && skipMemo.set) return skipMemo.set;
+  let a = []; try{ a = JSON.parse(raw); }catch(e){}
+  skipMemo = {raw, set: new Set(Array.isArray(a) ? a.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [])};
+  return skipMemo.set;
+}
+function isDaySkipped(ds){
+  if(!skipDays().has(ds)) return false;
+  try{ return dayEntryCount(parseYMD(ds)) === 0; }catch(e){ return true; }
+}
+function setDaySkipped(ds, on){
+  const s = new Set(skipDays());
+  if(on) s.add(ds); else s.delete(ds);
+  lsSet('coachskipdays', JSON.stringify([...s].sort().slice(-800)));
+  dataEpoch++; scoreEpoch++; try{ logEpoch++; }catch(e){}
+  try{ histCache = null; }catch(e){}
+}
+// Settled: ticked complete, or skipped. What waits on a day waits for this.
+function isDayResolved(ds){ return isDayComplete(ds) || isDaySkipped(ds); }
+
 // One-time grandfathering. Every day logged before this feature existed is
 // treated as complete — there is no way to know retrospectively, and the
 // alternative wipes out all existing averages and the 14-day adaptive runway.
@@ -196,7 +224,7 @@ function tdeeAt(endDate){
 function burnAnchor(){
   const t = new Date(); t.setHours(0,0,0,0);
   for(let i = 1; i <= 7; i++){
-    if(isDayComplete(ymd(addDays(t, -i)))) return addDays(t, -i + 1);
+    if(isDayResolved(ymd(addDays(t, -i)))) return addDays(t, -i + 1);
   }
   return t;
 }

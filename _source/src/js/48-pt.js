@@ -61,13 +61,34 @@ function ptScale(e, g){
   if(e.qty) out.qty = Math.round(e.qty * f * 100) / 100;
   return out;
 }
+/* v222: COACH's meals are exactly Breakfast, Lunch, Snack, Dinner. A food sent as "breakfast",
+   "Drinks" or with no meal was saved but sat in no meal on Today, so it looked like it never
+   came. Names are matched loosely; anything else goes by the time it was sent. */
+function ptMeal(m, at){
+  const s = String(m || '').trim().toLowerCase();
+  const hit = (typeof MEALS !== 'undefined' ? MEALS : ['Breakfast', 'Lunch', 'Snack', 'Dinner']).find(x => x.toLowerCase() === s);
+  if(hit) return hit;
+  if(/break|morning|brekk/.test(s)) return 'Breakfast';
+  if(/lunch|midday|noon/.test(s)) return 'Lunch';
+  if(/dinner|tea\b|supper|evening/.test(s)) return 'Dinner';
+  if(/snack|drink|coffee|shake|supp/.test(s)) return 'Snack';
+  if(!at) return 'Snack';
+  const h = new Date(at).getHours();
+  return h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 17 ? 'Snack' : 'Dinner';
+}
+// Ids of changes already applied on this phone: a change that comes round again
+// (the server hadn't heard it was done) is never applied twice.
+const PT_APPLIED = 'coachpt:applied';
 function ptApply(queue){
-  const done = [], log = ptJ(PT_CH, []);
+  const done = [], log = ptJ(PT_CH, []), seen = ptJ(PT_APPLIED, []), tries = PT.tries || (PT.tries = {});
+  let changed = false;
   queue.forEach(c => {
+    if(seen.indexOf(c.id) >= 0 || (c.cid && seen.indexOf(c.cid) >= 0)){ done.push(c.id); return; }
     try{
       const d = asDate(c.d), es = loadEntries(d), who = String(c.by || 'Your trainer').slice(0, 40);
       if(c.op === 'add' && c.entry && c.entry.name){
         const e = Object.assign({}, c.entry, {by: who}); delete e.id; delete e.upd;
+        e.meal = ptMeal(e.meal, c.at);
         es.push(e); saveEntries(d, es); log.push({t: 'add', n: e.name, m: e.meal || '', d: c.d, by: who, at: c.at});
       } else if(c.op === 'del'){
         const i = es.findIndex(e => e.id === c.id2); if(i >= 0){ const n = es[i].name; es.splice(i, 1); saveEntries(d, es); log.push({t: 'del', n, d: c.d, by: who, at: c.at}); }
@@ -79,11 +100,31 @@ function ptApply(queue){
       } else if(c.op === 'weight'){
         const kg = Number(c.kg); if(kg >= 25 && kg <= 350){ pushWeight(Math.round(kg * 10) / 10, c.d); log.push({t: 'weight', kg, d: c.d, by: who, at: c.at}); }
       }
-    }catch(e){}
-    done.push(c.id);
+    }catch(e){
+      // Didn't go in: try again next time (it stays waiting), and only give up after 3 goes.
+      tries[c.id] = (tries[c.id] || 0) + 1;
+      if(tries[c.id] < 3) return;
+    }
+    done.push(c.id); seen.push(c.id); if(c.cid) seen.push(c.cid); changed = true;
   });
-  if(done.length){ lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} }
+  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} }
   return done;
+}
+/* v222: one-off repair. Foods a trainer sent before this fix with a meal COACH doesn't
+   use ("breakfast", "Drinks", none) were saved but shown in no meal. Put them in theirs. */
+function ptFixMeals(){
+  if(CS.getItem('coachpt:mealfix') === '1') return;
+  let n = 0;
+  try{
+    for(let i = 0; i < 120; i++){
+      const d = addDays(new Date(), -i), es = loadEntries(d);
+      let ch = false;
+      es.forEach(e => { if(e && e.by && MEALS.indexOf(e.meal) < 0){ e.meal = ptMeal(e.meal, e.at); ch = true; n++; } });
+      if(ch) saveEntries(d, es);
+    }
+  }catch(e){ return; }
+  lsSet('coachpt:mealfix', '1');
+  if(n){ try{ histCache = null; renderDay(); }catch(e){} }
 }
 function ptChangesHTML(){
   const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
@@ -109,10 +150,10 @@ function ptSnapshot(){
     let v = null, sp = null; try{ v = dayVerdict(ds); }catch(e){} try{ sp = dayScoreParts(d); }catch(e){}
     const food = es.filter(e => !e.supp);
     const sum = k => Math.round(food.reduce((n, e) => n + (Number(e[k]) || 0), 0));
-    let done = false, train = false; try{ done = isDayComplete(ds); }catch(e){} try{ train = isTrainingDay(d); }catch(e){}
+    let done = false, train = false, skip = false; try{ done = isDayComplete(ds); }catch(e){} try{ train = isTrainingDay(d); }catch(e){} try{ skip = isDaySkipped(ds); }catch(e){}
     let wg = 0; try{ wg = waterGoalMl(d) || 0; }catch(e){}
     days.push({d: ds, kcal: sum('kcal'), p: sum('protein'), c: sum('carbs'), f: sum('fat'),
-      score: sp ? sp.score : null, tone: v ? v.tone : 'none', done, train, water: wml, wgoal: wg,
+      score: sp ? sp.score : null, tone: v ? v.tone : 'none', done, train, skip, water: wml, wgoal: wg,
       t: v && v.targets ? {kcal: R(v.targets.kcal), protein: R(v.targets.protein), carbs: R(v.targets.carbs), fat: R(v.targets.fat)} : null,
       parts: sp && sp.parts ? sp.parts.map(x => ({l: x.label, pct: x.pct == null ? null : R(x.pct)})) : [],
       foods: es.map(e => { let q = null; if(!e.supp){ try{ const m = mealScore([e]); q = m ? m.score : null; }catch(err){} }
@@ -315,7 +356,7 @@ async function ptTrainerOpen(manual){
     return;
   }
   let s = null; try{ s = r.data ? JSON.parse(r.data) : null; }catch(e){}
-  PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || []};
+  PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || [], seen: r.seen || null};
   ptDash(el, t);
   PT.poll = setTimeout(() => { if(!document.hidden && document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 120000);
 }
@@ -362,6 +403,7 @@ function ptDash(el, t){
    client's phone through the sharing helper and is applied there (shown as "waiting" here
    until it is). */
 async function ptChange(t, ch){
+  if(!ch.cid) ch = Object.assign({}, ch, {cid: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)});
   const r = await ptPost('/trainer/change', {code: t.code, key: t.key, change: ch});
   if(r && r.change){ PT.view.queue = (PT.view.queue || []).concat([r.change]); }
   return r;
@@ -447,7 +489,7 @@ function ptFood(s, fmt, tone, dlong){
   const x = days.find(d => d.d === PTV.day);
   if(!x){ return h + '<p class="pt-qs">Nothing logged yet.</p>'; }
   const T = x.t || s.targets;
-  h += '<div class="pt-sh"><h2>' + dlong(x.d) + '</h2><span>' + (x.done ? 'finished ✓' : x.d === today ? 'in progress' : 'not finished') + (x.train ? ' · training day' : '') + '</span></div>';
+  h += '<div class="pt-sh"><h2>' + dlong(x.d) + '</h2><span>' + (x.done ? 'finished ✓' : x.skip ? 'skipped (counts toward nothing)' : x.d === today ? 'in progress' : 'not finished') + (x.train ? ' · training day' : '') + '</span></div>';
   h += '<div class="pt-card"><div class="pt-stat3"><div><b>' + fmt(x.kcal) + '</b><span>of ' + fmt(T.kcal) + ' kcal</span>' + ptBar(x.kcal, T.kcal, '#7fe0b0') + '</div><div><b>' + fmt(x.p) + 'g</b><span>of ' + fmt(T.protein) + 'g protein</span>' + ptBar(x.p, T.protein, '#c49bff') + '</div><div><b>' + (x.score == null ? '–' : x.score) + '</b><span>day score</span>' + ptBar(x.score || 0, 100, '#f6c86b') + '</div></div>' +
     '<div class="pt-line"><span>Carbs · fat</span><b>' + fmt(x.c) + 'g · ' + fmt(x.f) + 'g</b></div>' +
     '<div class="pt-line"><span>Water</span><b>' + ((x.water || 0) / 1000).toFixed(1) + (x.wgoal ? ' / ' + (x.wgoal / 1000).toFixed(1) : '') + ' L</b></div>' +
@@ -460,7 +502,7 @@ function ptFood(s, fmt, tone, dlong){
   if(E){
     const q = (PT.view.queue || []).filter(c => c.d === x.d);
     h += '<div class="pt-acts"><button data-pta="add" data-m="' + (typeof guessMeal === 'function' && x.d === today ? guessMeal() : 'Snack') + '">+ Log food</button><button data-pta="water">+ 250 ml water</button><button data-pta="weigh">Weigh-in</button></div>';
-    if(q.length) h += '<div class="pt-pend"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH.</small></div>';
+    if(q.length) h += '<div class="pt-pend"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH' + (PT.view && PT.view.seen ? ' (last opened ' + ptAgo(PT.view.seen) + ')' : '') + '.</small></div>';
   }
   if(!x.foods.length) h += '<div class="pt-card"><p class="pt-sub">Nothing logged this day.' + (E ? ' Use + Log food above.' : '') + '</p></div>';
   else h += '<div class="pt-grp">' + meals.concat(other.length ? ['Other'] : []).map(m => { const f = m === 'Other' ? other : x.foods.filter(z => z.m === m && !z.s); if(!f.length) return '';
@@ -541,8 +583,9 @@ function ptNotesHTML(s, V){
   if(ptTrainerOn()){ setTimeout(() => ptTrainerOpen(), 0); return; }
   try{ ptRenderSettings(); ptRenderHome(); }catch(e){}
   if(ptJ(PT_ME, null)){
-    setTimeout(() => ptRefresh(), 2500);
-    setInterval(() => { if(!document.hidden) ptRefresh(); }, 180000);
+    setTimeout(() => { try{ ptFixMeals(); }catch(e){} ptRefresh(); }, 2500);
+    // Every minute while your trainer can make changes (so theirs come in quickly), else every 3.
+    setInterval(() => { const st = ptJ(PT_STATE, {}); if(!document.hidden && (st.edit || Date.now() - (PT.lastT || 0) > 170000)){ PT.lastT = Date.now(); ptRefresh(); } }, 60000);
     document.addEventListener('visibilitychange', () => { if(!document.hidden) ptRefresh(); });
   }
   // Sends a fresh copy after changes (renderDay runs after every change to the day).

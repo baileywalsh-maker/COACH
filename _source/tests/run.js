@@ -10,6 +10,31 @@ const {execFileSync} = require('child_process');
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const OLD = arg('--old'), NEW = path.resolve(arg('--new') || path.join(__dirname, '..', 'dist'));
 const ONLY = arg('--only');
+// v222: the sharing server is a Worker + a Durable Object per code (cloudflare:workers).
+// Tests load the real worker.js with a tiny stand-in for that module, a pretend KV and
+// pretend Durable Objects that, like the real ones, handle one request at a time.
+async function ptWorker(){
+  const fs = require('fs'), path = require('path'), os = require('os'), url = require('url');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptw-'));
+  fs.writeFileSync(path.join(dir, 'stub.mjs'), 'export class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }\n');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'share-worker', 'worker.js'), 'utf8').replace("from 'cloudflare:workers'", "from './stub.mjs'");
+  fs.writeFileSync(path.join(dir, 'worker.mjs'), src);
+  const W = await import(url.pathToFileURL(path.join(dir, 'worker.mjs')).href);
+  const kv = new Map(), rooms = new Map();
+  const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  const env = {SHARE: {get: async k => kv.has(k) ? kv.get(k) : null, put: async (k, v) => { kv.set(k, String(v)); }, delete: async k => { kv.delete(k); }}};
+  env.ROOM = {idFromName: n => n, get: id => {
+    if(!rooms.has(id)){
+      const mem = new Map();
+      const storage = {get: async k => Array.isArray(k) ? new Map(k.filter(x => mem.has(x)).map(x => [x, clone(mem.get(x))])) : clone(mem.get(k)),
+                       put: async (k, v) => { if(typeof k === 'object') Object.entries(k).forEach(([a, b]) => mem.set(a, clone(b))); else mem.set(k, clone(v)); }};
+      rooms.set(id, {obj: new W.Room({storage}, env), mem, chain: Promise.resolve()});
+    }
+    const r = rooms.get(id);
+    return {run: (...a) => { const p = r.chain.then(() => r.obj.run(...a)); r.chain = p.catch(() => {}); return p; }};
+  }};
+  return {W, kv, env, rooms};
+}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'coachtest-'));
 
 let nextPort = 9100;
@@ -1872,8 +1897,7 @@ const TESTS = {
   // v184: trainer sharing, end to end against the real worker code (share-worker/worker.js) with a pretend KV.
   async pt(b){
     const s = serve(NEW);
-    const W = await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'share-worker', 'worker.js')).href);
-    const kv = new Map(), env = {SHARE: {get: async k => kv.has(k) ? kv.get(k) : null, put: async (k, v) => { kv.set(k, String(v)); }, delete: async k => { kv.delete(k); }}};
+    const {W, kv, env, rooms} = await ptWorker();
     const route = async ctx => { await ctx.addInitScript(()=>{ window.__PT_URL = 'https://pt.test'; });
       await ctx.route('https://pt.test/**', async rt => { const q = rt.request();
         const res = await W.handle(new Request(q.url(), {method: q.method(), headers: {'Content-Type': 'application/json', Origin: q.headers()['origin'] || ''}, body: q.method() === 'POST' ? q.postData() : undefined}), env);
@@ -2004,7 +2028,8 @@ const TESTS = {
     const c4 = await c.evaluate(async ()=>{ document.getElementById('target-btn').click(); await new Promise(r => setTimeout(r, 400)); ptRenderSettings();
       document.querySelector('#pt-box [data-pts=stop]').click(); await new Promise(r => setTimeout(r, 900)); return !CS.getItem('coachptkey:me'); });
     const t4 = await t.evaluate(async ()=>{ await ptTrainerOpen(true); await new Promise(r => setTimeout(r, 300)); return /Not connected/.test(document.getElementById('pt-root').textContent); });
-    check('v184 Stop sharing removes the trainer\'s access and the copy', c4 && t4 && ![...kv.keys()].some(k => /^[sn]:/.test(k)), JSON.stringify({c4, t4, keys: [...kv.keys()]}));
+    const rs = [...rooms.values()].map(r => r.mem);
+    check('v184 Stop sharing removes the trainer\'s access and the copy', c4 && t4 && rs.every(m => !m.get('s') && !(m.get('n') || []).length), JSON.stringify({c4, t4}));
     check('v184 no errors', !c.errs.length && !t.errs.length, c.errs.concat(t.errs).join(' | '));
     s.close(); await cctx.close(); await tctx.close();
   },
@@ -2800,6 +2825,101 @@ const TESTS = {
     s.close(); await ctx.close();
   },
   // v221: Food library - systems, nutrients, foods at any amount, nothing invented.
+  // v222: trainer sharing that can't lose or double food (Durable Object server), meal names
+  // fixed on the phone, and skipping a day you can't log.
+  async v222(b){
+    // ---- the server: nothing lost when things happen at once; resends never double ----
+    const {W, kv, env} = await ptWorker();
+    const call = async (path, body) => { const r = await W.handle(new Request('https://x' + path, {method: 'POST', headers: {Origin: 'https://baileywalsh-maker.github.io'}, body: JSON.stringify(body)}), env); return {st: r.status, j: await r.json()}; };
+    const K = c => c.repeat(64);
+    const sha = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].map(v => v.toString(16).padStart(2, '0')).join('');
+    kv.set('c:OLD123', JSON.stringify({owner: await sha(K('a')), trainer: {hash: await sha(K('b')), name: 'Bruce', since: 1}, pending: null, edit: true, created: 1}));
+    kv.set('q:OLD123', JSON.stringify([{id: 'x1', op: 'add', d: '2026-12-17', entry: {name: 'Toast', meal: 'Breakfast'}, at: 1, by: 'Bruce'}]));
+    let v = await call('/trainer/view', {code: 'OLD123', key: K('b')});
+    check('v222 server: an existing connection and its waiting food carry over from the old store', v.j.status === 'ok' && v.j.queue.length === 1 && !kv.has('c:OLD123'), JSON.stringify(v.j).slice(0, 200));
+    await Promise.all(['Eggs', 'Coffee', 'Soup', 'Apple', 'Pasta'].map((n, i) => call('/trainer/change', {code: 'OLD123', key: K('b'), change: {op: 'add', d: '2026-12-18', entry: {name: n, meal: 'Lunch'}, cid: 'cid' + i}})));
+    let st = await call('/client/state', {code: 'OLD123', key: K('a')});
+    const ids = st.j.queue.slice(0, 3).map(x => x.id);
+    await Promise.all([call('/client/applied', {code: 'OLD123', key: K('a'), ids}), call('/trainer/change', {code: 'OLD123', key: K('b'), change: {op: 'add', d: '2026-12-18', entry: {name: 'Dinner', meal: 'Dinner'}, cid: 'cidD'}})]);
+    st = await call('/client/state', {code: 'OLD123', key: K('a')});
+    check('v222 server: 5 foods at once + the phone marking 3 done while 1 more arrives: none lost', st.j.queue.length === 4 && st.j.queue.some(x => x.entry.name === 'Dinner'), JSON.stringify(st.j.queue.map(x => x.entry.name)));
+    await call('/client/applied', {code: 'OLD123', key: K('a'), ids: st.j.queue.map(x => x.id)});
+    const again = await call('/trainer/change', {code: 'OLD123', key: K('b'), change: {op: 'add', d: '2026-12-18', entry: {name: 'Dinner', meal: 'Dinner'}, cid: 'cidD'}});
+    st = await call('/client/state', {code: 'OLD123', key: K('a')});
+    check('v222 server: the same food sent again after it went in is not added twice', again.j.applied && st.j.queue.length === 0);
+    const rq = await call('/trainer/request', {code: 'OLD123', key: K('b'), name: 'Bruce'});
+    v = await call('/trainer/view', {code: 'OLD123', key: K('b')});
+    check('v222 server: asking to connect again never drops the connection; trainer sees last check-in', rq.j.status === 'ok' && v.j.status === 'ok' && v.j.seen > 0);
+
+    // ---- the phone ----
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-18T12:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async () => {
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      // meal names from a trainer
+      o.meals = [ptMeal('breakfast'), ptMeal('LUNCH '), ptMeal('Drinks'), ptMeal('tea'), ptMeal('', new Date('2026-12-18T08:10:00').getTime()), ptMeal(null)].join(',');
+      const d0 = '2026-12-18', before = loadEntries(asDate(d0)).length;
+      const q = [{id: 'q1', cid: 'k1', op: 'add', d: d0, entry: {name: 'Toast', kcal: 200, meal: 'breakfast', grams: 60}, at: Date.now(), by: 'Bruce'},
+                 {id: 'q2', cid: 'k2', op: 'add', d: d0, entry: {name: 'Orange juice', kcal: 90, meal: 'Drinks', grams: 200}, at: Date.now(), by: 'Bruce'}];
+      const done1 = ptApply(q), done2 = ptApply(q);
+      const es = loadEntries(asDate(d0));
+      o.applied = done1.length === 2 && done2.length === 2 && es.length === before + 2;
+      o.inMeals = es.find(e => e.name === 'Toast').meal === 'Breakfast' && es.find(e => e.name === 'Orange juice').meal === 'Snack';
+      // a food saved before the fix with a lower-case meal is moved into its meal
+      const d1 = addDays(new Date(), -3); saveEntries(d1, [{id: 'z', name: 'Eggs', kcal: 150, meal: 'breakfast', by: 'Bruce', at: d1.setHours(8)}]);
+      CS.removeItem('coachpt:mealfix'); ptFixMeals();
+      o.repaired = loadEntries(addDays(new Date(), -3))[0].meal === 'Breakfast';
+      // ---- skip a day ----
+      for(let i = 2; i <= 4; i++) saveEntries(addDays(new Date(), -i), [{id: 's' + i, name: 'Oats', kcal: 400, protein: 15, carbs: 60, fat: 8, grams: 100, meal: 'Breakfast'}]);
+      const y = addDays(new Date(), -1), ys = ymd(y);
+      saveEntries(y, []);
+      o.streak0 = computeStreak();
+      currentDate = y; renderDay(); await W(200);
+      o.offered = !!document.getElementById('sk-ask');
+      document.getElementById('sk-ask').click(); document.getElementById('sk-yes').click(); await W(200);
+      o.skipped = isDaySkipped(ys) && isDayResolved(ys) && !!document.getElementById('sk-undo');
+      o.streak1 = computeStreak();
+      o.synced = /^(coach|calorie)/.test('coachskipdays') && JSON.parse(CS.getItem('coachskipdays')).indexOf(ys) >= 0;
+      // food on a skipped day makes it count again
+      saveEntries(y, [{id: 'f', name: 'Apple', kcal: 80, meal: 'Snack'}]);
+      o.unskipByFood = !isDaySkipped(ys);
+      saveEntries(y, []);
+      o.backSkipped = isDaySkipped(ys);
+      document.getElementById('sk-undo') && document.getElementById('sk-undo').click(); await W(150);
+      o.undo = !isDaySkipped(ys);
+      // a day with food isn't offered a skip
+      currentDate = addDays(new Date(), -2); renderDay(); await W(150);
+      o.noOfferWithFood = !document.getElementById('sk-ask');
+      // morning page: skip yesterday
+      setDaySkipped(ys, false);
+      const h = lnYesterday(); o.morningOffer = /Skip yesterday/.test(h);
+      currentDate = new Date(); renderDay();
+      return o;
+    });
+    check('v222 phone: trainer meals land in COACH\'s own meals (breakfast, Drinks, none)', r.meals === 'Breakfast,Lunch,Snack,Dinner,Breakfast,Snack', r.meals);
+    check('v222 phone: a change that comes round twice is applied once; meals right', r.applied && r.inMeals, JSON.stringify(r));
+    check('v222 phone: foods already saved with a meal COACH doesn\'t use are put back in their meal', r.repaired);
+    check('v222 skip: offered on an empty day, not on a day with food; Undo works', r.offered && r.noOfferWithFood && r.undo);
+    check('v222 skip: a skipped day keeps the streak going and settles the day', r.streak0 === 1 && r.streak1 >= 4 && r.skipped, JSON.stringify({s0: r.streak0, s1: r.streak1}));
+    check('v222 skip: saved in coachskipdays (synced); logging food on it makes it count again', r.synced && r.unskipByFood && r.backSkipped);
+    check('v222 skip: the morning page offers to skip an empty yesterday', r.morningOffer);
+    const r2 = await p.evaluate(async () => {
+      const o = {}, ws = weekStart(new Date());
+      // weekly review: a skipped day is out of the count and the budget
+      const d = ws, ds = ymd(d);
+      saveEntries(d, []); setDaySkipped(ds, true);
+      let tgt = 0; for(let i = 0; i < 7; i++){ const x = addDays(ws, i); if(!isDaySkipped(ymd(x))) tgt += targetForDay(x); }
+      const sw = summariseWeek(ws);
+      o.review = sw.skippedDays === 1 && sw.days.find(x => x.date === ds).skipped === true && sw.water.length === 7;
+      renderBudget();
+      o.budget = new RegExp(fmtK(tgt).replace(/[,.]/g, '.')).test(document.getElementById('budget-spent').textContent);
+      return o;
+    });
+    check('v222 skip: the weekly budget and the weekly review leave a skipped day out', r2.budget && r2.review, JSON.stringify(r2));
+    check('v222: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v221(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const p = await page(b, s.url, {ctx, time: '2026-12-17T12:00:00'});

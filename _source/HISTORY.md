@@ -6,6 +6,31 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v222 — Trainer sharing fixed; skip a day (18 Dec 2026)
+- **Why sharing misbehaved** (reported from Bailey's mum's COACH with Muse as trainer "Bruce"): the share worker kept
+  everything in Workers KV, which can serve a copy up to ~60 s old and different copies in different places, and every
+  write was read-edit-write of a whole record. So: trainer changes sent close together overwrote each other (lost food),
+  `/client/applied` could wipe a just-added change, the trainer could read an old `c:` record with no trainer ("Not
+  connected — your client declined…"), and a `/trainer/request` on that old copy really did wipe the connection.
+- **Server:** `share-worker/worker.js` is now a Worker + Durable Object `Room` (one per code, SQLite-backed, free plan),
+  `wrangler.toml` adds the `ROOM` binding + migration `v1`. Same paths and answers. One-time copy of each code's KV
+  records into its Room, then those KV keys are deleted. New: `cid` de-duplication (`done` list), `/trainer/request`
+  never moves an existing request, `seen` (client's last check-in) on `/client/state`+`/client/snapshot`, returned to the
+  trainer. Tests: `ptWorker()` in tests/run.js loads the real worker with a stub `cloudflare:workers` and pretend Rooms.
+- **Phone (48-pt.js):** `ptMeal` maps meal names into MEALS (unknown → by time sent); `ptApply` remembers applied ids/cids
+  (`coachpt:applied`) and no longer marks a change done when it failed to save (3 tries); `ptFixMeals` one-off repair
+  (`coachpt:mealfix`) of trainer foods saved with a non-COACH meal (they showed in no meal on Today); checks in every
+  minute while changes are on; trainer: every change gets a `cid`, sees "last opened …", sees skipped days.
+- **Skip a day** (`58-skip-day.js`, `css/13-skip.css`, rules in 27-burn-engine): `coachskipdays` list; `isDaySkipped`
+  (true only if the day has no food), `setDaySkipped`, `isDayResolved` (= complete or skipped). Day screen: "Not logging
+  this day?" under an empty day → confirm → "Day skipped · Undo" (slide-to-finish hidden). Morning page: "Skip yesterday".
+  Effects: streak passes over it; weekly review trigger / target check (`reviewableWeek`, `weekEndReview`, adaptive
+  `state:'yesterday'`, `burnAnchor`) treat it as settled; weekly budget leaves it out (and from days left);
+  `summariseRange` counts `skippedDays` and marks the day `skipped` in `days` ("confirmed 5 of 6 days (1 skipped)");
+  week screen hit count, Insights hydration averages leave it out; calendars (day-end, review) and the Today date row
+  show it striped. Skipping a Sunday today opens the weekly review.
+- Tests: suite `v222` (14) + the `pt` suite now runs against the Durable Object server.
+
 ## v221 — Food library (17 Dec 2026)
 - New `js/57-food-library.js` + `css/12-library.css`; four stacked pages in `50-page.html` (`lib-backdrop`, `libsys-backdrop`,
   `libnut-backdrop`, `libfood-backdrop`), placed before `portion-backdrop` so Add to today opens on top.

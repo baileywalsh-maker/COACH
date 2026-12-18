@@ -305,7 +305,7 @@ function adaptSuggestion(){
   // v134: this morning's weight is the result of yesterday's eating. Until
   // yesterday is ticked complete, nothing is suggested - a weigh-in alone
   // never brings up a change.
-  if(!isDayComplete(ymd(addDays(today, -1)))) return Object.assign(base, {state:'yesterday'});
+  if(!isDayResolved(ymd(addDays(today, -1)))) return Object.assign(base, {state:'yesterday'});
   const t = burnNow();
   if(!t) return Object.assign(base, {state:'wait', needWeigh: 0, needDays: 0});
   const rate = planRate();

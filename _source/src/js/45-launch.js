@@ -231,7 +231,9 @@ function lnTapeWire(){
 function lnYesterday(){
   const y = addDays(new Date(), -1), ys = ymd(y);
   const v = dayVerdict(ys);
-  if(!v.logged) return '<div class="ln-lab">Yesterday<span>' + esc(prettyDate(ys)) + '</span></div><div class="ln-empty">Nothing logged yesterday. Fresh start today.</div>';
+  if(!v.logged) return '<div class="ln-lab">Yesterday<span>' + esc(prettyDate(ys)) + '</span></div>' +
+    (isDaySkipped(ys) ? '<div class="ln-empty">Skipped. Yesterday doesn\u2019t count toward anything.</div>'
+      : '<div class="ln-empty">Nothing logged yesterday. Fresh start today.</div><button class="ln-yd-tick ln-yd-skip" id="ln-yd-skip"><i></i>Skip yesterday<small>so it doesn\u2019t count as a missed day</small></button>');
   const sc = dayScoreParts(ys).score, t = v.targets || {};
   const pct = Math.max(0, Math.min(1, (sc || 0) / 100)), C = 2 * Math.PI * 26;
   const complete = isDayComplete(ys), trained = isTrainingDay(y);
@@ -244,6 +246,13 @@ function lnYesterday(){
               : '<button class="ln-yd-tick" id="ln-yd-tick"><i></i>Tick yesterday complete<small>so it counts toward your targets</small></button>');
 }
 function lnYesterdayWire(){
+  const sk = document.getElementById('ln-yd-skip');
+  if(sk) sk.onclick = () => {
+    setDaySkipped(ymd(addDays(new Date(), -1)), true);
+    try{ sfx('dayDone'); }catch(e){}
+    sk.classList.add('on');
+    setTimeout(() => { const c = document.getElementById('ln-yday'); c.innerHTML = lnYesterday(); lnYesterdayWire(); try{ renderDay(); renderStreak(); }catch(e){} }, 420);
+  };
   const b = document.getElementById('ln-yd-tick'); if(!b) return;
   b.onclick = () => {
     setDayComplete(ymd(addDays(new Date(), -1)), true);

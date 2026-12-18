@@ -33,7 +33,7 @@ function renderWeek(){
   let confSum = 0, confDays = 0;
   days.forEach((d,i)=>{ if(dayTotals[i]>0 && isDayComplete(ymd(d))){ confSum += dayTotals[i]; confDays++; } });
   document.getElementById('w-avg').textContent = confDays ? fmtK(confSum/confDays) : '0';
-  const judged = sofar.filter(d => d < today || isDayComplete(ymd(d))).length;
+  const judged = sofar.filter(d => !isDaySkipped(ymd(d)) && (d < today || isDayComplete(ymd(d)))).length;
   document.getElementById('w-hit').textContent = hitCount+'/'+judged;
   document.getElementById('w-total').textContent = fmtK(totalK);
 

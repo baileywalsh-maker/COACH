@@ -224,7 +224,7 @@ function dePeriod(monthly){
     const todayS = todayYMD(); let part = 0, none = 0;
     const cells = []; for(let i = 0; i < n; i++){ const d = addDays(start, i), ds = ymd(d), x = days[i] || {};
       let cls = 'fut';
-      if(ds <= todayS){ if(isDayComplete(ds)) cls = x.verdict ? x.verdict.tone : 'none'; else if(x.logged){ cls = 'tick'; part++; } else { cls = 'log'; none++; } }
+      if(ds <= todayS){ if(isDayComplete(ds)) cls = x.verdict ? x.verdict.tone : 'none'; else if(isDaySkipped(ds)) cls = 'skip'; else if(x.logged){ cls = 'tick'; part++; } else { cls = 'log'; none++; } }
       cells.push({d, ds, cls}); }
     const lead = monthly ? (start.getDay() + 6) % 7 : 0;
     h += '<div class="ln-card ln-rise" style="--d:2"><div class="ln-lab">Every day<span>' + (part || none ? (none ? none + ' not logged' : '') + (part && none ? ' · ' : '') + (part ? part + ' to tick' : '') : 'all confirmed') + '</span></div>' +

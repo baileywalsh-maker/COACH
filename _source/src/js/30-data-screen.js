@@ -36,8 +36,8 @@ function dataSummary(nDays){
   const conf = s.filter(x=>x.complete);
   const avg = (arr, f) => arr.length ? arr.reduce((a,x)=>a+f(x),0)/arr.length : null;
   const hDays = s.filter(x=>x.finished && x.health !== null);
-  const wDays = s.filter(x=>x.water > 0 && (x.ds < todayYMD() || isDayComplete(x.ds)));
-  const yDays = s.filter(x=>x.hyd && x.hyd.any && (x.ds < todayYMD() || isDayComplete(x.ds)));
+  const wDays = s.filter(x=>x.water > 0 && !isDaySkipped(x.ds) && (x.ds < todayYMD() || isDayComplete(x.ds)));
+  const yDays = s.filter(x=>x.hyd && x.hyd.any && !isDaySkipped(x.ds) && (x.ds < todayYMD() || isDayComplete(x.ds)));
   const log = loadWeightLog().filter(e=>{
     const d = parseYMD(e.date);
     return d >= addDays(new Date(), -(nDays-1)) && d <= new Date();

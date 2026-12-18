@@ -325,6 +325,27 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - Insights: `workoutFuel` = last 20 workouts with their Fuel Gauge at the start (live from the food log: `gauge`, `word`, `carbs4hBefore`, `fat2hBefore`). Read-only.
 - Workouts: the automatic `fuel` is re-worked after any change to that day's or the day before's food, including food Muse writes. If Muse edits food times (`eat`), the workout follows on the phone's next open or sync.
 
+## v222 — Trainer sharing fixed; skip a day
+- **Sharing server rebuilt** (`share-worker/worker.js`): one Cloudflare Durable Object per client code instead of KV.
+  Same addresses, same requests, same answers. What changed for anyone acting as a trainer (Muse as Bruce):
+  - Food sent close together is never lost, and "Not connected" no longer flips on and off. Old connections, notes and
+    waiting changes are carried over automatically the first time each code is used.
+  - **Give every change a `cid`** (any unique text, e.g. `"cid": "lunch-2026-12-18-1"`) in `/trainer/change`. Sending the
+    same `cid` again (a retry, a double press of Send) never makes a second copy, even after it has gone in.
+  - **`entry.meal` must be one of `Breakfast`, `Lunch`, `Snack`, `Dinner`** (COACH's meals). The phone now also fixes
+    other spellings ("breakfast" → Breakfast, "Drinks" → Snack, none → by the time it was sent), and once repaired any
+    trainer-added foods saved before this with a meal COACH doesn't use.
+  - `/trainer/view` (and a `denied`/`pending` answer) now includes `seen`: when the client's phone last checked in.
+    Changes go in when that phone next opens COACH; it checks every minute while it's open and changes are switched on.
+  - Changes still need the client's "Let … log food and make changes" switch on. There is no per-change approval prompt.
+- New saved key **`coachskipdays`** = `["2026-12-17", ...]`: days the user chose to skip (no food logged, not to be counted).
+  A skipped day counts toward nothing: not a missed day, not a streak break, not in averages, the weekly budget,
+  reviews or hydration averages; it settles the weekly review / target check like a ticked day. A day with food on it
+  is never treated as skipped, whatever the list says. Muse may add or remove days here.
+- New keys `coachpt:applied` (ids of trainer changes already applied on this phone, so none is applied twice) and
+  `coachpt:mealfix` (`"1"` once the meal repair has run). Both synced; leave them alone.
+- The trainer's copy of each day now carries `skip: true` for a skipped day.
+
 ## v221 — Food library
 - New saved key `coachlib:amount` = `{"mode":"g","g":100}` or `{"mode":"portion"}`: the amount last picked in the Food library
   (1 g, 10 g, 100 g, 1 kg, any typed weight, or a normal portion). Synced like any coach key. A display choice only:

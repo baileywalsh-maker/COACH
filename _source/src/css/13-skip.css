@@ -1,0 +1,31 @@
+/* ============================ Skip a day (v222) ============================ */
+.sk-card{margin:14px 0 0;}
+.sk-card:empty{display:none;}
+.sk-ask,.sk-on{display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; text-align:left; border-radius:18px;
+  border:0.5px solid var(--border); background:var(--card); color:var(--text); font-family:inherit;}
+.sk-ask{border-style:dashed; background:none;}
+.sk-ask > i{color:var(--text3); transition:transform .3s var(--ios, ease);}
+.sk-card.open .sk-ask > i{transform:rotate(90deg);}
+.sk-orb{flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:#b9c3d6;
+  background:radial-gradient(circle at 35% 30%, rgba(185,195,214,.28), rgba(185,195,214,.08));}
+.sk-orb svg{width:18px; height:18px;}
+.sk-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.sk-t b{font-size:15px; font-weight:600;}
+.sk-t span{font-size:12.5px; line-height:1.4; color:var(--text3);}
+.sk-sure{margin-top:8px; padding:14px; border-radius:18px; background:var(--card); border:0.5px solid var(--border); animation:skIn .3s var(--ios, ease) both;}
+.sk-sure p{margin:0 0 12px; font-size:13.5px; line-height:1.5; color:var(--text2);}
+.sk-row{display:flex; gap:8px;}
+.sk-row button{flex:1; height:44px; border-radius:13px; border:0; font:600 14.5px inherit; font-family:inherit;}
+.sk-no{background:var(--card2); color:var(--text);}
+.sk-yes{background:#b9c3d6; color:#12151b;}
+.sk-on{background:linear-gradient(110deg, rgba(185,195,214,.12), rgba(185,195,214,.03) 70%), var(--card); animation:skIn .4s var(--ios, ease) both;}
+.sk-undo{flex:none; height:34px; padding:0 14px; border-radius:17px; border:0.5px solid var(--border); background:none; color:var(--text); font:600 13px inherit; font-family:inherit;}
+@keyframes skIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion: reduce){ .sk-sure,.sk-on{animation:none;} }
+/* skipped days in the calendars: a quiet striped dot, never "missed" */
+.de-cd.skip,.rvc-d.skip{color:var(--text3); box-shadow:none;
+  background:repeating-linear-gradient(135deg, rgba(185,195,214,.16) 0 3px, transparent 3px 7px) !important;}
+.rvc-d.skip i{opacity:.7;}
+.ln-yd-skip{margin-top:10px;}
+.c2-wd.t-skip i{background:repeating-linear-gradient(135deg, rgba(185,195,214,.2) 0 3px, transparent 3px 7px); color:#8c94a1;}
+.c2-wd.t-skip.sel i{background:var(--t1); color:#0a0b0e;}

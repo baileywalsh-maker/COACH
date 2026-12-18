@@ -19,7 +19,7 @@ function reviewableWeek(today){
   // v126: Sunday only counts as the end of the week once Sunday itself is
   // ticked complete. Before that the review ran first thing Sunday morning and
   // could only ever see 6 of the 7 days. Until then, it is still last week.
-  if(isSunday && isDayComplete(ymd(t))) return weekStart(t);
+  if(isSunday && isDayResolved(ymd(t))) return weekStart(t);
   return addDays(weekStart(t), -7);
 }
 
@@ -31,7 +31,7 @@ function reviewableWeek(today){
 function weekEndReview(ds){
   if(ds !== todayYMD()) return null;
   const d = parseYMD(ds);
-  if(d.getDay() !== 0 || !isDayComplete(ds)) return null;
+  if(d.getDay() !== 0 || !isDayResolved(ds)) return null;
   const wk = ymd(weekStart(d));
   if(CS.getItem(LASTREVIEW_KEY) === wk){
     const r = loadReviews().find(x => String(x.week) === wk);
@@ -59,9 +59,11 @@ function renderBudget(){
   // Sum the target that actually applied on each day. Multiplying today's
   // target by 7 re-judged Monday and Tuesday against a number that did not
   // exist yet whenever the target moved mid-week.
-  let weekTarget = 0, spent = 0, spentBefore = 0;
+  let weekTarget = 0, spent = 0, spentBefore = 0, skipAhead = 0;
   for(let i=0;i<7;i++){
     const d = addDays(start,i);
+    // v222: a skipped day isn't part of the week's budget at all.
+    if(isDaySkipped(ymd(d))){ if(d >= today) skipAhead++; continue; }
     weekTarget += targetForDay(d);
     if(d <= today) spent += getDailyIntake(ymd(d));
     if(d < today) spentBefore += getDailyIntake(ymd(d));
@@ -77,7 +79,7 @@ function renderBudget(){
   // today, so the rest of today's food still has to come out of `left`.
   // The old `7 - daysElapsed` divided the remainder across tomorrow onwards,
   // which inflated the per-day figure every day except Sunday.
-  const daysLeft = 8 - daysElapsed;
+  const daysLeft = Math.max(1, 8 - daysElapsed - skipAhead);
 
   // Same band, applied to the week's totals. A build week that finishes
   // above the weekly target has done what it set out to do.

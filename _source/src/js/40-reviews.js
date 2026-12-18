@@ -48,7 +48,7 @@ function pushReview(r){
 function summariseWeek(startDate){ return summariseRange(startDate, 7, 'week'); }
 
 function summariseRange(startDate, nDays, periodWord){
-  let spent = 0, daysLogged = 0, targetSum = 0, targetSumDone = 0, partialDays = 0;
+  let spent = 0, daysLogged = 0, targetSum = 0, targetSumDone = 0, partialDays = 0, skippedDays = 0;
   const water = [];
   // Per-day detail, and the macro sums built only from confirmed days — the
   // same rule the calorie average already followed, for the same reason.
@@ -67,6 +67,18 @@ function summariseRange(startDate, nDays, periodWord){
     const d = addDays(startDate,i);
     const ds = ymd(d);
     const k = getDailyIntake(ds);
+    // v222: a skipped day is in the charts (as skipped) and in nothing else.
+    if(isDaySkipped(ds)){
+      skippedDays++;
+      water.push({ day: d.toLocaleDateString(undefined,{weekday:'short'}), ml: 0 });
+      hydList.push({ day: d.toLocaleDateString(undefined,{weekday:'short'}), ml: 0, target: HYD_TARGET_ML });
+      const t0 = snapFor(d);
+      days.push({ day: d.toLocaleDateString(undefined,{weekday:'narrow'}), dayShort: d.toLocaleDateString(undefined,{weekday:'short'}),
+        date: ds, dom: d.getDate(), kcal: 0, target: t0.kcal, protein: 0, carbs: 0, fat: 0,
+        pTarget: t0.protein, pFloor: proteinFloorFor(t0), cTarget: t0.carbs, fTarget: t0.fat,
+        complete: false, logged: false, skipped: true, zone: null, verdict: dayVerdict(ds), tone: 'none', met: 0, health: null });
+      continue;
+    }
     // Averages are built only from days confirmed complete, so a day where
     // dinner never got logged cannot quietly pull the week's average down.
     if(k>0){
@@ -134,7 +146,7 @@ function summariseRange(startDate, nDays, periodWord){
     nDays: nDays, periodWord: periodWord || 'week',
     onTarget, avgMet: metDays ? metSum/metDays : 0, metDays,
     avgHealth: hDays ? Math.round(hSum/hDays) : null, healthDays: hDays,
-    spent, daysLogged, targetSum, partialDays,
+    spent, daysLogged, targetSum, partialDays, skippedDays,
     water, waterDays, waterTotal,
     avgWater: waterDays ? waterTotal/waterDays : 0,
     avgIntake: daysLogged ? spent/daysLogged : 0,
@@ -169,7 +181,7 @@ function reviewText(s){
   } else if(s.daysLogged === 0){
     parts.push('You did not log any food last '+(s.periodWord||'week')+', so there is nothing to measure against.');
   } else {
-    parts.push('You confirmed '+s.daysLogged+' of '+(s.nDays||7)+' days complete, averaging '+fmt0(s.avgIntake)+' kcal a day.' +
+    parts.push('You confirmed '+s.daysLogged+' of '+((s.nDays||7)-(s.skippedDays||0))+' days complete'+(s.skippedDays ? ' ('+s.skippedDays+' skipped)' : '')+', averaging '+fmt0(s.avgIntake)+' kcal a day.' +
       (s.partialDays ? ' '+s.partialDays+' further '+(s.partialDays===1?'day has':'days have')+' food logged but '+
         (s.partialDays===1?'was':'were')+" never confirmed, so "+(s.partialDays===1?'it is':'they are')+' not in that average.' : ''));
     if(s.daysLogged >= 5){
@@ -1553,6 +1565,7 @@ function reviewCalendarHTML(shown, monthly){
     let cls, tag;
     if(ds > today){ cls = 'fut'; tag = ''; }
     else if(isDayComplete(ds)){ cls = 'done'; tag = '✓'; }
+    else if(isDaySkipped(ds)){ cls = 'skip'; tag = 'skip'; }
     else if(getDailyIntake(ds) > 0){ cls = 'part'; tag = 'tick'; part++; }
     else { cls = 'none'; tag = 'log'; none++; }
     cells.push({d, ds, cls, tag});

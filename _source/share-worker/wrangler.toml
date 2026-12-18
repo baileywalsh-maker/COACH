@@ -4,6 +4,16 @@ main = "worker.js"
 compatibility_date = "2024-11-01"
 workers_dev = true
 
+# v222: one Durable Object per client code (always up to date, one request at a time).
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# The old store (v184–v221). Each code's records are copied into its Room once, then removed here.
 [[kv_namespaces]]
 binding = "SHARE"
 id = "KV_ID_SET_BY_WORKFLOW"
