@@ -19,3 +19,20 @@ if(code){
   log('client stop', await post('/client/stop', {code, key: ck}));
 }
 console.log(out.join('\n'));
+
+// Food library photos: every Wikipedia title COACH asks for, 50 at a time, as the phone asks for them.
+try{
+  const fs = await import('node:fs');
+  const titles = JSON.parse(fs.readFileSync(new URL('./photo-titles.json', import.meta.url)));
+  const bad = [];
+  for(let i = 0; i < titles.length; i += 50){
+    const part = titles.slice(i, i + 50);
+    const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=100&pilimit=50&titles=' + encodeURIComponent(part.join('|')), {headers: {'User-Agent': 'COACH-check/1 (github.com/baileywalsh-maker)'}});
+    const j = await r.json(), q = j.query || {};
+    const back = {}; (q.normalized || []).concat(q.redirects || []).forEach(x => { back[x.to] = x.from; });
+    const ok = new Set();
+    Object.values(q.pages || {}).forEach(p => { if(p.thumbnail && !('missing' in p)){ let t = p.title; ok.add(t); while(back[t]){ t = back[t]; ok.add(t); } } });
+    part.forEach(t => { if(!ok.has(t)) bad.push(t); });
+  }
+  console.log('photos: ' + (titles.length - bad.length) + '/' + titles.length + ' have a picture' + (bad.length ? '; none for: ' + bad.join(', ') : ''));
+}catch(e){ console.log('photos: check failed ' + e.message); }
