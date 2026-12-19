@@ -389,3 +389,8 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v229 (19 Dec 2026)
 - Look only: new body stages on Today. No new keys, nothing new synced.
+
+## v230 (19 Dec 2026)
+- No new keys. Nutrient targets changed (fibre 35 g flat; B12 4 ug; B6 1.7 mg; potassium 3,500 mg; selenium 70 ug;
+  copper 1.6 mg; vitamin E 13 mg; choline 400 mg; trans fat <1% of energy; MUFA 12% / PUFA 6% of energy;
+  cholesterol shown but not judged). Insights that report targets carry the new figures.

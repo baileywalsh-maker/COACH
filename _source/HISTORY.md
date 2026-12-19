@@ -6,6 +6,20 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v230 — Nutrient targets reviewed (19 Dec 2026)
+Bailey: male, 22, 186 cm, 78.5 kg, building, 3,250 kcal. Each target in MICROS checked against the newest major
+review (EFSA 2013-2023, SACN, WHO 2023); changed where a newer or better-fitting figure exists:
+- Fibre 35 g flat (Bailey's call; was 14 g/1000 kcal = 46 g). Female 30 g (UK).
+- Trans fat: under 1% of energy (WHO), was flat 5 g. MUFA 12% / PUFA 6% of energy (UK DRVs), were flat 60/20 g.
+- Cholesterol: still shown, no longer judged (`info`): no UK cap; US dropped 300 mg in 2015.
+- Potassium 3,500 mg (UK/EFSA). Selenium 70 ug (EFSA), UL 255. Copper 1.6 mg (EFSA), UL 5. Vitamin E 13 mg (EFSA)
+  + the PUFA rule, UL 300. B6 1.7 mg (EFSA), UL 12.5 (EFSA 2023). B12 4 ug (EFSA). Choline 400 mg (EFSA). Iron UL 40.
+- Kept: protein/carbs/fat targets (protein ~1.95 g/kg is in the 1.6-2.2 range), sodium 2,300 mg (+20% on training
+  days), calcium 1,000 mg (EFSA for 18-24), magnesium 400, zinc 11, iodine 150, vitamin D 15 ug, C 90, A 900, K 120,
+  folate 400, B1/B3 per 1000 kcal, omega-3 1.6 g, EPA+DHA 450 mg, amino acids per kg.
+- Test in suite v228. Past day scores move by up to 1 point (compat test: `TARGETS_CHANGED = true` in this build;
+  set it back to false next build).
+
 ## v229 — New body stages live (19 Dec 2026)
 - Bailey approved the mocks. `61-stages.js` + `css/16-stages.css` moved in from `_source/pending/`. bcBuild draws the
   figure with `bcFigSVG` (same function as the COACH designs page); the goal dots are `bcGoalDots`. The old

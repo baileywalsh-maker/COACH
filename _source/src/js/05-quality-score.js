@@ -321,8 +321,10 @@ const MICROS = [
   // (SACN 2015 for fibre, COMA/EFSA for the two B vitamins). The rest of the
   // vitamins and minerals are set by sex and age, and a taller or heavier
   // person needs no more of them - so COACH does not pretend otherwise.
-  {k:'fiber',        n:'Fibre',        u:'g',  off:'fiber_100g',        rda:{m:30,f:25},
-   perKcal:14, ul:null},
+  // v230: a flat 35 g (Bailey's call). The old 14 g per 1000 kcal is the US rule and
+  // pushed a 3,250 kcal day to 46 g. UK advice is 30 g for adults; the clear benefits
+  // are seen from 25-30 g up, and past ~40 g it mostly adds bloating.
+  {k:'fiber',        n:'Fibre',        u:'g',  off:'fiber_100g',        rda:{m:35,f:30}, ul:null},
   // Limits, not targets. `read` because these two live on the entry itself
   // rather than in its micros, and `pctEnergy` because the guideline is a share
   // of what you eat, not a fixed number.
@@ -347,12 +349,15 @@ const MICROS = [
    read:e=>(e && e.sat != null) ? e.sat : undefined, rda:{m:30,f:20}, ul:null},
   // Fats beyond the saturated share. Every one of these is published by Open
   // Food Facts, so a scanned product fills them in on the spot.
-  {k:'transfat',     n:'Trans fat',    u:'g',  limit:true, off:'trans-fat_100g',
-   rda:{m:5,f:5}, ul:null},
-  {k:'monofat',      n:'Monounsaturated', u:'g', off:'monounsaturated-fat_100g',
-   rda:{m:60,f:50}, ul:null},
-  {k:'polyfat',      n:'Polyunsaturated', u:'g', off:'polyunsaturated-fat_100g',
-   rda:{m:20,f:17}, ul:null},
+  // v230: WHO: under 1% of energy (was a flat 5 g).
+  {k:'transfat',     n:'Trans fat',    u:'g',  limit:true, off:'trans-fat_100g', pctEnergy:0.01, kcalPerG:9,
+   rda:{m:3,f:2}, ul:null},
+  // v230: UK dietary reference values as a share of energy (12% and 6%), so they move
+  // with the calorie target like the limits do (were flat 60 g and 20 g).
+  {k:'monofat',      n:'Monounsaturated', u:'g', off:'monounsaturated-fat_100g', pctEnergy:0.12, kcalPerG:9,
+   rda:{m:40,f:30}, ul:null},
+  {k:'polyfat',      n:'Polyunsaturated', u:'g', off:'polyunsaturated-fat_100g', pctEnergy:0.06, kcalPerG:9,
+   rda:{m:20,f:15}, ul:null},
   {k:'omega3',       n:'Omega-3',      u:'g',  off:'omega-3-fat_100g',
    rda:{m:1.6,f:1.1}, ul:null},
   // Linoleic acid. An adequate intake, not an RDA - there is no deficiency
@@ -360,18 +365,20 @@ const MICROS = [
   // adults (IOM). Same basis as the omega-3 line above.
   {k:'omega6',       n:'Omega-6',      u:'g',  off:'omega-6-fat_100g',
    rda:{m:17,f:12}, ul:null},
+  // v230: shown, not judged. The UK never set a cap, and the US dropped its 300 mg one in
+  // 2015: cholesterol in food moves blood cholesterol far less than saturated fat does.
   {k:'cholesterol',  n:'Cholesterol',  u:'mg', off:'cholesterol_100g', mult:1000,
-   limit:true, rda:{m:300,f:300}, ul:null},
+   limit:true, info:true, rda:{m:300,f:300}, ul:null},
   {k:'sodium',       n:'Sodium',       u:'mg', off:'sodium_100g', mult:1000,
    limit:true, rda:{m:2300,f:2300}, ul:2300, ulLabel:'CDRR'},
-  {k:'potassium',    n:'Potassium',    u:'mg', off:'potassium_100g',    mult:1000, rda:{m:3400,f:2600}, ul:null},
+  {k:'potassium',    n:'Potassium',    u:'mg', off:'potassium_100g',    mult:1000, rda:{m:3500,f:3500}, ul:null},   // v230: UK RNI / EFSA (was US 3400)
   {k:'calcium',      n:'Calcium',      u:'mg', off:'calcium_100g',      mult:1000, rda:{m:1000,f:1000}, ul:2500},
-  {k:'iron',         n:'Iron',         u:'mg', off:'iron_100g',         mult:1000, rda:{m:8,f:18},      ul:45},
+  {k:'iron',         n:'Iron',         u:'mg', off:'iron_100g',         mult:1000, rda:{m:8,f:18},      ul:40},   // v230: EFSA safe level 40 mg
   {k:'magnesium',    n:'Magnesium',    u:'mg', off:'magnesium_100g',    mult:1000, rda:{m:400,f:310},   ul:null},
   {k:'zinc',         n:'Zinc',         u:'mg', off:'zinc_100g',         mult:1000, rda:{m:11,f:8},      ul:40},
   {k:'phosphorus',   n:'Phosphorus',   u:'mg', off:'phosphorus_100g',   mult:1000, rda:{m:700,f:700},   ul:4000},
-  {k:'selenium',     n:'Selenium',     u:'ug', off:'selenium_100g',     mult:1000000, rda:{m:55,f:55},  ul:400},
-  {k:'copper',       n:'Copper',       u:'mg', off:'copper_100g',       mult:1000, rda:{m:0.9,f:0.9},   ul:10},
+  {k:'selenium',     n:'Selenium',     u:'ug', off:'selenium_100g',     mult:1000000, rda:{m:70,f:60},  ul:255},   // v230: EFSA 70 / UK 60; EFSA UL 255 (2023)
+  {k:'copper',       n:'Copper',       u:'mg', off:'copper_100g',       mult:1000, rda:{m:1.6,f:1.3},   ul:5},    // v230: EFSA AI; EFSA UL 5
   {k:'manganese',    n:'Manganese',    u:'mg', off:'manganese_100g',    mult:1000, rda:{m:2.3,f:1.8},   ul:11},
   {k:'iodine',       n:'Iodine',       u:'ug', off:'iodine_100g',       mult:1000000, rda:{m:150,f:150}, ul:1100},
   {k:'chromium',     n:'Chromium',     u:'ug', off:'chromium_100g',     mult:1000000, rda:{m:35,f:25},   ul:null},
@@ -379,7 +386,7 @@ const MICROS = [
   {k:'vitamin-a',    n:'Vitamin A',    u:'ug', off:'vitamin-a_100g',    mult:1000000, rda:{m:900,f:700}, ul:3000},
   {k:'vitamin-c',    n:'Vitamin C',    u:'mg', off:'vitamin-c_100g',    mult:1000, rda:{m:90,f:75},     ul:2000},
   {k:'vitamin-d',    n:'Vitamin D',    u:'ug', off:'vitamin-d_100g',    mult:1000000, rda:{m:15,f:15},  ul:100},
-  {k:'vitamin-e',    n:'Vitamin E',    u:'mg', off:'vitamin-e_100g',    mult:1000, rda:{m:15,f:15},     ul:1000},
+  {k:'vitamin-e',    n:'Vitamin E',    u:'mg', off:'vitamin-e_100g',    mult:1000, rda:{m:13,f:11},     ul:300},  // v230: EFSA AI; EFSA UL 300
   {k:'vitamin-k',    n:'Vitamin K',    u:'ug', off:'vitamin-k_100g',    mult:1000000, rda:{m:120,f:90}, ul:null},
   {k:'vitamin-b1',   n:'Thiamin (B1)', u:'mg', off:'vitamin-b1_100g',   mult:1000, rda:{m:1.2,f:1.1},   perKcal:0.4, ul:null},
   {k:'vitamin-b2',   n:'Riboflavin (B2)',u:'mg',off:'vitamin-b2_100g',  mult:1000, rda:{m:1.3,f:1.1},   ul:null},
@@ -387,14 +394,14 @@ const MICROS = [
    perKcal:6.6, ul:null},  // UL 35 mg is for supplements, not food
   {k:'vitamin-b5',   n:'Pantothenic acid (B5)', u:'mg', off:'pantothenic-acid_100g', mult:1000,
    rda:{m:5,f:5}, ul:null},
-  {k:'vitamin-b6',   n:'Vitamin B6',   u:'mg', off:'vitamin-b6_100g',   mult:1000, rda:{m:1.3,f:1.3},   ul:100},
+  {k:'vitamin-b6',   n:'Vitamin B6',   u:'mg', off:'vitamin-b6_100g',   mult:1000, rda:{m:1.7,f:1.6},   ul:12.5}, // v230: EFSA PRI; EFSA UL 12.5 (2023)
   {k:'vitamin-b7',   n:'Biotin (B7)',  u:'ug', off:'biotin_100g',       mult:1000000, rda:{m:30,f:30},  ul:null},
   {k:'vitamin-b9',   n:'Folate (B9)',  u:'ug', off:'vitamin-b9_100g',   mult:1000000, rda:{m:400,f:400},ul:null},  // UL 1000 ug is for folic acid, not food folate
-  {k:'vitamin-b12',  n:'Vitamin B12',  u:'ug', off:'vitamin-b12_100g',  mult:1000000, rda:{m:2.4,f:2.4},ul:null},
+  {k:'vitamin-b12',  n:'Vitamin B12',  u:'ug', off:'vitamin-b12_100g',  mult:1000000, rda:{m:4,f:4},ul:null},   // v230: EFSA AI 4 ug (was US 2.4)
   // Not a vitamin by the strict definition, but it is grouped with the B
   // complex everywhere it is measured and it is the one most often short in a
   // normal diet. Eggs and liver carry most of it.
-  {k:'choline',      n:'Choline',      u:'mg', off:'choline_100g',      mult:1000, rda:{m:550,f:425}, ul:3500},
+  {k:'choline',      n:'Choline',      u:'mg', off:'choline_100g',      mult:1000, rda:{m:400,f:400}, ul:3500},   // v230: EFSA AI (was US 550)
   // SACN's 450 mg a day of long-chain omega-3, which is roughly two portions
   // of oily fish a week spread out.
   {k:'epadha',       n:'EPA + DHA',    u:'mg', mult:1000, rda:{m:450,f:450}, ul:null},

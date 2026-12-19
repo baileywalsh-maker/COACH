@@ -164,7 +164,11 @@ const TESTS = {
     check('compat: no saved data removed', !removed.length, removed.join(', '));
     check('compat: new keys are expected ones only', added.every(allowed), added.join(', '));
     const scoresNew = await p.evaluate(()=>[1, 3, 9, 20, 40, 80].map(i => dayScoreParts(ymd(addDays(new Date(), -i))).score));
-    check('compat: past day scores identical', JSON.stringify(scoresOld) === JSON.stringify(scoresNew), scoresOld + ' vs ' + scoresNew);
+    // TARGETS_CHANGED: set in a build that deliberately moves nutrient targets (v230), so past scores may shift a point
+    // or two; everything else must stay identical. Set back to false in the next build.
+    const TARGETS_CHANGED = true;
+    check('compat: past day scores identical' + (TARGETS_CHANGED ? ' (within 2 points: targets changed this build)' : ''),
+      TARGETS_CHANGED ? scoresOld.length === scoresNew.length && scoresOld.every((v, i) => Math.abs(v - scoresNew[i]) <= 2) : JSON.stringify(scoresOld) === JSON.stringify(scoresNew), scoresOld + ' vs ' + scoresNew);
     check('compat: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
@@ -2920,6 +2924,11 @@ const TESTS = {
       [[1,0,0],[1,1,0],[1,1,1]].forEach(g => { dayVerdict = () => ({cal: !!g[0], protein: !!g[1], quality: !!g[2]}); bcBuild();
         const f = document.querySelector('#view-day .bc-fig'); o.lights.push(f.querySelectorAll('.bc2-com.h').length / 2); o.orbit = !!f.querySelector('animateMotion') && !!f.querySelector('.bc2-halo'); o.noFilter = getComputedStyle(f.querySelector('.liq')).filter === 'none'; });
       dayVerdict = sv; bcBuild();
+      // v230 targets: fibre 35 g flat; trans fat 1% of energy; cholesterol shown, not judged
+      const pr = loadProfile(); const keep = JSON.stringify(pr); pr.sex = 'male'; lsSet('calorieprofile', JSON.stringify(pr));
+      const mt = microTargetsFor([]), T = k => mt.find(m => m.k === k);
+      o.tg = {fib: T('fiber').target, b12: T('vitamin-b12').target, b6: T('vitamin-b6').target, chol: !!T('cholesterol').info, trans: T('transfat').target, kc: targetsFor(new Date()).kcal};
+      lsSet('calorieprofile', keep);
       return o;
     });
     check('v228 Add: the button says Saving, waits for the store, then closes; the food is saved', r.busy && r.stillOpen && r.closed && r.saved && r.btnReset, JSON.stringify(r));
@@ -2929,6 +2938,7 @@ const TESTS = {
     check('v228 borrowed figures are never saved', r.notSaved);
     check('v228 food cards link to the Food library and open it on top', r.link && r.libOpen);
     check('v228 body stages: a light per goal hit, the orbit and halo at Radiant, no glow filter on the liquid', JSON.stringify(r.lights) === '[1,2,3]' && r.orbit && r.noFilter, JSON.stringify(r.lights));
+    check('v230 targets: fibre 35 g flat at any calories; B12 4 ug, B6 1.7 mg; trans fat under 1% of energy; cholesterol shown not judged', r.tg.fib === 35 && r.tg.b12 === 4 && r.tg.b6 === 1.7 && r.tg.chol && Math.abs(r.tg.trans - Math.round(r.tg.kc * 0.01 / 9)) <= 1, JSON.stringify(r.tg));
     check('v228: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
