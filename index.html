@@ -5306,6 +5306,10 @@ html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.4s;}
 .ln-bg i{animation:none !important; transform:scale(1.5);}
 /* The body figure's own animations rest while it's scrolled off screen. */
 .ring-card.c2-off, .ring-card.c2-off *{animation-play-state:paused !important;}
+/* v227: the Train cards start see-through and fade in with their own animation (.tx-rise).
+   The rule above switched that animation off, so they stayed invisible. Under COACH 2 the
+   screen's own fade covers them: show them as they are. */
+html.c2 .tx-rise{opacity:1 !important; animation:none !important; transform:none !important;}
 </style>
 </head>
 <body>
@@ -6656,7 +6660,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "226";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "227";</script>
 <script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,

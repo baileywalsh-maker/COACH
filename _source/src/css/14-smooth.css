@@ -18,3 +18,7 @@ html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.4s;}
 .ln-bg i{animation:none !important; transform:scale(1.5);}
 /* The body figure's own animations rest while it's scrolled off screen. */
 .ring-card.c2-off, .ring-card.c2-off *{animation-play-state:paused !important;}
+/* v227: the Train cards start see-through and fade in with their own animation (.tx-rise).
+   The rule above switched that animation off, so they stayed invisible. Under COACH 2 the
+   screen's own fade covers them: show them as they are. */
+html.c2 .tx-rise{opacity:1 !important; animation:none !important; transform:none !important;}

@@ -2851,6 +2851,11 @@ const TESTS = {
       dvGo(3, false); o.builtOnShow = !!bc.slides[3].innerHTML.trim(); dvGo(1, false);
       // one transition, no live blur behind every screen
       o.noBlur = getComputedStyle(document.querySelector('.app-amb')).filter === 'none' && getComputedStyle(document.querySelector('.app-amb i')).animationName === 'none';
+      // v227: the Train screen's cards are visible (they used to stay see-through after v226)
+      c2Go('train'); trShow('workout'); await W(900);
+      const rises = [...document.querySelectorAll('#view-train .tx-rise')];
+      o.trainVisible = rises.length > 0 && rises.every(x => getComputedStyle(x).opacity === '1') && !!document.querySelector('#view-train .tx-hero');
+      c2Go('today'); await W(200);
       // library tiles: centred squares everywhere, incl. the A-Z list
       openLibrary(); await W(300);
       const t = document.querySelector('#lib-body .lib-az .lib-tile');
@@ -2863,6 +2868,7 @@ const TESTS = {
     check('v226 body-card slides built only when shown', r.lazy && r.builtOnShow);
     check('v226 no live blur or drift behind every screen', r.noBlur);
     check('v226 library nutrient tiles are centred squares in every list', r.tile);
+    check('v227 Train: the Up next card and every Train card are visible', r.trainVisible, JSON.stringify(r));
     check('v226: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },

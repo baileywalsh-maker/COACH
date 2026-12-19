@@ -6,6 +6,12 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v227 — Train cards invisible after v226 (19 Dec 2026)
+- Bailey at the gym: no "Up next" on Train. The Train cards (`.tx-rise`) start at opacity 0 and fade in with their own
+  animation; v226's `html.c2 .view-in > *{animation:none}` (trShow adds `view-in`) switched it off, so they stayed
+  see-through. Fix: under COACH 2, `.tx-rise` shows as it is (the screen fade covers it). Test in suite v226.
+  Workaround given meanwhile: iOS Reduce Motion (the reduced-motion rule forces them visible).
+
 ## v226 — Lighter and smoother (18 Dec 2026)
 Measured at phone speed (4x CPU slow-down, 3 months of data) before and after.
 - **No rebuild when nothing changed** (`59-smooth.js`): every `CS.setItem/removeItem` moves `writeEpoch`; renderDay /
