@@ -1,0 +1,15 @@
+/* v228: Saving → Added, on the Add button and in a small pill for other ways of adding. */
+#portion-add.sv-busy{display:inline-flex; align-items:center; justify-content:center; gap:9px; pointer-events:none; transition:background .3s, color .3s, transform .3s cubic-bezier(.2,.8,.2,1);}
+#portion-add.sv-done{background:linear-gradient(135deg,#9ff0c8,#7fe0b0) !important; color:#07120d !important; transform:scale(1.015);}
+.sv-ring{width:15px; height:15px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; opacity:.8; animation:svspin .7s linear infinite; flex:none; display:inline-block;}
+.sv-tick{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:22; stroke-dashoffset:22; animation:svdraw .34s .02s cubic-bezier(.2,.8,.2,1) forwards; flex:none;}
+@keyframes svspin{to{transform:rotate(360deg);}}
+@keyframes svdraw{to{stroke-dashoffset:0;}}
+#save-pill{position:fixed; left:50%; top:calc(env(safe-area-inset-top, 0px) + 10px); z-index:9000; display:flex; align-items:center; gap:8px;
+  padding:8px 15px 8px 12px; border-radius:999px; font:650 13px/1 var(--ui, system-ui, sans-serif); color:#e9eef3;
+  background:rgba(20,24,30,.86); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 8px 28px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
+  transform:translate(-50%, -16px) scale(.96); opacity:0; pointer-events:none; transition:opacity .3s, transform .38s cubic-bezier(.2,.8,.2,1);}
+#save-pill.on{opacity:1; transform:translate(-50%, 0) scale(1);}
+#save-pill.sv-saved .sv-ring{animation:none; border-color:#7fe0b0; background:#7fe0b0; box-shadow:0 0 0 3px rgba(127,224,176,.18);}
+@media (prefers-reduced-motion: reduce){ .sv-ring{animation-duration:1.6s;} #save-pill{transition:opacity .2s;} }

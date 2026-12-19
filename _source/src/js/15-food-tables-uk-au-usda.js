@@ -342,6 +342,7 @@ function gapFillFood(food){
   if(!filled.length) return food;
   out.micros100 = micros;
   out.gapFill = {name: m.name, table: m.table, full: m.full, keys: filled};
+  if(m.typical) out.gapFill.typical = true;   // v228: a plain food known by what it is (62-typical-foods)
   return out;
 }
 // The same food with the borrowed figures taken back out. Used wherever a food

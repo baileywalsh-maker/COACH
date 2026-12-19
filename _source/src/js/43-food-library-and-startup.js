@@ -430,7 +430,7 @@ setInterval(handleDayRollover, 60000);
   const CAP = 3000, started = performance.now();
   let i = 0, covered = true;
   const bar = null;
-  try{ window.bootProgress(0.08, 'Getting today ready'); }catch(e){}
+  try{ window.bootProgress(0.3, 'Getting today ready'); }catch(e){}
   const uncover = ()=>{
     if(!covered) return;
     covered = false;
@@ -444,7 +444,8 @@ setInterval(handleDayRollover, 60000);
     try{ done = jobs[i]() !== false; }catch(e){ done = true; }
     if(done) i++;
     if(covered){
-      try{ window.bootProgress(Math.max(0.08, i / jobs.length), i / jobs.length > 0.6 ? 'Almost there' : 'Getting today ready'); }catch(e){}
+      try{ window.bootProgress(0.3 + 0.66 * Math.max(i / jobs.length, (performance.now() - started) / CAP),   // v228: the warm-up ends when done or at CAP, so the ring follows whichever is further on
+         i / jobs.length > 0.6 ? 'Almost there' : 'Getting today ready'); }catch(e){}
       if(performance.now() - started > CAP) uncover();
       setTimeout(next, 0);
     } else setTimeout(next, done ? 60 : 16);

@@ -5290,11 +5290,11 @@ span.lib-tile.lib-tile{display:grid; place-items:center; flex:none; justify-cont
 /* One clean change of screen: the page fades up as one piece. The old version ran two
    animations at once (a scaled fade on the page + every card rising in turn, ~0.8 s). */
 html.c2 .view-in > *{animation:none !important;}
-html.c2 .c2-in{animation:c2In2 .32s cubic-bezier(.2,.8,.2,1);}
+html.c2 .c2-in{animation:c2In2 .4s cubic-bezier(.22,.9,.24,1);}
 @keyframes c2In2{from{opacity:0; transform:translate3d(0,8px,0);} to{opacity:1; transform:none;}}
 /* Sheets and pages: a touch quicker, the same curve. */
-html.c2 .sheet{animation-duration:.42s;}
-html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.4s;}
+html.c2 .sheet{animation-duration:.46s;}
+html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.44s;}
 /* The glow behind every screen: same colours, but painted once. A live 70px blur over
    moving shapes made the phone redraw the whole background every frame (and the frosted
    bars on top re-blur it too). The soft gradients carry the look without it. */
@@ -5310,6 +5310,34 @@ html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.4s;}
    The rule above switched that animation off, so they stayed invisible. Under COACH 2 the
    screen's own fade covers them: show them as they are. */
 html.c2 .tx-rise{opacity:1 !important; animation:none !important; transform:none !important;}
+/* v228: Saving → Added, on the Add button and in a small pill for other ways of adding. */
+#portion-add.sv-busy{display:inline-flex; align-items:center; justify-content:center; gap:9px; pointer-events:none; transition:background .3s, color .3s, transform .3s cubic-bezier(.2,.8,.2,1);}
+#portion-add.sv-done{background:linear-gradient(135deg,#9ff0c8,#7fe0b0) !important; color:#07120d !important; transform:scale(1.015);}
+.sv-ring{width:15px; height:15px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; opacity:.8; animation:svspin .7s linear infinite; flex:none; display:inline-block;}
+.sv-tick{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:22; stroke-dashoffset:22; animation:svdraw .34s .02s cubic-bezier(.2,.8,.2,1) forwards; flex:none;}
+@keyframes svspin{to{transform:rotate(360deg);}}
+@keyframes svdraw{to{stroke-dashoffset:0;}}
+#save-pill{position:fixed; left:50%; top:calc(env(safe-area-inset-top, 0px) + 10px); z-index:9000; display:flex; align-items:center; gap:8px;
+  padding:8px 15px 8px 12px; border-radius:999px; font:650 13px/1 var(--ui, system-ui, sans-serif); color:#e9eef3;
+  background:rgba(20,24,30,.86); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 8px 28px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
+  transform:translate(-50%, -16px) scale(.96); opacity:0; pointer-events:none; transition:opacity .3s, transform .38s cubic-bezier(.2,.8,.2,1);}
+#save-pill.on{opacity:1; transform:translate(-50%, 0) scale(1);}
+#save-pill.sv-saved .sv-ring{animation:none; border-color:#7fe0b0; background:#7fe0b0; box-shadow:0 0 0 3px rgba(127,224,176,.18);}
+@media (prefers-reduced-motion: reduce){ .sv-ring{animation-duration:1.6s;} #save-pill{transition:opacity .2s;} }
+/* v228: every food card links to its Food library page. */
+.fd-lib-slot:empty{display:none;}
+.fd-lib-slot{margin:0 0 14px;}
+.fd-lib{width:100%; display:flex; align-items:center; gap:12px; padding:9px 12px 9px 9px; border-radius:16px; text-align:left;
+  background:linear-gradient(135deg, rgba(127,224,176,.10), rgba(143,180,255,.06)); border:1px solid rgba(127,224,176,.18); color:var(--text); font:inherit; transition:transform .2s;}
+.fd-lib:active{transform:scale(.985); border-color:var(--accent);}
+.fd-lib .fd-lib-ph{width:44px; height:44px; border-radius:12px;}
+.fd-lib .fd-lib-ph .lib-ph-e{font-size:20px;}
+.fd-lib-t{display:flex; flex-direction:column; gap:1px; min-width:0; flex:1;}
+.fd-lib-t .k{font:700 10.5px/1.2 var(--ui, system-ui); letter-spacing:.12em; text-transform:uppercase; color:var(--accent);}
+.fd-lib-t b{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.fd-lib-t .s{font-size:12.5px; color:var(--t3, #8e959f);}
+.fd-lib-go{font-size:24px; color:var(--t3, #8e959f); line-height:1;}
 </style>
 </head>
 <body>
@@ -5326,13 +5354,15 @@ html.c2 .tx-rise{opacity:1 !important; animation:none !important; transform:none
     #boot-splash .bs-amb b:nth-child(2){width:58vmax; height:58vmax; right:-16vmax; bottom:-14vmax; background:radial-gradient(circle, rgba(110,168,255,.36), transparent 62%); animation:bsdrift 11s ease-in-out infinite alternate-reverse;}
     @keyframes bsdrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(4vmax,3vmax) scale(1.08)}}
     @property --p{syntax:'<number>'; inherits:true; initial-value:0;}
-    #boot-splash{transition:opacity .45s cubic-bezier(.2,.8,.2,1), filter .45s, --p .5s cubic-bezier(.2,.8,.2,1);}
+    #boot-splash{transition:opacity .55s cubic-bezier(.4,0,.2,1), filter .55s;}
     #boot-splash .bs-mark{position:relative; width:124px; height:124px; animation:bsin .7s cubic-bezier(.2,.8,.2,1) both;}
     #boot-splash .bs-trk, #boot-splash .bs-arc{position:absolute; inset:0; border-radius:50%; -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask:radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));}
     #boot-splash .bs-trk{background:rgba(255,255,255,.07);}
     #boot-splash .bs-arc i{position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg,#7fe0b0,#8fb4ff,#c49bff,#ffb86b,#7fe0b0); -webkit-mask:conic-gradient(#000 0 calc(var(--p) * 360deg), transparent 0); mask:conic-gradient(#000 0 calc(var(--p) * 360deg), transparent 0);}
-    #boot-splash.spin{--p:.3;}
-    #boot-splash.spin .bs-arc{animation:bsspin 1.2s linear infinite;}
+    #boot-splash .bs-arc::after{content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(farthest-side, transparent 0 calc(100% - 7px), rgba(255,255,255,.9) calc(100% - 6px)); -webkit-mask:conic-gradient(from calc(var(--p) * 360deg - 14deg), transparent 0, #000 12deg, transparent 14deg); mask:conic-gradient(from calc(var(--p) * 360deg - 14deg), transparent 0, #000 12deg, transparent 14deg); opacity:calc(var(--p) * 4); filter:blur(1px);}
+    #boot-splash.full .bs-arc::after{opacity:0; transition:opacity .25s;}
+    #boot-splash.full .bs-glow{opacity:.55; transition:opacity .3s; animation:none; transform:scale(1.08);}
+    #boot-splash.full .bs-c{transform:scale(1.06); transition:transform .3s cubic-bezier(.2,.8,.2,1);}
     @keyframes bsspin{to{transform:rotate(360deg)}}
     #boot-splash .bs-glow{position:absolute; inset:-18px; border-radius:50%; background:conic-gradient(from 0deg,#7fe0b0,#8fb4ff,#c49bff,#ffb86b,#7fe0b0); filter:blur(26px); opacity:calc(.12 + var(--p) * .22); animation:bsbreathe 2.4s ease-in-out infinite;}
     #boot-splash .bs-c{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 40px/1 var(--display, system-ui, sans-serif); color:#f3f6f9; letter-spacing:-.02em;}
@@ -5342,7 +5372,7 @@ html.c2 .tx-rise{opacity:1 !important; animation:none !important; transform:none
     #boot-splash .bs-act{margin-top:22px; padding:13px 26px; border-radius:999px; border:0; font:700 15px var(--ui, system-ui, sans-serif); color:#07120d; background:linear-gradient(135deg,#9ff0c8,#7fe0b0 45%,#8fd3ff); box-shadow:0 10px 30px rgba(127,224,176,.25);}
     @keyframes bsin{from{opacity:0; transform:translateY(10px) scale(.98)}to{opacity:1; transform:none}}
     #boot-splash.out{opacity:0; filter:blur(6px); pointer-events:none;}
-    #boot-splash.out .bs-mark{transform:scale(1.1); transition:transform .45s cubic-bezier(.2,.8,.2,1);}
+    #boot-splash.out .bs-mark{transform:scale(1.12); transition:transform .6s cubic-bezier(.2,.8,.2,1);}
     @media (prefers-reduced-motion: reduce){ #boot-splash *, #boot-splash{animation:none !important; transition:opacity .2s !important;} }
   </style>
   <div class="bs-amb" aria-hidden="true"><b></b><b></b></div>
@@ -5351,26 +5381,48 @@ html.c2 .tx-rise{opacity:1 !important; animation:none !important; transform:none
   <div class="bs-msg" id="bs-msg" role="status">Opening your data</div>
 </div>
 <script>
+/* v228: the ring around the C fills with the real loading, smoothly.
+   bootProgress(p) only says how far the app really is (store open → today drawn → warm-up).
+   The ring itself is moved every frame towards that point, eased, never backwards, with a
+   slow creep so it never looks frozen. When the app is ready it runs to full, glows once,
+   then the screen lifts away. */
 (function(){
   var el = document.getElementById('boot-splash');
-  if(el){ el.className = 'spin'; window.__bootSplashHTML = el.outerHTML; }
-  // Progress 0–1 and an optional line of text. Before the warm-up starts the ring spins.
+  if(el){ window.__bootSplashHTML = el.outerHTML; }
+  var real = 0.1, shown = 0, done = false, last = 0, msgSet = '', ended = false;
+  var cap = function(){ return done ? 1 : Math.min(0.94, real + 0.08); };
+  function frame(t){
+    var e = document.getElementById('boot-splash'); if(!e || ended) return;
+    var dt = last ? Math.min(64, t - last) : 16; last = t;
+    var tgt = done ? 1 : real;
+    shown += (tgt - shown) * (1 - Math.exp(-dt / (done ? 190 : 280)));
+    if(!done && shown < cap()) shown = Math.min(cap(), shown + dt * 0.00005);
+    if(done && shown > 0.996) shown = 1;
+    e.style.setProperty('--p', shown.toFixed(4));
+    if(done && shown === 1){ ended = true; finish(e); return; }
+    requestAnimationFrame(frame);
+  }
+  function finish(e){
+    e.classList.add('full');
+    setTimeout(function(){ e.classList.add('out'); }, 300);
+    setTimeout(function(){ if(e.parentNode) e.parentNode.removeChild(e); }, 300 + 620);
+  }
+  if(el) requestAnimationFrame(frame);
   window.bootProgress = function(p, msg){
     var e = document.getElementById('boot-splash'); if(!e || e.dataset.gone) return;
-    if(p != null){ e.classList.remove('spin'); e.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3)); }
-    if(msg){ var m = document.getElementById('bs-msg'); if(m && m.textContent !== msg) m.textContent = msg; }
+    if(p != null) real = Math.max(real, Math.max(0, Math.min(1, p)));
+    if(msg && msg !== msgSet){ msgSet = msg; var m = document.getElementById('bs-msg'); if(m) m.textContent = msg; }
   };
+  window.__bootDone = function(){ done = true; real = 1; };
   // A slow store gets a calm word rather than a frozen screen.
-  setTimeout(function(){ var e = document.getElementById('boot-splash'); if(e && !e.dataset.gone && e.classList.contains('spin')) window.bootProgress(null, 'Still opening. Your data is safe.'); }, 2600);
+  setTimeout(function(){ var e = document.getElementById('boot-splash'); if(e && !e.dataset.gone && real < 0.2) window.bootProgress(null, 'Still opening. Your data is safe.'); }, 2600);
 })();
 window.hideBootSplash = function(){
   var el = document.getElementById('boot-splash');
   if(!el || el.dataset.gone) return;
-  el.dataset.gone = '1';
   try{ window.bootProgress(1, 'Ready'); }catch(e){}
-  el.classList.remove('spin'); el.style.setProperty('--p', '1');
-  setTimeout(function(){ el.classList.add('out'); }, 140);
-  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 640);
+  el.dataset.gone = '1';
+  try{ window.__bootDone(); }catch(e){ el.classList.add('out'); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 640); }
 };
 setTimeout(window.hideBootSplash, 8000);
 window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 300); });
@@ -6660,7 +6712,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "227";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "228";</script>
 <script src="foods.8aee907c2b.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -6798,7 +6850,10 @@ function coachData(id){
     };
     var tx0 = null;
     try{
-      var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS); tx0 = tx;
+      /* v228: 'strict' asks the phone to put the write on disk before it says done, so a
+         phone locked straight after adding can't take the food with it. Older phones ignore it. */
+      var tx; try{ tx = db.transaction(OS, 'readwrite', {durability: 'strict'}); }catch(e){ tx = db.transaction(OS, 'readwrite'); }
+      var st = tx.objectStore(OS); tx0 = tx;
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
       st.put(JSON.stringify(m2), META);
       // v177: commit now rather than when the page next idles: an iPhone can freeze the
@@ -7028,7 +7083,7 @@ function coachData(id){
     };
     var go = function(){
       if(window.__coachStoreStuck) return stuck();
-      try{ window.bootProgress(0.04, 'Drawing today'); }catch(e){}
+      try{ window.bootProgress(0.22, 'Drawing today'); }catch(e){}
       var src = document.getElementById('coach-app');
       var s = document.createElement('script');
       s.textContent = src.textContent;
@@ -11584,6 +11639,8 @@ function addEntry(entry){
   saveEntries(currentDate, es);
   // v194: write it to the store now, not at the next quiet moment.
   try{ if(CS.flushNow) CS.flushNow(); }catch(e){}
+  // v228: say "Saved" only once it really is.
+  try{ addSaveWatch(); }catch(e){}
   try{ histCache = null; }catch(e){}
   buzz();
   sfx('food');
@@ -13413,6 +13470,7 @@ function gapFillFood(food){
   if(!filled.length) return food;
   out.micros100 = micros;
   out.gapFill = {name: m.name, table: m.table, full: m.full, keys: filled};
+  if(m.typical) out.gapFill.typical = true;   // v228: a plain food known by what it is (62-typical-foods)
   return out;
 }
 // The same food with the borrowed figures taken back out. Used wherever a food
@@ -21805,6 +21863,8 @@ function updatePortionPreview(){
 function updatePortionAddLabel(){
   const btn = document.getElementById('portion-add');
   if(!btn) return;
+  if(btn.classList.contains('sv-busy') && !pendingFood) return;
+  btn.classList.remove('sv-busy', 'sv-done'); btn.disabled = false;
   const g = pendingFood ? portionGrams() : 0;
   btn.textContent = 'Add to ' + String(selectedMeal || 'log').toLowerCase() +
     (pendingFood && g > 0 ? ' · ' + fmtK(pendingFood.kcal100*g/100) + ' kcal' : '');
@@ -21873,6 +21933,7 @@ document.getElementById('portion-add').onclick = ()=>{
   const pendingOwn = gfOwn(pendingFood);
   const qty = (portionMode==='unit' && pendingFood.unitGrams)
     ? (Number(document.getElementById('portion-qty').value) || 0) : null;
+  ADD_BTN_HANDLES = true;
   addEntry({
     name: pendingFood.name,
     // Carried so a wrong figure can be corrected from the log later and the fix
@@ -21906,7 +21967,8 @@ document.getElementById('portion-add').onclick = ()=>{
   // its recency bumped. Built-in foods are already permanent, so they are skipped.
   if(pendingFood.src === 'off' || pendingFood.src === 'mine') rememberFood(pendingFood);
   pendingFood = null;
-  closeSheet('portion-backdrop');
+  // v228: the sheet stays until the food is really saved ("Saving" → "Added"), then closes.
+  addButtonSettle(document.getElementById('portion-add'), ()=>closeSheet('portion-backdrop'));
   document.getElementById('search-input').value='';
   // What you just logged belongs at the top of your usuals next time.
   histCache = null;
@@ -29684,7 +29746,7 @@ setInterval(handleDayRollover, 60000);
   const CAP = 3000, started = performance.now();
   let i = 0, covered = true;
   const bar = null;
-  try{ window.bootProgress(0.08, 'Getting today ready'); }catch(e){}
+  try{ window.bootProgress(0.3, 'Getting today ready'); }catch(e){}
   const uncover = ()=>{
     if(!covered) return;
     covered = false;
@@ -29698,7 +29760,8 @@ setInterval(handleDayRollover, 60000);
     try{ done = jobs[i]() !== false; }catch(e){ done = true; }
     if(done) i++;
     if(covered){
-      try{ window.bootProgress(Math.max(0.08, i / jobs.length), i / jobs.length > 0.6 ? 'Almost there' : 'Getting today ready'); }catch(e){}
+      try{ window.bootProgress(0.3 + 0.66 * Math.max(i / jobs.length, (performance.now() - started) / CAP),   // v228: the warm-up ends when done or at CAP, so the ring follows whichever is further on
+         i / jobs.length > 0.6 ? 'Almost there' : 'Getting today ready'); }catch(e){}
       if(performance.now() - started > CAP) uncover();
       setTimeout(next, 0);
     } else setTimeout(next, done ? 60 : 16);
@@ -30680,7 +30743,8 @@ function museSyncSoon(){
 try{ museSyncRenderRow(); }catch(e){}
 setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){} }, 2000);
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'hidden'){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){} }
+  // v228: the food you just added goes to disk first; the sync waits its turn.
+  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){} }
 });
 /* =====================================================================
    v144: TRAIN - the workout side of COACH.
@@ -39034,6 +39098,237 @@ function viewMark(v){ VIEW_DRAWN[v] = {k: viewStamp(), t: Date.now()}; }
 (function(){
   const warm = () => { try{ if(typeof sfxCtx === 'function' && soundOn && soundOn()) sfxCtx(); }catch(e){} };
   setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(warm, {timeout: 3000}) : warm()), 5000);
+})();
+// ===== v228: food you add is only called saved once it really is =====
+// Tapping Add used to close the sheet at once, while the write was still on its way to
+// the phone's store. Lock the phone in that moment and the food could be lost. Now:
+//  - the Add button shows "Saving" and waits for the store to confirm (strict write),
+//  - then "Added", then the sheet closes; every other way of adding shows a small pill.
+//  - a save that takes long is noted in the app's health log (add-slow) and finishes in
+//    the background; the food is already in the journal and the add ledger.
+let ADD_BTN_HANDLES = false;
+function addSavedPromise(){
+  const t0 = performance.now();
+  const save = (window.CS && CS.whenSaved) ? CS.whenSaved() : Promise.resolve();
+  const done = save.then(() => 'ok');
+  const first = Promise.race([done, new Promise(r => setTimeout(() => r('slow'), 4000))]);
+  first.then(res => {
+    const ms = Math.round(performance.now() - t0);
+    if(res === 'slow' || ms > 1500){ try{ coachDiag('add-slow', {ms: ms, res: res}); }catch(e){} }
+  });
+  return {first: first, done: done};
+}
+function savePill(sp){
+  let el = document.getElementById('save-pill');
+  if(!el){
+    el = document.createElement('div'); el.id = 'save-pill'; el.setAttribute('role', 'status');
+    el.innerHTML = '<i class="sv-ring" aria-hidden="true"></i><span></span>';
+    document.body.appendChild(el);
+  }
+  const say = t => { const s = el.querySelector('span'); if(s) s.textContent = t; };
+  clearTimeout(el._t); el.className = 'on sv-saving'; say('Saving');
+  const t0 = Date.now();
+  const finish = () => setTimeout(() => {
+    el.className = 'on sv-saved'; say('Saved');
+    el._t = setTimeout(() => { el.className = ''; }, 1100);
+  }, Math.max(0, 420 - (Date.now() - t0)));
+  sp.first.then(res => {
+    if(res === 'ok') finish();
+    else { say('Still saving \u00b7 keep COACH open a moment'); sp.done.then(finish); }
+  });
+}
+function addSaveWatch(){
+  if(ADD_BTN_HANDLES) return;
+  savePill(addSavedPromise());
+}
+// The Add button itself: "Saving" (a small ring) → "Added" (tick) → close.
+function addButtonSettle(btn, close){
+  ADD_BTN_HANDLES = false;
+  const sp = addSavedPromise();
+  if(!btn){ close(); savePill(sp); return; }
+  btn.disabled = true; btn.classList.remove('sv-done'); btn.classList.add('sv-busy');
+  btn.innerHTML = '<i class="sv-ring" aria-hidden="true"></i><span>Saving</span>';
+  const t0 = Date.now();
+  sp.first.then(res => {
+    if(res !== 'ok'){ close(); savePill(sp); return; }
+    setTimeout(() => {
+      btn.classList.add('sv-done');
+      btn.innerHTML = '<svg class="sv-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Added</span>';
+      setTimeout(() => { close(); setTimeout(() => { btn.classList.remove('sv-busy', 'sv-done'); btn.disabled = false; }, 450); }, 420);
+    }, Math.max(0, 380 - (Date.now() - t0)));
+  });
+}
+// ===== v228: plain foods are known whatever the brand =====
+// A bag of chia seeds is chia seeds, whoever packed it. The packet may only print the
+// big numbers, but the food tables know everything else about chia. The strict matcher
+// (gfMatch, 15-food-tables) insists every word of the table's name is in the packet's
+// name and that carbs agree, so "Walnuts (Tesco)" missed "Walnuts, kernel only" (the
+// word "kernel") and the American walnut (carbs counted with fibre).
+// This second, looser pass is ONLY for plain, single-ingredient foods:
+//   - the packet's name, minus brand and describing words, is one to three words, and
+//     names nothing made (no bars, crisps, mixes, sauces, "flavour", "and"...);
+//   - a table food has exactly the same naming words (synonyms allowed: flaxseed =
+//     linseed, chickpea = garbanzo...);
+//   - calories, protein and fat agree (carbs only for low-fat foods, since the tables
+//     disagree on fibre).
+// What it fills is marked "typical" and shown as such; numbers on the packet are never
+// changed, and nothing borrowed is ever saved (gfOwn takes it back out, as before).
+const TY_SYN = {flaxseed: 'linseed', flax: 'linseed', linseeds: 'linseed', garbanzo: 'chickpea', chick: 'chickpea',
+  courgette: 'zucchini', aubergine: 'eggplant', prawn: 'shrimp', coriander: 'cilantro', rocket: 'arugula',
+  swede: 'rutabaga', beetroot: 'beet', porridge: 'oat', oatmeal: 'oat', groat: 'oat', jumbo: 'oat',
+  sultana: 'raisin', mangetout: 'snowpea', capsicum: 'pepper', maize: 'corn', sweetcorn: 'corn',
+  hazelnut: 'hazelnut', filbert: 'hazelnut', yogurt: 'yogurt', yoghurt: 'yogurt', pinenut: 'pine'};
+// Words that describe how it's sold, not what it is.
+const TY_SOFT = new Set(('kernel kernels only whole halves halve half piece pieces chopped flaked flake ground milled cold '+
+  'shelled unshelled hulled dehulled seed seeds nut nuts blanched natural rolled jumbo '+
+  'uncooked dry dried raw organic premium superfood super food bag pouch '+
+  'wholefood wholefoods grade quality pure 100 percent snack snacking baking').split(' '));
+// Anything made, mixed or flavoured is not a plain food.
+// Colours name a different food (brown rice, red lentils), except on nuts and seeds.
+const TY_COLOUR = /^(white|black|red|green|golden|gold|brown|yellow|pink|purple)$/;
+// How it was cooked: must be the same on both sides (baked beans aren't green beans,
+// cooked chicken isn't raw chicken). Roasted/toasted nuts and seeds are let through.
+const TY_COOK = /\b(mashed|cook|cooked|baked|bake|fried|fry|roast|roasted|toasted|grilled|boiled|stewed|steamed|poached|smoked|heated|microwaved|braised|barbecued?|canned|tinned)\b/gi;
+const TY_TABLE_NO = /\b(fortified|enriched|added vitamins?|children'?s|flavou?red|glazed|barbecue|fruit on bottom|strawberry|raspberry|peach|blueberry|vanilla|sweetened|salted|syrup|honey|sauce|breaded|battered|coated|homemade|recipe|with|in oil|mashed|added|prepared|ready-to-heat|includes|takeaway|chocolate|caramel|toffee|mint|cherry|lemon|orange)\b|[A-Z]{4,}/;
+const TY_MADE = /&|\+|\b(fruits?|squash drink|cordial|uht|barista|savoury|pilau|special|and|&|with|flavou?r|bar|bars|bites?|crisps?|chips?|crackers?|cakes?|biscuits?|cookies?|mix|mixed|medley|trail|granola|muesli|cereal|clusters?|butter|spread|paste|sauce|soup|dhal|daal|curry|salad|meal|ready|pudding|drink|milk|juice|smoothie|powder|protein|flour|pasta|noodles?|bread|chocolate|choc|coated|yogh?urt coated|honey|salted|salt|sweet|sugar|syrup|spiced|spicy|smoked|bbq|chilli|caramel|vanilla|infused|sprouted|activated|pesto|oil)\b/i;
+function tyCore(name, nutty){
+  const t = gfTokens(String(name || '').replace(/\([^)]*\)/g, ' ').replace(TY_COOK, ' '));
+  const out = [];
+  t.forEach(w => {
+    if(GF_SOFT.has(w) || TY_SOFT.has(w) || /%|^\d/.test(w)) return;
+    if(nutty && TY_COLOUR.test(w)) return;
+    w = TY_SYN[w] || w;
+    if(out.indexOf(w) < 0) out.push(w);
+  });
+  return out.sort();
+}
+function tyAgree(a, b){
+  const near = (x, y, abs, rel) => { x = Number(x) || 0; y = Number(y) || 0; return Math.abs(x - y) <= Math.max(abs, rel * Math.max(x, y)); };
+  if(!(a.kcal100 > 0) || !(b.kcal100 > 0)) return false;
+  if(!near(a.kcal100, b.kcal100, 25, 0.18) || !near(a.p100, b.p100, 2, 0.25) || !near(a.f100, b.f100, 2, 0.3)) return false;
+  if((Number(a.f100) || 0) < 15 && !near(a.c100, b.c100, 5, 0.35)) return false;
+  return true;
+}
+const tyIndex = {};
+function tyCooks(name){
+  const out = {}; String(name || '').toLowerCase().replace(TY_COOK, m => { out[m.replace(/^(cook|bake|fry|roast)$/, x => ({cook: 'cooked', bake: 'baked', fry: 'fried', roast: 'roasted'})[x]).replace(/^tinned$/, 'canned').replace(/^barbecue$/, 'barbecued')] = 1; return m; });
+  return out;
+}
+function tyPool(tag){
+  if(tyIndex[tag]) return tyIndex[tag];
+  const out = [];
+  try{
+    gfPool(tag).forEach(c => {
+      const nm = c.r.name || '';
+      if(TY_TABLE_NO.test(nm)) return;
+      // the table's own "made" foods and anything cooked in a sauce stay out
+      if(/,.*\b(with|in sauce|canned in|syrup|sweetened|salted|honey)\b/i.test(nm)) return;
+      if(/weighed with|with shells?|with skin|flesh and skin/i.test(nm)) return;
+      const two = nm.split(',').slice(0, 2).join(' ');
+      const core = tyCore(two), nutCore = tyCore(two, true);
+      if(core.length) out.push({c: c, key: core.join(' '), nkey: nutCore.join(' '), cook: tyCooks(nm)});
+    });
+  }catch(e){}
+  tyIndex[tag] = out;
+  return out;
+}
+const tyCache = {};
+function tyMatch(food){
+  if(!food || !food.name || !(food.kcal100 > 0) || food.perItem) return null;
+  const bare = String(food.name).replace(/\([^)]*\)/g, ' ');
+  if(TY_MADE.test(bare)) return null;
+  const nutty = food.kcal100 >= 440 && (Number(food.f100) || 0) >= 25 && (Number(food.p100) || 0) < 35;
+  const core = tyCore(bare, nutty), cook = tyCooks(bare);
+  if(!core.length || core.length > 3) return null;
+  const key = core.join(' ') + '|' + Math.round(food.kcal100) + '|' + Math.round(food.p100 || 0) + '|' + Math.round(food.f100 || 0);
+  if(key in tyCache) return tyCache[key];
+  let pick = null;
+  const want = core.join(' ');
+  const tables = ['COACH'].concat((typeof NF_TABLES !== 'undefined' ? NF_TABLES : []).map(t => t.k));
+  for(const tag of tables){
+    let best = null;
+    tyPool(tag).forEach(x => {
+      if((nutty ? x.nkey : x.key) !== want) return;
+      if(/\bwater\b/i.test(x.c.r.name) && !/\bwater\b/i.test(bare)) return;   // coconut water isn't a coconut drink
+      // the same cooking on both sides (nuts and seeds may be roasted or not)
+      const a = Object.keys(cook).filter(k => !(nutty && /roasted|toasted/.test(k))), b = Object.keys(x.cook).filter(k => !(nutty && /roasted|toasted/.test(k)));
+      if(a.length !== b.length || a.some(k => !x.cook[k])) return;
+      if(!a.length && /\braw\b/i.test(x.c.r.name) && /\b(chicken|beef|pork|lamb|turkey|ham|bacon|fish|salmon|liver|duck|prawn|shrimp)\b/i.test(bare) && !/\braw\b/i.test(bare)) return;
+      if(!tyAgree(food, x.c.r)) return;
+      const n = Object.keys(x.c.r.micros100 || {}).length;
+      const d = gfDistance(food, x.c.r);
+      const s = n / 40 - d;
+      if(!best || s > best.s) best = {x: x, s: s};
+    });
+    if(best){
+      const r = best.x.c.r;
+      if(tag === 'COACH'){
+        const lf = LOCAL_FOODS[best.x.c.i];
+        const lfFood = lf ? localToFood(lf, true) : null;
+        if(lfFood) pick = {name: lfFood.name, table: 'COACH', full: 'COACH\u2019s own foods', micros: lfFood.micros100 || {}, sat100: lfFood.sat100, sug100: lfFood.sug100, typical: true};
+      } else {
+        const t = NF_TABLES.filter(z => z.k === tag)[0];
+        pick = {name: r.name, table: tag, full: t ? t.full : tag, micros: r.micros100 || {}, sat100: r.sat100, sug100: r.sug100, typical: true};
+      }
+      if(pick) break;
+    }
+  }
+  tyCache[key] = pick;
+  return pick;
+}
+// gfMatch tries the strict match first, then this one.
+(function(){
+  const strict = gfMatch;
+  gfMatch = function(food){
+    const m = strict(food);
+    if(m) return m;
+    try{ return tyMatch(food); }catch(e){ return null; }
+  };
+})();
+
+// ---- every food card links to the Food library ----
+// The portion sheet and a logged food's page both show "what it's good for"
+// (renderFoodSystems). Under that: the food's own page in the Food library, found by
+// the food itself, its table twin, or what a plain packet is.
+function libEntryFor(food){
+  if(!food || !food.name) return -1;
+  let pool; try{ pool = libPool(); }catch(e){ return -1; }
+  const find = n => { if(!n) return -1; const low = String(n).toLowerCase().trim(); for(let i = 0; i < pool.length; i++) if(pool[i].low === low) return pool[i].ok || pool[i].loose ? i : -1; return -1; };
+  let i = -1;
+  if(food.src === 'local' || food.src === 'combined' || !food.code) i = find(food.name);
+  if(i < 0 && food.gapFill) i = find(food.gapFill.name);
+  if(i < 0){ let m = null; try{ m = gfMatch(food); }catch(e){} if(m) i = find(m.name); }
+  return i;
+}
+(function(){
+  const base = renderFoodSystems;
+  renderFoodSystems = function(food, boxId){
+    base(food, boxId);
+    const box = document.getElementById(boxId || 'fd-sys');
+    if(!box) return;
+    // Its own row under the "good for" chips (they scroll sideways; this doesn't).
+    const lid = (boxId || 'fd-sys') + '-lib';
+    let slot = document.getElementById(lid);
+    if(!slot){ slot = document.createElement('div'); slot.id = lid; slot.className = 'fd-lib-slot'; box.parentNode.insertBefore(slot, box.nextSibling); }
+    slot.innerHTML = '';
+    let i = -1; try{ i = libEntryFor(food); }catch(e){}
+    if(i < 0) return;
+    const e = libPool()[i];
+    const typical = !!(food.gapFill && food.gapFill.typical);
+    const a = document.createElement('button');
+    a.className = 'fd-lib';
+    a.innerHTML = libPhotoHTML(e.f.name, 'fd-lib-ph', e.cat) +
+      '<span class="fd-lib-t"><span class="k">Food library' + (typical ? ' \u00b7 typical for' : '') + '</span><b>' + esc(libName(e.f)) + '</b>' +
+      '<span class="s">What it\u2019s good for, at any amount</span></span><span class="fd-lib-go" aria-hidden="true">\u203a</span>';
+    a.onclick = () => {
+      // The library's pages sit before the food sheets on the page; bring them to the
+      // top so they open over the card they were opened from.
+      ['lib-backdrop', 'libsys-backdrop', 'libnut-backdrop', 'libfood-backdrop'].forEach(id => { const x = document.getElementById(id); if(x) document.body.appendChild(x); });
+      try{ openLibFood(i); }catch(err){}
+    };
+    slot.appendChild(a);
+    try{ libHydrate(slot); }catch(err){}
+  };
 })();
 </script>
 <script>COACH_BOOT();</script>

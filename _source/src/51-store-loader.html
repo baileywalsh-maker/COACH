@@ -118,7 +118,10 @@
     };
     var tx0 = null;
     try{
-      var tx = db.transaction(OS, 'readwrite'), st = tx.objectStore(OS); tx0 = tx;
+      /* v228: 'strict' asks the phone to put the write on disk before it says done, so a
+         phone locked straight after adding can't take the food with it. Older phones ignore it. */
+      var tx; try{ tx = db.transaction(OS, 'readwrite', {durability: 'strict'}); }catch(e){ tx = db.transaction(OS, 'readwrite'); }
+      var st = tx.objectStore(OS); tx0 = tx;
       batch.forEach(function(v, k){ if(v === null) st.delete(k); else st.put(v, k); });
       st.put(JSON.stringify(m2), META);
       // v177: commit now rather than when the page next idles: an iPhone can freeze the
@@ -348,7 +351,7 @@
     };
     var go = function(){
       if(window.__coachStoreStuck) return stuck();
-      try{ window.bootProgress(0.04, 'Drawing today'); }catch(e){}
+      try{ window.bootProgress(0.22, 'Drawing today'); }catch(e){}
       var src = document.getElementById('coach-app');
       var s = document.createElement('script');
       s.textContent = src.textContent;

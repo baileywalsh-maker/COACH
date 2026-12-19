@@ -952,5 +952,6 @@ function museSyncSoon(){
 try{ museSyncRenderRow(); }catch(e){}
 setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){} }, 2000);
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'hidden'){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){} }
+  // v228: the food you just added goes to disk first; the sync waits its turn.
+  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){} }
 });

@@ -376,3 +376,13 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 ## v219 (17 Dec 2026)
 - New saved keys: `coachcs:snooze` = {suggestion key: 'YYYY-MM-DD' it stays quiet until}; `coachcs:log` = [{date, key, t, from, to}] changes accepted from COACH suggests. Keys: kcal, protein, carbs, water, h-fat, h-protein, h-carbs, h-water, h-plan.
 - Insights: `coachSuggests` = {targets[], habits[], sessions, metric ('strength' or 'energy'), ready, links[{better, after, lag, confidence, effect, with, without, sessionsWith, sessionsWithout}]}. Read-only; worked out from the log. Muse should never apply a suggestion without Bailey saying so.
+
+## v228 (19 Dec 2026)
+- No new saved keys. Food entries are unchanged in shape.
+- Health log (`coachdiag`): new event `add-slow` = {ms, res} when a food took over 1.5 s to be confirmed saved
+  (`res: 'slow'` means over 4 s). Muse can mention it if it keeps happening; nothing to fix by hand.
+- Plain foods whatever the brand: a single-ingredient packet (chia seeds, walnuts, oats, lentils in water...) now
+  borrows its missing nutrients from the food tables when its calories, protein and fat agree. As before this is
+  done when the log is READ, never written: stored entries still hold only what the packet said. Borrowed figures
+  are marked `typical` inside the phone's fill (`gapFill.typical`); nothing new reaches the sync files.
+- Muse adding food: unchanged. A plain food named plainly (e.g. "Chia seeds") gets the same filled nutrients on the phone.

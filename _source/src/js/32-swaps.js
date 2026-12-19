@@ -703,6 +703,8 @@ function updatePortionPreview(){
 function updatePortionAddLabel(){
   const btn = document.getElementById('portion-add');
   if(!btn) return;
+  if(btn.classList.contains('sv-busy') && !pendingFood) return;
+  btn.classList.remove('sv-busy', 'sv-done'); btn.disabled = false;
   const g = pendingFood ? portionGrams() : 0;
   btn.textContent = 'Add to ' + String(selectedMeal || 'log').toLowerCase() +
     (pendingFood && g > 0 ? ' · ' + fmtK(pendingFood.kcal100*g/100) + ' kcal' : '');
@@ -771,6 +773,7 @@ document.getElementById('portion-add').onclick = ()=>{
   const pendingOwn = gfOwn(pendingFood);
   const qty = (portionMode==='unit' && pendingFood.unitGrams)
     ? (Number(document.getElementById('portion-qty').value) || 0) : null;
+  ADD_BTN_HANDLES = true;
   addEntry({
     name: pendingFood.name,
     // Carried so a wrong figure can be corrected from the log later and the fix
@@ -804,7 +807,8 @@ document.getElementById('portion-add').onclick = ()=>{
   // its recency bumped. Built-in foods are already permanent, so they are skipped.
   if(pendingFood.src === 'off' || pendingFood.src === 'mine') rememberFood(pendingFood);
   pendingFood = null;
-  closeSheet('portion-backdrop');
+  // v228: the sheet stays until the food is really saved ("Saving" → "Added"), then closes.
+  addButtonSettle(document.getElementById('portion-add'), ()=>closeSheet('portion-backdrop'));
   document.getElementById('search-input').value='';
   // What you just logged belongs at the top of your usuals next time.
   histCache = null;

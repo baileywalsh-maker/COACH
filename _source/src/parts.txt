@@ -15,6 +15,8 @@ css/11-search-v212.css
 css/12-library.css
 css/13-skip.css
 css/14-smooth.css
+css/15-saved.css
+css/17-food-link.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
@@ -91,4 +93,6 @@ js/56-coach-suggests.js
 js/57-food-library.js
 js/58-skip-day.js
 js/59-smooth.js
+js/60-add-confirm.js
+js/62-typical-foods.js
 99-tail.html

@@ -208,6 +208,8 @@ function addEntry(entry){
   saveEntries(currentDate, es);
   // v194: write it to the store now, not at the next quiet moment.
   try{ if(CS.flushNow) CS.flushNow(); }catch(e){}
+  // v228: say "Saved" only once it really is.
+  try{ addSaveWatch(); }catch(e){}
   try{ histCache = null; }catch(e){}
   buzz();
   sfx('food');

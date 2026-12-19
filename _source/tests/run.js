@@ -2872,6 +2872,60 @@ const TESTS = {
     check('v226: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
+  // v228: food is called saved only once it is; plain foods known whatever the brand,
+  // and every food card links to its Food library page.
+  async v228(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-19T12:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async () => {
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      currentDate = new Date(); renderDay();
+      // the Add button: Saving -> Added -> closes, and the food is in the store
+      const f = localToFood(LOCAL_FOODS.find(x => x[0] === 'Chia seeds'));
+      openPortion(f); await W(500);
+      const n0 = loadEntries(new Date()).length;
+      document.getElementById('portion-add').click();
+      const btn = document.getElementById('portion-add');
+      o.busy = btn.classList.contains('sv-busy') && /Saving/.test(btn.textContent);
+      o.stillOpen = document.getElementById('portion-backdrop').classList.contains('open');
+      await W(1600);
+      o.closed = !document.getElementById('portion-backdrop').classList.contains('open');
+      o.saved = loadEntries(new Date()).length === n0 + 1;
+      openPortion(f); await W(300);
+      o.btnReset = !btn.disabled && /Add to/.test(btn.textContent); closeSheet('portion-backdrop'); await W(300);
+      // other ways of adding: the pill
+      addEntry({name: 'Apple', kcal: 52, protein: 0, carbs: 14, fat: 0, grams: 100, meal: 'Snack'});
+      const pill = document.getElementById('save-pill');
+      o.pill = !!pill && /Saving/.test(pill.textContent);
+      await W(800); o.pillSaved = /Saved/.test(pill.textContent);
+      // plain packets: known whatever the brand; made foods are not
+      const pk = (n, k, pr, c, fa) => gapFillFood({name: n, kcal100: k, p100: pr, c100: c, f100: fa, src: 'off', code: '1', micros100: {}});
+      const wal = pk('Walnuts (Tesco)', 701, 14.7, 3.3, 68.5), chia = pk('Organic Chia Seeds (Naturya)', 470, 20, 6, 31);
+      o.walnut = !!(wal.gapFill && /walnut/i.test(wal.gapFill.name));
+      o.chia = !!(chia.gapFill && /chia/i.test(chia.gapFill.name) && chia.micros100.calcium > 0);
+      const bb = pk('Baked beans (Morrisons)', 82, 4.6, 11, 0.4), bar = pk('Chia seed bar (Brand)', 420, 8, 50, 20), ck = pk('Cooked chicken (Asda)', 160, 30, 0.5, 4);
+      o.notMade = !(bb.gapFill && /green/i.test(bb.gapFill.name)) && !(bar.gapFill && bar.gapFill.typical) && !(ck.gapFill && /raw/i.test(ck.gapFill.name));
+      o.notSaved = !('calcium' in gfOwn(chia).micros100);
+      // the food card links to the library and opens it on top
+      openPortion(chia); await W(400);
+      const link = document.querySelector('#portion-sys-lib .fd-lib');
+      o.link = !!link && /Chia/i.test(link.textContent);
+      if(link){ link.click(); await W(600); }
+      const lb = document.getElementById('libfood-backdrop');
+      o.libOpen = !!lb && lb.classList.contains('open') && /chia/i.test(document.getElementById('libfood-body').textContent);
+      closeSheet('libfood-backdrop'); closeSheet('portion-backdrop');
+      return o;
+    });
+    check('v228 Add: the button says Saving, waits for the store, then closes; the food is saved', r.busy && r.stillOpen && r.closed && r.saved && r.btnReset, JSON.stringify(r));
+    check('v228 other ways of adding show Saving then Saved', r.pill && r.pillSaved);
+    check('v228 plain packets (walnuts, chia) get the tables\u2019 figures whatever the brand', r.walnut && r.chia);
+    check('v228 made foods, baked beans and cooked chicken never borrow a different food\u2019s figures', r.notMade);
+    check('v228 borrowed figures are never saved', r.notSaved);
+    check('v228 food cards link to the Food library and open it on top', r.link && r.libOpen);
+    check('v228: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v222(b){
     // ---- the server: nothing lost when things happen at once; resends never double ----
     const {W, kv, env} = await ptWorker();

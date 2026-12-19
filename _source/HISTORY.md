@@ -6,6 +6,38 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v228 — Food that stays logged, a calmer opening, plain foods known by what they are (19 Dec 2026)
+- **Food lost when the phone locked straight after adding.** The Add button closed the sheet the moment it was tapped,
+  while the write was still on its way into the store; iOS freezes the app at once on lock.
+  - Store writes ask for `durability: 'strict'` (disk before "done"); older phones ignore it (`51-store-loader`).
+  - Add button (`60-add-confirm.js`, `addButtonSettle`): "Saving" with a ring until `CS.whenSaved()` resolves (min
+    .38 s), then "Added" with a tick, then the sheet closes. Over 4 s: closes and the pill carries on.
+  - Every other way of adding (`addEntry` → `addSaveWatch`) shows a top pill: Saving → Saved. Slow saves logged as
+    `add-slow` in coachdiag.
+  - The sync that runs when the app is put away now waits (≤1.5 s) for the store to finish first.
+  - Diag on his phone showed occasional write-failed/store-ok pairs and journal entries recovered at open; no
+    add-restored. Watch `add-slow` from here.
+- **Loading screen** (`50-page.html`): the ring around the C no longer spins then jumps. `bootProgress` only sets
+  the real progress (0.1 open → 0.22 drawing → 0.3–0.96 warm-up); an rAF loop eases the ring towards it, never
+  backwards, with a slow creep. When ready it runs to full, glows once (.3 s), then lifts away (.62 s). A small
+  bright head rides the end of the ring. No CSS transition on `--p` (it was being retargeted while the main thread
+  worked, so it stuttered).
+- **Screen changes a touch slower and softer:** .40 s screen fade, sheets .46 s, pages .44 s.
+- **Plain foods whatever the brand** (`62-typical-foods.js`): second pass after the strict gfMatch for single-
+  ingredient packets: name minus brand/describing words is 1–3 words and names nothing made (`TY_MADE`); a table
+  food with the same words (synonyms: flaxseed=linseed…), same cooking (`TY_COOK`; baked beans ≠ green beans,
+  cooked ≠ raw chicken), no fortified/flavoured/with rows (`TY_TABLE_NO`); kcal, protein, fat agree (carbs only
+  under 15 g fat). Colours count except on nuts/seeds. Audit over the 33,656 packets: strict 8,666 → 9,117 filled;
+  450 typical matches checked by eye in samples.
+- **Food cards → Food library:** the portion sheet and a logged food's page get a "Food library" card under the
+  good-for chips (`renderFoodSystems` wrapped, `libEntryFor`). Opens the food's library page on top (the library
+  sheets are moved to the end of the page on first use).
+- **Body stages redesign** drafted in `_source/pending/` (61-stages.js, 16-stages.css) and shown on COACH designs;
+  not in the app until Bailey approves. Glass / Lit / Charged / Radiant: a light per goal rising up both edges,
+  spine pulse, floor ripples, gold liquid with shimmer, orbit ring behind and in front, halo, shockwave on landing.
+  Drops the drop-shadow filters on the liquid (redrawn every frame).
+- Tests: suite v228 (7 checks).
+
 ## v227 — Train cards invisible after v226 (19 Dec 2026)
 - Bailey at the gym: no "Up next" on Train. The Train cards (`.tx-rise`) start at opacity 0 and fade in with their own
   animation; v226's `html.c2 .view-in > *{animation:none}` (trShow adds `view-in`) switched it off, so they stayed

@@ -14,13 +14,15 @@
     #boot-splash .bs-amb b:nth-child(2){width:58vmax; height:58vmax; right:-16vmax; bottom:-14vmax; background:radial-gradient(circle, rgba(110,168,255,.36), transparent 62%); animation:bsdrift 11s ease-in-out infinite alternate-reverse;}
     @keyframes bsdrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(4vmax,3vmax) scale(1.08)}}
     @property --p{syntax:'<number>'; inherits:true; initial-value:0;}
-    #boot-splash{transition:opacity .45s cubic-bezier(.2,.8,.2,1), filter .45s, --p .5s cubic-bezier(.2,.8,.2,1);}
+    #boot-splash{transition:opacity .55s cubic-bezier(.4,0,.2,1), filter .55s;}
     #boot-splash .bs-mark{position:relative; width:124px; height:124px; animation:bsin .7s cubic-bezier(.2,.8,.2,1) both;}
     #boot-splash .bs-trk, #boot-splash .bs-arc{position:absolute; inset:0; border-radius:50%; -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask:radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));}
     #boot-splash .bs-trk{background:rgba(255,255,255,.07);}
     #boot-splash .bs-arc i{position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg,#7fe0b0,#8fb4ff,#c49bff,#ffb86b,#7fe0b0); -webkit-mask:conic-gradient(#000 0 calc(var(--p) * 360deg), transparent 0); mask:conic-gradient(#000 0 calc(var(--p) * 360deg), transparent 0);}
-    #boot-splash.spin{--p:.3;}
-    #boot-splash.spin .bs-arc{animation:bsspin 1.2s linear infinite;}
+    #boot-splash .bs-arc::after{content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(farthest-side, transparent 0 calc(100% - 7px), rgba(255,255,255,.9) calc(100% - 6px)); -webkit-mask:conic-gradient(from calc(var(--p) * 360deg - 14deg), transparent 0, #000 12deg, transparent 14deg); mask:conic-gradient(from calc(var(--p) * 360deg - 14deg), transparent 0, #000 12deg, transparent 14deg); opacity:calc(var(--p) * 4); filter:blur(1px);}
+    #boot-splash.full .bs-arc::after{opacity:0; transition:opacity .25s;}
+    #boot-splash.full .bs-glow{opacity:.55; transition:opacity .3s; animation:none; transform:scale(1.08);}
+    #boot-splash.full .bs-c{transform:scale(1.06); transition:transform .3s cubic-bezier(.2,.8,.2,1);}
     @keyframes bsspin{to{transform:rotate(360deg)}}
     #boot-splash .bs-glow{position:absolute; inset:-18px; border-radius:50%; background:conic-gradient(from 0deg,#7fe0b0,#8fb4ff,#c49bff,#ffb86b,#7fe0b0); filter:blur(26px); opacity:calc(.12 + var(--p) * .22); animation:bsbreathe 2.4s ease-in-out infinite;}
     #boot-splash .bs-c{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 40px/1 var(--display, system-ui, sans-serif); color:#f3f6f9; letter-spacing:-.02em;}
@@ -30,7 +32,7 @@
     #boot-splash .bs-act{margin-top:22px; padding:13px 26px; border-radius:999px; border:0; font:700 15px var(--ui, system-ui, sans-serif); color:#07120d; background:linear-gradient(135deg,#9ff0c8,#7fe0b0 45%,#8fd3ff); box-shadow:0 10px 30px rgba(127,224,176,.25);}
     @keyframes bsin{from{opacity:0; transform:translateY(10px) scale(.98)}to{opacity:1; transform:none}}
     #boot-splash.out{opacity:0; filter:blur(6px); pointer-events:none;}
-    #boot-splash.out .bs-mark{transform:scale(1.1); transition:transform .45s cubic-bezier(.2,.8,.2,1);}
+    #boot-splash.out .bs-mark{transform:scale(1.12); transition:transform .6s cubic-bezier(.2,.8,.2,1);}
     @media (prefers-reduced-motion: reduce){ #boot-splash *, #boot-splash{animation:none !important; transition:opacity .2s !important;} }
   </style>
   <div class="bs-amb" aria-hidden="true"><b></b><b></b></div>
@@ -39,26 +41,48 @@
   <div class="bs-msg" id="bs-msg" role="status">Opening your data</div>
 </div>
 <script>
+/* v228: the ring around the C fills with the real loading, smoothly.
+   bootProgress(p) only says how far the app really is (store open → today drawn → warm-up).
+   The ring itself is moved every frame towards that point, eased, never backwards, with a
+   slow creep so it never looks frozen. When the app is ready it runs to full, glows once,
+   then the screen lifts away. */
 (function(){
   var el = document.getElementById('boot-splash');
-  if(el){ el.className = 'spin'; window.__bootSplashHTML = el.outerHTML; }
-  // Progress 0–1 and an optional line of text. Before the warm-up starts the ring spins.
+  if(el){ window.__bootSplashHTML = el.outerHTML; }
+  var real = 0.1, shown = 0, done = false, last = 0, msgSet = '', ended = false;
+  var cap = function(){ return done ? 1 : Math.min(0.94, real + 0.08); };
+  function frame(t){
+    var e = document.getElementById('boot-splash'); if(!e || ended) return;
+    var dt = last ? Math.min(64, t - last) : 16; last = t;
+    var tgt = done ? 1 : real;
+    shown += (tgt - shown) * (1 - Math.exp(-dt / (done ? 190 : 280)));
+    if(!done && shown < cap()) shown = Math.min(cap(), shown + dt * 0.00005);
+    if(done && shown > 0.996) shown = 1;
+    e.style.setProperty('--p', shown.toFixed(4));
+    if(done && shown === 1){ ended = true; finish(e); return; }
+    requestAnimationFrame(frame);
+  }
+  function finish(e){
+    e.classList.add('full');
+    setTimeout(function(){ e.classList.add('out'); }, 300);
+    setTimeout(function(){ if(e.parentNode) e.parentNode.removeChild(e); }, 300 + 620);
+  }
+  if(el) requestAnimationFrame(frame);
   window.bootProgress = function(p, msg){
     var e = document.getElementById('boot-splash'); if(!e || e.dataset.gone) return;
-    if(p != null){ e.classList.remove('spin'); e.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3)); }
-    if(msg){ var m = document.getElementById('bs-msg'); if(m && m.textContent !== msg) m.textContent = msg; }
+    if(p != null) real = Math.max(real, Math.max(0, Math.min(1, p)));
+    if(msg && msg !== msgSet){ msgSet = msg; var m = document.getElementById('bs-msg'); if(m) m.textContent = msg; }
   };
+  window.__bootDone = function(){ done = true; real = 1; };
   // A slow store gets a calm word rather than a frozen screen.
-  setTimeout(function(){ var e = document.getElementById('boot-splash'); if(e && !e.dataset.gone && e.classList.contains('spin')) window.bootProgress(null, 'Still opening. Your data is safe.'); }, 2600);
+  setTimeout(function(){ var e = document.getElementById('boot-splash'); if(e && !e.dataset.gone && real < 0.2) window.bootProgress(null, 'Still opening. Your data is safe.'); }, 2600);
 })();
 window.hideBootSplash = function(){
   var el = document.getElementById('boot-splash');
   if(!el || el.dataset.gone) return;
-  el.dataset.gone = '1';
   try{ window.bootProgress(1, 'Ready'); }catch(e){}
-  el.classList.remove('spin'); el.style.setProperty('--p', '1');
-  setTimeout(function(){ el.classList.add('out'); }, 140);
-  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 640);
+  el.dataset.gone = '1';
+  try{ window.__bootDone(); }catch(e){ el.classList.add('out'); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 640); }
 };
 setTimeout(window.hideBootSplash, 8000);
 window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 300); });

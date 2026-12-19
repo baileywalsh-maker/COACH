@@ -2,11 +2,11 @@
 /* One clean change of screen: the page fades up as one piece. The old version ran two
    animations at once (a scaled fade on the page + every card rising in turn, ~0.8 s). */
 html.c2 .view-in > *{animation:none !important;}
-html.c2 .c2-in{animation:c2In2 .32s cubic-bezier(.2,.8,.2,1);}
+html.c2 .c2-in{animation:c2In2 .4s cubic-bezier(.22,.9,.24,1);}
 @keyframes c2In2{from{opacity:0; transform:translate3d(0,8px,0);} to{opacity:1; transform:none;}}
 /* Sheets and pages: a touch quicker, the same curve. */
-html.c2 .sheet{animation-duration:.42s;}
-html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.4s;}
+html.c2 .sheet{animation-duration:.46s;}
+html.c2 .sheet-backdrop.pagemode .sheet{animation-duration:.44s;}
 /* The glow behind every screen: same colours, but painted once. A live 70px blur over
    moving shapes made the phone redraw the whole background every frame (and the frosted
    bars on top re-blur it too). The soft gradients carry the look without it. */
