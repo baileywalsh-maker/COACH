@@ -6,6 +6,14 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v229 — New body stages live (19 Dec 2026)
+- Bailey approved the mocks. `61-stages.js` + `css/16-stages.css` moved in from `_source/pending/`. bcBuild draws the
+  figure with `bcFigSVG` (same function as the COACH designs page); the goal dots are `bcGoalDots`. The old
+  bcBackFX/bcGlowFX (aura, sweep, bubbles, rays, orbit sparks) are no longer used. Glass / Lit / Charged / Radiant
+  as described under v228. v165 tests updated to the new elements; new check in suite v228.
+- `61-stages.js` sits BEFORE `42e-body-card.js` in parts.txt: 42e draws the card as soon as it loads, and the
+  stage colours (`BC_GOAL_COL`) must exist by then (caught by the v137 "opens on the chosen view" test).
+
 ## v228 — Food that stays logged, a calmer opening, plain foods known by what they are (19 Dec 2026)
 - **Food lost when the phone locked straight after adding.** The Add button closed the sheet the moment it was tapped,
   while the write was still on its way into the store; iOS freezes the app at once on lock.

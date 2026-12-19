@@ -386,3 +386,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
   done when the log is READ, never written: stored entries still hold only what the packet said. Borrowed figures
   are marked `typical` inside the phone's fill (`gapFill.typical`); nothing new reaches the sync files.
 - Muse adding food: unchanged. A plain food named plainly (e.g. "Chia seeds") gets the same filled nutrients on the phone.
+
+## v229 (19 Dec 2026)
+- Look only: new body stages on Today. No new keys, nothing new synced.

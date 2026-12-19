@@ -148,24 +148,9 @@ function bcBuild(){
   bc.host.innerHTML = '<div class="bc">' +
     '<div class="side"><button class="bc-kcal" data-bc="kcal"><span class="bc-num"' + (numCol ? ' style="color:' + numCol + '"' : '') + '>' + fmtK(m.kcal) + '</span><span class="bc-sub">' + (typeof c2On === 'function' && c2On() ? 'kcal eaten<br>of ' + fmtK(m.t.kcal) : 'of ' + fmtK(m.t.kcal) + ' kcal') + '</span></button>' +
       mm('protein', 'Protein', fmt0(m.p), fmt0(m.t.protein), 'g', C.prot, pct(m.p, m.t.protein)) + mm('carbs', 'Carbs', fmt0(m.c), fmt0(m.t.carbs), 'g', C.carb, pct(m.c, m.t.carbs)) + '</div>' +
-    '<svg class="bc-fig g' + tier + (burst ? ' burst' : '') + '" viewBox="0 0 150 346" style="height:' + Math.max(160, (bc.H || 420) - 72) + 'px" role="img" aria-label="Your body today">' +
-      '<defs><mask id="bcm"><g fill="#fff" stroke="#fff" stroke-width="0.6">' + bcFigure() + '</g></mask>' +
-      '<linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1">' + bcLayers(m) + '</linearGradient></defs>' +
-      '<linearGradient id="bcglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262c37"/><stop offset="1" stop-color="#13161c"/></linearGradient>' +
-      '<linearGradient id="bcrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(182,245,255,.6)"/><stop offset=".5" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(127,224,176,.5)"/></linearGradient></defs>' +
-      // v164/v165: a glass body. The day's food fills it from the feet up; the goals hit today light it up (bcBackFX, bcGlowFX).
-      bcBackFX(tier) +
-      '<g fill="url(#bcglass)" stroke="url(#bcglass)" stroke-width="0.8">' + bcFigure() + '</g>' +
-      '<linearGradient id="bcgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffd36b"/><stop offset="1" stop-color="#5fd3a0"/></linearGradient>' +
-      '<linearGradient id="bcsweep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      '<g mask="url(#bcm)"><path class="liq" fill="url(#' + (tier >= 3 ? 'bcgold' : 'bcg') + ')" fill-opacity=".85"/><path class="liq2" fill="#fff" fill-opacity=".10"/>' +
-        (tier >= 2 ? '<rect class="bc-sweep" x="0" y="300" width="150" height="46" fill="url(#bcsweep)"/>' +
-          [[62, 300, 0], [88, 280, .9], [70, 230, 1.7], [82, 190, 2.5], [56, 150, 3.2], [94, 120, .4]].map(function(b){ return '<circle class="bc-bub" cx="' + b[0] + '" cy="' + b[1] + '" r="2.2" fill="#fff" fill-opacity=".55" style="animation-delay:' + b[2] + 's"/>'; }).join('') : '') +
-        '<rect class="bc-shine" x="38" y="-20" width="9" height="380" fill="#fff" fill-opacity=".06" transform="skewX(-12)"/></g>' +
-      // The figure is two mirrored halves; the mask hides the seam where they meet, so the outline is one clean edge.
-            '<g fill="none" stroke="url(#bcrim)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">' + bcOutline() + '</g>' +
-      bcTides(m) + bcGlowFX(tier, gv) + nodes +
-    '</svg>' +
+    // v228: the figure and its stages (Glass, Lit, Charged, Radiant) are drawn by bcFigSVG (61-stages.js).
+    bcFigSVG({tier: tier, burst: burst, layers: bcLayers(m), height: Math.max(160, (bc.H || 420) - 72),
+      tides: bcTides(m), glow: bcGoalDots(gv), nodes: nodes}) +
     '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score' + (typeof c2On === 'function' && c2On() && m.score !== null ? '<br>' + (m.score >= 85 ? 'strong day' : m.score >= 70 ? 'good day' : m.score >= 55 ? 'fair day' : 'building') : '') + '</span></div>' +
       mm('fat', 'Fat', fmt0(m.f), fmt0(m.t.fat), 'g', C.fat, pct(m.f, m.t.fat)) + mm('water', 'Hydration', (m.hyd.total / 1000).toFixed(1), (m.hyd.target / 1000).toFixed(1), ' L', C.water, pct(m.hyd.total, m.hyd.target)) + '</div>' +
     '<button class="bc-sys"><span><span class="n">' + s.n + '</span><span class="w">' + bcToneWord(s.pct) + (m.isToday ? ' today' : '') + ' · tap to open</span></span><span class="p" style="color:' + (s.pct === null ? 'var(--t3)' : bcTone(s.pct)) + '">' + (s.pct === null ? '–' : s.pct + '%') + '</span></button>' +
@@ -226,6 +211,11 @@ function bcBackFX(tier){
       '<g mask="url(#bcraym)"><g class="bc-rays" fill="#ffd36b" fill-opacity=".12">' + rays + '</g></g>';
   }
   return h + '<ellipse class="bc-aura" cx="75" cy="160" rx="' + (54 + tier * 10) + '" ry="' + (150 + tier * 8) + '" fill="url(#bcaura)"/>';
+}
+// v228: the three goal dots under the feet (calories, protein, health score).
+function bcGoalDots(gv){
+  var dot = function(on, x, c){ return '<circle cx="' + x + '" cy="340" r="3.2" fill="' + (on ? c : 'rgba(255,255,255,.12)') + '"' + (on ? ' class="bc-gd"' : '') + '/>'; };
+  return dot(gv.cal, 63, '#7fe0b0') + dot(gv.protein, 75, '#b98fe0') + dot(gv.quality, 87, '#e0b95f');
 }
 function bcGlowFX(tier, gv){
   var h = '';

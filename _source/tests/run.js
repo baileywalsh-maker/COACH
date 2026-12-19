@@ -1675,13 +1675,13 @@ const TESTS = {
       const k = document.querySelectorAll('#view-day .bc-fig .node')[2]; if(k) k.dispatchEvent(new MouseEvent('click', {bubbles: true}));
       const v = dayVerdict(ymd(currentDate)), want = (v.cal ? 1 : 0) + (v.protein ? 1 : 0) + (v.quality ? 1 : 0), fig = document.querySelector('#view-day .bc-fig');
       return {n, nv, liq: !!document.querySelector('#view-day .bc-fig .liq'), sel: bodyCard.sel === (k && k.dataset.k), tier: fig.classList.contains('g' + want), want,
-        aura: !!fig.querySelector('.bc-aura') === (want >= 1), sweep: !!fig.querySelector('.bc-sweep') === (want >= 2), gold: !!fig.querySelector('.bc-rays') === (want >= 3), dots: fig.querySelectorAll('.bc-gd').length === want}; });
+        aura: !!fig.querySelector('.bc2-aura') === (want >= 1), sweep: !!fig.querySelector('.bc2-pulse') === (want >= 2), gold: !!fig.querySelector('.bc2-shim') === (want >= 3), dots: fig.querySelectorAll('.bc-gd').length === want}; });
     check('v165 body: glass body fills, no lines; goals hit light it up in 3 steps; systems still tap to open', v6.n === 12 && v6.nv === 0 && v6.liq && v6.sel && v6.tier && v6.aura && v6.sweep && v6.gold && v6.dots, JSON.stringify(v6));
     const v8 = await p.evaluate(()=>{ const sv = dayVerdict; const out = {};
       [[1,0,0],[1,1,0],[1,1,1]].forEach(g => { dayVerdict = () => ({cal: !!g[0], protein: !!g[1], quality: !!g[2]}); bcBuild(); const f = document.querySelector('#view-day .bc-fig');
-        out[g.join('')] = [!!f.querySelector('.bc-aura'), !!f.querySelector('.bc-sweep'), !!f.querySelector('.bc-rays'), f.classList.contains('burst')].map(Number).join(''); });
+        out[g.join('')] = [!!f.querySelector('.bc2-com'), !!f.querySelector('.bc2-pulse'), !!f.querySelector('.bc2-shim'), f.classList.contains('burst') && !!f.querySelector('.bc2-wave')].map(Number).join(''); });
       dayVerdict = sv; bcBuild(); return out; });
-    check('v165 body: 1/3 aura, 2/3 adds the sweep and bubbles, 3/3 adds gold rays; a burst when a step lands', v8['100'] === '1000' && v8['110'] === '1101' && v8['111'] === '1111', JSON.stringify(v8));
+    check('v228 body stages: 1/3 Lit (edge lights), 2/3 Charged (spine pulse), 3/3 Radiant (gold shimmer); a shockwave when a step lands', v8['100'] === '1000' && v8['110'] === '1101' && v8['111'] === '1111', JSON.stringify(v8));
     await p.evaluate(()=>{ const rs = JSON.parse(CS.getItem('caloriereviews') || '[]'); renderReviewSheet(runWeeklyReview() || rs[rs.length - 1]); openSheet('review-backdrop'); }); await p.waitForTimeout(1500);
     const v7 = await p.evaluate(()=>{ const b = document.getElementById('review-body'); if(!b || !b.querySelector('.rvx-close')) return {none: true};
       const kids = Array.from(b.children); const ci = kids.indexOf(b.querySelector('.rvx-close')); const fi = kids.findIndex(k => k.matches('details.rv-fold'));
@@ -2915,6 +2915,11 @@ const TESTS = {
       const lb = document.getElementById('libfood-backdrop');
       o.libOpen = !!lb && lb.classList.contains('open') && /chia/i.test(document.getElementById('libfood-body').textContent);
       closeSheet('libfood-backdrop'); closeSheet('portion-backdrop');
+      // body stages: one light per goal (2 sides x 3 layers each), orbit + halo at 3, no filter on the liquid
+      const sv = dayVerdict; o.lights = [];
+      [[1,0,0],[1,1,0],[1,1,1]].forEach(g => { dayVerdict = () => ({cal: !!g[0], protein: !!g[1], quality: !!g[2]}); bcBuild();
+        const f = document.querySelector('#view-day .bc-fig'); o.lights.push(f.querySelectorAll('.bc2-com.h').length / 2); o.orbit = !!f.querySelector('animateMotion') && !!f.querySelector('.bc2-halo'); o.noFilter = getComputedStyle(f.querySelector('.liq')).filter === 'none'; });
+      dayVerdict = sv; bcBuild();
       return o;
     });
     check('v228 Add: the button says Saving, waits for the store, then closes; the food is saved', r.busy && r.stillOpen && r.closed && r.saved && r.btnReset, JSON.stringify(r));
@@ -2923,6 +2928,7 @@ const TESTS = {
     check('v228 made foods, baked beans and cooked chicken never borrow a different food\u2019s figures', r.notMade);
     check('v228 borrowed figures are never saved', r.notSaved);
     check('v228 food cards link to the Food library and open it on top', r.link && r.libOpen);
+    check('v228 body stages: a light per goal hit, the orbit and halo at Radiant, no glow filter on the liquid', JSON.stringify(r.lights) === '[1,2,3]' && r.orbit && r.noFilter, JSON.stringify(r.lights));
     check('v228: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },

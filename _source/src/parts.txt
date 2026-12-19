@@ -16,6 +16,7 @@ css/12-library.css
 css/13-skip.css
 css/14-smooth.css
 css/15-saved.css
+css/16-stages.css
 css/17-food-link.css
 50-page.html
 51-store-loader.html
@@ -66,6 +67,7 @@ js/42a-pace-line.js
 js/42b-today-chips.js
 js/42c-week-scoreboard.js
 js/42d-weight-path.js
+js/61-stages.js
 js/42e-body-card.js
 js/43-food-library-and-startup.js
 js/44-muse-sync.js
