@@ -166,7 +166,7 @@ const TESTS = {
     const scoresNew = await p.evaluate(()=>[1, 3, 9, 20, 40, 80].map(i => dayScoreParts(ymd(addDays(new Date(), -i))).score));
     // TARGETS_CHANGED: set in a build that deliberately moves nutrient targets (v230), so past scores may shift a point
     // or two; everything else must stay identical. Set back to false in the next build.
-    const TARGETS_CHANGED = true;
+    const TARGETS_CHANGED = false;
     check('compat: past day scores identical' + (TARGETS_CHANGED ? ' (within 2 points: targets changed this build)' : ''),
       TARGETS_CHANGED ? scoresOld.length === scoresNew.length && scoresOld.every((v, i) => Math.abs(v - scoresNew[i]) <= 2) : JSON.stringify(scoresOld) === JSON.stringify(scoresNew), scoresOld + ' vs ' + scoresNew);
     check('compat: no errors', !p.errs.length, p.errs.join(' | '));
@@ -896,7 +896,7 @@ const TESTS = {
               history: m(()=>openHistory()), search: m(()=>{ openSheet('add-backdrop'); renderSearch('chicken'); })};
     });
     // v140: the loading screen now waits for the warm-up (capped at 3 s of work).
-    check('screens: app opens in under 4.5 s (phone speed, warm-up included)', boot < 4500, boot + ' ms');
+    check('screens: app opens in under 3 s (phone speed, warm-up included)', boot < 3000, boot + ' ms');
     const slow = Object.keys(t).filter(k => t[k] > 400);
     check('screens: every screen under 0.4 s (phone speed)', !slow.length, JSON.stringify(t));
     check('screens: no errors', !p.errs.length, p.errs.join(' | '));
@@ -3035,6 +3035,127 @@ const TESTS = {
     check('v222: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
+  // v231: check-in, charts, Fill my gaps, quick text, the time under each food, lighter start
+  async v231(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-20T09:30:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      // ---- quick text: many phrasings ----
+      const P = t => qtParse(t).map(i => [i.name, i.q, i.g, i.ml].join('|')).join(' ; ');
+      o.p1 = P('2 eggs, toast and a coffee');
+      o.p2 = P('200g chicken breast and a cup of rice');
+      o.p3 = P('half an avocado, 2 slices of toast with butter');
+      o.p4 = P('banana + porridge 300g');
+      o.p5 = P('eggs x2');
+      o.p6 = P('I had two eggs and an apple');
+      o.p7 = P('350ml milk\n1.5 kg potatoes\n3/4 cup of oats');
+      o.p8 = P('mac and cheese, orange juice 250ml');
+      o.p9 = P('a couple of biscuits; a pint of lager; one banana');
+      o.none = qtParse('   ').length === 0 && qtParse(',,,').length === 0;
+      // ---- matching: plain, ordinary foods first ----
+      const M = n => (qtMatch(n)[0] || {}).name;
+      o.m = [M('egg'), M('eggs'), M('coffee'), M('chicken breast'), M('banana'), M('tea'), M('orange juice')].join(' | ');
+      // ---- amounts: said weights exact; counts use the food's own unit; else a typical portion, flagged ----
+      const egg = qtMatch('egg')[0].food, banana = qtMatch('banana')[0].food;
+      const a1 = qtAmount(egg, {q: 2}), a2 = qtAmount(egg, {g: 120}), a3 = qtAmount(qtMatch('rice')[0].food, {q: 1});
+      o.amt = {count: a1.g, said: a2.g, saidEst: a2.est, typical: a3.est === true && a3.g > 0};
+      // ---- the confirm list: nothing is added until Add ----
+      const before = loadEntries(new Date()).length;
+      currentDate = new Date(); switchView('day');
+      qtOpen('2 eggs, toast and a coffee'); await W(500);
+      o.rows = QT.rows.length; o.listShown = !!document.querySelector('#db-bd.on .qt-row');
+      o.notYet = loadEntries(new Date()).length === before;
+      // change an amount, remove the coffee, add the rest to Snack
+      const ga = document.querySelector('[data-ga="0"]'); ga.value = '130'; ga.dispatchEvent(new Event('input')); await W(50);
+      document.querySelector('[data-x="2"]').click(); await W(300);
+      document.querySelector('[data-qm="Snack"]').click(); await W(300);
+      o.addBtn = (document.getElementById('qt-add') || {}).textContent;
+      document.getElementById('qt-add').click(); await W(700);
+      const es = loadEntries(new Date());
+      o.added = es.length - before; o.eggG = (es.find(e => /^Egg/.test(e.name)) || {}).grams; o.meal = (es.find(e => /^Egg/.test(e.name)) || {}).meal;
+      o.hasAt = es.slice(before).every(e => e.at > 0);
+      o.noCoffee = !es.slice(before).some(e => /coffee/i.test(e.name));
+      // the time shows quietly on the entry
+      renderDay(); await W(200);
+      o.timeShown = [...document.querySelectorAll('#view-day .entry .ent-at')].length >= 2 && /\d\d:\d\d/.test(document.querySelector('#view-day .entry .ent-at').textContent);
+      // a food with a time and one without (older entries) both draw
+      o.oldOk = document.querySelectorAll('#view-day .entry').length === es.length;
+      // search row for a list
+      openSheet('add-backdrop'); const si = document.getElementById('search-input'); si.value = '2 eggs, toast'; si.dispatchEvent(new Event('input')); await W(900);
+      o.inline = !!document.getElementById('qt-inline'); dbClose && dbClose();
+      // ---- check-in ----
+      const ds = todayYMD();
+      ciSave(ds, {bed: '23:00', wake: '06:45', energy: 4});
+      const c = ciGet(ds);
+      o.ci = c.sleepH === 7.75 && c.energy === 4;
+      o.ciWrap = ciHours('00:30', '07:30') === 7 && ciHours('22:00', '06:00') === 8;
+      o.ciSync = /^(coach|calorie)/.test(CI_KEY) && !!JSON.parse(CS.getItem(CI_KEY))[ds];
+      // the morning page shows the card, taps save, tapping again clears
+      lnState = null; lnEl().style.display = ''; lnMorning(); await W(500);
+      o.card = !!document.getElementById('ci-card');
+      document.querySelector('#ci-card [data-ci="mood"] [data-v="3"]').click(); await W(100);
+      o.moodSaved = ciGet(ds).mood === 3;
+      document.querySelector('#ci-card [data-ci="mood"] [data-v="3"]').click(); await W(100);
+      o.moodCleared = ciGet(ds).mood == null && ciGet(ds).energy === 4;
+      document.querySelector('#ci-card [data-cib="-15"]').click(); await W(100);
+      o.bedMoved = ciGet(ds).bed === '22:45' && ciGet(ds).sleepH === 8;
+      lnClose('eat'); await W(700);
+      // insights card
+      for(let i = 1; i <= 8; i++) ciSave(ymd(addDays(new Date(), -i)), {bed: '23:00', wake: i % 2 ? '07:30' : '05:30', energy: i % 2 ? 4 : 2});
+      o.insHtml = /Energy <b>/.test(ciInsightsHTML());
+      // ---- charts: any nutrient, every window; empty days are left out ----
+      const out = {};
+      for(const k of ['protein', 'iron', 'fiber', 'kcal']) for(const w of [4, 12, 52]){ const rows = await chSeries(k, w); out[k + w] = rows.length; }
+      o.chart = out;
+      o.chartNoZero = (await chSeries('protein', 12)).every(x => x.v > 0);
+      o.chartGap = !(await chSeries('kcal', 12)).some(x => x.d === ymd(addDays(new Date(), -12)));
+      const host = document.createElement('div'); document.body.appendChild(host); chMount(host, {k: 'iron'}); await W(900);
+      o.chartDraws = !!host.querySelector('.ch-svg') && /a day, on average/.test(host.textContent);
+      host.querySelector('[data-w="52"]').click(); await W(900);
+      o.chart52 = !!host.querySelector('.ch-svg') && host.querySelectorAll('.ch-svg rect').length > 8;
+      host.remove();
+      switchView('data'); await W(600);
+      o.insCards = !!document.getElementById('ch-card') && !!document.querySelector('.ci-ins');
+      switchView('day');
+      // library page offers the chart
+      openLibNutrient('iron'); await W(600);
+      o.libBtn = !!document.querySelector('#libnut-body .ch-open'); closeSheet('libnut-backdrop');
+      // ---- Fill my gaps ----
+      saveEntries(new Date(), [{id: 'g1', name: 'Plain rice', grams: 200, kcal: 260, protein: 5, carbs: 56, fat: 1, meal: 'Lunch', micros: {iron: 0.8, calcium: 20, fiber: 1}}]);
+      const gp = fgGaps(new Date());
+      o.gaps = gp.length > 0 && gp.every(g => g.pct < 0.85);
+      const picks = fgPick(gp, 2000);
+      o.picks = picks.length >= 1 && picks.length <= 3 && picks.every(x => x.g >= 5 && x.cover.length);
+      o.picksReal = picks.every(x => x.cover.every(c => libPer100(x.e.f, c.k) > 0));
+      const html = fgHTML(new Date()); o.gapHtml = /Fill my gaps/.test(html) && /food tables/.test(html);
+      o.gapNoUnknown = (() => { saveEntries(new Date(), [{id: 'u1', name: 'Mystery', grams: 100, kcal: 100, protein: 5, carbs: 10, fat: 3, meal: 'Lunch'}]); return !fgGaps(new Date()).some(g => g.k !== 'protein'); })();
+      // ---- the library pool builds in slices to the same result ----
+      return o;
+    });
+    check('v231 text: splits and reads amounts across phrasings', r.p1 === 'eggs|2|| ; toast||| ; coffee|1||' && r.p2 === 'chicken breast||200| ; rice|1||250' &&
+      r.p3.startsWith('avocado|0.5||') && /toast with butter\|2\|\|/.test(r.p3) && r.p4 === 'banana||| ; porridge||300|' && r.p5 === 'eggs|2||' && r.p6 === 'eggs|2|| ; apple|1||' &&
+      r.p7 === 'milk|||350 ; potatoes||1500| ; oats|0.75||187.5' && r.p8 === 'mac and cheese||| ; orange juice|||250' && r.p9 === 'biscuits|2|| ; lager|1||568 ; banana|1||' && r.none, JSON.stringify(r).slice(0, 700));
+    check('v231 text: plain everyday foods come first', /^Egg, whole \| Egg, whole \| Coffee, brewed \| Chicken breast, cooked \| Banana \| Tea, black \| Orange juice$/.test(r.m), r.m);
+    check('v231 text: said weights are exact; counts use the food\'s unit; otherwise a typical portion, flagged', r.amt.said === 120 && r.amt.saidEst === false && r.amt.typical && r.amt.count > 0, JSON.stringify(r.amt));
+    check('v231 text: nothing is added until confirmed; changes and removals apply', r.rows === 3 && r.listShown && r.notYet && r.added === 2 && r.eggG === 130 && r.meal === 'Snack' && r.noCoffee && /Add 2 to Snack/.test(r.addBtn), JSON.stringify({rows: r.rows, shown: r.listShown, notYet: r.notYet, added: r.added, egg: r.eggG, meal: r.meal, btn: r.addBtn}));
+    check('v231 text: a typed list in search offers to log them as foods', r.inline);
+    check('v231 time: new foods carry a time, shown quietly on the entry; old entries still draw', r.hasAt && r.timeShown && r.oldOk);
+    check('v231 check-in: sleep hours (past midnight too), saved in a synced key', r.ci && r.ciWrap && r.ciSync);
+    check('v231 check-in: on the morning page, taps save, same tap clears, steppers move sleep', r.card && r.moodSaved && r.moodCleared && r.bedMoved);
+    check('v231 check-in: shown in Insights with the sleep-energy link', r.insHtml && r.insCards);
+    check('v231 charts: every nutrient over 4 / 12 / 52 weeks, empty days left out, drawn in Insights and from the library', r.chart.protein4 > 10 && r.chart.protein12 > 50 && r.chart.protein52 >= r.chart.protein12 && r.chart.iron12 > 40 && r.chartNoZero && r.chartGap && r.chartDraws && r.chart52 && r.libBtn, JSON.stringify(r.chart) + JSON.stringify({z: r.chartNoZero, g: r.chartGap, d: r.chartDraws, c52: r.chart52, lib: r.libBtn}));
+    check('v231 gaps: only real shortfalls, 1 to 3 foods, real table figures, unknowns never called short', r.gaps && r.picks && r.picksReal && r.gapHtml && r.gapNoUnknown, JSON.stringify({g: r.gaps, p: r.picks, real: r.picksReal, h: r.gapHtml, u: r.gapNoUnknown}));
+    // ---- the pool built in slices equals the pool built at once ----
+    const pool = await p.evaluate(async ()=>{ const a = libPool().map(x => x.low).join('|'); libPoolCache = null; libPoolBuild = null;
+      let n = 0; while(!libPoolStep(3)){ n++; await new Promise(r => setTimeout(r, 0)); if(n > 5000) break; }
+      const bb = libPool().map(x => x.low).join('|'); return {same: a === bb, slices: n, len: libPool().length}; });
+    check('v231 speed: the Food library pool builds in slices to exactly the same list', pool.same && pool.slices > 2 && pool.len > 1000, JSON.stringify(pool));
+    check('v231: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
+
   async v221(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const p = await page(b, s.url, {ctx, time: '2026-12-17T12:00:00'});

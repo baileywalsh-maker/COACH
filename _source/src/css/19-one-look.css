@@ -1,0 +1,24 @@
+/* v231: one look. The same corner radii, handles, sheet titles and buttons on every screen.
+   Cards 22, sheets 28, buttons 18, tabs 14, chips and pills fully round. These are the values the
+   screens already mostly used (Week, Insights, Train, Settings, sheets); the odd ones out now match. */
+html.c2{--r-card:22px; --r-sheet:28px; --r-btn:18px; --r-tab:14px;}
+/* cards on the full-screen pages (morning, Day wrapped, weigh-in, reviews) */
+html.c2 .ln-card{border-radius:var(--r-card);}
+/* sheets: every kind of sheet has the same top corners, handle and title */
+html.c2 #db-bd .db-sh{border-radius:var(--r-sheet) var(--r-sheet) 0 0;}
+html.c2 .db-grab, html.c2 .sheet-handle{width:40px; height:5px; border-radius:3px; background:rgba(255,255,255,.18); opacity:1;}
+html.c2 .db-grab{margin:2px auto 14px;}
+html.c2 .db-k{font:800 26px/1.15 var(--display); letter-spacing:-.03em;}
+html.c2 .db-x{width:34px; height:34px;}
+/* section labels inside sheets */
+html.c2 .db-sec{font:650 11px/1 var(--ui, inherit); letter-spacing:.09em;}
+/* buttons: primary actions share one corner and the same type */
+html.c2 .ln-go, html.c2 .save-btn, html.c2 .pl-btn, html.c2 .fg-btn, html.c2 .qt-go{border-radius:var(--r-btn);}
+html.c2 .ln-go{height:58px;}
+html.c2 .pl-btn, html.c2 .fg-btn{font-weight:750;}
+html.c2 .qt-back, html.c2 .de-back{border-radius:var(--r-btn);}
+/* tiles inside sheets */
+html.c2 .db-two button{border-radius:var(--r-card);}
+html.c2 .db-story{border-radius:16px;}
+html.c2 .qt-open, html.c2 .lib-entry, html.c2 .fd-lib{border-radius:var(--r-card);}
+html.c2 .qt-text, html.c2 .qt-q{border-radius:16px;}

@@ -394,3 +394,13 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - No new keys. Nutrient targets changed (fibre 35 g flat; B12 4 ug; B6 1.7 mg; potassium 3,500 mg; selenium 70 ug;
   copper 1.6 mg; vitamin E 13 mg; choline 400 mg; trans fat <1% of energy; MUFA 12% / PUFA 6% of energy;
   cholesterol shown but not judged). Insights that report targets carry the new figures.
+
+## v231 (20 Dec 2026)
+- **New saved key `coachcheckin`** (synced automatically, `coach/store/coachcheckin.json`): the morning check-in, by date.
+  `{"2026-12-20": {"bed": "23:00", "wake": "07:00", "sleepH": 8, "energy": 4, "mood": 3, "sore": 2, "u": <ms>}}`.
+  Every field except `u` is optional (skippable). `sleepH` is worked out from bed/wake. Energy, mood and sore are 1–5
+  (sore: 1 = fresh, 5 = very sore). Muse may add or edit a day; keep `u`.
+- Trainer/Muse snapshot (`ptSnapshot`) now carries `checkins` (the last 30 days).
+- Time on food: no new field. The existing `at` (logged, today only) and `eat` (when actually eaten) are now shown quietly on each entry as HH:MM.
+- Custom charts, Fill my gaps, quick text logging: nothing saved, nothing new to sync (quick text adds normal entries only after the confirm list).
+- Look: one shared set of radii for sheets, cards and buttons. Startup order changed (food tables load after Today shows). No data change.

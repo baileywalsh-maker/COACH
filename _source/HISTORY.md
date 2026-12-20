@@ -6,6 +6,18 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v231 — The big build (20 Dec 2026)
+1. Clean code: removed bcBackFX/bcGlowFX, the old `.bc-*` stage CSS, and dead `exToast`, `sfxBell`, `sfxDrop`, `wpBottle`, `trWeekSets`. `TARGETS_CHANGED = false` in tests.
+2. One look (`css/19-one-look.css`): same radii for cards (22), sheets (28), buttons (18); same grab handle and sheet titles.
+3. Faster first visits: `libPool` builds in slices (`libPoolStep`); Insights/Library prebuilt after Today shows.
+4. Faster to Today: only 14 days of verdicts run behind the splash; food tables, search names, rest of the history run after Today is on screen. Boot test limit 3 s.
+5. Times on food: shown on each entry (`entTime`, `eat` then `at`). No new field was needed (they existed since v137/v214).
+6. Custom charts (`63-v231.js`, `chSeries`/`chMount`): any nutrient, 4/12/52 weeks, target line; in Insights and from a nutrient page. Days with nothing logged are left out, not drawn as zero.
+7. Fill my gaps (`fgGaps`/`fgPick`) in Day wrapped: 2–3 everyday foods from the tables; skips amino acids, never suggests a mega-dose or salted/pickled/dried foods.
+8. Morning check-in (`coachcheckin`): sleep, energy, mood, soreness; sleep chart + energy link in Insights.
+9. Quick text logging (`qtParse`, `qtMatch`): "2 eggs, toast and a coffee" → confirm list → Add. Nothing is added before the confirm.
+Tests: suite `v231`.
+
 ## v230 — Nutrient targets reviewed (19 Dec 2026)
 Bailey: male, 22, 186 cm, 78.5 kg, building, 3,250 kcal. Each target in MICROS checked against the newest major
 review (EFSA 2013-2023, SACN, WHO 2023); changed where a newer or better-fitting figure exists:

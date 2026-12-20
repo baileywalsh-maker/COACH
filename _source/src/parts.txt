@@ -18,6 +18,8 @@ css/14-smooth.css
 css/15-saved.css
 css/16-stages.css
 css/17-food-link.css
+css/18-v231.css
+css/19-one-look.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
@@ -97,4 +99,5 @@ js/58-skip-day.js
 js/59-smooth.js
 js/60-add-confirm.js
 js/62-typical-foods.js
+js/63-v231.js
 99-tail.html

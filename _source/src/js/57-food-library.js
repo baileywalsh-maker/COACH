@@ -152,8 +152,10 @@ function libCatOf(name){
 }
 
 let libPoolCache = null;
-function libPool(){
-  if(libPoolCache) return libPoolCache;
+// v231: built a slice at a time while the app is idle (libPoolStep), or all at once if
+// something needs it now (libPool finishes whatever is left). Same rows, same order.
+let libPoolBuild = null;
+function libPoolStart(){
   const out = [], seen = {};
   const add = (f, src) => {
     if(!f || !f.name || LIB_SKIP.test(f.name) || LIB_CAPS.test(f.name)) return;
@@ -172,18 +174,32 @@ function libPool(){
     }catch(e){}
     out.push({f, low, src, cat, rawMeat, ok, loose});
   };
-  try{
-    (typeof LOCAL_FOODS === 'undefined' ? [] : LOCAL_FOODS).forEach(row=>{
-      if(isPerItemRow(row)) return;
-      let f = null; try{ f = localToFood(row); }catch(e){ f = null; }
-      add(f, 'COACH');
-    });
-  }catch(e){}
-  try{
-    NF_TABLES.forEach(t=>{ nfAll(t.k).forEach(r=>add(r, t.k)); });
-  }catch(e){}
-  libPoolCache = out;
-  return out;
+  const srcs = [{get: ()=>{ try{ return typeof LOCAL_FOODS === 'undefined' ? [] : LOCAL_FOODS; }catch(e){ return []; } },
+                 feed: row => { if(isPerItemRow(row)) return; let f = null; try{ f = localToFood(row); }catch(e){ f = null; } add(f, 'COACH'); }, i: 0, rows: null}];
+  try{ NF_TABLES.forEach(t => srcs.push({get: () => nfAll(t.k), feed: r => add(r, t.k), i: 0, rows: null})); }catch(e){}
+  return {out, srcs, si: 0};
+}
+function libPoolStep(budgetMs){
+  if(libPoolCache) return true;
+  const B = libPoolBuild || (libPoolBuild = libPoolStart());
+  const end = budgetMs == null ? Infinity : performance.now() + budgetMs;
+  while(B.si < B.srcs.length){
+    const s = B.srcs[B.si];
+    if(!s.rows) s.rows = s.get() || [];
+    while(s.i < s.rows.length){
+      s.feed(s.rows[s.i++]);
+      if((s.i & 63) === 0 && performance.now() > end) return false;
+    }
+    B.si++;
+    if(performance.now() > end) return false;
+  }
+  libPoolCache = B.out; libPoolBuild = null;
+  return true;
+}
+function libPool(){
+  if(libPoolCache) return libPoolCache;
+  libPoolStep(null);
+  return libPoolCache;
 }
 const LIB_SRC_N = {COACH:'COACH', UK:'UK food tables', AU:'Australian food tables', US:'USDA'};
 

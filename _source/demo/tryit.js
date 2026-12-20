@@ -1,4 +1,4 @@
-// "Try v225" buttons (mocks) + v180 for the demo. Edit per version.
+// "Try v231" buttons (mocks) + v180 for the demo. Edit per version.
 (function(){
   const closeAll = () => { try{ if(document.getElementById('pt-root')) ptClose(); }catch(e){} if(window.__dv){ dayVerdict = window.__dv; window.__dv = null; } try{ M181.hide(); }catch(e){} try{ const x = document.getElementById('ex-root'); if(x) x.remove(); document.documentElement.classList.remove('ex-on'); }catch(e){} const l = document.getElementById('launch'); if(l && l.style.display !== 'none'){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } closeSheets(); };
   const closeSheets = () => ['add-backdrop','review-backdrop','weighin-backdrop','tr-pick-backdrop','tr-ex-backdrop','tr-fin-backdrop','tr-rt-backdrop','tr-menu-backdrop','tr-rev-backdrop','tr-gym-backdrop'].forEach(id => { try{ closeSheet(id); }catch(e){} });
@@ -57,17 +57,14 @@
     if(changed) trSave(TR_IDX, ix);
   }
   window.TRYIT = [
-    ['Library on Today', () => { closeAll(); currentDate = new Date(); renderDay(); libSpotKey = ''; libSpotRender(); setTimeout(() => { const c = document.getElementById('lib-spot'); if(c) scrollTo(0, c.getBoundingClientRect().top + scrollY - 140); }, 300); }],
-    ['Skip a day', () => { closeAll(); const y = addDays(new Date(), -1); saveEntries(y, []); setDaySkipped(ymd(y), false); currentDate = y; renderDay(); setTimeout(() => { const a = document.getElementById('sk-ask'); if(a){ a.click(); a.scrollIntoView({block: 'center'}); } }, 300); }],
-    ['Skipped day', () => { closeAll(); const y = addDays(new Date(), -1); saveEntries(y, []); setDaySkipped(ymd(y), true); currentDate = y; renderDay(); setTimeout(() => { const a = document.getElementById('sk-card'); if(a) a.scrollIntoView({block: 'center'}); }, 300); }],
-    ['Food library', () => { closeAll(); openLibrary(); }],
-    ['Insights card', () => { closeAll(); try{ c2Go('data'); }catch(e){ switchView('data'); } window.scrollTo(0, 0); }],
-    ['Iron', () => { closeAll(); openLibrary(); setTimeout(() => openLibNutrient('iron'), 450); }],
-    ['Vitamin C at 1 kg', () => { closeAll(); libSetAmount({mode: 'g', g: 1000}); openLibrary(); setTimeout(() => openLibNutrient('vitamin-c'), 450); }],
-    ['Protein per portion', () => { closeAll(); libSetAmount({mode: 'portion'}); openLibrary(); setTimeout(() => openLibNutrient('protein'), 450); }],
-    ['Blood and oxygen', () => { closeAll(); libSetAmount({mode: 'g', g: 100}); openLibrary(); setTimeout(() => openLibSystem('blood'), 450); }],
-    ['Bones and teeth', () => { closeAll(); openLibrary(); setTimeout(() => openLibSystem('bones'), 450); }],
-    ['A food: salmon', () => { closeAll(); libSetAmount({mode: 'g', g: 100}); openLibrary(); setTimeout(() => { const i = libPool().findIndex(e => /^salmon, cooked/i.test(e.f.name)); openLibFood(i >= 0 ? i : libPool().findIndex(e => /salmon/i.test(e.f.name))); }, 450); }],
-    ['Search "B12"', () => { closeAll(); openLibrary(); setTimeout(() => { const q = document.getElementById('lib-q'); q.value = 'b12'; q.dispatchEvent(new Event('input')); }, 450); }],
+    ['Type a few at once', () => { closeAll(); currentDate = new Date(); switchView('day'); renderDay(); setTimeout(() => qtOpen('2 eggs, toast and a coffee'), 300); }],
+    ['Type: a messy list', () => { closeAll(); currentDate = new Date(); switchView('day'); renderDay(); setTimeout(() => qtOpen('200g chicken breast, a cup of rice, half an avocado and a banana'), 300); }],
+    ['Fill my gaps', () => { closeAll(); currentDate = new Date(); saveEntries(new Date(), [{id: 'dg1', name: 'Porridge, made with water', grams: 300, kcal: 213, protein: 7, carbs: 36, fat: 4, meal: 'Breakfast', at: Date.now() - 6 * 36e5}, {id: 'dg2', name: 'Chicken breast, cooked', grams: 200, kcal: 330, protein: 62, carbs: 0, fat: 7, meal: 'Lunch', at: Date.now() - 3 * 36e5}, {id: 'dg3', name: 'White rice, cooked', grams: 300, kcal: 390, protein: 8, carbs: 84, fat: 1, meal: 'Lunch', at: Date.now() - 3 * 36e5}]); renderDay(); setDayComplete(todayYMD(), true); setTimeout(() => { deOpen(new Date()); setTimeout(() => { const g = document.getElementById('de-gaps'); if(g) g.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 1800); }, 300); }],
+    ['Morning check-in', () => { closeAll(); for(let i = 1; i <= 12; i++) ciSave(ymd(addDays(new Date(), -i)), {bed: i % 3 ? '23:00' : '00:30', wake: i % 4 ? '07:00' : '06:00', energy: 2 + (i % 4), mood: 3 + (i % 2), sore: 1 + (i % 3)}); lnState = null; lnEl().style.display = ''; lnEl().classList.remove('out'); document.documentElement.classList.add('ln-lock'); lnMorning(); setTimeout(() => { const c = document.getElementById('ci-card'); if(c) c.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 1200); }],
+    ['Sleep in Insights', () => { closeAll(); for(let i = 1; i <= 12; i++) ciSave(ymd(addDays(new Date(), -i)), {bed: i % 3 ? '23:00' : '00:30', wake: i % 4 ? '07:00' : '06:00', energy: 2 + (i % 4)}); try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { const c = document.querySelector('.ci-ins'); if(c) scrollTo(0, c.getBoundingClientRect().top + scrollY - 90); }, 700); }],
+    ['Chart: protein', () => { closeAll(); chState.k = 'protein'; chState.w = 12; try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { const c = document.getElementById('ch-card'); if(c) scrollTo(0, c.getBoundingClientRect().top + scrollY - 90); }, 800); }],
+    ['Chart: iron, a year', () => { closeAll(); chState.k = 'iron'; chState.w = 52; try{ c2Go('data'); }catch(e){ switchView('data'); } setTimeout(() => { const c = document.getElementById('ch-card'); if(c) scrollTo(0, c.getBoundingClientRect().top + scrollY - 90); }, 800); }],
+    ['Chart from the library', () => { closeAll(); openLibrary(); setTimeout(() => { openLibNutrient('calcium'); setTimeout(() => { const b = document.querySelector('#libnut-body .ch-open'); if(b) b.click(); }, 700); }, 450); }],
+    ['Time on each food', () => { closeAll(); currentDate = new Date(); switchView('day'); renderDay(); setTimeout(() => scrollTo(0, 480), 300); }],
   ];
 })();

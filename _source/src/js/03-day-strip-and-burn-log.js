@@ -242,6 +242,11 @@ function renderLearned(){
     (r.weighIns===1?'':'s') + ' \u00b7 4 weeks \u00b7 ' + tail;
 }
 
+// v231: the time you had it, said quietly under the name: when you set it (eat), else when it was logged (at, today only).
+function entTime(e){
+  const ms = Number(e && (e.eat || e.at)) || 0; if(!ms) return '';
+  const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
 function renderDay(){
   try{ renderReviewPills(); }catch(e){}
   renderTargetProvenance();
@@ -387,7 +392,7 @@ function renderDay(){
           '<button class="swipe-del" data-i="'+x.i+'" aria-label="Delete '+esc(x.e.name)+'">'+
           '<i class="ti ti-trash" aria-hidden="true"></i>Delete</button>'+
           '<div class="entry" data-edit="'+x.i+'">'+dot(x.e)+'<div class="ent-l"><div class="name"><span class="nm">'+esc(shownName(x.e.name, x.e))+'</span>'+amountLabel(x.e)+'</div>'+
-          (brandLine(x.e.name, x.e) ? '<div class="brand-mini">'+esc(brandLine(x.e.name, x.e))+'</div>' : '')+'</div>'+
+          (brandLine(x.e.name, x.e) || entTime(x.e) ? '<div class="brand-mini">'+esc(brandLine(x.e.name, x.e))+(entTime(x.e) ? '<span class="ent-at">'+(brandLine(x.e.name, x.e) ? ' · ' : '')+entTime(x.e)+'</span>' : '')+'</div>' : '')+'</div>'+
           '<div class="right"><span class="kcal">'+fmtK(x.e.kcal)+'</span>'+
           '<i class="ti ti-chevron-left hint" aria-hidden="true"></i></div></div></div>'
         ).join('')

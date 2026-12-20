@@ -354,13 +354,6 @@ function sfxNoiseHit({t=0, dur, attack=0.003, peak=0.3, type='bandpass', f0=1000
   src.connect(f); f.connect(g); g.connect(sfxBus);
   src.start(s, Math.random()*0.5); src.stop(s + dur + 0.02);
 }
-function sfxBell({t=0, f, ratios=[1,2,2.76,5.4], amps=[.3,.12,.1,.04], dur=1.2}){
-  ratios.forEach((k,i)=> sfxTone({t, f0:f*k, dur:dur/(1+i*0.6), attack:0.002, peak:amps[i]||.03}));
-}
-function sfxDrop(t=0, base=700, size=1){
-  const f = sfxJ(base, .18);
-  sfxTone({t, f0:f, f1:f*sfxR(2.2,2.8), glide:0.045*size, dur:0.09*size, attack:0.002, peak:.32});
-}
 /* v180: Bailey wasn't a fan of the old sounds (bright blips and bells). Three new sets,
    all softer, lower and shorter; picked in Settings > Display and sound (coachsoundpack).
    Soft (default): muted wood, like a marimba heard through a wall.

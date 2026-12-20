@@ -198,35 +198,10 @@ function bcTod(m){
   return h >= 5 && h < 9 ? 'dawn' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'dusk' : 'night';
 }
 setInterval(function(){ try{ if(bodyCard && bodyCard.host && bodyCard.model){ var t = bcTod(bodyCard.model); if(bodyCard.host.dataset.tod !== t) bodyCard.host.dataset.tod = t; } }catch(e){} }, 300000);
-// v165: what happens to the body as the day's goals land.
-//   1 of 3: a soft breathing aura.   2 of 3: the aura, a light sweeping up through you and rising bubbles.
-//   3 of 3: gold liquid, slow turning rays, a halo and orbiting sparks; a burst the moment it lands.
-function bcBackFX(tier){
-  if(!tier) return '';
-  var h = '<defs><radialGradient id="bcaura"><stop offset="0" stop-color="' + (tier >= 3 ? '#ffd36b' : '#7fe0b0') + '" stop-opacity=".55"/><stop offset="1" stop-color="' + (tier >= 3 ? '#ffd36b' : '#7fe0b0') + '" stop-opacity="0"/></radialGradient></defs>';
-  if(tier >= 3){
-    var rays = ''; for(var i = 0; i < 18; i++) rays += '<path d="M75 150 L' + (75 + Math.sin(i / 18 * 6.283) * 190).toFixed(1) + ' ' + (150 - Math.cos(i / 18 * 6.283) * 190).toFixed(1) + ' L' + (75 + Math.sin((i + .35) / 18 * 6.283) * 190).toFixed(1) + ' ' + (150 - Math.cos((i + .35) / 18 * 6.283) * 190).toFixed(1) + 'Z"/>';
-    h += '<radialGradient id="bcrayfade" cx="75" cy="150" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
-      '<mask id="bcraym"><rect x="-120" y="-60" width="390" height="420" fill="url(#bcrayfade)"/></mask>' +
-      '<g mask="url(#bcraym)"><g class="bc-rays" fill="#ffd36b" fill-opacity=".12">' + rays + '</g></g>';
-  }
-  return h + '<ellipse class="bc-aura" cx="75" cy="160" rx="' + (54 + tier * 10) + '" ry="' + (150 + tier * 8) + '" fill="url(#bcaura)"/>';
-}
 // v228: the three goal dots under the feet (calories, protein, health score).
 function bcGoalDots(gv){
   var dot = function(on, x, c){ return '<circle cx="' + x + '" cy="340" r="3.2" fill="' + (on ? c : 'rgba(255,255,255,.12)') + '"' + (on ? ' class="bc-gd"' : '') + '/>'; };
   return dot(gv.cal, 63, '#7fe0b0') + dot(gv.protein, 75, '#b98fe0') + dot(gv.quality, 87, '#e0b95f');
-}
-function bcGlowFX(tier, gv){
-  var h = '';
-  if(tier >= 3){
-    h += '<ellipse class="bc-halo" cx="75" cy="1.5" rx="15" ry="3.6" fill="none" stroke="#ffe08a" stroke-width="2"/>';
-    h += '<g class="bc-orbit">' + [0, 120, 240].map(function(a){ return '<circle cx="' + (75 + Math.sin(a * Math.PI / 180) * 30).toFixed(1) + '" cy="' + (40 - Math.cos(a * Math.PI / 180) * 30).toFixed(1) + '" r="1.8" fill="#fff6d6"/>'; }).join('') + '</g>';
-    h += '<circle class="bc-burst" cx="75" cy="150" r="10" fill="none" stroke="#ffe08a" stroke-width="3"/>';
-  }
-  // Three dots under the feet: calories, protein, health score.
-  var dot = function(on, x, c){ return '<circle cx="' + x + '" cy="340" r="3.2" fill="' + (on ? c : 'rgba(255,255,255,.12)') + '"' + (on ? ' class="bc-gd"' : '') + '/>'; };
-  return h + dot(gv.cal, 63, '#7fe0b0') + dot(gv.protein, 75, '#b98fe0') + dot(gv.quality, 87, '#e0b95f');
 }
 // Feet at y=328; the target sits at the shoulders (y=62) so going over still shows.
 function bcDraw(ts){

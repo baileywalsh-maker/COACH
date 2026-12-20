@@ -179,14 +179,6 @@ function trCatSets(rts){
   Object.keys(out).forEach(k => out[k] = Math.round(out[k] * 2) / 2);
   return out;
 }
-function trWeekSets(rts){
-  const out = {}; TR_GROUPS.forEach(g => out[g] = 0);
-  (rts || trJSON(TR_RT, [])).forEach(r => trLifts(r.ex).forEach(e => { const x = trEx(e.n), n = e.sets || 3;
-    const p = TR_GROUP[x.p]; if(p) out[p] = (out[p] || 0) + n;
-    const seen = new Set([p]); x.s.forEach(m => { const g = TR_GROUP[m]; if(g && !seen.has(g)){ seen.add(g); out[g] = (out[g] || 0) + n / 2; } }); }));
-  Object.keys(out).forEach(k => out[k] = Math.round(out[k] * 2) / 2);
-  return out;
-}
 function trStep(name){ const x = trEx(name); return x.e === 'Dumbbell' ? 2 : x.e === 'Kettlebell' ? 4 : 2.5; }
 const trR25 = v => Math.round(v / 2.5) * 2.5;
 // What to lift today. Built for sets taken to failure: judge on set 1.

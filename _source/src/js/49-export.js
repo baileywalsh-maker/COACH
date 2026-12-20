@@ -495,7 +495,6 @@ async function exShare(blob, name, title){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click();
   setTimeout(() => { try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 5000); return 'saved';
 }
-function exToast(t){ try{ if(typeof showToast === 'function'){ showToast(t); return; } }catch(e){} }
 
 // ---- the export page ----
 function exOpen(opt){

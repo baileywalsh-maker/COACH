@@ -35,29 +35,6 @@ const WP_TIPS = [
 
 // The bottle. The fill is a rectangle behind two drifting waves, clipped to the
 // bottle outline, and it slides up to today's level when the page opens.
-function wpBottle(pct){
-  const p = Math.max(0, Math.min(1.15, pct));
-  // 0 -> the fill sits fully below the bottle; 1 -> its top edge is at the top.
-  const shift = (1 - Math.min(1, p)) * 150;
-  return '<div class="wp-bottle"><svg viewBox="0 0 112 168" aria-hidden="true">'+
-    '<defs><clipPath id="wpclip">'+
-      '<path d="M38 6 h36 a4 4 0 0 1 4 4 v14 c0 6 10 12 10 24 v104 a12 12 0 0 1 -12 12 h-40 '+
-        'a12 12 0 0 1 -12 -12 v-104 c0 -12 10 -18 10 -24 v-14 a4 4 0 0 1 4 -4 z"/>'+
-    '</clipPath></defs>'+
-    '<g clip-path="url(#wpclip)">'+
-      '<rect x="0" y="0" width="112" height="168" fill="var(--well)"/>'+
-      '<g class="wp-fill" style="transform:translateY(150px)" data-wpfill="'+shift.toFixed(1)+'">'+
-        '<g class="wp-wave"><path d="M0 14 q14 -9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 v160 H0 Z" '+
-          'fill="#3f86b8"/></g>'+
-        '<g class="wp-wave b"><path d="M0 18 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 v160 H0 Z" '+
-          'fill="#5aa8e0"/></g>'+
-      '</g>'+
-    '</g>'+
-    '<path d="M38 6 h36 a4 4 0 0 1 4 4 v14 c0 6 10 12 10 24 v104 a12 12 0 0 1 -12 12 h-40 '+
-      'a12 12 0 0 1 -12 -12 v-104 c0 -12 10 -18 10 -24 v-14 a4 4 0 0 1 4 -4 z" '+
-      'fill="none" stroke="var(--border)" stroke-width="1.5"/>'+
-  '</svg></div>';
-}
 
 let wpShade = null;          // the colour you tapped, this session only
 function renderWaterPage(){

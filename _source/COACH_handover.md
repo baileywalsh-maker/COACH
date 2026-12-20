@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v230**.
+Current version: **v231**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -60,30 +60,13 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 - **Saving food** (`60-add-confirm.js`, v228): Add waits for the store (Saving → Added); strict writes; other adds show a pill.
 - **Plain foods** (`62-typical-foods.js`, v228): single-ingredient packets borrow table figures as "typical"; every food card links to its Food library page.
 - **Body stages** (`61-stages.js`, `css/16-stages.css`, v229): Glass / Lit / Charged / Radiant, one light per goal; `bcFigSVG` draws the figure (also used by the COACH designs page).
+- **v231** (`63-v231.js`, `css/18-v231.css`, `19-one-look.css`): morning check-in (`coachcheckin`: sleep, energy, mood, soreness; synced; Insights chart),
+  custom nutrient charts (4/12/52 wk, `chMount`), Fill my gaps in Day wrapped (`fgPick`), quick text logging with confirm list (`qtParse`/`qtMatch`),
+  time on each food (`entTime`), one set of radii, food tables load after Today shows (boot test < 3 s), `libPool` built in slices.
 - **Morning page:** weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
-## Next build (agreed with Bailey, 20 Dec 2026) — do these, test, ship, demo the visual ones
-1. **Clean code:** remove what the v229 stages replaced (bcBackFX, bcGlowFX, old `.bc-aura/.bc-sweep/.bc-bub/.bc-rays/
-   .bc-halo/.bc-orbit/.bc-burst` CSS in 04/05/06 css) and any other dead code. Set `TARGETS_CHANGED` back to false
-   in tests/run.js (compat test).
-2. **One look:** consistent sheets, cards and buttons across every screen (same radii, padding, headings, buttons).
-3. **Faster first visits:** Insights and the Food library take ~300 ms the first time (4x CPU); prebuild quietly
-   when idle, or build in slices.
-4. **Faster to Today:** food tables (`nfStep` warm-up) load only after Today is on screen; startup test limit 4.5 s.
-5. **Times on food (Cronometer "time stamps"):** each new entry gets `at` (ms) — NEW optional field, old entries
-   without it stay valid. Show the time quietly on the entry; edit it on the entry page; fuel tools use it when
-   present (what you ate before training and how long before). Add the field to COACH_SYNC.md.
-6. **Charts of anything (custom charts):** pick any nutrient and see its daily trend over 4 / 12 / 52 weeks with the
-   target line. Lives in Insights (and from a nutrient's page in the Food library).
-7. **Fill my gaps** (Cronometer's "Nutrient Oracle"), inside the **Day wrapped** review: 2–3 foods that would top up
-   what today is short on, picked from the Food library tables (real figures only), with the amount needed.
-8. **Morning check-in on the weigh-in page:** a few quick taps after the weigh-in: roughly when you slept and woke
-   (sleep hours), and how you feel (energy 1–5, maybe mood/soreness). New key (e.g. `coachcheckin` by date), synced;
-   shown next to food and training in Insights. Keep it 10 seconds, skippable.
-9. **Quick text logging, robust:** type (or dictate with the iPhone keyboard) "2 eggs, toast and a coffee" → split
-   into items, read amounts/units ("200g", "2", "a cup", "half"), match each to the best food (local + tables +
-   recents/usuals first), show a confirm list where each line can be changed or removed before adding. Never adds
-   anything without that confirm. No AI service or key. Tests with many phrasings.
+## Next build
+Nothing agreed yet. (The 9-item build of 20 Dec 2026 shipped as v231, see HISTORY.md.)
 Not now: recipe builder, fasting timer. Apple Health isn't reachable from a web app (Shortcut bridge only if asked).
 
 ## Open items

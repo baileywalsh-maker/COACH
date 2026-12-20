@@ -400,34 +400,39 @@ setInterval(handleDayRollover, 60000);
   const SLICE = 8;
   const each = (list, fn)=>{ let k = 0; return ()=>{ const end = performance.now() + SLICE;
     while(k < list().length){ fn(list()[k++]); if(performance.now() > end) return false; } return true; }; };
-  const jobs = [
+  // v231: Today comes first. Only the last two weeks of scores (what Today and its chips read)
+  // happen behind the loading screen; the food tables, search names, pools and the other
+  // tabs are warmed up quietly after Today is on screen, a small slice at a time.
+  const essential = [
+    each(()=>Array.from({length: 14}, (_, k)=>k), k=>{ try{ dayVerdict(addDays(new Date(), -k)); }catch(e){} }),
+    ()=>{ eatenHistory(); return true; }
+  ];
+  const jobs = essential.concat([
     ()=>nfStep('UK', SLICE), ()=>nfStep('AU', SLICE), ()=>nfStep('US', SLICE),
     // Search names, worked out ahead of the first letter typed.
     each(()=>LOCAL_FOODS, f=>{ nameParts(f[0]); const a = rowAlias(f); if(a) nameParts(a); }),
-    ()=>{ eatenHistory(); return true; },
-    ()=>richPoolStep(SLICE),
-    each(()=>richPools()[0], f=>{ richOk(f); richPortion(f); }),
-    each(()=>richPools()[1], f=>{ if(f.kcal100 > 0){ richOk(f); richPortion(f); } }),
-    ()=>{ superFoodPool(); return true; }
-  ];
-  // v131: straight after the food tables, score the last 90 days one at a time
-  // and build the Data screen's and the reviews' summaries, so they open with
-  // the work already done. Each day is its own small step.
-  jobs.splice(3, 0,
-    each(()=>Array.from({length: 90}, (_, k)=>k), k=>{ try{ dayVerdict(addDays(new Date(), -k)); }catch(e){} }),
+    each(()=>Array.from({length: 76}, (_, k)=>k + 14), k=>{ try{ dayVerdict(addDays(new Date(), -k)); }catch(e){} }),
     ()=>{ try{ patternTips(7); }catch(e){} return true; },
     ()=>{ try{ patternTips(30); }catch(e){} return true; },
     ()=>{ try{ const n = (typeof dataRange !== 'undefined' && dataRange) ? dataRange : 30; dataSummary(n); patternTips(Math.min(90, n)); }catch(e){} return true; },
     // v140: draw the other two tabs once, hidden, so the first tap on them is instant.
     ()=>{ try{ renderWeek(); }catch(e){} return true; },
-    ()=>{ window.coachPredraw = true; try{ renderDataView(); }catch(e){} window.coachPredraw = false; return true; }
-  );
+    ()=>{ window.coachPredraw = true; try{ renderDataView(); }catch(e){} window.coachPredraw = false; return true; },
+    ()=>richPoolStep(SLICE),
+    each(()=>richPools()[0], f=>{ richOk(f); richPortion(f); }),
+    each(()=>richPools()[1], f=>{ if(f.kcal100 > 0){ richOk(f); richPortion(f); } }),
+    ()=>{ superFoodPool(); return true; },
+    // v231: the Food library's pool and the nutrients Insights and Fill my gaps ask for first.
+    ()=>libPoolStep(SLICE),
+    ()=>{ try{ libRank('protein'); }catch(e){} return true; },
+    ()=>{ try{ libRank('fiber'); }catch(e){} return true; }
+  ]);
   // v140: the loading screen stays up while this runs, so the app is ready
   // the moment it shows: scores, summaries, search names and all three tabs.
   // The work is done back to back while the screen is covered, with a cap so
   // a slow phone never waits more than about 3 seconds. Anything left over
   // carries on quietly in the background, as before.
-  const CAP = 3000, started = performance.now();
+  const CAP = 1200, started = performance.now();
   let i = 0, covered = true;
   const bar = null;
   try{ window.bootProgress(0.3, 'Getting today ready'); }catch(e){}
@@ -443,6 +448,7 @@ setInterval(handleDayRollover, 60000);
     let done = true;
     try{ done = jobs[i]() !== false; }catch(e){ done = true; }
     if(done) i++;
+    if(covered && i >= essential.length) uncover();
     if(covered){
       try{ window.bootProgress(0.3 + 0.66 * Math.max(i / jobs.length, (performance.now() - started) / CAP),   // v228: the warm-up ends when done or at CAP, so the ring follows whichever is further on
          i / jobs.length > 0.6 ? 'Almost there' : 'Getting today ready'); }catch(e){}
