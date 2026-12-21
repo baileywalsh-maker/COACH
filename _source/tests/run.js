@@ -3086,6 +3086,13 @@ const TESTS = {
       await new Promise(r => setTimeout(r, 300));
       o.rirBoxes = document.querySelectorAll('.tr-rir').length; o.wuRir = [...document.querySelectorAll('[data-in$=":rir"]')].some(i => trActive().ex[+i.dataset.in.split(':')[0]].wu);
       const ri = document.querySelector('.tr-rir'); ri.value = '2'; trInput(ri); const k = ri.dataset.in.split(':').map(Number); o.rirSaved = trActive().ex[k[0]].sets[k[1]].rir;
+      // through a real finish: RIR, notes and the warm-up flag survive, and History + the sheet copy read them
+      { const x = trActive(); x.ex.forEach(e => e.sets.forEach(q => { q.done = true; q.kg = q.kg || 20; q.reps = q.reps || 10; })); const pe = x.ex.find(e => !e.wu); pe.note = 'Strict'; trSaveActive(x);
+        const fid = x.id; try{ trFinishSave({energy: 3}); }catch(err){ o.finErr = String(err.stack).slice(0, 600); } await new Promise(r => setTimeout(r, 400)); try{ lnClose('train'); }catch(e){}
+        const sw = trLoadW(fid); o.fin = !!sw && sw.ex.find(e => !e.wu).sets[0].rir === 2 && sw.ex.find(e => !e.wu).note === 'Strict' && sw.ex.filter(e => e.wu).length === 3;
+        const fb = sheetBlock(sw); o.finRir = fb && fb.tsv.split('\n')[0].split('\t')[2]; o.finNote = fb && fb.notes.split('\n')[0];
+        try{ trOpenWorkout(fid); }catch(err){ o.finErr = (o.finErr || '') + ' OPEN ' + String(err.stack).slice(0, 600); } await new Promise(r => setTimeout(r, 300)); o.histBtn = !!document.querySelector('#tr-wo-sheet'); o.histTag = !!document.querySelector('.tr-rir-tag');
+        try{ closeSheet('tr-fin-backdrop'); }catch(e){} }
       CS.removeItem(TR_ACTIVE);
       return o;
     });
@@ -3099,6 +3106,7 @@ const TESTS = {
     check('v234 sheet: only ticked sets, load blank for bodyweight, timed sets use seconds, RIR from the set', r.l1 === '|10||5|9||||' && r.l2 === '10|20|2', r.l1 + ' // ' + r.l2);
     check('v236 sheet: notes are a second copy for AF, one line per exercise row, tabs flattened; none when there are no notes', r.notes === JSON.stringify('\nSeat 4 felt good\n\n\n\n') && r.noteCell === 'AF53' && r.empty === '' && r.noteNone === '', r.notes + ' ' + r.noteCell);
     check('v236 sheet: all four sessions, weeks 1-6, land on L32/L53/L74/L95/L116/L137, rows in the sheet\'s order even when done out of order', r.all === ['Upper 1', 'Lower 1', 'Upper 2', 'Lower 2'].map(n => { const k = n[0] === 'U' ? 6 : 5, seq = Array.from({length: k}, (_, i) => i + 4).join(''); return ['L32', 'L53', 'L74', 'L95', 'L116', 'L137', 'L137'].map(c => n + '@' + c + ':' + k + ':' + seq).join(' '); }).join(' '), r.all);
+    check('v237 finish: RIR per set, exercise notes and warm-up flags are saved; the sheet copy and History use them', r.fin && r.finRir === '2' && r.finNote === 'Strict' && r.histBtn && r.histTag, JSON.stringify([r.fin, r.finRir, r.finNote, r.histBtn, r.histTag, r.finErr]));
     check('v236 RIR: a box on every working set of a program exercise, none on warm-ups, and it saves', r.rirBoxes === 18 && !r.wuRir && r.rirSaved === 2, [r.rirBoxes, r.wuRir, r.rirSaved].join(' '));
     check('v234 sheet: non-program workouts get no copy block', r.notProg === null);
     check('v234: no errors', !p.errs.length, p.errs.join(' | '));

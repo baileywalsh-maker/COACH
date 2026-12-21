@@ -6,6 +6,8 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v238 (21 Dec 2026): finishing a workout now keeps each set's RIR and the warm-up flag (v236-237 dropped them on save)
+
 ## v237 (21 Dec 2026): RIR box shows "–" until typed (it never fills itself in)
 
 ## v236 (21 Dec 2026): RIR per set, Copy for sheet fixed for all four sessions + notes + History

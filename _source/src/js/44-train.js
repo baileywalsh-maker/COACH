@@ -782,9 +782,10 @@ function trFinishSave(review){
   const kept = a.ex.map(e => Object.assign({}, e, {sets: e.sets.filter(s => s.done)})).filter(e => e.sets.length);
   if(!kept.length) return;
   const end = review.end && review.end > (a.start || 0) ? Math.min(review.end, Date.now()) : Date.now();
+  // v237: each set's rir, and the exercise's wu/rir, are kept.
   const w = {id: a.id, name: a.name, d: a.d, start: a.start, end, rt: a.rt || null, gym: a.gym || trGymCur(),
-             ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
-               ['kg', 'reps', 'km', 'sec'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr){ o.pr = 1; if(s.pk) o.pk = s.pk; } return o; })}))};
+             ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), ...(e.wu ? {wu: true} : {}), ...(e.rir != null ? {rir: e.rir} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
+               ['kg', 'reps', 'km', 'sec', 'rir'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr){ o.pr = 1; if(s.pk) o.pk = s.pk; } return o; })}))};
   // v173: what was planned and missed (with the reason you gave), your energy, and the pre-workout food.
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
