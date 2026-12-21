@@ -3036,6 +3036,25 @@ const TESTS = {
     s.close(); await ctx.close();
   },
   // v234: plan week = four sessions on four days, "needs fixing" notice, Goblet Split Squat, Copy for sheet
+  async v239(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-21T10:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const o = {}, mon = planMon(new Date()), days = {}; days['2026-12-23'] = '17:30'; days['2026-12-25'] = ''; planSave(mon, days);
+      lnState = null; lnEl().style.display = ''; lnChoose(false);
+      const it = Array.from(document.querySelectorAll('.lc-week i'));
+      o.plan = it.map((x, i) => x.classList.contains('plan') ? i : '').join('');
+      const cs = x => getComputedStyle(x);
+      const pl = it[2]; o.filled = cs(pl).backgroundImage.indexOf('gradient') >= 0; o.ring = cs(pl).boxShadow.indexOf('255, 255, 255') >= 0; o.full = cs(pl).opacity === '1';
+      o.plainNoRing = cs(it[3]).boxShadow === 'none';
+      return o;
+    });
+    check('v239 Eat or Train: planned days are filled like done days with a white outline; other days are not', r.plan === '24' && r.filled && r.ring && r.full && r.plainNoRing, JSON.stringify(r));
+    check('v239: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
+
   async v234(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const p = await page(b, s.url, {ctx, time: '2026-12-21T10:00:00'});

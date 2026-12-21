@@ -300,7 +300,8 @@ function lnChoose(fromMorning){
     }
     const today = new Date(), mon = addDays(today, -((today.getDay() + 6) % 7));
     for(let i = 0; i < 7; i++){ const ds = ymd(addDays(mon, i)); const on = idx.some(w => w.d === ds);
-      dots += '<i class="' + (on ? 'on' : '') + (ds === todayYMD() ? ' now' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b></i>'; }
+      let pl = false; try{ pl = !on && typeof planTimeFor === 'function' && planTimeFor(ds) !== null; }catch(e){}
+      dots += '<i class="' + (on ? 'on' : '') + (pl ? ' plan on' : '') + (ds === todayYMD() ? ' now' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b></i>'; }
   }catch(e){}
   box.className = 'ln-in choose v2' + (fromMorning ? ' after' : '');
   box.innerHTML = '<div class="ln-choose lc">' +

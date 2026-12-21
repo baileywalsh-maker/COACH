@@ -421,3 +421,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v236 — RIR per set (21 Dec 2026)
 - Finished workouts (`coachtrain:w:<id>`) and the live workout: a working set may now carry `rir` (number 0-10, or "" if not typed). Optional; older sets have none. No new keys.
+
+## v239 (21 Dec 2026)
+- Look only: planned days on the Eat or Train page. Reads the existing Week Lock plan (`coachplan:weeks`). No new keys.

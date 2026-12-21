@@ -4084,6 +4084,8 @@ html.c2 #tr-rev-body .tr-rv-k{text-transform:uppercase;}
 .lc-week i.on b{color:#0b1220;}
 .lc-week i.now:not(.on){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);} .lc-week i.now b{color:#fff;}
 .lc-week i.fut{opacity:.4;}
+/* v239: a day with a session planned (Week Lock) is filled like a done day, with a white outline. */
+.lc-week i.plan{box-shadow:inset 0 0 0 1.5px #fff; opacity:1;}
 
 /* v190: every ticked set the same calm green (no red/area-coloured ticks); the sets ring too. */
 html.c2 #view-train .tw-ex .tr-sets.done .tr-ck.on, html.c2 #view-train .tr-ck.on{background:linear-gradient(135deg,#5fd3a0,#a6f5d2) !important; color:#0b1a12 !important; border-color:transparent !important; box-shadow:0 0 12px -3px rgba(127,224,176,.75) !important;}
@@ -6874,7 +6876,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "238";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "239";</script>
 <script src="foods.343439298e.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -34169,7 +34171,8 @@ function lnChoose(fromMorning){
     }
     const today = new Date(), mon = addDays(today, -((today.getDay() + 6) % 7));
     for(let i = 0; i < 7; i++){ const ds = ymd(addDays(mon, i)); const on = idx.some(w => w.d === ds);
-      dots += '<i class="' + (on ? 'on' : '') + (ds === todayYMD() ? ' now' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b></i>'; }
+      let pl = false; try{ pl = !on && typeof planTimeFor === 'function' && planTimeFor(ds) !== null; }catch(e){}
+      dots += '<i class="' + (on ? 'on' : '') + (pl ? ' plan on' : '') + (ds === todayYMD() ? ' now' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b></i>'; }
   }catch(e){}
   box.className = 'ln-in choose v2' + (fromMorning ? ' after' : '');
   box.innerHTML = '<div class="ln-choose lc">' +
