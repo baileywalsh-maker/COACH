@@ -166,13 +166,33 @@ function trPrevious(name, excludeId){
 // count only for reps and volume.
 function trE1rm(kg, reps){ kg = Number(kg) || 0; reps = Number(reps) || 0; if(kg <= 0 || reps <= 0) return 0; if(reps === 1) return kg; if(reps > 12) return 0; return kg * (1 + reps / 30); }
 // v241: a check-only exercise: stretches/mobility, and every warm-up circuit item (unless it already has numbers saved).
-function trIsCheck(e){ return trEx(e.n).t === 'k'; }
-// v241: warm-up items (not stretches) keep their sets, but each set is only a tick: no kg or reps boxes.
-function trTickOnly(e){ return !!e && !!e.wu && trEx(e.n).t !== 'k' && !(e.sets || []).some(q => q && (Number(q.kg) > 0 || Number(q.reps) > 0)); }
+// v242: how an exercise is logged, and you can change it per exercise (⋯ menu → "Log as"):
+//   'one'  one tick (stretches)   'sets'  each set is just a tick   'full'  kg and reps (or time / km)
+// The choice is remembered for that exercise (key coachtrainlogas = {name: mode}).
+const TR_LOGAS = 'coachtrainlogas';
+function trLogAsAll(){ try{ return JSON.parse(CS.getItem(TR_LOGAS)) || {}; }catch(e){ return {}; } }
+function trLogMode(e){
+  if(!e) return 'full';
+  if(e.mode === 'one' || e.mode === 'sets' || e.mode === 'full') return e.mode;
+  const m = trLogAsAll()[e.n]; if(m === 'one' || m === 'sets' || m === 'full') return m;
+  if(trEx(e.n).t === 'k') return 'sets';
+  if(e.wu && !(Array.isArray(e.sets) ? e.sets : []).some(q => q && (Number(q.kg) > 0 || Number(q.reps) > 0))) return 'sets';
+  return 'full';
+}
+function trIsCheck(e){ return trLogMode(e) === 'one'; }   // one tick only when you chose it (⋯ → Log as)
+function trTickOnly(e){ return trLogMode(e) === 'sets'; }
+function trSetMode(ei, m){
+  const a = trActive(); if(!a) return; const e = a.ex[ei]; e.mode = m;
+  if(m === 'one'){ e.sets = [{t: 'n', done: e.sets.some(q => q.done)}]; }
+  else if(e.sets.length < 2){ const dn = e.sets.some(q => q.done), n = Math.max(2, (trEx(e.n).t === 'k' ? 3 : 3));
+    e.sets = Array.from({length: n}, (_, i) => ({t: e.wu ? 'w' : 'n', done: i === 0 && dn})); }
+  const all = trLogAsAll(); all[e.n] = m; lsSet(TR_LOGAS, JSON.stringify(all));
+  trSaveActive(a); trRefresh();
+}
 function trSetVol(s, x){ const kg = Number(s.kg) || 0, r = Number(s.reps) || 0; if(x.t === 'w') return kg * r; if(x.t === 'b') return kg * r; return 0; }
 function trWorkoutStats(w){
   let vol = 0, sets = 0, reps = 0;
-  (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; if(trIsCheck(e) && !(Number(s.kg) > 0 || Number(s.reps) > 0)) return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
+  (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; if((trIsCheck(e) || x.t === 'k') && !(Number(s.kg) > 0 || Number(s.reps) > 0)) return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
   const mins = Math.max(1, Math.round(((w.end || Date.now()) - w.start) / 60000));
   return {vol: Math.round(vol), sets, reps, mins};
 }
@@ -436,9 +456,10 @@ function trStart(rtId){
   if(rtId){
     const r = trJSON(TR_RT, []).find(r => r.id === rtId);
     if(r){ a.name = r.name; a.rt = r.id;
-      a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = trEx(e.n).t === 'k' ? 1 : Math.max(1, e.sets || prev.length || 3);
+      a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = trLogMode(e) === 'one' ? 1 : Math.max(1, e.sets || prev.length || 3);
         const o = {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (e.wu || (prev[i] && prev[i].t === 'w')) ? 'w' : 'n', done: false}))};
         if(e.wu) o.wu = true;
+        if(e.mode) o.mode = e.mode;
         if(e.reps != null) o.reps = e.reps; if(e.rir != null) o.rir = e.rir; if(e.tempo) o.tempo = e.tempo;   // v232: the program's targets
         return o; }); }
   }
@@ -485,11 +506,12 @@ function trSetRow(a, ei, si, x, prev){
   else mid = inp('kg', 'decimal', ph('kg') || (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg')) + inp('reps', 'numeric', ph('reps') || 'reps');
   if(rr) mid += s.t === 'w' ? '<span class="tr-rir-na">–</span>' : '<input class="tr-in tr-rir" inputmode="numeric" data-in="' + ei + ':' + si + ':rir" value="' + (s.rir != null && s.rir !== '' ? s.rir : '') + '" placeholder="–">';
   return '<div class="tr-sw" data-sw="' + ei + ':' + si + '"><button class="tr-sw-del" data-del="' + ei + ':' + si + '" aria-label="Delete set">' + TR_I.bin + '<span>Delete</span></button>' +
-    '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + (trTickOnly(e) ? 'Warm-up' : pv) + '</span>' + mid +
+    '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + (trTickOnly(e) ? (e.wu ? 'Warm-up' : '') : pv) + '</span>' + mid +
     '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div></div>';
 }
 function trFmtSet(s, x){
   if(x.t === 'k') return s.done === false ? '—' : 'Done';
+  if(s.done && !(Number(s.kg) > 0 || Number(s.reps) > 0 || Number(s.sec) > 0 || Number(s.km) > 0)) return 'Done';
   if(x.t === 'c') return (s.km ? fmtKg(s.km) + ' km' : '') + (s.sec ? (s.km ? ' · ' : '') + fmtMins(s.sec / 60) : '') || '—';
   if(x.t === 't') return s.sec ? fmtDur(s.sec) : '—';
   if(x.t === 'b') return (s.kg ? '+' + fmtKg(s.kg) + ' × ' : '') + (s.reps || 0) + (s.kg ? '' : ' reps');
@@ -643,6 +665,7 @@ function trExMenu(ei){
   trMenu([[e.fold ? 'Show sets' : 'Fold away', () => { const b = trActive(); b.ex[ei].fold = !b.ex[ei].fold; trSaveActive(b); trRefresh(); }],
     ['Move up', () => trMoveEx(ei, -1)], ['Move down', () => trMoveEx(ei, 1)],
     ...trSsMenu(a.ex, ei, list => { const b = trActive(); b.ex = list; trSaveActive(b); trRefresh(); }),
+    ...(trEx(e.n).t === 'c' ? [] : [['Log as: ' + ({one: 'one tick', sets: 'tick each set', full: 'reps and weight'})[trLogMode(e)] + '  (change)', () => trMenu([['One tick', () => trSetMode(ei, 'one')], ['Tick each set', () => trSetMode(ei, 'sets')], ['Reps and weight', () => trSetMode(ei, 'full')]])]]),
     ['Swap for another exercise', () => trOpenPicker('swap', ei)],
     ['How you rank / your bests', () => trOpenExercise(e.n)],
     ['Remove exercise', () => { const b = trActive(); b.ex.splice(ei, 1); trSsClean(b.ex); trSaveActive(b); trRefresh(); }, true]]);
@@ -754,7 +777,7 @@ function trPickDone(){
   if(!names.length) return;
   if(trPick.for === 'routine'){ trRoutineAdd(names); return; }
   const a = trActive(); if(!a) return;
-  const mk = n => { const prev = trPrevious(n); const k = trEx(n).t === 'k' ? 1 : Math.max(1, prev.length || 3);
+  const mk = n => { const prev = trPrevious(n); const k = trLogMode({n}) === 'one' ? 1 : Math.max(1, prev.length || 3);
     return {n, sets: Array.from({length: k}, (_, i) => ({t: prev[i] && prev[i].t === 'w' ? 'w' : 'n', done: false}))}; };
   if(trPick.mode === 'swap') a.ex[trPick.idx] = mk(names[0]);
   else names.forEach(n => a.ex.push(mk(n)));
@@ -798,7 +821,7 @@ function trFinishSave(review){
   const end = review.end && review.end > (a.start || 0) ? Math.min(review.end, Date.now()) : Date.now();
   // v237: each set's rir, and the exercise's wu/rir, are kept.
   const w = {id: a.id, name: a.name, d: a.d, start: a.start, end, rt: a.rt || null, gym: a.gym || trGymCur(),
-             ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), ...(e.wu ? {wu: true} : {}), ...(e.rir != null ? {rir: e.rir} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
+             ex: kept.map(e => ({n: e.n, note: e.note || '', ...(e.ss ? {ss: e.ss} : {}), ...(e.wu ? {wu: true} : {}), ...(e.mode ? {mode: e.mode} : {}), ...(e.rir != null ? {rir: e.rir} : {}), sets: e.sets.map(s => { const o = {t: s.t || 'n', done: true};
                ['kg', 'reps', 'km', 'sec', 'rir'].forEach(k => { if(s[k] !== '' && s[k] != null) o[k] = Number(s[k]); }); if(s.pr){ o.pr = 1; if(s.pk) o.pk = s.pk; } return o; })}))};
   // v173: what was planned and missed (with the reason you gave), your energy, and the pre-workout food.
   w.plan = miss.plan;

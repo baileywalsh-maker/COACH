@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v242 — Log any exercise your way (21 Dec 2026)
+Exercise ⋯ menu → "Log as": One tick / Tick each set / Reps and weight (`trSetMode`, `trMode`). Remembered per exercise in `coachtrainlogas`. Defaults: stretches and warm-ups = 3 sets, each just a tick. Test: suite v240.
+
 ## v241 — Warm-up sets are tick-only (21 Dec 2026)
 `trTickOnly(e)`: warm-up items that are not stretches keep their sets, but each set row is just a tick (no kg or reps boxes). Stretches stay one tick (v240). Test: suite v240.
 

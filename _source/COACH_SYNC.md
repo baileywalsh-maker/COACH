@@ -430,3 +430,7 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v241 (21 Dec 2026)
 - No new keys. Warm-up items (`wu: true`) that are not stretches keep their sets but each set is only ticked: `{t:'w', done:true}`, no numbers. Old warm-ups with saved kg/reps still show them.
+
+## v242 (21 Dec 2026)
+- **New saved key `coachtrainlogas`** (synced automatically): `{"Banded Lat Stretch": "one", "Pull Up": "full"}`: how each exercise is logged. `"one"` = one tick, `"sets"` = each set is a tick, `"full"` = kg/reps (or time/km). Only exercises the user changed (plus any he switched) are in it.
+- A saved workout exercise can carry `"mode"` (same values). Muse: a `one` exercise has a single set `{done:true}` and no numbers.
