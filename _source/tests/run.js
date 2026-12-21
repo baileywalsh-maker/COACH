@@ -3061,10 +3061,12 @@ const TESTS = {
       trSetMode(0, 'sets'); o.m2 = trActive().ex[0].sets.length === 3 && trLogMode(trActive().ex[0]) === 'sets';
       trSetMode(1, 'full'); o.m3 = trLogMode(trActive().ex[1]) === 'full' && trActive().ex[1].sets.length === 3;
       trSaveActive(null); trStart('k3'); o.m4 = trActive().ex[0].sets.length === 3 && trLogMode(trActive().ex[0]) === 'sets' && trLogMode(trActive().ex[1]) === 'full';
+      trSaveActive(null); lsSet(TR_RT, JSON.stringify([{id: 'k4', name: 'T4', ex: [{n: 'Seated Cable Row - V Grip (Cable)', sets: 3}, {n: 'Plank', sets: 2}]}])); trStart('k4'); { const bx = document.createElement('div'); document.body.appendChild(bx); trRenderLive(bx, trActive()); o.rirAny = bx.querySelectorAll('[data-in$=":rir"]').length; }
       o.m5 = trLogMode({n: 'Couch Stretch', sets: 3, wu: true}) === 'full' ? 'x' : 'ok';
       return o;
     });
     check('v240 check-only: stretches and circles are type k; planks and lifts are not', r.types === 'kkkktwb' || r.types === 'kkkktwb', r.types);
+    check('v243 RIR: every weight/reps exercise has an RIR box on each set (3 on a seated row), none on time exercises', r.rirAny === 3, JSON.stringify(r.rirAny));
     check('v242 log as: any exercise can be switched to one tick / tick each set / reps and weight, and it is remembered next time', r.m1 && r.m2 && r.m3 && r.m4, JSON.stringify(r));
     check('v241 warm-up items with reps keep their sets, but each set is just a tick (no kg/reps boxes)', r.wuOne, JSON.stringify(r));
     check('v240 check-only: a stretch starts with one tick (not 3 sets), no rest button; lifts unchanged', r.sets === '3,3' && r.rowsTk >= 3 && r.restSecond, JSON.stringify(r));

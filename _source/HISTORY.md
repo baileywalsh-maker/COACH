@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v243 — RIR on every exercise (21 Dec 2026)
+`trHasRir`: every weight/reps exercise (not just program ones) has an RIR box per working set. Not on warm-ups, ticks, timed or cardio. Test: suite v240.
+
 ## v242 — Log any exercise your way (21 Dec 2026)
 Exercise ⋯ menu → "Log as": One tick / Tick each set / Reps and weight (`trSetMode`, `trMode`). Remembered per exercise in `coachtrainlogas`. Defaults: stretches and warm-ups = 3 sets, each just a tick. Test: suite v240.
 

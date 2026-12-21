@@ -434,3 +434,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 ## v242 (21 Dec 2026)
 - **New saved key `coachtrainlogas`** (synced automatically): `{"Banded Lat Stretch": "one", "Pull Up": "full"}`: how each exercise is logged. `"one"` = one tick, `"sets"` = each set is a tick, `"full"` = kg/reps (or time/km). Only exercises the user changed (plus any he switched) are in it.
 - A saved workout exercise can carry `"mode"` (same values). Muse: a `one` exercise has a single set `{done:true}` and no numbers.
+
+## v243 (21 Dec 2026)
+- No new keys. Any weight/reps exercise can now carry `rir` on its sets (was program exercises only); same field as v237.

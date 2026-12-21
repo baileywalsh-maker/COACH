@@ -488,7 +488,8 @@ function trTagEntry(entry){
 }
 
 // v236: working sets of program exercises carry RIR (reps in reserve), typed per set.
-function trHasRir(e, x){ return !!e && !e.wu && (!x || (x.t !== 'c' && x.t !== 't')) && (e.rir != null || (e.sets || []).some(q => q && q.rir != null && q.rir !== '')); }
+// v243: every weight/reps exercise has an RIR box on its working sets (not just program ones). Not on warm-ups, ticks, time or cardio.
+function trHasRir(e, x){ if(!e || e.wu || trLogMode(e) !== 'full') return false; const t = (x || trEx(e.n)).t; return t === 'w' || t === 'b' || t === 'a'; }
 function trSetRow(a, ei, si, x, prev){
   const e = a.ex[ei], s = e.sets[si];
   const pv = prev[si] ? trFmtSet(prev[si], x) : '—';
