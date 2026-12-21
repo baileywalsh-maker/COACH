@@ -3068,11 +3068,25 @@ const TESTS = {
       const wk = {id: 'x1', name: 'Upper 1', d: '2026-12-29', ex: [
         {n: 'Hanging', wu: true, sets: [{t: 'w', kg: '', reps: 10, done: true}]},
         {n: 'Pull-up (Pronated Grip)', sets: [{t: 'n', kg: '', reps: 10, done: true}, {t: 'n', kg: 5, reps: 9, done: true}, {t: 'n', kg: 5, reps: 8, done: false}]},
-        {n: 'Plate Loaded Hollow Hold', sets: [{t: 'n', kg: 10, reps: '', sec: 20, done: true}]}]};
+        {n: 'Seated Chest Press Machine', note: 'Seat 4\tfelt good', sets: [{t: 'n', kg: 10, reps: '', sec: 20, done: true, rir: 2}]}]};
       const blk = sheetBlock(wk); o.cell = blk.cell; o.week = blk.week; o.rowsN = blk.rows.length;
       const lines = blk.tsv.split('\n'); o.cols = lines.map(l => l.split('\t').length).join(',');
       o.l1 = lines[0].split('\t').slice(0, 9).join('|'); o.l2 = lines[1].split('\t').slice(0, 3).join('|');
       o.notProg = sheetBlock({name: 'Legs', d: '2026-12-29', ex: wk.ex});
+      o.notes = JSON.stringify(blk.notes); o.noteCell = blk.noteCell; o.empty = lines[2].split('\t').join('');
+      // all four sessions, every week: right tab, right rows, right order
+      const all = []; ['Upper 1', 'Lower 1', 'Upper 2', 'Lower 2'].forEach(nm => { const r0 = trProgramRoutines().find(x => x.name === nm);
+        [0, 7, 14, 21, 28, 35, 60].forEach(dd => { const d = ymd(addDays(parseYMD('2026-12-21'), dd));
+          const w = {name: nm, d, ex: r0.ex.map((e, i) => ({n: e.n, wu: e.wu, sets: [{t: e.wu ? 'w' : 'n', kg: i + 1, reps: 10, rir: 1, done: true}]})).reverse()};
+          const b = sheetBlock(w); all.push(nm + '@' + b.cell + ':' + b.rows.length + ':' + b.rows.map(r => r.cells[0]).join('')); }); });
+      o.all = all.join(' ');
+      o.noteNone = sheetBlock({name: 'Lower 1', d: '2026-12-21', ex: [{n: 'Trap Bar Deadlift', sets: [{t: 'n', kg: 100, reps: 5, done: true}]}]}).notes;
+      // RIR box on live program sets
+      lsSet(TR_RT, JSON.stringify(trProgramRoutines())); CS.removeItem(TR_ACTIVE); trStart('p1-upper1'); setMode('train', true); trRefresh();
+      await new Promise(r => setTimeout(r, 300));
+      o.rirBoxes = document.querySelectorAll('.tr-rir').length; o.wuRir = [...document.querySelectorAll('[data-in$=":rir"]')].some(i => trActive().ex[+i.dataset.in.split(':')[0]].wu);
+      const ri = document.querySelector('.tr-rir'); ri.value = '2'; trInput(ri); const k = ri.dataset.in.split(':').map(Number); o.rirSaved = trActive().ex[k[0]].sets[k[1]].rir;
+      CS.removeItem(TR_ACTIVE);
       return o;
     });
     check('v234 plan: the four program sessions are found', r.rts === 'Upper 1,Lower 1,Upper 2,Lower 2', r.rts);
@@ -3081,8 +3095,11 @@ const TESTS = {
     check('v234 plan: saving keeps the sessions on planned days only, and the summary names them', r.saved && /Mon Upper 1/.test(r.sum), r.sum);
     check('v234 plan: each planned day has a session picker', r.sel === 4, String(r.sel));
     check('v234 goblet split squat: library name and saved routine renamed', r.lib && r.renamed === 'Goblet Split Squat', r.renamed);
-    check('v234 sheet: week and cell are right, warm-ups left out, 18 cells per exercise', r.cell === 'L53' && r.week === 2 && r.rowsN === 2 && r.cols === '18,18', [r.cell, r.week, r.rowsN, r.cols].join(' '));
-    check('v234 sheet: only ticked sets, load blank for bodyweight, hollow hold uses seconds, RIR empty', r.l1 === '|10||5|9||' + '|' + '|' && r.l2 === '10|20|' || (r.l1 === '|10||5|9||||' && r.l2 === '10|20|'), r.l1 + ' // ' + r.l2);
+    check('v234 sheet: week and cell are right, warm-ups left out, one row per program exercise in sheet order (18 cells, stops before his locked columns)', r.cell === 'L53' && r.week === 2 && r.rowsN === 6 && r.cols === '18,18,18,18,18,18', [r.cell, r.week, r.rowsN, r.cols].join(' '));
+    check('v234 sheet: only ticked sets, load blank for bodyweight, timed sets use seconds, RIR from the set', r.l1 === '|10||5|9||||' && r.l2 === '10|20|2', r.l1 + ' // ' + r.l2);
+    check('v236 sheet: notes are a second copy for AF, one line per exercise row, tabs flattened; none when there are no notes', r.notes === JSON.stringify('\nSeat 4 felt good\n\n\n\n') && r.noteCell === 'AF53' && r.empty === '' && r.noteNone === '', r.notes + ' ' + r.noteCell);
+    check('v236 sheet: all four sessions, weeks 1-6, land on L32/L53/L74/L95/L116/L137, rows in the sheet\'s order even when done out of order', r.all === ['Upper 1', 'Lower 1', 'Upper 2', 'Lower 2'].map(n => { const k = n[0] === 'U' ? 6 : 5, seq = Array.from({length: k}, (_, i) => i + 4).join(''); return ['L32', 'L53', 'L74', 'L95', 'L116', 'L137', 'L137'].map(c => n + '@' + c + ':' + k + ':' + seq).join(' '); }).join(' '), r.all);
+    check('v236 RIR: a box on every working set of a program exercise, none on warm-ups, and it saves', r.rirBoxes === 18 && !r.wuRir && r.rirSaved === 2, [r.rirBoxes, r.wuRir, r.rirSaved].join(' '));
     check('v234 sheet: non-program workouts get no copy block', r.notProg === null);
     check('v234: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();

@@ -418,3 +418,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - HQ file `coach-plan.json`: weeks now may carry `sessions` {date: "Upper 1"}. Other fields are unchanged.
 - Routine exercise "Goblet SS" became "Goblet Split Squat" in `coachtrain:routines` (his p1-lower2). Finished workouts keep the old name.
 - Copy for sheet saves nothing; no new keys.
+
+## v236 — RIR per set (21 Dec 2026)
+- Finished workouts (`coachtrain:w:<id>`) and the live workout: a working set may now carry `rir` (number 0-10, or "" if not typed). Optional; older sets have none. No new keys.

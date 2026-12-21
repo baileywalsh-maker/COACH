@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v235**.
+Current version: **v236**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -66,7 +66,7 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 - **Program** (`64-program-v232.js`, v232): Bailey's routines are his trainer's Block 1 (Upper 1, Lower 1, Upper 2, Lower 2) with warm-up circuits; routine exercises can carry `reps`, `rir`, `tempo`, `wu`. Old routines are in `coachtrain:routines-archive`. Weeks 2–6 of the sheet repeat week 1, so one set of routines covers the block.
 - **Morning page:** weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
-- **Plan week** (v234): each planned day picks one of the four program sessions (`rt` in `coachplan:weeks`); a week without the four once each shows "Needs fixing". **Copy for sheet** on Workout wrapped (`65-sheet-v234.js`) copies loads and reps in his trainer's sheet layout.
+- **Plan week** (v234): each planned day picks one of the four program sessions (`rt` in `coachplan:weeks`); a week without the four once each shows "Needs fixing". **Copy for sheet** on Workout wrapped (`65-sheet-v234.js`) copies load/reps/RIR (paste at L32, L53... on the session tab) then notes (paste at AF); also in History. v236: per-set `rir` box on program exercises. His AD/AE columns are locked: never paste across them.
 
 ## Next build
 Nothing agreed yet. (The 9-item build of 20 Dec 2026 shipped as v231, see HISTORY.md.)

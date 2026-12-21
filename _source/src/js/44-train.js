@@ -460,11 +460,14 @@ function trTagEntry(entry){
   if(trPreFor && entry && typeof entry === 'object'){ entry.pw = trPreFor; setTimeout(trRefresh, 80); }
 }
 
+// v236: working sets of program exercises carry RIR (reps in reserve), typed per set.
+function trHasRir(e, x){ return !!e && !e.wu && (!x || (x.t !== 'c' && x.t !== 't')) && (e.rir != null || (e.sets || []).some(q => q && q.rir != null && q.rir !== '')); }
 function trSetRow(a, ei, si, x, prev){
   const e = a.ex[ei], s = e.sets[si];
   const pv = prev[si] ? trFmtSet(prev[si], x) : '—';
   const label = s.t === 'w' ? 'W' : s.t === 'd' ? 'D' : s.t === 'f' ? 'F' : String(e.sets.slice(0, si + 1).filter(q => q.t !== 'w').length);
-  const cls = 'tr-sets' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (s.done ? ' done' : '') + (s.pr ? ' pr' : '');
+  const rr = trHasRir(e, x);
+  const cls = 'tr-sets' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (rr ? ' r' : '') + (s.done ? ' done' : '') + (s.pr ? ' pr' : '');
   const ph = (k) => prev[si] && prev[si][k] != null && prev[si][k] !== '' ? fmtKg(prev[si][k]) : '';
   const val = k => k === 'min' ? (s.sec ? fmtKg(Math.round(s.sec / 6) / 10) : '') : (s[k] != null && s[k] !== '' ? fmtKg(s[k]) : '');
   const inp = (k, mode, place) => '<input class="tr-in" inputmode="' + mode + '" data-in="' + ei + ':' + si + ':' + k + '" value="' + val(k) + '" placeholder="' + place + '">';
@@ -472,6 +475,7 @@ function trSetRow(a, ei, si, x, prev){
   if(x.t === 'c') mid = inp('km', 'decimal', ph('km') || 'km') + inp('min', 'decimal', prev[si] && prev[si].sec ? fmtKg(Math.round(prev[si].sec / 6) / 10) : 'min');
   else if(x.t === 't') mid = inp('min', 'decimal', prev[si] && prev[si].sec ? (prev[si].sec / 60).toFixed(1).replace(/\.0$/, '') : 'min');
   else mid = inp('kg', 'decimal', ph('kg') || (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg')) + inp('reps', 'numeric', ph('reps') || 'reps');
+  if(rr) mid += s.t === 'w' ? '<span class="tr-rir-na">–</span>' : '<input class="tr-in tr-rir" inputmode="numeric" data-in="' + ei + ':' + si + ':rir" value="' + (s.rir != null && s.rir !== '' ? s.rir : '') + '" placeholder="' + (e.rir != null ? e.rir : 'RIR') + '">';
   return '<div class="tr-sw" data-sw="' + ei + ':' + si + '"><button class="tr-sw-del" data-del="' + ei + ':' + si + '" aria-label="Delete set">' + TR_I.bin + '<span>Delete</span></button>' +
     '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + pv + '</span>' + mid +
     '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div></div>';
@@ -506,8 +510,8 @@ function trRenderLive(box, a){
       (trProgLine(e) ? '<div class="tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
       '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
-      '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>Set</span><span>Last time</span>' +
-      (x.t === 'c' ? '<span>km</span><span>min</span>' : x.t === 't' ? '<span>min</span>' : '<span>' + (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg') + '</span><span>Reps</span>') + '<span></span></div>';
+      '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (trHasRir(e, x) ? ' r' : '') + '"><span>Set</span><span>Last time</span>' +
+      (x.t === 'c' ? '<span>km</span><span>min</span>' : x.t === 't' ? '<span>min</span>' : '<span>' + (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg') + '</span><span>Reps</span>') + (trHasRir(e, x) ? '<span>RIR</span>' : '') + '<span></span></div>';
     e.sets.forEach((s, si) => { h += trSetRow(a, ei, si, x, prev); });
     h += '<button class="tr-ghost sm" data-addset="' + ei + '">' + TR_I.plus + ' Add set</button></div></div>';
   });
@@ -551,6 +555,7 @@ function trInput(inp){
   const s = a.ex[+ei].sets[+si];
   const v = inp.value.replace(',', '.').trim();
   if(k === 'min') s.sec = v === '' ? '' : Math.round(parseFloat(v) * 60) || '';
+  else if(k === 'rir') s.rir = v === '' ? '' : Math.max(0, Math.min(10, Math.round(parseFloat(v)) || 0));
   else s[k] = v === '' ? '' : (parseFloat(v) || 0);
   if(s.done) trPBMark(a.ex[+ei], a.id);
   trSaveActive(a);
@@ -877,7 +882,7 @@ function trOpenWorkout(id){
   let sets = (w.note ? '<div class="section-title">Note</div><div class="tr-card" style="padding:12px 16px;">' + esc(w.note) + '</div>' : '') +
     '<div class="section-title">Sets</div>';
   w.ex.forEach(e => { const x = trEx(e.n); sets += '<div class="tr-card"><div class="tr-ex-n" style="margin-bottom:6px;">' + esc(e.n) + '</div>' +
-    e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
+    e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.rir != null && s.rir !== '' && s.t !== 'w' ? ' <small class="tr-rir-tag">' + s.rir + ' RIR</small>' : '') + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
   const editB = '<button class="tr-ghost tr-wo-editb" id="tr-wo-edit">Edit workout</button>';
   const times = editB + '<div class="section-title">Times</div><div class="tr-card tr-times" id="tr-times"><label><span>Started</span><input type="time" id="tr-t-s" value="' + trHM(w.start) + '"></label>' +
@@ -1311,8 +1316,8 @@ function trEditWorkout(id){
   const draw = () => {
     let h = '<div class="tr-ed-top"><div class="tr-rv-k">Edit workout</div><input class="tr-ed-name" id="tr-ed-name" value="' + esc(w.name || 'Workout') + '" maxlength="40"></div>';
     h += '<div class="tr-card tr-times"><label><span>Started</span><input type="time" id="tr-ed-s" value="' + trHM(w.start) + '"></label><label><span>Finished</span><input type="time" id="tr-ed-e" value="' + trHM(w.end || w.start) + '"></label></div>';
-    w.ex.forEach((e, ei) => { const x = trEx(e.n), c = cols(x);
-      h += '<div class="tr-card tr-ed-ex"><div class="tr-ed-h"><b>' + esc(e.n) + '</b><button class="tr-ed-x" data-edx="' + ei + '" aria-label="Remove exercise">' + TR_I.bin + '</button></div>' +
+    w.ex.forEach((e, ei) => { const x = trEx(e.n), c = cols(x).concat(trHasRir(e, x) ? [['rir', 'RIR']] : []);
+      h += '<div class="tr-card tr-ed-ex' + (c.length === 3 ? ' r3' : '') + '"><div class="tr-ed-h"><b>' + esc(e.n) + '</b><button class="tr-ed-x" data-edx="' + ei + '" aria-label="Remove exercise">' + TR_I.bin + '</button></div>' +
         '<div class="tr-ed-r hd"><span>Set</span>' + c.map(q => '<span>' + q[1] + '</span>').join('') + '<span></span></div>' +
         e.sets.map((s, si) => '<div class="tr-ed-r"><span class="tr-sn ' + (s.t || 'n') + '">' + (s.t === 'w' ? 'W' : s.t === 'd' ? 'D' : s.t === 'f' ? 'F' : si + 1) + '</span>' +
           c.map(q => '<input class="tr-in" inputmode="decimal" data-ed="' + ei + ':' + si + ':' + q[0] + '" value="' + val(s, q[0]) + '">').join('') +

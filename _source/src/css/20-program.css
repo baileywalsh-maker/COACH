@@ -10,3 +10,11 @@ html.c2 #view-train .tr-wuh, .tr-wuh{margin-top:18px;}
 .pl-d.on{flex-wrap:wrap; row-gap:0;}
 .pl-rt{flex:1 1 100%; justify-content:space-between; padding:2px 4px 4px; gap:10px;}
 .pl-rt select{flex:1; border:0; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.08); color:var(--text); font:650 14px/1 var(--ui); -webkit-appearance:none; appearance:none; color-scheme:dark;}
+/* v236: RIR column on program sets */
+html.c2 #view-train .tr-sets.r{grid-template-columns:30px minmax(0,1fr) 60px 50px 44px 40px; gap:5px;}
+.tr-sets.r{grid-template-columns:30px minmax(0,1fr) 58px 48px 42px 36px;}
+.tr-sets .tr-rir{color:#ffd28a;}
+.tr-sets .tr-rir::placeholder{color:rgba(255,210,138,.35);}
+.tr-rir-na{color:var(--t3, #6f7783); text-align:center;}
+.tr-rir-tag{font:700 11px/1 var(--ui); color:#ffd28a; background:rgba(255,210,138,.12); padding:3px 6px; border-radius:99px; margin-left:4px;}
+.tr-ed-ex.r3 .tr-ed-r{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 52px 36px;}

@@ -6,6 +6,12 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v236 (21 Dec 2026): RIR per set, Copy for sheet fixed for all four sessions + notes + History
+- Live workout: program exercises (they carry `rir`) get an RIR box on every working set (none on warm-ups). Saved as `rir` (0-10) on the set inside the workout entry. Shown in History ("2 RIR") and editable in Edit workout.
+- Copy for the sheet: now fills load, reps AND RIR (L to AC). Rows follow the sheet's exercise order, not the order done. Exercise notes are a second tap (paste at AF), because his AD/AE avg-RIR and volume columns are locked and a single paste across them is refused.
+- History: "Copy for sheet" button at the top of any finished Upper 1 / Lower 1 / Upper 2 / Lower 2 workout (two taps if it has notes).
+- Checked by pasting into Bailey's sandbox copy on all four tabs: every cell matched, his formulas untouched, nothing else changed.
+
 ## v235 (21 Dec 2026): tidier session picker on Plan your week (spacing only)
 
 ## v234 (21 Dec 2026): plan week = his four sessions, Copy for sheet
