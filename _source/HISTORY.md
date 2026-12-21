@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v233 — Tidy (21 Dec 2026)
+The warm-up circuit's note sits on its own line under the heading (it ran into the title). Nothing else changed.
+
 ## v232 — Coach's program (21 Dec 2026)
 1. Bailey's trainer's Block 1 (Google Sheet) is now the routine list: Upper 1, Lower 1, Upper 2, Lower 2 (`64-program-v232.js`), each with its warm-up circuit (3 items, no rest) and 3 working sets at 1 RIR with his reps, tempo and rest.
 2. Routine exercises can carry `reps`, `rir`, `tempo`, `wu` (all optional). Shown on the routine page ("Warm-up circuit" / "Working sets") and under each exercise in the live workout; warm-up items start as W sets and don't count as working sets in the routine score.

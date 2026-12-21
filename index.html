@@ -5484,6 +5484,7 @@ html.c2 .qt-text, html.c2 .qt-q{border-radius:16px;}
 html.c2 #view-train .tr-prog, .rx-ex .l.tr-prog{display:block; margin:0 0 8px; font:600 12.5px var(--ui); color:var(--t2); letter-spacing:.1px;}
 .rx-ex .l.tr-prog{margin:3px 0 0; color:var(--t2);}
 html.c2 #view-train .tr-wuh, .tr-wuh{margin-top:18px;}
+.tr-wun{margin:-6px 2px 10px;}
 </style>
 </head>
 <body>
@@ -6858,7 +6859,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "232";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "233";</script>
 <script src="foods.d490d52b23.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -32801,7 +32802,7 @@ function trOpenRoutine(id){
   h += '<div class="section-title">Aim for today</div>';
   r.ex.forEach((e, i) => {
     const t = e.wu ? {txt: (e.sets || 3) + ' × ' + trRepsTxt(e.reps, true), hint: ''} : trTarget(e.n, e.sets, e), rk = e.wu ? null : trRankOf(e.n);
-    if(e.wu && (i === 0 || !r.ex[i - 1].wu)) h += '<div class="section-title tr-wuh">Warm-up circuit<small class="tr-sh-r">' + esc(r.circ || '') + '</small></div>';
+    if(e.wu && (i === 0 || !r.ex[i - 1].wu)) h += '<div class="section-title tr-wuh">Warm-up circuit</div>' + (r.circ ? '<div class="tr-mini tr-wun">' + esc(r.circ) + '</div>' : '');
     if(!e.wu && i > 0 && r.ex[i - 1].wu) h += '<div class="section-title tr-wuh">Working sets</div>';
     h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
       (trProgLine(e) ? '<div class="l tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
