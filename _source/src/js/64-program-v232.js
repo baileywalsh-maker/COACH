@@ -55,7 +55,7 @@ const TR_PROGRAM_DAYS = [
     ['Single Arm Cable Curl (Face Away)', '8-12', '2122', 90], ['Straight Bar Tricep Push Down', '8-12', '2122', 90]]},
   {id: 'p1-lower2', name: 'Lower 2', wu: TR_PROGRAM_LOW_WU, ex: [
     ['Calf Raise (Seated)', '10-12', '2222', 120], ['Seated Hamstring Curl', '10-12', '2122', 120],
-    ['Hack Squat', '8-10', '3111', 180], ['Goblet SS', '8-10', '2221', 120],
+    ['Hack Squat', '8-10', '3111', 180], ['Goblet Split Squat', '8-10', '2221', 120],
     ['Declined Sit-up', '8-15', '3111', 120]]}
 ];
 function trProgramRoutines(){
@@ -83,3 +83,12 @@ function trProgramSwitch(){
   }catch(e){ return false; }
 }
 trProgramSwitch();
+// v234: "Goblet SS" is now "Goblet Split Squat" in his saved routines (workouts already finished keep the old name).
+function trGobletRename(){
+  try{
+    const rts = trJSON(TR_RT, []); let hit = false;
+    if(Array.isArray(rts)) rts.forEach(r => (r && r.ex || []).forEach(e => { if(e && e.n === 'Goblet SS'){ e.n = 'Goblet Split Squat'; hit = true; } }));
+    if(hit) lsSet(TR_RT, JSON.stringify(rts));
+  }catch(e){}
+}
+trGobletRename();

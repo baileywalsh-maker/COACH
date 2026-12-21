@@ -412,3 +412,9 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - Exercises: 26 new library rows (the trainer's own names, e.g. "Pull-up (Pronated Grip)", "Goblet SS"). Library only, no saved data.
 - Live workout: each exercise copies `reps`, `rir`, `tempo`, `wu` from its routine; `wu` exercises start as warm-up (`t: "w"`) sets. Saved workouts keep these fields; nothing reads them back except the screen.
 
+
+## v234 — plan week sessions, Copy for sheet (21 Dec 2026)
+- `coachplan:weeks` (already synced): each week may now also hold `rt` = {"YYYY-MM-DD": "<routine id>"} (p1-upper1, p1-lower1, p1-upper2, p1-lower2). Optional; older weeks have none. A week is "needs fixing" unless it has the four sessions once each on four days; it is never auto-changed.
+- HQ file `coach-plan.json`: weeks now may carry `sessions` {date: "Upper 1"}. Other fields are unchanged.
+- Routine exercise "Goblet SS" became "Goblet Split Squat" in `coachtrain:routines` (his p1-lower2). Finished workouts keep the old name.
+- Copy for sheet saves nothing; no new keys.

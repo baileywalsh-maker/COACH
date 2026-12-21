@@ -6,6 +6,12 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v234 (21 Dec 2026): plan week = his four sessions, Copy for sheet
+- Plan your week: each planned day has a Session picker (Upper 1, Lower 1, Upper 2, Lower 2). Turning a day on picks the next unused session. A week that doesn't have exactly the four sessions once each shows "Needs fixing" (in the editor and on the Train week card). Nothing is ever changed for him. Old plans without sessions are left as saved.
+- New optional `rt` per week in `coachplan:weeks`: {"YYYY-MM-DD": routine id}. The HQ file `coach-plan.json` gets an extra `sessions` map (date: name) per week; existing fields unchanged.
+- "Goblet SS" renamed to "Goblet Split Squat" (library, his saved routine; old name kept as a search alias; finished workouts keep the old name).
+- Workout wrapped: "Copy for the sheet" card for the four program workouts. Copies load and reps for sets 1-6 per exercise as tab-separated text to paste at L32 (week 1) / L53 (week 2) ... on the matching session tab. RIR is left empty. Warm-ups left out. Nothing saved.
+
 ## v233 — Tidy (21 Dec 2026)
 The warm-up circuit's note sits on its own line under the heading (it ran into the title). Nothing else changed.
 

@@ -13,6 +13,9 @@
    (Bailey gave it access, 14 Dec 2026): {weeks: {<mon>: {days}}, done: [dates trained, last
    35 days], habit: "Gym", at}. HQ reads it: the Gym habit is due only on planned days in a
    planned week, and ticks itself on days you trained. Written after a plan change and
+   v234: a week can also say which routine is on which day: `rt: {"YYYY-MM-DD": "<routine id>"}` (optional; older weeks have none).
+   With Bailey's four program routines, a week should hold exactly those four, once each. Anything else shows "Needs fixing" and is
+   never fixed for him.
    after a workout; the last copy sent is remembered in `coachmusesync-hq` (never synced).
    ---------------------------------------------------------------------------------------- */
 const PLAN_KEY = 'coachplan:weeks';
@@ -26,6 +29,8 @@ function planTimeFor(ds){ const w = planWeek(planMon(ds)); return w && Object.pr
 function planSave(mon, days, extra){
   const all = planAll(), w = Object.assign({skip: []}, all[mon] || {}, extra || {});
   w.days = {}; Object.keys(days || {}).sort().forEach(k => { if(planMon(k) === mon) w.days[k] = /^\d\d:\d\d$/.test(days[k]) ? days[k] : ''; });
+  const rtKeep = {}; Object.keys(w.rt || {}).forEach(k => { if(Object.prototype.hasOwnProperty.call(w.days, k) && w.rt[k]) rtKeep[k] = w.rt[k]; });
+  if(Object.keys(rtKeep).length) w.rt = rtKeep; else delete w.rt;
   w.set = Date.now(); if(!(extra && extra.by)) delete w.by;
   all[mon] = w;
   // keep a year
@@ -39,15 +44,30 @@ const PLAN_DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const planDayName = ds => PLAN_DN[(asDate(ds).getDay() + 6) % 7];
 function planSummary(mon){
   const d = planDays(mon), w = planWeek(mon);
-  return d.length ? d.map(x => planDayName(x) + (w.days[x] ? ' ' + w.days[x] : '')).join(' · ') : 'Nothing planned';
+  return d.length ? d.map(x => planDayName(x) + (planRtName(w.rt && w.rt[x]) ? ' ' + planRtName(w.rt[x]) : '') + (w.days[x] ? ' ' + w.days[x] : '')).join(' · ') : 'Nothing planned';
 }
+/* v234: which routine on which day */
+const PLAN_PROG = ['p1-upper1', 'p1-lower1', 'p1-upper2', 'p1-lower2'];
+function planRts(){ const all = trJSON(TR_RT, []); return PLAN_PROG.map(id => all.find(r => r && r.id === id)).filter(Boolean); }
+function planRtName(id){ if(!id) return ''; const r = trJSON(TR_RT, []).find(x => x && x.id === id); return r ? r.name : ''; }
+// What is wrong with a plan (days + routines)? [] = fine. Nothing is ever changed for him.
+function planProblems(days, rt){
+  const rts = planRts(), ds = Object.keys(days || {}).sort(); rt = rt || {};
+  if(!rts.length || !ds.length) return [];
+  const out = [], used = {};
+  if(ds.length !== rts.length) out.push(ds.length + ' day' + (ds.length === 1 ? '' : 's') + ' planned, but this week has ' + rts.length + ' sessions');
+  ds.forEach(d => { const id = rt[d]; if(!id || !rts.some(r => r.id === id)) out.push(planDayName(d) + ' has no session'); else used[id] = (used[id] || 0) + 1; });
+  rts.forEach(r => { if(!used[r.id]) out.push(r.name + ' isn\'t planned'); else if(used[r.id] > 1) out.push(r.name + ' is on ' + used[r.id] + ' days'); });
+  return out;
+}
+function planCheck(mon){ const w = planWeek(mon); return w ? planProblems(w.days, w.rt) : []; }
 
 /* ---- HQ ---- */
 async function planPushHQ(){
   let token = null; try{ token = museSyncToken(); }catch(e){}
   if(!token || PLAN_HQ.busy) return;
   const all = planAll(), weeks = {}, cut = planMon(addDays(new Date(), -35));
-  Object.keys(all).forEach(k => { if(k >= cut && all[k].days) weeks[k] = {days: all[k].days, skip: all[k].skip || []}; });
+  Object.keys(all).forEach(k => { if(k >= cut && all[k].days) weeks[k] = {days: all[k].days, skip: all[k].skip || []}; if(all[k].rt){ const ss = {}; Object.keys(all[k].rt).forEach(d => { const nm = planRtName(all[k].rt[d]); if(nm) ss[d] = nm; }); if(Object.keys(ss).length) weeks[k].sessions = ss; } });
   const from = ymd(addDays(new Date(), -35)), done = [];
   try{ trIdx().forEach(x => { if(x.d >= from && done.indexOf(x.d) < 0) done.push(x.d); }); }catch(e){}
   const body = {note: 'Written by COACH. Gym days Bailey planned, and days he trained. HQ reads this; edits here are replaced.', habit: 'Gym', weeks, done: done.sort()};
@@ -76,34 +96,37 @@ let PLAN_ED = null;
 function planOpen(mon){
   mon = mon || planMon(new Date());
   const w = planWeek(mon);
-  PLAN_ED = {mon, days: Object.assign({}, w ? w.days : {})};
+  PLAN_ED = {mon, days: Object.assign({}, w ? w.days : {}), rt: Object.assign({}, w && w.rt || {})};
   planDraw();
   if(!document.getElementById('tr-fin-backdrop').classList.contains('open')) openSheet('tr-fin-backdrop');
 }
 function planDraw(){
   const body = document.getElementById('tr-fin-body'); if(!body || !PLAN_ED) return;
   const E = PLAN_ED, thisMon = planMon(new Date()), nextMon = ymd(addDays(parseYMD(thisMon), 7)), today = todayYMD();
-  const n = Object.keys(E.days).length;
+  const n = Object.keys(E.days).length, RTS = planRts(); E.rt = E.rt || {};
   let h = '<div class="pl-page"><div class="fg-ph"><span class="fu-ic pl">' + PLAN_I.cal + '</span><div><div class="tr-fin-t">Plan your week</div><div class="tr-mini">Pick your gym days. Change them any time.</div></div></div>';
   h += '<div class="pl-seg"><button data-plw="' + thisMon + '" class="' + (E.mon === thisMon ? 'on' : '') + '">This week</button><button data-plw="' + nextMon + '" class="' + (E.mon === nextMon ? 'on' : '') + '">Next week</button></div>';
   h += '<div class="pl-days">';
   for(let i = 0; i < 7; i++){
     const ds = ymd(addDays(parseYMD(E.mon), i)), on = Object.prototype.hasOwnProperty.call(E.days, ds), past = ds < today, done = planTrained(ds);
     h += '<div class="pl-d' + (on ? ' on' : '') + (past ? ' past' : '') + (done ? ' done' : '') + '"><button class="pl-tg" data-pld="' + ds + '"' + (past && !on ? ' disabled' : '') + '><b>' + PLAN_DN[i] + '</b><small>' + asDate(ds).getDate() + '</small><i>' + (done ? PLAN_I.tick : on ? PLAN_I.bolt : '') + '</i></button>' +
-      (on ? '<label class="pl-tm"><span>Time</span><input type="time" data-plt="' + ds + '" value="' + (E.days[ds] || '') + '"></label>' : '<span class="pl-rest">' + (done ? 'Trained' : past ? '' : 'Rest') + '</span>') + '</div>';
+      (on ? '<label class="pl-tm"><span>Time</span><input type="time" data-plt="' + ds + '" value="' + (E.days[ds] || '') + '"></label>' + (RTS.length ? '<label class="pl-tm pl-rt"><span>Session</span><select data-plr="' + ds + '"><option value="">Pick one</option>' + RTS.map(r => '<option value="' + r.id + '"' + (E.rt[ds] === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select></label>' : '') : '<span class="pl-rest">' + (done ? 'Trained' : past ? '' : 'Rest') + '</span>') + '</div>';
   }
   h += '</div><div class="pl-sum"><b>' + n + '</b> session' + (n === 1 ? '' : 's') + (n ? '. Your Fuel Gauge works to these times.' : '. Tap a day to plan it.') + '</div>';
+  const bad = planProblems(E.days, E.rt);
+  if(bad.length) h += '<div class="pl-fix"><b>Needs fixing</b><span>' + bad.map(esc).join('. ') + '.</span></div>';
   let tk = null; try{ tk = museSyncToken(); }catch(e){}
   h += '<div class="pl-hq ' + (PLAN_HQ.msg ? 'err' : tk ? 'ok' : '') + '">' + PLAN_I.link + '<span>' + (PLAN_HQ.msg ? 'HQ: ' + esc(PLAN_HQ.msg) : tk ? 'HQ\'s Gym habit follows this plan' : 'Add your GitHub key in Settings → Sync to link HQ') + '</span></div>';
   h += '<button class="save-btn" id="pl-save">Save plan</button></div>';
   body.innerHTML = h;
-  body.querySelectorAll('[data-plw]').forEach(b => b.onclick = () => { const w = planWeek(b.dataset.plw); PLAN_ED = {mon: b.dataset.plw, days: Object.assign({}, w ? w.days : {})}; try{ tick(); }catch(e){} planDraw(); });
+  body.querySelectorAll('[data-plw]').forEach(b => b.onclick = () => { const w = planWeek(b.dataset.plw); PLAN_ED = {mon: b.dataset.plw, days: Object.assign({}, w ? w.days : {}), rt: Object.assign({}, w && w.rt || {})}; try{ tick(); }catch(e){} planDraw(); });
   body.querySelectorAll('[data-pld]').forEach(b => b.onclick = () => { const ds = b.dataset.pld; try{ tick(); }catch(e){}
-    if(Object.prototype.hasOwnProperty.call(E.days, ds)) delete E.days[ds]; else { const prev = Object.keys(E.days).map(k => E.days[k]).filter(Boolean).pop(); E.days[ds] = prev || ''; }
+    if(Object.prototype.hasOwnProperty.call(E.days, ds)){ delete E.days[ds]; delete E.rt[ds]; } else { const prev = Object.keys(E.days).map(k => E.days[k]).filter(Boolean).pop(); E.days[ds] = prev || ''; const free = RTS.find(r => Object.keys(E.rt).every(k => E.rt[k] !== r.id)); if(free) E.rt[ds] = free.id; }
     planDraw(); });
   body.querySelectorAll('[data-plt]').forEach(i => i.onchange = () => { E.days[i.dataset.plt] = i.value || ''; });
+  body.querySelectorAll('[data-plr]').forEach(i => i.onchange = () => { if(i.value) E.rt[i.dataset.plr] = i.value; else delete E.rt[i.dataset.plr]; planDraw(); });
   body.querySelector('#pl-save').onclick = () => {
-    planSave(E.mon, E.days); try{ sfx('food'); buzz(); }catch(e){}
+    planSave(E.mon, E.days, {rt: E.rt}); try{ sfx('food'); buzz(); }catch(e){}
     closeSheet('tr-fin-backdrop'); PLAN_ED = null;
     try{ trRefresh(); }catch(e){} try{ renderDay(); }catch(e){}
   };
@@ -127,6 +150,7 @@ function planDecorateTrain(box){
   if(small && n){ const done = trIdx().filter(x => x.d >= mon && x.d <= ymd(addDays(parseYMD(mon), 6))).length; small.textContent = done + ' of ' + n + ' planned' + (done >= n ? ' · done' : ''); }
   if(!card.querySelector('.pl-row')){
     card.insertAdjacentHTML('beforeend', '<button class="pl-row" id="pl-open"><span class="pl-ic">' + PLAN_I.cal + '</span><span><b>' + (n ? 'Your plan' : 'Plan your week') + '</b><small>' + esc(n ? planSummary(mon) : 'Pick your gym days and times') + '</small></span><em>' + (n ? 'Edit' : 'Plan') + '</em></button>');
+    if(n && planCheck(mon).length){ const sm = card.querySelector('#pl-open small'); if(sm){ sm.insertAdjacentHTML('beforeend', ' <i class="pl-badfix">Needs fixing</i>'); } }
     card.querySelector('#pl-open').onclick = () => { try{ tick(); }catch(e){} planOpen(mon); };
   }
 }
@@ -154,7 +178,7 @@ function planRenderHome(){
   if(box.innerHTML === html) return;
   box.innerHTML = html;
   box.querySelectorAll('[data-plmv]').forEach(b => b.onclick = () => { const [from, to] = b.dataset.plmv.split('|'), mon = planMon(from), w = planWeek(mon), days = Object.assign({}, w.days);
-    days[to] = days[from] || ''; delete days[from]; try{ tick(); sfx('food'); }catch(e){} planSave(mon, days); try{ renderDay(); trRefresh(); }catch(e){} });
+    days[to] = days[from] || ''; delete days[from]; const rt = Object.assign({}, w.rt || {}); if(rt[from]){ rt[to] = rt[from]; delete rt[from]; } try{ tick(); sfx('food'); }catch(e){} planSave(mon, days, {rt}); try{ renderDay(); trRefresh(); }catch(e){} });
   box.querySelectorAll('[data-plsk]').forEach(b => b.onclick = () => { const ds = b.dataset.plsk, mon = planMon(ds), w = planWeek(mon);
     planSave(mon, w.days, {skip: (w.skip || []).concat([ds])}); try{ tick(); renderDay(); }catch(e){} });
   box.querySelectorAll('[data-plgo]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){} planOpen(b.dataset.plgo); });

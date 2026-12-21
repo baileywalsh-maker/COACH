@@ -3035,6 +3035,59 @@ const TESTS = {
     check('v222: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
+  // v234: plan week = four sessions on four days, "needs fixing" notice, Goblet Split Squat, Copy for sheet
+  async v234(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-21T10:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const o = {};
+      CS.removeItem('coachtrain:program1'); lsSet(TR_RT, JSON.stringify([])); trProgramSwitch();
+      o.rts = planRts().map(x => x.name).join(',');
+      const mon = '2026-12-21';
+      o.five = planProblems({'2026-12-21': '', '2026-12-22': '', '2026-12-23': '', '2026-12-24': '', '2026-12-25': ''}, {}).join(' | ');
+      const good = {'2026-12-21': '', '2026-12-23': '', '2026-12-25': '', '2026-12-26': ''}, rt = {'2026-12-21': 'p1-upper1', '2026-12-23': 'p1-lower1', '2026-12-25': 'p1-upper2', '2026-12-26': 'p1-lower2'};
+      o.good = planProblems(good, rt).length;
+      o.dup = planProblems(good, Object.assign({}, rt, {'2026-12-26': 'p1-upper1'})).join(' | ');
+      // old plan (no routines) is left exactly as it was
+      lsSet(PLAN_KEY, JSON.stringify({[mon]: {days: {'2026-12-21': '17:00', '2026-12-22': '', '2026-12-23': '', '2026-12-24': '', '2026-12-25': ''}, skip: [], set: 1}}));
+      const before = CS.getItem(PLAN_KEY); o.flag = planCheck(mon).length > 0; o.untouched = CS.getItem(PLAN_KEY) === before;
+      // saving keeps routines only on planned days
+      planSave(mon, good, {rt: Object.assign({}, rt, {'2026-12-28': 'p1-lower2'})});
+      const w = planWeek(mon); o.saved = Object.keys(w.rt).sort().join(',') === Object.keys(rt).sort().join(',') && planCheck(mon).length === 0;
+      o.sum = planSummary(mon);
+      // the editor
+      planOpen(mon); await new Promise(r => setTimeout(r, 200));
+      o.sel = document.querySelectorAll('[data-plr]').length;
+      planDraw(); PLAN_ED = null;
+      // goblet split squat
+      o.lib = !!trLib().find(x => x.n === 'Goblet Split Squat') && !trLib().find(x => x.n === 'Goblet SS');
+      lsSet(TR_RT, JSON.stringify([{id: 'p1-lower2', name: 'Lower 2', ex: [{n: 'Goblet SS', sets: 3}]}])); trGobletRename();
+      o.renamed = trJSON(TR_RT, [])[0].ex[0].n;
+      // copy for sheet
+      const wk = {id: 'x1', name: 'Upper 1', d: '2026-12-29', ex: [
+        {n: 'Hanging', wu: true, sets: [{t: 'w', kg: '', reps: 10, done: true}]},
+        {n: 'Pull-up (Pronated Grip)', sets: [{t: 'n', kg: '', reps: 10, done: true}, {t: 'n', kg: 5, reps: 9, done: true}, {t: 'n', kg: 5, reps: 8, done: false}]},
+        {n: 'Plate Loaded Hollow Hold', sets: [{t: 'n', kg: 10, reps: '', sec: 20, done: true}]}]};
+      const blk = sheetBlock(wk); o.cell = blk.cell; o.week = blk.week; o.rowsN = blk.rows.length;
+      const lines = blk.tsv.split('\n'); o.cols = lines.map(l => l.split('\t').length).join(',');
+      o.l1 = lines[0].split('\t').slice(0, 9).join('|'); o.l2 = lines[1].split('\t').slice(0, 3).join('|');
+      o.notProg = sheetBlock({name: 'Legs', d: '2026-12-29', ex: wk.ex});
+      return o;
+    });
+    check('v234 plan: the four program sessions are found', r.rts === 'Upper 1,Lower 1,Upper 2,Lower 2', r.rts);
+    check('v234 plan: five days is flagged, four days with all four sessions is fine, a repeat is flagged', /5 days planned/.test(r.five) && r.good === 0 && /is on 2 days/.test(r.dup) && /Lower 2 isn't planned/.test(r.dup), r.five + ' // ' + r.dup);
+    check('v234 plan: an old plan is flagged but never changed', r.flag && r.untouched);
+    check('v234 plan: saving keeps the sessions on planned days only, and the summary names them', r.saved && /Mon Upper 1/.test(r.sum), r.sum);
+    check('v234 plan: each planned day has a session picker', r.sel === 4, String(r.sel));
+    check('v234 goblet split squat: library name and saved routine renamed', r.lib && r.renamed === 'Goblet Split Squat', r.renamed);
+    check('v234 sheet: week and cell are right, warm-ups left out, 18 cells per exercise', r.cell === 'L53' && r.week === 2 && r.rowsN === 2 && r.cols === '18,18', [r.cell, r.week, r.rowsN, r.cols].join(' '));
+    check('v234 sheet: only ticked sets, load blank for bodyweight, hollow hold uses seconds, RIR empty', r.l1 === '|10||5|9||' + '|' + '|' && r.l2 === '10|20|' || (r.l1 === '|10||5|9||||' && r.l2 === '10|20|'), r.l1 + ' // ' + r.l2);
+    check('v234 sheet: non-program workouts get no copy block', r.notProg === null);
+    check('v234: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
+
   // v232: coach's program (Upper 1 / Lower 1 / Upper 2 / Lower 2) with reps, RIR, tempo and warm-up circuits
   async v232(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
