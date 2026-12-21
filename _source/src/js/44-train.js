@@ -165,10 +165,14 @@ function trPrevious(name, excludeId){
 // Estimated one-rep max (Epley). Past 12 reps it says little, so those sets
 // count only for reps and volume.
 function trE1rm(kg, reps){ kg = Number(kg) || 0; reps = Number(reps) || 0; if(kg <= 0 || reps <= 0) return 0; if(reps === 1) return kg; if(reps > 12) return 0; return kg * (1 + reps / 30); }
+// v241: a check-only exercise: stretches/mobility, and every warm-up circuit item (unless it already has numbers saved).
+function trIsCheck(e){ return trEx(e.n).t === 'k'; }
+// v241: warm-up items (not stretches) keep their sets, but each set is only a tick: no kg or reps boxes.
+function trTickOnly(e){ return !!e && !!e.wu && trEx(e.n).t !== 'k' && !(e.sets || []).some(q => q && (Number(q.kg) > 0 || Number(q.reps) > 0)); }
 function trSetVol(s, x){ const kg = Number(s.kg) || 0, r = Number(s.reps) || 0; if(x.t === 'w') return kg * r; if(x.t === 'b') return kg * r; return 0; }
 function trWorkoutStats(w){
   let vol = 0, sets = 0, reps = 0;
-  (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; if(x.t === 'k') return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
+  (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; if(trIsCheck(e) && !(Number(s.kg) > 0 || Number(s.reps) > 0)) return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
   const mins = Math.max(1, Math.round(((w.end || Date.now()) - w.start) / 60000));
   return {vol: Math.round(vol), sets, reps, mins};
 }
@@ -469,17 +473,19 @@ function trSetRow(a, ei, si, x, prev){
   const pv = prev[si] ? trFmtSet(prev[si], x) : '—';
   const label = s.t === 'w' ? 'W' : s.t === 'd' ? 'D' : s.t === 'f' ? 'F' : String(e.sets.slice(0, si + 1).filter(q => q.t !== 'w').length);
   const rr = trHasRir(e, x);
-  const cls = 'tr-sets' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (rr ? ' r' : '') + (s.done ? ' done' : '') + (s.pr ? ' pr' : '');
+  const cls = 'tr-sets' + (trTickOnly(e) ? ' tk' : '') + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (rr ? ' r' : '') + (s.done ? ' done' : '') + (s.pr ? ' pr' : '');
   const ph = (k) => prev[si] && prev[si][k] != null && prev[si][k] !== '' ? fmtKg(prev[si][k]) : '';
   const val = k => k === 'min' ? (s.sec ? fmtKg(Math.round(s.sec / 6) / 10) : '') : (s[k] != null && s[k] !== '' ? fmtKg(s[k]) : '');
   const inp = (k, mode, place) => '<input class="tr-in" inputmode="' + mode + '" data-in="' + ei + ':' + si + ':' + k + '" value="' + val(k) + '" placeholder="' + place + '">';
   let mid;
-  if(x.t === 'c') mid = inp('km', 'decimal', ph('km') || 'km') + inp('min', 'decimal', prev[si] && prev[si].sec ? fmtKg(Math.round(prev[si].sec / 6) / 10) : 'min');
+  const tk = trTickOnly(e);
+  if(tk) mid = '';
+  else if(x.t === 'c') mid = inp('km', 'decimal', ph('km') || 'km') + inp('min', 'decimal', prev[si] && prev[si].sec ? fmtKg(Math.round(prev[si].sec / 6) / 10) : 'min');
   else if(x.t === 't') mid = inp('min', 'decimal', prev[si] && prev[si].sec ? (prev[si].sec / 60).toFixed(1).replace(/\.0$/, '') : 'min');
   else mid = inp('kg', 'decimal', ph('kg') || (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg')) + inp('reps', 'numeric', ph('reps') || 'reps');
   if(rr) mid += s.t === 'w' ? '<span class="tr-rir-na">–</span>' : '<input class="tr-in tr-rir" inputmode="numeric" data-in="' + ei + ':' + si + ':rir" value="' + (s.rir != null && s.rir !== '' ? s.rir : '') + '" placeholder="–">';
   return '<div class="tr-sw" data-sw="' + ei + ':' + si + '"><button class="tr-sw-del" data-del="' + ei + ':' + si + '" aria-label="Delete set">' + TR_I.bin + '<span>Delete</span></button>' +
-    '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + pv + '</span>' + mid +
+    '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + (trTickOnly(e) ? 'Warm-up' : pv) + '</span>' + mid +
     '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div></div>';
 }
 function trFmtSet(s, x){
@@ -504,21 +510,21 @@ function trRenderLive(box, a){
       '</span><div class="tr-stale-b"><button class="tr-pill solid" id="tr-stale-fin">Finish' + (last ? ' at ' + trHM(trEndGuess(a)) : '') + '</button><button class="tr-pill" id="tr-stale-keep">Keep going</button></div></div>'; }
   h += trPreCard(a);
   let kfix = false;
-  a.ex.forEach(e => { if(trEx(e.n).t === 'k' && e.sets.length !== 1){ const dn = e.sets.some(s => s.done); e.sets = [{t: 'n', done: dn}]; kfix = true; } });
+  a.ex.forEach(e => { if(trIsCheck(e) && e.sets.length !== 1){ const dn = e.sets.some(s => s.done); e.sets = [{t: 'n', done: dn}]; kfix = true; } });
   if(kfix) trSaveActive(a);
   a.ex.forEach((e, ei) => {
-    const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (!e.wu && (x.t === 'w' || x.t === 'b')) ? trTarget(e.n, e.sets.length, e) : null;
+    const x = trEx(e.n), kx = trIsCheck(e), prev = trPreviousGym(e.n, a.id), tgt = (!e.wu && (x.t === 'w' || x.t === 'b')) ? trTarget(e.n, e.sets.length, e) : null;
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
     h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex tw-ex' + (e.fold ? ' collapsed' : '') + (e.sets.length && doneN === e.sets.length ? ' all' : '') + trSsCls(a.ex, ei) + '" style="--ac:' + trAreaCol(e.n) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
       (tgt && !e.fold && tgt.aim ? '<small class="rx-tg">Aim <b>' + esc(tgt.aim) + '</b>' + (tgt.why ? ' · ' + esc(tgt.why) : '') + '</small>' : '') + '</span></button>' +
       trSetRing(doneN, e.sets.length) + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
       (trProgLine(e) ? '<div class="tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
-      (x.t === 'k' ? '' : '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>') +
+      (kx ? '' : '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>') +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
-      (x.t === 'k' ? '' : '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (trHasRir(e, x) ? ' r' : '') + '"><span>Set</span><span>Last time</span>' +
+      ((kx || trTickOnly(e)) ? '' : '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (trHasRir(e, x) ? ' r' : '') + '"><span>Set</span><span>Last time</span>' +
       (x.t === 'c' ? '<span>km</span><span>min</span>' : x.t === 't' ? '<span>min</span>' : '<span>' + (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg') + '</span><span>Reps</span>') + (trHasRir(e, x) ? '<span>RIR</span>' : '') + '<span></span></div>');
-    if(x.t === 'k') h += '<button class="tr-kk' + (e.sets[0].done ? ' on' : '') + '" data-ck="' + ei + ':0" aria-label="Done">' + TR_I.check + '<span>' + (e.sets[0].done ? 'Done' : 'Tap when done') + '</span></button></div></div>';
+    if(kx) h += '<button class="tr-kk' + (e.sets[0].done ? ' on' : '') + '" data-ck="' + ei + ':0" aria-label="Done">' + TR_I.check + '<span>' + (e.sets[0].done ? 'Done' : 'Tap when done') + '</span></button></div></div>';
     else { e.sets.forEach((s, si) => { h += trSetRow(a, ei, si, x, prev); });
     h += '<button class="tr-ghost sm" data-addset="' + ei + '">' + TR_I.plus + ' Add set</button></div></div>'; }
   });
@@ -572,10 +578,10 @@ function trToggleSet(key){
   if(!s.done){
     // An empty box takes last time's number, like Hevy.
     const prev = trPreviousGym(e.n, a.id)[si];
-    if(x.t === 'k'){ s.done = true; s.at = Date.now(); try{ sfx('set'); buzz(); }catch(_){} trSaveActive(a); trRefresh(); return; }
+    if(trIsCheck(e)){ s.done = true; s.at = Date.now(); try{ sfx('set'); buzz(); }catch(_){} trSaveActive(a); trRefresh(); return; }
     const fill = k => { if((s[k] === '' || s[k] == null) && prev && prev[k] != null && prev[k] !== '') s[k] = prev[k]; };
     if(x.t === 'c'){ fill('km'); fill('sec'); } else if(x.t === 't') fill('sec'); else { fill('kg'); fill('reps'); }
-    if(x.t !== 'c' && x.t !== 't' && !(Number(s.reps) > 0)){ try{ buzz(); }catch(_){} const r = document.querySelector('[data-in="' + ei + ':' + si + ':reps"]'); if(r) r.focus(); return; }
+    if(x.t !== 'c' && x.t !== 't' && !trTickOnly(e) && !(Number(s.reps) > 0)){ try{ buzz(); }catch(_){} const r = document.querySelector('[data-in="' + ei + ':' + si + ':reps"]'); if(r) r.focus(); return; }
     if((x.t === 'c' || x.t === 't') && !(Number(s.sec) > 0) && !(Number(s.km) > 0)){ const r = document.querySelector('[data-in="' + ei + ':' + si + ':' + (x.t === 'c' ? 'km' : 'min') + '"]'); if(r) r.focus(); return; }
     s.done = true; s.at = Date.now();
     // v189: a new best on ANY set: the heaviest weight, or the most load in one set (kg x reps).

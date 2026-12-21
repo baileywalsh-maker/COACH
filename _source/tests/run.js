@@ -3053,9 +3053,11 @@ const TESTS = {
       const st = trWorkoutStats(a); o.setsCount = st.sets;
       trToggleSet('0:0'); o.undone = trActive().ex[0].sets[0].done === false;
       o.fmt = trFmtSet({done: true, reps: 5}, trEx('Banded Lat Stretch'));
+      lsSet(TR_RT, JSON.stringify([{id: 'k2', name: 'T2', ex: [{n: 'Back-supported hanging leg raise', sets: 3, wu: true, reps: '10'}, {n: 'Half Kneeling Row and Reach', sets: 3, wu: true, reps: '6/es'}, {n: 'Pull Up', sets: 3}]}])); trSaveActive(null); trStart('k2'); o.wuOne = trActive().ex.map(e => e.sets.length).join(',') === '3,3,3'; { const bx = document.createElement('div'); document.body.appendChild(bx); trRenderLive(bx, trActive()); o.wuRows = bx.querySelectorAll('.tr-sets.tk').length; o.wuNoIn = !bx.querySelector('[data-in="0:0:reps"]') && !!bx.querySelector('[data-in="2:0:reps"]'); trToggleSet('0:0'); trToggleSet('1:1'); o.wuTick = trActive().ex[0].sets[0].done && trActive().ex[1].sets[1].done; o.wuOne = o.wuOne && o.wuRows === 6 && o.wuNoIn && o.wuTick; }
       return o;
     });
     check('v240 check-only: stretches and circles are type k; planks and lifts are not', r.types === 'kkkktwb' || r.types === 'kkkktwb', r.types);
+    check('v241 warm-up items with reps keep their sets, but each set is just a tick (no kg/reps boxes)', r.wuOne, JSON.stringify(r));
     check('v240 check-only: a stretch starts with one tick (not 3 sets), no rest button; lifts unchanged', r.sets === '1,3' && r.kk >= 1 && r.noRestFirst && r.restSecond, JSON.stringify(r));
     check('v240 check-only: ticking marks it done, does not count as a set, and un-ticks; history says Done', r.done && r.setsCount === 0 && r.undone && r.fmt === 'Done', JSON.stringify(r));
     check('v240: no errors', !p.errs.length, p.errs.join(' | '));
@@ -3207,7 +3209,7 @@ const TESTS = {
       trStart('p1-upper1'); await W(400);
       const a = trActive();
       o.ex = a.ex.length;
-      o.wuSets = a.ex.slice(0, 3).every(e => e.wu && (trEx(e.n).t === 'k' ? e.sets.length === 1 : e.sets.length === 3 && e.sets.every(q => q.t === 'w')));   // v240: stretches are one tick
+      o.wuSets = a.ex.slice(0, 3).every(e => e.wu && (trEx(e.n).t === 'k' ? e.sets.length === 1 : e.sets.length === 3 && e.sets.every(q => q.t === 'w')));   // stretches are one tick
       o.workSets = a.ex.slice(3).every(e => !e.wu && e.sets.length === 3 && e.sets.every(q => q.t === 'n'));
       o.carried = a.ex[3].reps === '8-12' && a.ex[3].rir === 1 && a.ex[3].tempo === '3111' && a.ex[3].rest === 180 && a.ex[5].reps === '10-12';
       setMode('train', true); trView = 'workout'; trRefresh(); await W(600);

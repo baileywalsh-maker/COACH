@@ -427,3 +427,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v240 (21 Dec 2026)
 - No new keys. Stretches, mobility moves and circles (name contains "stretch", "circles" or "child's pose") are now check-only: a workout stores them as ONE set `{t:'n', done:true}` with no kg, reps or sec. Old workouts that logged them with reps still read fine. Muse adding one of these to a workout: one set, `done: true`, no numbers.
+
+## v241 (21 Dec 2026)
+- No new keys. Warm-up items (`wu: true`) that are not stretches keep their sets but each set is only ticked: `{t:'w', done:true}`, no numbers. Old warm-ups with saved kg/reps still show them.

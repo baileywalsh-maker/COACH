@@ -105,3 +105,6 @@
 .tr-kk svg{width:22px; height:22px; flex:none; padding:5px; border-radius:50%; box-sizing:content-box; background:rgba(255,255,255,.08); color:transparent;}
 .tr-kk.on{background:linear-gradient(135deg, rgba(143,180,255,.22), rgba(127,224,176,.22)); color:#eafff4;}
 .tr-kk.on svg{background:linear-gradient(135deg, #8fb4ff, #7fe0b0); color:#0b1220;}
+
+.tr-sets.tk, #view-train .tr-sets.tk{grid-template-columns:34px minmax(0,1fr) 40px !important;}
+.tr-sets.tk > span:nth-child(2){font-size:13px; color:var(--t2,#a3aab4);}

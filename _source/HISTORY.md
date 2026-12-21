@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v241 — Warm-up sets are tick-only (21 Dec 2026)
+`trTickOnly(e)`: warm-up items that are not stretches keep their sets, but each set row is just a tick (no kg or reps boxes). Stretches stay one tick (v240). Test: suite v240.
+
 ## v240 — Check-only exercises (21 Dec 2026)
 Stretches, mobility and circles (`trLib` rule: name has stretch / circles / child's pose) get type `k`: one tick, no sets, kg, reps, time or rest timer. They don't count as sets in the session total. Routine/program warm-ups start with one tick. Old workouts with reps still display ('Done'). Test: suite v240.
 
