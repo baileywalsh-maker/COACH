@@ -6,6 +6,8 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v237 (21 Dec 2026): RIR box shows "–" until typed (it never fills itself in)
+
 ## v236 (21 Dec 2026): RIR per set, Copy for sheet fixed for all four sessions + notes + History
 - Live workout: program exercises (they carry `rir`) get an RIR box on every working set (none on warm-ups). Saved as `rir` (0-10) on the set inside the workout entry. Shown in History ("2 RIR") and editable in Edit workout.
 - Copy for the sheet: now fills load, reps AND RIR (L to AC). Rows follow the sheet's exercise order, not the order done. Exercise notes are a second tap (paste at AF), because his AD/AE avg-RIR and volume columns are locked and a single paste across them is refused.

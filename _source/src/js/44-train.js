@@ -475,7 +475,7 @@ function trSetRow(a, ei, si, x, prev){
   if(x.t === 'c') mid = inp('km', 'decimal', ph('km') || 'km') + inp('min', 'decimal', prev[si] && prev[si].sec ? fmtKg(Math.round(prev[si].sec / 6) / 10) : 'min');
   else if(x.t === 't') mid = inp('min', 'decimal', prev[si] && prev[si].sec ? (prev[si].sec / 60).toFixed(1).replace(/\.0$/, '') : 'min');
   else mid = inp('kg', 'decimal', ph('kg') || (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg')) + inp('reps', 'numeric', ph('reps') || 'reps');
-  if(rr) mid += s.t === 'w' ? '<span class="tr-rir-na">–</span>' : '<input class="tr-in tr-rir" inputmode="numeric" data-in="' + ei + ':' + si + ':rir" value="' + (s.rir != null && s.rir !== '' ? s.rir : '') + '" placeholder="' + (e.rir != null ? e.rir : 'RIR') + '">';
+  if(rr) mid += s.t === 'w' ? '<span class="tr-rir-na">–</span>' : '<input class="tr-in tr-rir" inputmode="numeric" data-in="' + ei + ':' + si + ':rir" value="' + (s.rir != null && s.rir !== '' ? s.rir : '') + '" placeholder="–">';
   return '<div class="tr-sw" data-sw="' + ei + ':' + si + '"><button class="tr-sw-del" data-del="' + ei + ':' + si + '" aria-label="Delete set">' + TR_I.bin + '<span>Delete</span></button>' +
     '<div class="' + cls + '"><button class="tr-sn ' + (s.t || 'n') + '" data-st="' + ei + ':' + si + '">' + label + (s.pr ? TR_PB_DOT : '') + '</button><span>' + pv + '</span>' + mid +
     '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div></div>';
