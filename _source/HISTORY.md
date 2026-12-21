@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v240 — Check-only exercises (21 Dec 2026)
+Stretches, mobility and circles (`trLib` rule: name has stretch / circles / child's pose) get type `k`: one tick, no sets, kg, reps, time or rest timer. They don't count as sets in the session total. Routine/program warm-ups start with one tick. Old workouts with reps still display ('Done'). Test: suite v240.
+
 ## v239 — Planned days on Eat or Train (21 Dec 2026)
 The week squares on the Train card: a day with a session planned in Week Lock is filled like a done day and has a white outline (`.lc-week i.plan`). Test: suite v239.
 

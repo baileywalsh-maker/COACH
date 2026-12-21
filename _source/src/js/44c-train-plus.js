@@ -317,7 +317,7 @@ function trOpenRoutine(id){
   h += '<button class="rx-start" id="rx-go">Start routine</button>';
   h += '<div class="section-title">Aim for today</div>';
   r.ex.forEach((e, i) => {
-    const t = e.wu ? {txt: (e.sets || 3) + ' × ' + trRepsTxt(e.reps, true), hint: ''} : trTarget(e.n, e.sets, e), rk = e.wu ? null : trRankOf(e.n);
+    const t = trEx(e.n).t === 'k' ? {txt: 'Check off' + (e.reps ? ' · ' + e.reps.toString().replace(/breaths/, ' breaths') : ''), hint: ''} : e.wu ? {txt: (e.sets || 3) + ' × ' + trRepsTxt(e.reps, true), hint: ''} : trTarget(e.n, e.sets, e), rk = e.wu ? null : trRankOf(e.n);
     if(e.wu && (i === 0 || !r.ex[i - 1].wu)) h += '<div class="section-title tr-wuh">Warm-up circuit</div>' + (r.circ ? '<div class="tr-mini tr-wun">' + esc(r.circ) + '</div>' : '');
     if(!e.wu && i > 0 && r.ex[i - 1].wu) h += '<div class="section-title tr-wuh">Working sets</div>';
     h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +

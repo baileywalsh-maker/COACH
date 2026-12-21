@@ -35,9 +35,11 @@ function trLib(){
   if(!TR_ROWS){ try{ TR_ROWS = JSON.parse(coachData('EXERCISES') || '[]'); }catch(e){ TR_ROWS = []; } }
   const rows = TR_ROWS;
   const custom = trJSON(TR_CUSTOM, []);
-  TR_LIB = rows.map((r, i) => ({n: r[0], e: r[1], p: r[2], s: r[3] ? r[3].split(',') : [], t: r[4] || 'w', sl: r[5] || '',
+  // v240: stretches and mobility moves have no reps, weight or time worth logging: they are just ticked off ('k').
+  const chk = (n, t) => /stretch|circles|child's pose/i.test(n) ? 'k' : t;
+  TR_LIB = rows.map((r, i) => ({n: r[0], e: r[1], p: r[2], s: r[3] ? r[3].split(',') : [], t: chk(r[0], r[4] || 'w'), sl: r[5] || '',
                                 al: r[6] ? r[6].split('|') : [], k: r[7] || '', img: r[8] || '', core: i < 180}));
-  custom.forEach(c => TR_LIB.push(Object.assign({s: [], al: [], sl: '', k: '', core: true, mine: true}, c)));
+  custom.forEach(c => TR_LIB.push(Object.assign({s: [], al: [], sl: '', k: '', core: true, mine: true}, c, {t: chk(c.n || '', c.t || 'w')})));
   TR_BY = new Map(TR_LIB.map(x => [x.n, x]));
   TR_LIB.forEach(trIndexEx);
   return TR_LIB;
@@ -166,7 +168,7 @@ function trE1rm(kg, reps){ kg = Number(kg) || 0; reps = Number(reps) || 0; if(kg
 function trSetVol(s, x){ const kg = Number(s.kg) || 0, r = Number(s.reps) || 0; if(x.t === 'w') return kg * r; if(x.t === 'b') return kg * r; return 0; }
 function trWorkoutStats(w){
   let vol = 0, sets = 0, reps = 0;
-  (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
+  (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; if(x.t === 'k') return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
   const mins = Math.max(1, Math.round(((w.end || Date.now()) - w.start) / 60000));
   return {vol: Math.round(vol), sets, reps, mins};
 }
@@ -430,7 +432,7 @@ function trStart(rtId){
   if(rtId){
     const r = trJSON(TR_RT, []).find(r => r.id === rtId);
     if(r){ a.name = r.name; a.rt = r.id;
-      a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = Math.max(1, e.sets || prev.length || 3);
+      a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = trEx(e.n).t === 'k' ? 1 : Math.max(1, e.sets || prev.length || 3);
         const o = {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (e.wu || (prev[i] && prev[i].t === 'w')) ? 'w' : 'n', done: false}))};
         if(e.wu) o.wu = true;
         if(e.reps != null) o.reps = e.reps; if(e.rir != null) o.rir = e.rir; if(e.tempo) o.tempo = e.tempo;   // v232: the program's targets
@@ -481,6 +483,7 @@ function trSetRow(a, ei, si, x, prev){
     '<button class="tr-ck' + (s.done ? ' on' : '') + '" data-ck="' + ei + ':' + si + '" aria-label="Done">' + TR_I.check + '</button></div></div>';
 }
 function trFmtSet(s, x){
+  if(x.t === 'k') return s.done === false ? '—' : 'Done';
   if(x.t === 'c') return (s.km ? fmtKg(s.km) + ' km' : '') + (s.sec ? (s.km ? ' · ' : '') + fmtMins(s.sec / 60) : '') || '—';
   if(x.t === 't') return s.sec ? fmtDur(s.sec) : '—';
   if(x.t === 'b') return (s.kg ? '+' + fmtKg(s.kg) + ' × ' : '') + (s.reps || 0) + (s.kg ? '' : ' reps');
@@ -500,6 +503,9 @@ function trRenderLive(box, a){
     if(idle > 90 * 60000) h += '<div class="tr-card tr-stale"><b>Still training?</b><span>' + (last ? 'Your last set was at ' + trHM(last) + '.' : 'Started at ' + trHM(a.start) + ', no sets ticked.') +
       '</span><div class="tr-stale-b"><button class="tr-pill solid" id="tr-stale-fin">Finish' + (last ? ' at ' + trHM(trEndGuess(a)) : '') + '</button><button class="tr-pill" id="tr-stale-keep">Keep going</button></div></div>'; }
   h += trPreCard(a);
+  let kfix = false;
+  a.ex.forEach(e => { if(trEx(e.n).t === 'k' && e.sets.length !== 1){ const dn = e.sets.some(s => s.done); e.sets = [{t: 'n', done: dn}]; kfix = true; } });
+  if(kfix) trSaveActive(a);
   a.ex.forEach((e, ei) => {
     const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (!e.wu && (x.t === 'w' || x.t === 'b')) ? trTarget(e.n, e.sets.length, e) : null;
     const doneN = e.sets.filter(s => s.done).length;
@@ -508,12 +514,13 @@ function trRenderLive(box, a){
       (tgt && !e.fold && tgt.aim ? '<small class="rx-tg">Aim <b>' + esc(tgt.aim) + '</b>' + (tgt.why ? ' · ' + esc(tgt.why) : '') + '</small>' : '') + '</span></button>' +
       trSetRing(doneN, e.sets.length) + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
       (trProgLine(e) ? '<div class="tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
-      '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>' +
+      (x.t === 'k' ? '' : '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>') +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
-      '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (trHasRir(e, x) ? ' r' : '') + '"><span>Set</span><span>Last time</span>' +
-      (x.t === 'c' ? '<span>km</span><span>min</span>' : x.t === 't' ? '<span>min</span>' : '<span>' + (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg') + '</span><span>Reps</span>') + (trHasRir(e, x) ? '<span>RIR</span>' : '') + '<span></span></div>';
-    e.sets.forEach((s, si) => { h += trSetRow(a, ei, si, x, prev); });
-    h += '<button class="tr-ghost sm" data-addset="' + ei + '">' + TR_I.plus + ' Add set</button></div></div>';
+      (x.t === 'k' ? '' : '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + (trHasRir(e, x) ? ' r' : '') + '"><span>Set</span><span>Last time</span>' +
+      (x.t === 'c' ? '<span>km</span><span>min</span>' : x.t === 't' ? '<span>min</span>' : '<span>' + (x.t === 'b' ? '+kg' : x.t === 'a' ? '−kg' : 'kg') + '</span><span>Reps</span>') + (trHasRir(e, x) ? '<span>RIR</span>' : '') + '<span></span></div>');
+    if(x.t === 'k') h += '<button class="tr-kk' + (e.sets[0].done ? ' on' : '') + '" data-ck="' + ei + ':0" aria-label="Done">' + TR_I.check + '<span>' + (e.sets[0].done ? 'Done' : 'Tap when done') + '</span></button></div></div>';
+    else { e.sets.forEach((s, si) => { h += trSetRow(a, ei, si, x, prev); });
+    h += '<button class="tr-ghost sm" data-addset="' + ei + '">' + TR_I.plus + ' Add set</button></div></div>'; }
   });
   h += '<button class="tr-ghost" id="tr-addex">' + TR_I.plus + ' Add exercise</button>';
   h += '<button class="tr-ghost tr-discard" id="tr-discard">Discard workout</button>';
@@ -565,6 +572,7 @@ function trToggleSet(key){
   if(!s.done){
     // An empty box takes last time's number, like Hevy.
     const prev = trPreviousGym(e.n, a.id)[si];
+    if(x.t === 'k'){ s.done = true; s.at = Date.now(); try{ sfx('set'); buzz(); }catch(_){} trSaveActive(a); trRefresh(); return; }
     const fill = k => { if((s[k] === '' || s[k] == null) && prev && prev[k] != null && prev[k] !== '') s[k] = prev[k]; };
     if(x.t === 'c'){ fill('km'); fill('sec'); } else if(x.t === 't') fill('sec'); else { fill('kg'); fill('reps'); }
     if(x.t !== 'c' && x.t !== 't' && !(Number(s.reps) > 0)){ try{ buzz(); }catch(_){} const r = document.querySelector('[data-in="' + ei + ':' + si + ':reps"]'); if(r) r.focus(); return; }
@@ -740,7 +748,7 @@ function trPickDone(){
   if(!names.length) return;
   if(trPick.for === 'routine'){ trRoutineAdd(names); return; }
   const a = trActive(); if(!a) return;
-  const mk = n => { const prev = trPrevious(n); const k = Math.max(1, prev.length || 3);
+  const mk = n => { const prev = trPrevious(n); const k = trEx(n).t === 'k' ? 1 : Math.max(1, prev.length || 3);
     return {n, sets: Array.from({length: k}, (_, i) => ({t: prev[i] && prev[i].t === 'w' ? 'w' : 'n', done: false}))}; };
   if(trPick.mode === 'swap') a.ex[trPick.idx] = mk(names[0]);
   else names.forEach(n => a.ex.push(mk(n)));

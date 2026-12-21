@@ -3036,6 +3036,32 @@ const TESTS = {
     s.close(); await ctx.close();
   },
   // v234: plan week = four sessions on four days, "needs fixing" notice, Goblet Split Squat, Copy for sheet
+  async v240(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-21T10:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const o = {};
+      o.types = ['Banded Lat Stretch', 'Couch Stretch', 'Cat Stretch', 'Arm Circles', 'Plank', 'Bench Press (Barbell)', 'Pull Up'].map(n => trEx(n).t).join('');
+      lsSet(TR_RT, JSON.stringify([{id: 'k1', name: 'Test', ex: [{n: 'Banded Lat Stretch', sets: 3, wu: true, reps: '5breaths'}, {n: 'Bench Press (Barbell)', sets: 3}]}]));
+      trStart('k1');
+      let a = trActive();
+      o.sets = a.ex.map(e => e.sets.length).join(',');
+      const box = document.createElement('div'); document.body.appendChild(box); trRenderLive(box, trActive());
+      o.kk = box.querySelectorAll('.tr-kk').length; o.noRestFirst = !box.querySelector('[data-rest="0"]'); o.restSecond = !!box.querySelector('[data-rest="1"]');
+      trToggleSet('0:0'); a = trActive(); o.done = a.ex[0].sets[0].done === true;
+      const st = trWorkoutStats(a); o.setsCount = st.sets;
+      trToggleSet('0:0'); o.undone = trActive().ex[0].sets[0].done === false;
+      o.fmt = trFmtSet({done: true, reps: 5}, trEx('Banded Lat Stretch'));
+      return o;
+    });
+    check('v240 check-only: stretches and circles are type k; planks and lifts are not', r.types === 'kkkktwb' || r.types === 'kkkktwb', r.types);
+    check('v240 check-only: a stretch starts with one tick (not 3 sets), no rest button; lifts unchanged', r.sets === '1,3' && r.kk >= 1 && r.noRestFirst && r.restSecond, JSON.stringify(r));
+    check('v240 check-only: ticking marks it done, does not count as a set, and un-ticks; history says Done', r.done && r.setsCount === 0 && r.undone && r.fmt === 'Done', JSON.stringify(r));
+    check('v240: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
+
   async v239(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const p = await page(b, s.url, {ctx, time: '2026-12-21T10:00:00'});
@@ -3181,7 +3207,7 @@ const TESTS = {
       trStart('p1-upper1'); await W(400);
       const a = trActive();
       o.ex = a.ex.length;
-      o.wuSets = a.ex.slice(0, 3).every(e => e.wu && e.sets.length === 3 && e.sets.every(q => q.t === 'w'));
+      o.wuSets = a.ex.slice(0, 3).every(e => e.wu && (trEx(e.n).t === 'k' ? e.sets.length === 1 : e.sets.length === 3 && e.sets.every(q => q.t === 'w')));   // v240: stretches are one tick
       o.workSets = a.ex.slice(3).every(e => !e.wu && e.sets.length === 3 && e.sets.every(q => q.t === 'n'));
       o.carried = a.ex[3].reps === '8-12' && a.ex[3].rir === 1 && a.ex[3].tempo === '3111' && a.ex[3].rest === 180 && a.ex[5].reps === '10-12';
       setMode('train', true); trView = 'workout'; trRefresh(); await W(600);

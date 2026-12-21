@@ -424,3 +424,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v239 (21 Dec 2026)
 - Look only: planned days on the Eat or Train page. Reads the existing Week Lock plan (`coachplan:weeks`). No new keys.
+
+## v240 (21 Dec 2026)
+- No new keys. Stretches, mobility moves and circles (name contains "stretch", "circles" or "child's pose") are now check-only: a workout stores them as ONE set `{t:'n', done:true}` with no kg, reps or sec. Old workouts that logged them with reps still read fine. Muse adding one of these to a workout: one set, `done: true`, no numbers.
