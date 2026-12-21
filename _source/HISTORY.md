@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v244 — More variants + Preacher Curl (EZ Bar) (21 Dec 2026)
+62 equipment variants added to EXERCISES.json (EZ bar, cable, dumbbell, Smith machine, machine versions of common lifts, weighted pull/chin/dip). `66-v244.js`: one-time rename map `TR_RENAMES` (Preacher Curl (Barbell) → (EZ Bar)) over workouts, index, routines, archive, active workout, log-as choices; marker `coachtrainrenamed`. Names only; sets untouched. Test: suite v240.
+
 ## v243 — RIR on every exercise (21 Dec 2026)
 `trHasRir`: every weight/reps exercise (not just program ones) has an RIR box per working set. Not on warm-ups, ticks, timed or cardio. Test: suite v240.
 

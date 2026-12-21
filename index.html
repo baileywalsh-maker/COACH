@@ -6885,8 +6885,8 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "243";</script>
-<script src="foods.343439298e.js"></script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "244";</script>
+<script src="foods.64ba96fded.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
    once, at the same point the old inline lists were defined. The block is then
@@ -40475,6 +40475,46 @@ function sheetWire(btn, b, short){
     return r;
   };
 })();
+/* =====================================================================
+   v244: exercise renames (one time) + more equipment variants.
+   Bailey's preacher curl history was logged on "Preacher Curl (Barbell)" but it is an EZ bar.
+   A rename here moves every saved mention of the old name onto the new one, ONCE
+   (the marker key coachtrainrenamed says it's done), so later choices stay as chosen.
+   It only changes the name text: sets, weights, dates, notes are untouched.
+   ===================================================================== */
+const TR_RENAMES = {'Preacher Curl (Barbell)': 'Preacher Curl (EZ Bar)'};
+function trRenameRun(){
+  let done = {}; try{ done = JSON.parse(CS.getItem('coachtrainrenamed')) || {}; }catch(e){}
+  const todo = Object.keys(TR_RENAMES).filter(k => done[k] !== TR_RENAMES[k]);
+  if(!todo.length) return 0;
+  const fix = n => (todo.indexOf(n) >= 0 ? TR_RENAMES[n] : n);
+  let changed = 0;
+  const putIf = (k, obj, before) => { const after = JSON.stringify(obj); if(after !== before){ lsSet(k, after); changed++; } };
+  // finished workouts + the index lines
+  const idxRaw = CS.getItem(TR_IDX); let idx = null; try{ idx = JSON.parse(idxRaw) || []; }catch(e){ idx = null; }
+  if(idx && idxRaw){
+    idx.forEach(l => {
+      if(Array.isArray(l.x)) l.x = l.x.map(fix);
+      const k = TR_W + l.id, raw = CS.getItem(k); if(!raw) return;
+      let w; try{ w = JSON.parse(raw); }catch(e){ return; }
+      (w.ex || []).forEach(e => { e.n = fix(e.n); });
+      putIf(k, w, raw);
+    });
+    putIf(TR_IDX, idx, idxRaw);
+  }
+  // routines, the old routines, the workout in progress, how-to-log choices
+  [TR_RT, 'coachtrain:routines-archive'].forEach(k => {
+    const raw = CS.getItem(k); if(!raw) return; let r; try{ r = JSON.parse(raw); }catch(e){ return; }
+    (Array.isArray(r) ? r : []).forEach(x => (x.ex || []).forEach(e => { e.n = fix(e.n); }));
+    putIf(k, r, raw);
+  });
+  { const raw = CS.getItem(TR_ACTIVE); if(raw){ try{ const a = JSON.parse(raw); (a.ex || []).forEach(e => { e.n = fix(e.n); }); putIf(TR_ACTIVE, a, raw); }catch(e){} } }
+  { const raw = CS.getItem(TR_LOGAS); if(raw){ try{ const m = JSON.parse(raw); todo.forEach(o => { if(m[o] != null && m[TR_RENAMES[o]] == null){ m[TR_RENAMES[o]] = m[o]; delete m[o]; } }); putIf(TR_LOGAS, m, raw); }catch(e){} } }
+  if(changed){ todo.forEach(k => { done[k] = TR_RENAMES[k]; }); lsSet('coachtrainrenamed', JSON.stringify(done)); }
+  try{ TR_LIB = null; if(typeof trLib === 'function') trLib(); }catch(e){}
+  return changed;
+}
+setTimeout(() => { try{ trRenameRun(); }catch(e){} }, 6000);
 </script>
 <script>COACH_BOOT();</script>
 </body>

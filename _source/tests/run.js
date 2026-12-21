@@ -1379,7 +1379,7 @@ const TESTS = {
     await p.evaluate(()=>trGymAsk(trActive().ex.map(e => e.n))); await p.waitForTimeout(700);
     const ask = await p.evaluate(()=>({open: document.getElementById('tr-gym-backdrop').classList.contains('open'), rows: document.querySelectorAll('#tr-gym-body .rx-ask').length, gym: trActive().gym}));
     await p.evaluate(()=>{ document.querySelectorAll('#tr-gym-body [data-gh$=":same"]').forEach(b => b.click()); document.getElementById('tr-gym-ok').click(); }); await p.waitForTimeout(500);
-    const after = await p.evaluate(()=>({again: trGymNeeds('Bench Press (Barbell)') === trGymNeeds('Bench Press (Barbell)'), rope: trGymNeeds('Triceps Rope Pushdown'), preacher: trGymNeeds('Preacher Curl (Barbell)')}));
+    const after = await p.evaluate(()=>({again: trGymNeeds('Bench Press (Barbell)') === trGymNeeds('Bench Press (Barbell)'), rope: trGymNeeds('Triceps Rope Pushdown'), preacher: trActive().ex.some(e => /Preacher/.test(e.n) && trGymNeeds(e.n))}));
     check('v151 first time: one sheet lists the lifts to confirm; answered ones are not asked again', ask.open && ask.rows >= 1 && ask.gym === 'g1' && !after.rope && !after.preacher, JSON.stringify([ask, after]));
     const fin = await p.evaluate(()=>{ const a = trActive(); a.ex.forEach(e => e.sets.forEach(s => { s.kg = 20; s.reps = 10; s.done = true; })); trSaveActive(a); trFinish({quick: true});
       const t = document.getElementById('ln-in').textContent; const w = trLoadW(a.id); try{ lnClose('train'); }catch(e){} return {score: /session score/i.test(t), next: /next time/i.test(t), vs: /compared with last time/i.test(t), gym: w.gym}; });
@@ -3063,9 +3063,23 @@ const TESTS = {
       trSaveActive(null); trStart('k3'); o.m4 = trActive().ex[0].sets.length === 3 && trLogMode(trActive().ex[0]) === 'sets' && trLogMode(trActive().ex[1]) === 'full';
       trSaveActive(null); lsSet(TR_RT, JSON.stringify([{id: 'k4', name: 'T4', ex: [{n: 'Seated Cable Row - V Grip (Cable)', sets: 3}, {n: 'Plank', sets: 2}]}])); trStart('k4'); { const bx = document.createElement('div'); document.body.appendChild(bx); trRenderLive(bx, trActive()); o.rirAny = bx.querySelectorAll('[data-in$=":rir"]').length; }
       o.m5 = trLogMode({n: 'Couch Stretch', sets: 3, wu: true}) === 'full' ? 'x' : 'ok';
+      // v244: rename migration + variants
+      { TR_LIB = null; const L = trLib(); const nm = x => L.some(e => e.n === x);
+        o.v = nm('Preacher Curl (EZ Bar)') && nm('Preacher Curl (Cable)') && nm('Bent Over Row (Dumbbell)') && nm('Squat (Machine)') && nm('Skullcrusher (EZ Bar)');
+        lsSet(TR_IDX, JSON.stringify([{id: 'rn1', d: '2026-12-01', s: 1, n: 'Arms', v: 100, k: 3, m: 30, x: ['Preacher Curl (Barbell)', 'Bench Press (Barbell)']}]));
+        lsSet(TR_W + 'rn1', JSON.stringify({id: 'rn1', d: '2026-12-01', name: 'Arms', ex: [{n: 'Preacher Curl (Barbell)', sets: [{kg: 30, reps: 10, done: true}]}, {n: 'Bench Press (Barbell)', sets: [{kg: 60, reps: 8, done: true}]}]}));
+        lsSet(TR_RT, JSON.stringify([{id: 'rr', name: 'R', ex: [{n: 'Preacher Curl (Barbell)', sets: 3}]}]));
+        CS.removeItem('coachtrainrenamed');
+        const c1 = trRenameRun();
+        const w = JSON.parse(CS.getItem(TR_W + 'rn1')), rt = JSON.parse(CS.getItem(TR_RT)), ix = JSON.parse(CS.getItem(TR_IDX));
+        o.rn = w.ex[0].n === 'Preacher Curl (EZ Bar)' && w.ex[0].sets[0].kg === 30 && w.ex[1].n === 'Bench Press (Barbell)' && rt[0].ex[0].n === 'Preacher Curl (EZ Bar)' && ix[0].x[0] === 'Preacher Curl (EZ Bar)' && c1 >= 3;
+        lsSet(TR_RT, JSON.stringify([{id: 'rr', name: 'R', ex: [{n: 'Preacher Curl (Barbell)', sets: 3}]}]));
+        o.once = trRenameRun() === 0 && JSON.parse(CS.getItem(TR_RT))[0].ex[0].n === 'Preacher Curl (Barbell)';
+      }
       return o;
     });
     check('v240 check-only: stretches and circles are type k; planks and lifts are not', r.types === 'kkkktwb' || r.types === 'kkkktwb', r.types);
+    check('v244 variants added + preacher curl history moved to EZ Bar once (workouts, index, routines), other lifts untouched, never repeats', r.v && r.rn && r.once, JSON.stringify([r.v, r.rn, r.once]));
     check('v243 RIR: every weight/reps exercise has an RIR box on each set (3 on a seated row), none on time exercises', r.rirAny === 3, JSON.stringify(r.rirAny));
     check('v242 log as: any exercise can be switched to one tick / tick each set / reps and weight, and it is remembered next time', r.m1 && r.m2 && r.m3 && r.m4, JSON.stringify(r));
     check('v241 warm-up items with reps keep their sets, but each set is just a tick (no kg/reps boxes)', r.wuOne, JSON.stringify(r));
