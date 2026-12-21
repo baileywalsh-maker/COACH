@@ -5480,6 +5480,10 @@ html.c2 .db-two button{border-radius:var(--r-card);}
 html.c2 .db-story{border-radius:16px;}
 html.c2 .qt-open, html.c2 .lib-entry, html.c2 .fd-lib{border-radius:var(--r-card);}
 html.c2 .qt-text, html.c2 .qt-q{border-radius:16px;}
+/* v232: the program's targets under an exercise, and the warm-up circuit heading */
+html.c2 #view-train .tr-prog, .rx-ex .l.tr-prog{display:block; margin:0 0 8px; font:600 12.5px var(--ui); color:var(--t2); letter-spacing:.1px;}
+.rx-ex .l.tr-prog{margin:3px 0 0; color:var(--t2);}
+html.c2 #view-train .tr-wuh, .tr-wuh{margin-top:18px;}
 </style>
 </head>
 <body>
@@ -6854,8 +6858,8 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "231";</script>
-<script src="foods.8aee907c2b.js"></script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "232";</script>
+<script src="foods.d490d52b23.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
    once, at the same point the old inline lists were defined. The block is then
@@ -31377,7 +31381,10 @@ function trStart(rtId){
     const r = trJSON(TR_RT, []).find(r => r.id === rtId);
     if(r){ a.name = r.name; a.rt = r.id;
       a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = Math.max(1, e.sets || prev.length || 3);
-        return {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (prev[i] && prev[i].t === 'w') ? 'w' : 'n', done: false}))}; }); }
+        const o = {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (e.wu || (prev[i] && prev[i].t === 'w')) ? 'w' : 'n', done: false}))};
+        if(e.wu) o.wu = true;
+        if(e.reps != null) o.reps = e.reps; if(e.rir != null) o.rir = e.rir; if(e.tempo) o.tempo = e.tempo;   // v232: the program's targets
+        return o; }); }
   }
   trSaveActive(a);
   try{ buzz('big'); }catch(e){}
@@ -31440,12 +31447,13 @@ function trRenderLive(box, a){
       '</span><div class="tr-stale-b"><button class="tr-pill solid" id="tr-stale-fin">Finish' + (last ? ' at ' + trHM(trEndGuess(a)) : '') + '</button><button class="tr-pill" id="tr-stale-keep">Keep going</button></div></div>'; }
   h += trPreCard(a);
   a.ex.forEach((e, ei) => {
-    const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
+    const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (!e.wu && (x.t === 'w' || x.t === 'b')) ? trTarget(e.n, e.sets.length, e) : null;
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
     h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex tw-ex' + (e.fold ? ' collapsed' : '') + (e.sets.length && doneN === e.sets.length ? ' all' : '') + trSsCls(a.ex, ei) + '" style="--ac:' + trAreaCol(e.n) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
       (tgt && !e.fold && tgt.aim ? '<small class="rx-tg">Aim <b>' + esc(tgt.aim) + '</b>' + (tgt.why ? ' · ' + esc(tgt.why) : '') + '</small>' : '') + '</span></button>' +
       trSetRing(doneN, e.sets.length) + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
+      (trProgLine(e) ? '<div class="tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
       '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
       '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>Set</span><span>Last time</span>' +
@@ -32632,7 +32640,7 @@ const TR_SUGGEST = {Chest: ['Chest Fly (Machine)', 'Incline Bench Press (Dumbbel
   Triceps: ['Overhead Triceps Extension (Cable)', 'Triceps Rope Pushdown', 'Skullcrusher (Barbell)'], Quads: ['Leg Extension (Machine)', 'Leg Press (Machine)', 'Hack Squat (Machine)'],
   Hamstrings: ['Seated Leg Curl (Machine)', 'Lying Leg Curl (Machine)', 'Romanian Deadlift (Barbell)'], Glutes: ['Hip Thrust (Barbell)', 'Hip Abduction (Machine)', 'Bulgarian Split Squat'],
   Calves: ['Standing Calf Raise (Machine)', 'Calf Press (Machine)'], Traps: ['Shrug (Dumbbell)', 'Shrug (Barbell)'], Abs: ['Cable Crunch', 'Hanging Leg Raise', 'Crunch (Machine)']};
-function trLifts(ex){ return ex.filter(e => { const t = trEx(e.n).t; return t === 'w' || t === 'b' || t === 'a'; }); }
+function trLifts(ex){ return ex.filter(e => { if(e.wu) return false; const t = trEx(e.n).t; return t === 'w' || t === 'b' || t === 'a'; }); }  // v232: warm-up items aren't working sets
 // Sets per muscle group a week, from every routine (each done once a week).
 // v156: routines are judged by body area, the way they're built: chest, back, legs, shoulders, arms.
 // Traps and lower back count as back, calves and glutes as legs, forearms as arms. Abs don't count for or against.
@@ -32657,31 +32665,39 @@ function trCatSets(rts){
 function trStep(name){ const x = trEx(name); return x.e === 'Dumbbell' ? 2 : x.e === 'Kettlebell' ? 4 : 2.5; }
 const trR25 = v => Math.round(v / 2.5) * 2.5;
 // What to lift today. Built for sets taken to failure: judge on set 1.
-function trTarget(name, sets){
+// v232: a program can give each exercise its own rep range ("10-12", "5", "15sec"): {lo, hi, txt}.
+function trRepRange(reps){
+  const t = String(reps == null ? '' : reps).replace(/[–—]/g, '-').trim();
+  let m = t.match(/^(\d+)\s*-\s*(\d+)$/); if(m && +m[1] <= +m[2]) return {lo: +m[1], hi: +m[2], txt: m[1] + '–' + m[2]};
+  m = t.match(/^(\d+)$/); if(m) return {lo: +m[1], hi: +m[1], txt: m[1]};
+  return null;
+}
+function trTarget(name, sets, prog){
   const x = trEx(name); const n = sets || 3;
+  const rg = (prog && trRepRange(prog.reps)) || {lo: 8, hi: 12, txt: '8–12'};
   const prev = trPreviousGym(name).filter(s => s.t !== 'w');
   if(x.t === 'c' || x.t === 't'){ const p = prev[0]; return {txt: p ? (p.km ? fmtKg(p.km) + ' km · ' : '') + (p.sec ? fmtMins(p.sec / 60) : '') : 'Warm-up', hint: p ? 'Last: ' + trFmtSet(p, x) : '', aim: p ? trFmtSet(p, x) : '', why: p ? 'last time' : ''}; }
   const reps = prev.map(s => Number(s.reps) || 0).filter(Boolean);
   if(x.t === 'b' || x.t === 'a'){
     const top = reps[0] || 0;
-    return {txt: n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
+    return {txt: (prog && trRepRange(prog.reps)) ? n + ' × ' + rg.txt : n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
   }
   const s0 = prev[0];
   if(!s0 || !(Number(s0.kg) >= 0) || !reps.length){
     const b = trGymBase(name);
-    if(b && b.kg){ const kk = fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))); return {kg: b.kg, txt: n + ' × 8–12 · ' + kk + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps, aim: kk + ' kg × 8–12', why: 'from your best'}; }
-    return {txt: n + ' × 8–12', hint: 'First time: find a weight you fail at 8–12', aim: '8–12 reps', why: 'find a weight you fail at'};
+    if(b && b.kg){ const kk = fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))); return {kg: b.kg, txt: n + ' × ' + rg.txt + ' · ' + kk + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps, aim: kk + ' kg × ' + rg.txt, why: 'from your best'}; }
+    return {txt: n + ' × ' + rg.txt, hint: 'First time: find a weight you can do ' + rg.txt + ' with', aim: rg.txt + ' reps', why: 'find the weight'};
   }
   const kg = Number(s0.kg) || 0, r0 = Number(s0.reps) || 0, step = trStep(name);
   let to = kg, why;
   const trend = trSessionTrend(name);
-  if(r0 >= 12){ to = kg + step; why = 'hit ' + r0 + ' last time → add ' + fmtKg(step) + ' kg'; }
-  else if(r0 < 6 && kg > step){ to = kg - step; why = 'only ' + r0 + ' on set 1 → go lighter'; }
+  if(r0 >= rg.hi){ to = kg + step; why = 'hit ' + r0 + ' last time → add ' + fmtKg(step) + ' kg'; }
+  else if(r0 < Math.max(1, rg.lo - 2) && kg > step){ to = kg - step; why = 'only ' + r0 + ' on set 1 → go lighter'; }
   else if(trend < 0 && kg > step){ to = kg - step; why = 'going down → lighter, build back up'; }
   else why = 'beat ' + r0 + ' on set 1';
-  const aim = to === kg ? fmtKg(kg) + ' kg × ' + (r0 + 1) + '+' : fmtKg(to) + ' kg × 8–12';
+  const aim = to === kg ? fmtKg(kg) + ' kg × ' + (r0 + 1) + '+' : fmtKg(to) + ' kg × ' + rg.txt;
   const short = to > kg ? 'up ' + fmtKg(step) + ' kg' : to < kg ? 'a step lighter' : 'beat last time';
-  return {kg: to, txt: n + ' × 8–12 · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why, aim, why: short};
+  return {kg: to, txt: n + ' × ' + rg.txt + ' · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why, aim, why: short};
 }
 // "Previous" that respects the gym for machines.
 function trPreviousGym(name, excludeId){
@@ -32784,8 +32800,11 @@ function trOpenRoutine(id){
   h += '<button class="rx-start" id="rx-go">Start routine</button>';
   h += '<div class="section-title">Aim for today</div>';
   r.ex.forEach((e, i) => {
-    const t = trTarget(e.n, e.sets), rk = trRankOf(e.n);
+    const t = e.wu ? {txt: (e.sets || 3) + ' × ' + trRepsTxt(e.reps, true), hint: ''} : trTarget(e.n, e.sets, e), rk = e.wu ? null : trRankOf(e.n);
+    if(e.wu && (i === 0 || !r.ex[i - 1].wu)) h += '<div class="section-title tr-wuh">Warm-up circuit<small class="tr-sh-r">' + esc(r.circ || '') + '</small></div>';
+    if(!e.wu && i > 0 && r.ex[i - 1].wu) h += '<div class="section-title tr-wuh">Working sets</div>';
     h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
+      (trProgLine(e) ? '<div class="l tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
       (t.hint ? '<div class="l">' + esc(t.hint) + '</div>' : '') + '</div>' + (rk && rk.tier >= 0 ? '<span class="rk rk' + rk.tier + '">' + TR_RANKS[rk.tier].n.toUpperCase() + '</span>' : '') + '</button>';
   });
   if(!r.ex.length) h += '<div class="tr-empty">No exercises yet. Tap Edit to add some.</div>';
@@ -32816,7 +32835,7 @@ function trRtRender2(){
   const body = document.getElementById('tr-rt-body'); body.innerHTML = h;
   body.querySelector('#tr-rt-name').oninput = ev => { r.name = ev.target.value; };
   body.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.rs.split(':').map(Number); r.ex[i].sets = Math.max(1, Math.min(12, (r.ex[i].sets || 3) + d)); trRtRender2(); });
-  body.querySelectorAll('[data-rr]').forEach(b => b.onclick = () => { const i = +b.dataset.rr; const opts = [60, 90, 120, 180]; const cur = r.ex[i].rest != null ? r.ex[i].rest : pref;
+  body.querySelectorAll('[data-rr]').forEach(b => b.onclick = () => { const i = +b.dataset.rr; const opts = [60, 90, 120, 150, 180, 240]; const cur = r.ex[i].rest != null ? r.ex[i].rest : pref;
     r.ex[i].rest = opts[(opts.indexOf(cur) + 1) % opts.length] || 120; trRtRender2(); });
   body.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { r.ex.splice(+b.dataset.rx, 1); trSsClean(r.ex); trRtRender2(); });
   body.querySelectorAll('[data-sslink]').forEach(b => b.onclick = () => { trSsToggle(r.ex, +b.dataset.sslink); trRtRender2(); });
@@ -40179,6 +40198,91 @@ function qtCommit(){
     ptSnapshot = function(){ const s = sn.apply(this, arguments); try{ const all = ciAll(), ks = Object.keys(all).sort().slice(-30); s.checkins = ks.map(k => Object.assign({d: k}, all[k])); }catch(e){} return s; };
   }catch(e){}
 })();
+/* ============================== v232 ==============================
+   Coach's program (Block 1, from his Google Sheet "Bailey Walsh - Block 1", 21 Dec 2026):
+   four routines, Upper 1 / Lower 1 / Upper 2 / Lower 2, each with a 3-exercise warm-up circuit.
+   1. Routine exercises can carry the program's targets. All optional, so every older routine reads as before:
+        reps ("8-12", "5", "15sec", "5breaths", "6/es"), rir (number), tempo ("3111"), wu (true = warm-up item)
+      They show on the routine page and the live workout. Warm-up items start as W sets and don't count as working sets.
+   2. One-time switch: the four routines are added at the top of coachtrain:routines. The routines that were there are
+      copied, untouched, into coachtrain:routines-archive (a new key). Finished workouts are never touched.
+      Marker key: coachtrain:program1. Run once; if the marker or the program ids are there, nothing happens.
+=================================================================== */
+
+// "8-12" -> "8–12 reps", "15sec" -> "15 sec", "6/es" -> "6 each side"
+function trRepsTxt(reps, short){
+  const t = String(reps == null ? '' : reps).replace(/[–—]/g, '-').trim(); if(!t) return '';
+  let m = t.match(/^(\d+)\s*-\s*(\d+)$/); if(m) return m[1] + '–' + m[2] + (short ? '' : ' reps');
+  if(/^\d+$/.test(t)) return t + (short ? '' : ' reps');
+  m = t.match(/^(\d+)\s*sec$/i); if(m) return m[1] + ' sec';
+  m = t.match(/^(\d+)\s*breaths$/i); if(m) return m[1] + ' breaths';
+  m = t.match(/^(\d+)\s*\/\s*es$/i); if(m) return m[1] + ' each side';
+  return t;
+}
+// "3111" -> "3-1-1-1", "2xx1" -> "2-x-x-1"
+function trTempoTxt(t){
+  const s = String(t == null ? '' : t).replace(/\.0$/, '').trim(); if(!/^[0-9xX]{4}$/.test(s)) return '';
+  return s.toLowerCase().split('').join('-');
+}
+// One short line of the program's targets for an exercise, or '' when it has none.
+function trProgLine(e){
+  if(!e) return '';
+  const p = [];
+  if(e.reps != null && e.reps !== '' && !e.wu) p.push(trRepsTxt(e.reps));
+  if(e.rir != null && e.rir !== '' && !e.wu) p.push(e.rir + ' RIR');
+  const tp = trTempoTxt(e.tempo); if(tp && !e.wu) p.push('tempo ' + tp);
+  if(e.rest && !e.wu) p.push('rest ' + fmtDur(e.rest));
+  return p.join(' · ');
+}
+
+const TR_PROGRAM_ID = 'program1';
+const TR_PROGRAM_CIRCUIT = '3 rounds, one after another, no rest. About 5 minutes.';
+const TR_PROGRAM_UP_WU = [['Back-supported hanging leg raise', '10'], ['Banded Lat Stretch', '5breaths'], ['Half Kneeling Row and Reach', '6/es']];
+const TR_PROGRAM_LOW_WU = [['Kneeling Rope Crunch', ''], ['DB Step Down (Cont Load)', ''], ['Couch Stretch', '']];
+// [name, reps, tempo, rest seconds] - 3 working sets each, 1 RIR
+const TR_PROGRAM_DAYS = [
+  {id: 'p1-upper1', name: 'Upper 1', wu: TR_PROGRAM_UP_WU, ex: [
+    ['Pull-up (Pronated Grip)', '8-12', '3111', 180], ['Seated Chest Press Machine', '8-12', '2122', 180],
+    ['Half Kneeling Landmine Press', '10-12', '2221', 90], ['T-Bar Chest Supported Row', '8-12', '2122', 180],
+    ['Preacher Curl (Machine)', '8-12', '2122', 120], ['Overhead Tricep Extension', '8-12', '2122', 120]]},
+  {id: 'p1-lower1', name: 'Lower 1', wu: TR_PROGRAM_LOW_WU, ex: [
+    ['Trap Bar Deadlift', '5', '2xx1', 240], ['Lying Hamstring Curl', '10-12', '2122', 120],
+    ['Leg Press (Single Leg)', '10-12', '2221', 150], ['Heels Elevated Goblet Squat', '8-12', '3111', 120],
+    ['Plate Loaded Hollow Hold', '15sec', 'xxxx', 90]]},
+  {id: 'p1-upper2', name: 'Upper 2', wu: TR_PROGRAM_UP_WU, ex: [
+    ['Single-arm lat pulldown', '8-12', '3111', 150], ['Hook Lying DB Press', '10-12', '2221', 150],
+    ['Pec Deck Fly', '15-20', '2121', 120], ['Seated Cable Row Bi-Lateral grip', '10-12', '2122', 150],
+    ['Single Arm Cable Curl (Face Away)', '8-12', '2122', 90], ['Straight Bar Tricep Push Down', '8-12', '2122', 90]]},
+  {id: 'p1-lower2', name: 'Lower 2', wu: TR_PROGRAM_LOW_WU, ex: [
+    ['Calf Raise (Seated)', '10-12', '2222', 120], ['Seated Hamstring Curl', '10-12', '2122', 120],
+    ['Hack Squat', '8-10', '3111', 180], ['Goblet SS', '8-10', '2221', 120],
+    ['Declined Sit-up', '8-15', '3111', 120]]}
+];
+function trProgramRoutines(){
+  return TR_PROGRAM_DAYS.map(d => {
+    const ex = d.wu.map(w => { const e = {n: w[0], sets: 3, wu: true, ss: 'A', rest: 0}; if(w[1]) e.reps = w[1]; return e; });
+    d.ex.forEach(r => ex.push({n: r[0], sets: 3, reps: r[1], rir: 1, tempo: r[2], rest: r[3]}));
+    return {id: d.id, name: d.name, circ: TR_PROGRAM_CIRCUIT, ex: ex};
+  });
+}
+// Safe to call any number of times: it acts once.
+function trProgramSwitch(){
+  try{
+    if(CS.getItem('coachtrain:' + TR_PROGRAM_ID)) return false;
+    const old = trJSON(TR_RT, []);
+    if(!Array.isArray(old)) return false;
+    if(old.some(r => r && /^p1-/.test(r.id))){ lsSet('coachtrain:' + TR_PROGRAM_ID, JSON.stringify({at: Date.now(), kept: 0})); return false; }
+    if(old.length){
+      let arch = trJSON('coachtrain:routines-archive', []); if(!Array.isArray(arch)) arch = [];
+      old.forEach(r => { if(!arch.some(a => a && a.id === r.id)) arch.push(r); });
+      lsSet('coachtrain:routines-archive', JSON.stringify(arch));
+    }
+    lsSet(TR_RT, JSON.stringify(trProgramRoutines()));
+    lsSet('coachtrain:' + TR_PROGRAM_ID, JSON.stringify({at: Date.now(), kept: old.length}));
+    return true;
+  }catch(e){ return false; }
+}
+trProgramSwitch();
 </script>
 <script>COACH_BOOT();</script>
 </body>

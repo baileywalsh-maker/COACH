@@ -431,7 +431,10 @@ function trStart(rtId){
     const r = trJSON(TR_RT, []).find(r => r.id === rtId);
     if(r){ a.name = r.name; a.rt = r.id;
       a.ex = r.ex.map(e => { const prev = trPrevious(e.n); const n = Math.max(1, e.sets || prev.length || 3);
-        return {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (prev[i] && prev[i].t === 'w') ? 'w' : 'n', done: false}))}; }); }
+        const o = {n: e.n, rest: e.rest, ss: e.ss || undefined, sets: Array.from({length: n}, (_, i) => ({t: (e.wu || (prev[i] && prev[i].t === 'w')) ? 'w' : 'n', done: false}))};
+        if(e.wu) o.wu = true;
+        if(e.reps != null) o.reps = e.reps; if(e.rir != null) o.rir = e.rir; if(e.tempo) o.tempo = e.tempo;   // v232: the program's targets
+        return o; }); }
   }
   trSaveActive(a);
   try{ buzz('big'); }catch(e){}
@@ -494,12 +497,13 @@ function trRenderLive(box, a){
       '</span><div class="tr-stale-b"><button class="tr-pill solid" id="tr-stale-fin">Finish' + (last ? ' at ' + trHM(trEndGuess(a)) : '') + '</button><button class="tr-pill" id="tr-stale-keep">Keep going</button></div></div>'; }
   h += trPreCard(a);
   a.ex.forEach((e, ei) => {
-    const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (x.t === 'w' || x.t === 'b') ? trTarget(e.n, e.sets.length) : null;
+    const x = trEx(e.n), prev = trPreviousGym(e.n, a.id), tgt = (!e.wu && (x.t === 'w' || x.t === 'b')) ? trTarget(e.n, e.sets.length, e) : null;
     const doneN = e.sets.filter(s => s.done).length;
     const rest = e.rest != null ? e.rest : trPrefs().rest;
     h += trSsHead(a.ex, ei) + '<div class="tr-card tr-ex tw-ex' + (e.fold ? ' collapsed' : '') + (e.sets.length && doneN === e.sets.length ? ' all' : '') + trSsCls(a.ex, ei) + '" style="--ac:' + trAreaCol(e.n) + '"><div class="tr-ex-h"><button class="tr-ex-n rx-exn" data-exinfo="' + ei + '">' + trThumb(e.n) + '<span>' + esc(e.n) +
       (tgt && !e.fold && tgt.aim ? '<small class="rx-tg">Aim <b>' + esc(tgt.aim) + '</b>' + (tgt.why ? ' · ' + esc(tgt.why) : '') + '</small>' : '') + '</span></button>' +
       trSetRing(doneN, e.sets.length) + '<button class="tr-ex-more" data-exmenu="' + ei + '">⋯</button></div><div class="tr-body">' +
+      (trProgLine(e) ? '<div class="tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
       '<div class="tr-ex-r"><button data-rest="' + ei + '">' + TR_I.timer + (trSsRest(a, ei) === -1 ? ' No rest: superset' : ' Rest ' + (rest ? fmtDur(rest) : 'off')) + '</button><button data-noteb="' + ei + '">' + TR_I.note + ' Note' + '</button></div>' +
       (e.note != null ? '<textarea class="tr-note" rows="1" data-note="' + ei + '" placeholder="Note">' + esc(e.note || '') + '</textarea>' : '') +
       '<div class="tr-sets hd' + (x.t === 'c' ? ' c' : x.t === 't' ? ' t1' : '') + '"><span>Set</span><span>Last time</span>' +

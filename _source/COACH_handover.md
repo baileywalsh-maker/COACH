@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v231**.
+Current version: **v232**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -63,6 +63,7 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 - **v231** (`63-v231.js`, `css/18-v231.css`, `19-one-look.css`): morning check-in (`coachcheckin`: sleep, energy, mood, soreness; synced; Insights chart),
   custom nutrient charts (4/12/52 wk, `chMount`), Fill my gaps in Day wrapped (`fgPick`), quick text logging with confirm list (`qtParse`/`qtMatch`),
   time on each food (`entTime`), one set of radii, food tables load after Today shows (boot test < 3 s), `libPool` built in slices.
+- **Program** (`64-program-v232.js`, v232): Bailey's routines are his trainer's Block 1 (Upper 1, Lower 1, Upper 2, Lower 2) with warm-up circuits; routine exercises can carry `reps`, `rir`, `tempo`, `wu`. Old routines are in `coachtrain:routines-archive`. Weeks 2–6 of the sheet repeat week 1, so one set of routines covers the block.
 - **Morning page:** weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
 ## Next build

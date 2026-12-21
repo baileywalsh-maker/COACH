@@ -154,7 +154,7 @@ const TESTS = {
     p = await page(b, s.url, {ctx, wait: 4000});
     const after = await snapStore(p);
     const today = await p.evaluate(()=>todayYMD());
-    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|fuelstart|cyclingretired|autobackup|diag|tomb)/.test(k) || k === 'calorieadjustlog';
+    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|fuelstart|cyclingretired|autobackup|diag|tomb)/.test(k) || k === 'calorieadjustlog' || /^coachtrain:(program1|routines|routines-archive)$/.test(k);   // v232: the one-time switch to the trainer's program
     // The estimate log rewrites today's line by design; every older line must be untouched.
     const tdeeOk = k => { if(k !== 'coachtdeelog') return false; try{ const a = JSON.parse(before[k]).filter(e => e.date !== today), c = JSON.parse(after[k]).filter(e => e.date !== today); return JSON.stringify(a) === JSON.stringify(c); }catch(e){ return false; } };
     const changed = Object.keys(after).filter(k => before[k] !== after[k] && k in before && !allowed(k) && !tdeeOk(k));
@@ -375,7 +375,7 @@ const TESTS = {
     const changed = Object.keys(before).filter(k => after[k] !== before[k] && !/^(calorielog:|calorietrain:|calorietargetsnap:|coachsnap|caloriesnap|calorierecent|coachrecent|calorieprofile|calorieweight|coachtrain:|coach:)/.test(k));
     check('v144: Eat/Train switch swaps the screens', r.modeOk && r.backEat);
     check('v144: exercise library has 800+ exercises', r.lib >= 800, r.lib);
-    check('v144: exercise search forgives typos and shorthand', r.s1 === 'Bench Press (Barbell)' && r.s2 === 'Romanian Deadlift (Barbell)' && r.s3 === 'Overhead Press (Barbell)' && r.s4 === 'Chest Fly (Machine)' && r.s5 === 'Bicep Curl (Dumbbell)', [r.s1, r.s2, r.s3, r.s4, r.s5].join(' / '));
+    check('v144: exercise search forgives typos and shorthand', r.s1 === 'Bench Press (Barbell)' && r.s2 === 'Romanian Deadlift (Barbell)' && r.s3 === 'Overhead Press (Barbell)' && r.s4 === 'Pec Deck Fly' && r.s5 === 'Bicep Curl (Dumbbell)', [r.s1, r.s2, r.s3, r.s4, r.s5].join(' / '));
     check('v144: pre-workout food goes in the food log and counts in the day', r.preTagged && r.preCounted && r.preShown, [r.preTagged, r.preCounted, r.preShown].join('/') + ' ' + JSON.stringify(r.dbg));
     check('v144: finishing keeps only ticked sets and saves the workout', r.saved);
     check('v144: a workout makes the day a training day', r.train);
@@ -3035,6 +3035,80 @@ const TESTS = {
     check('v222: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await ctx.close();
   },
+  // v232: coach's program (Upper 1 / Lower 1 / Upper 2 / Lower 2) with reps, RIR, tempo and warm-up circuits
+  async v232(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-21T10:00:00'});
+    await p.evaluate(SEED);
+    const r = await p.evaluate(async ()=>{
+      const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      // ---- the one-time switch: old routines kept, finished workouts untouched, acts once ----
+      CS.removeItem('coachtrain:program1'); CS.removeItem('coachtrain:routines-archive');
+      lsSet(TR_RT, JSON.stringify([{id: 'old1', name: 'Legs', ex: [{n: 'Squat (Barbell)', sets: 4}]}]));
+      lsSet('coachtrain:w:keepme', JSON.stringify({id: 'keepme', name: 'Old', d: '2026-12-01', ex: []}));
+      o.switched = trProgramSwitch();
+      const rts = trJSON(TR_RT, []), arch = trJSON('coachtrain:routines-archive', []);
+      o.ids = rts.map(x => x.id).join(',');
+      o.archived = arch.length === 1 && arch[0].id === 'old1' && arch[0].ex[0].sets === 4;
+      o.keptW = !!CS.getItem('coachtrain:w:keepme');
+      o.again = trProgramSwitch();
+      o.stable = trJSON(TR_RT, []).length === 4 && trJSON('coachtrain:routines-archive', []).length === 1;
+      // ---- every exercise is in the library under his own name ----
+      const names = []; rts.forEach(r => r.ex.forEach(e => names.push(e.n)));
+      o.names = names.length; o.missing = names.filter(n => !trLib().some(x => x.n === n));
+      // ---- the numbers, straight from his sheet ----
+      const u1 = rts.find(r => r.id === 'p1-upper1'), l1 = rts.find(r => r.id === 'p1-lower1'), u2 = rts.find(r => r.id === 'p1-upper2'), l2 = rts.find(r => r.id === 'p1-lower2');
+      const E = (r, n) => r.ex.find(e => e.n === n);
+      o.counts = [u1, l1, u2, l2].map(r => r.ex.filter(e => e.wu).length + '+' + r.ex.filter(e => !e.wu).length).join(' ');
+      o.allThree = [u1, l1, u2, l2].every(r => r.ex.filter(e => !e.wu).every(e => e.sets === 3 && e.rir === 1));
+      o.pull = E(u1, 'Pull-up (Pronated Grip)'); o.land = E(u1, 'Half Kneeling Landmine Press'); o.tb = E(l1, 'Trap Bar Deadlift'); o.hollow = E(l1, 'Plate Loaded Hollow Hold');
+      o.pec = E(u2, 'Pec Deck Fly'); o.hack = E(l2, 'Hack Squat'); o.sit = E(l2, 'Declined Sit-up');
+      o.wuUp = u1.ex.slice(0, 3).map(e => e.n + ':' + e.sets + ':' + (e.reps || '')).join(' | ');
+      o.wuLow = l1.ex.slice(0, 3).map(e => e.n + ':' + e.sets).join(' | ');
+      o.circuit = u1.ex.slice(0, 3).every(e => e.wu && e.ss === 'A' && e.rest === 0);
+      // ---- targets use his rep range; older routines still say 8-12 ----
+      o.t1 = trTarget('Half Kneeling Landmine Press', 3, E(u1, 'Half Kneeling Landmine Press')).txt;
+      o.t2 = trTarget('Trap Bar Deadlift', 3, E(l1, 'Trap Bar Deadlift')).txt;
+      o.t3 = trTarget('Seated Chest Press Machine', 3).txt; o.t4 = trTarget('Pull-up (Pronated Grip)', 3, E(u1, 'Pull-up (Pronated Grip)')).txt;
+      o.rr = [trRepsTxt('8-12'), trRepsTxt('5'), trRepsTxt('15sec'), trRepsTxt('5breaths'), trRepsTxt('6/es'), trTempoTxt('2xx1'), trTempoTxt('3111.0')].join(' | ');
+      o.line = trProgLine(E(u1, 'Pull-up (Pronated Grip)'));
+      o.lineWu = trProgLine(u1.ex[0]);
+      // warm-up items aren't working sets in the routine score
+      o.lifts = trLifts(u1.ex).length;
+      // ---- the routine page ----
+      trOpenRoutine('p1-upper1'); await W(500);
+      const body = document.getElementById('tr-rt-body').textContent;
+      o.pageParts = [/Warm-up circuit/.test(body), /Working sets/.test(body), /8–12 reps/.test(body), /1 RIR/.test(body), /tempo 3-1-1-1/.test(body)].join(); o.page = !/false/.test(o.pageParts);
+      closeSheet('tr-rt-backdrop');
+      // ---- starting it: warm-up items start as W sets, the rest as normal sets, targets carried over ----
+      trStart('p1-upper1'); await W(400);
+      const a = trActive();
+      o.ex = a.ex.length;
+      o.wuSets = a.ex.slice(0, 3).every(e => e.wu && e.sets.length === 3 && e.sets.every(q => q.t === 'w'));
+      o.workSets = a.ex.slice(3).every(e => !e.wu && e.sets.length === 3 && e.sets.every(q => q.t === 'n'));
+      o.carried = a.ex[3].reps === '8-12' && a.ex[3].rir === 1 && a.ex[3].tempo === '3111' && a.ex[3].rest === 180 && a.ex[5].reps === '10-12';
+      setMode('train', true); trView = 'workout'; trRefresh(); await W(600);
+      const wt = document.getElementById('view-train').textContent;
+      o.workout = /8–12 reps/.test(wt) && /tempo 3-1-1-1/.test(wt); o.wtLen = wt.length;
+      // editing the routine keeps the program fields
+      const back = trRoutineFromSession(a, trJSON(TR_RT, []).find(x => x.id === 'p1-upper1'));
+      o.keeps = back[3].reps === '8-12' && back[3].tempo === '3111' && back[0].wu === true;
+      o.errsClean = true;
+      return o; });
+    check('v232 switch: the four program routines replace the list; the old ones are copied to a new archive key', r.switched === true && r.ids === 'p1-upper1,p1-lower1,p1-upper2,p1-lower2' && r.archived, JSON.stringify([r.switched, r.ids, r.archived]));
+    check('v232 switch: finished workouts untouched, and it only ever acts once', r.keptW && r.again === false && r.stable);
+    check('v232 library: every program exercise exists under his own name', r.names === 34 && !r.missing.length, JSON.stringify(r.missing));
+    check('v232 program: 3 warm-up items then 6 / 5 / 6 / 5 working exercises, 3 sets at 1 RIR each', r.counts === '3+6 3+5 3+6 3+5' && r.allThree, r.counts);
+    check('v232 program: reps, tempo and rest match his sheet', r.pull.reps === '8-12' && r.pull.tempo === '3111' && r.pull.rest === 180 && r.land.reps === '10-12' && r.land.rest === 90 && r.tb.reps === '5' && r.tb.tempo === '2xx1' && r.tb.rest === 240 && r.hollow.reps === '15sec' && r.pec.reps === '15-20' && r.hack.reps === '8-10' && r.hack.rest === 180 && r.sit.reps === '8-15', JSON.stringify([r.pull, r.land, r.tb, r.hollow, r.pec, r.hack, r.sit]));
+    check('v232 program: the warm-up circuits are his (upper and lower), run back to back with no rest', r.wuUp === 'Back-supported hanging leg raise:3:10 | Banded Lat Stretch:3:5breaths | Half Kneeling Row and Reach:3:6/es' && r.wuLow === 'Kneeling Rope Crunch:3 | DB Step Down (Cont Load):3 | Couch Stretch:3' && r.circuit, r.wuUp + ' // ' + r.wuLow);
+    check('v232 targets: his rep range is used; routines without one still say 8-12', /× 10–12/.test(r.t1) && /× 5/.test(r.t2) && /× 8–12/.test(r.t3) && /× 8–12/.test(r.t4), [r.t1, r.t2, r.t3, r.t4].join(' / '));
+    check('v232 words: reps, tempo and the one-line summary read plainly', r.rr === '8–12 reps | 5 reps | 15 sec | 5 breaths | 6 each side | 2-x-x-1 | 3-1-1-1' && /^8–12 reps · 1 RIR · tempo 3-1-1-1 · rest /.test(r.line) && r.lineWu === '' && r.lifts === 6, r.rr + ' // ' + r.line + ' // ' + r.lifts);
+    check('v232 screens: the routine page and the live workout show the targets and the warm-up circuit', r.page && r.workout, r.pageParts + ' ' + r.wtLen);
+    check('v232 start: warm-up items begin as W sets, working sets as normal sets, targets carried; saving back keeps them', r.ex === 9 && r.wuSets && r.workSets && r.carried && r.keeps, JSON.stringify([r.ex, r.wuSets, r.workSets, r.carried, r.keeps]));
+    check('v232: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
+
   // v231: check-in, charts, Fill my gaps, quick text, the time under each food, lighter start
   async v231(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});

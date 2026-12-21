@@ -157,7 +157,7 @@ const TR_SUGGEST = {Chest: ['Chest Fly (Machine)', 'Incline Bench Press (Dumbbel
   Triceps: ['Overhead Triceps Extension (Cable)', 'Triceps Rope Pushdown', 'Skullcrusher (Barbell)'], Quads: ['Leg Extension (Machine)', 'Leg Press (Machine)', 'Hack Squat (Machine)'],
   Hamstrings: ['Seated Leg Curl (Machine)', 'Lying Leg Curl (Machine)', 'Romanian Deadlift (Barbell)'], Glutes: ['Hip Thrust (Barbell)', 'Hip Abduction (Machine)', 'Bulgarian Split Squat'],
   Calves: ['Standing Calf Raise (Machine)', 'Calf Press (Machine)'], Traps: ['Shrug (Dumbbell)', 'Shrug (Barbell)'], Abs: ['Cable Crunch', 'Hanging Leg Raise', 'Crunch (Machine)']};
-function trLifts(ex){ return ex.filter(e => { const t = trEx(e.n).t; return t === 'w' || t === 'b' || t === 'a'; }); }
+function trLifts(ex){ return ex.filter(e => { if(e.wu) return false; const t = trEx(e.n).t; return t === 'w' || t === 'b' || t === 'a'; }); }  // v232: warm-up items aren't working sets
 // Sets per muscle group a week, from every routine (each done once a week).
 // v156: routines are judged by body area, the way they're built: chest, back, legs, shoulders, arms.
 // Traps and lower back count as back, calves and glutes as legs, forearms as arms. Abs don't count for or against.
@@ -182,31 +182,39 @@ function trCatSets(rts){
 function trStep(name){ const x = trEx(name); return x.e === 'Dumbbell' ? 2 : x.e === 'Kettlebell' ? 4 : 2.5; }
 const trR25 = v => Math.round(v / 2.5) * 2.5;
 // What to lift today. Built for sets taken to failure: judge on set 1.
-function trTarget(name, sets){
+// v232: a program can give each exercise its own rep range ("10-12", "5", "15sec"): {lo, hi, txt}.
+function trRepRange(reps){
+  const t = String(reps == null ? '' : reps).replace(/[–—]/g, '-').trim();
+  let m = t.match(/^(\d+)\s*-\s*(\d+)$/); if(m && +m[1] <= +m[2]) return {lo: +m[1], hi: +m[2], txt: m[1] + '–' + m[2]};
+  m = t.match(/^(\d+)$/); if(m) return {lo: +m[1], hi: +m[1], txt: m[1]};
+  return null;
+}
+function trTarget(name, sets, prog){
   const x = trEx(name); const n = sets || 3;
+  const rg = (prog && trRepRange(prog.reps)) || {lo: 8, hi: 12, txt: '8–12'};
   const prev = trPreviousGym(name).filter(s => s.t !== 'w');
   if(x.t === 'c' || x.t === 't'){ const p = prev[0]; return {txt: p ? (p.km ? fmtKg(p.km) + ' km · ' : '') + (p.sec ? fmtMins(p.sec / 60) : '') : 'Warm-up', hint: p ? 'Last: ' + trFmtSet(p, x) : '', aim: p ? trFmtSet(p, x) : '', why: p ? 'last time' : ''}; }
   const reps = prev.map(s => Number(s.reps) || 0).filter(Boolean);
   if(x.t === 'b' || x.t === 'a'){
     const top = reps[0] || 0;
-    return {txt: n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
+    return {txt: (prog && trRepRange(prog.reps)) ? n + ' × ' + rg.txt : n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
   }
   const s0 = prev[0];
   if(!s0 || !(Number(s0.kg) >= 0) || !reps.length){
     const b = trGymBase(name);
-    if(b && b.kg){ const kk = fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))); return {kg: b.kg, txt: n + ' × 8–12 · ' + kk + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps, aim: kk + ' kg × 8–12', why: 'from your best'}; }
-    return {txt: n + ' × 8–12', hint: 'First time: find a weight you fail at 8–12', aim: '8–12 reps', why: 'find a weight you fail at'};
+    if(b && b.kg){ const kk = fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))); return {kg: b.kg, txt: n + ' × ' + rg.txt + ' · ' + kk + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps, aim: kk + ' kg × ' + rg.txt, why: 'from your best'}; }
+    return {txt: n + ' × ' + rg.txt, hint: 'First time: find a weight you can do ' + rg.txt + ' with', aim: rg.txt + ' reps', why: 'find the weight'};
   }
   const kg = Number(s0.kg) || 0, r0 = Number(s0.reps) || 0, step = trStep(name);
   let to = kg, why;
   const trend = trSessionTrend(name);
-  if(r0 >= 12){ to = kg + step; why = 'hit ' + r0 + ' last time → add ' + fmtKg(step) + ' kg'; }
-  else if(r0 < 6 && kg > step){ to = kg - step; why = 'only ' + r0 + ' on set 1 → go lighter'; }
+  if(r0 >= rg.hi){ to = kg + step; why = 'hit ' + r0 + ' last time → add ' + fmtKg(step) + ' kg'; }
+  else if(r0 < Math.max(1, rg.lo - 2) && kg > step){ to = kg - step; why = 'only ' + r0 + ' on set 1 → go lighter'; }
   else if(trend < 0 && kg > step){ to = kg - step; why = 'going down → lighter, build back up'; }
   else why = 'beat ' + r0 + ' on set 1';
-  const aim = to === kg ? fmtKg(kg) + ' kg × ' + (r0 + 1) + '+' : fmtKg(to) + ' kg × 8–12';
+  const aim = to === kg ? fmtKg(kg) + ' kg × ' + (r0 + 1) + '+' : fmtKg(to) + ' kg × ' + rg.txt;
   const short = to > kg ? 'up ' + fmtKg(step) + ' kg' : to < kg ? 'a step lighter' : 'beat last time';
-  return {kg: to, txt: n + ' × 8–12 · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why, aim, why: short};
+  return {kg: to, txt: n + ' × ' + rg.txt + ' · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why, aim, why: short};
 }
 // "Previous" that respects the gym for machines.
 function trPreviousGym(name, excludeId){
@@ -309,8 +317,11 @@ function trOpenRoutine(id){
   h += '<button class="rx-start" id="rx-go">Start routine</button>';
   h += '<div class="section-title">Aim for today</div>';
   r.ex.forEach((e, i) => {
-    const t = trTarget(e.n, e.sets), rk = trRankOf(e.n);
+    const t = e.wu ? {txt: (e.sets || 3) + ' × ' + trRepsTxt(e.reps, true), hint: ''} : trTarget(e.n, e.sets, e), rk = e.wu ? null : trRankOf(e.n);
+    if(e.wu && (i === 0 || !r.ex[i - 1].wu)) h += '<div class="section-title tr-wuh">Warm-up circuit<small class="tr-sh-r">' + esc(r.circ || '') + '</small></div>';
+    if(!e.wu && i > 0 && r.ex[i - 1].wu) h += '<div class="section-title tr-wuh">Working sets</div>';
     h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +
+      (trProgLine(e) ? '<div class="l tr-prog">' + esc(trProgLine(e)) + '</div>' : '') +
       (t.hint ? '<div class="l">' + esc(t.hint) + '</div>' : '') + '</div>' + (rk && rk.tier >= 0 ? '<span class="rk rk' + rk.tier + '">' + TR_RANKS[rk.tier].n.toUpperCase() + '</span>' : '') + '</button>';
   });
   if(!r.ex.length) h += '<div class="tr-empty">No exercises yet. Tap Edit to add some.</div>';
@@ -341,7 +352,7 @@ function trRtRender2(){
   const body = document.getElementById('tr-rt-body'); body.innerHTML = h;
   body.querySelector('#tr-rt-name').oninput = ev => { r.name = ev.target.value; };
   body.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.rs.split(':').map(Number); r.ex[i].sets = Math.max(1, Math.min(12, (r.ex[i].sets || 3) + d)); trRtRender2(); });
-  body.querySelectorAll('[data-rr]').forEach(b => b.onclick = () => { const i = +b.dataset.rr; const opts = [60, 90, 120, 180]; const cur = r.ex[i].rest != null ? r.ex[i].rest : pref;
+  body.querySelectorAll('[data-rr]').forEach(b => b.onclick = () => { const i = +b.dataset.rr; const opts = [60, 90, 120, 150, 180, 240]; const cur = r.ex[i].rest != null ? r.ex[i].rest : pref;
     r.ex[i].rest = opts[(opts.indexOf(cur) + 1) % opts.length] || 120; trRtRender2(); });
   body.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { r.ex.splice(+b.dataset.rx, 1); trSsClean(r.ex); trRtRender2(); });
   body.querySelectorAll('[data-sslink]').forEach(b => b.onclick = () => { trSsToggle(r.ex, +b.dataset.sslink); trRtRender2(); });

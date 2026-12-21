@@ -1,0 +1,4 @@
+/* v232: the program's targets under an exercise, and the warm-up circuit heading */
+html.c2 #view-train .tr-prog, .rx-ex .l.tr-prog{display:block; margin:0 0 8px; font:600 12.5px var(--ui); color:var(--t2); letter-spacing:.1px;}
+.rx-ex .l.tr-prog{margin:3px 0 0; color:var(--t2);}
+html.c2 #view-train .tr-wuh, .tr-wuh{margin-top:18px;}

@@ -6,6 +6,14 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v232 — Coach's program (21 Dec 2026)
+1. Bailey's trainer's Block 1 (Google Sheet) is now the routine list: Upper 1, Lower 1, Upper 2, Lower 2 (`64-program-v232.js`), each with its warm-up circuit (3 items, no rest) and 3 working sets at 1 RIR with his reps, tempo and rest.
+2. Routine exercises can carry `reps`, `rir`, `tempo`, `wu` (all optional). Shown on the routine page ("Warm-up circuit" / "Working sets") and under each exercise in the live workout; warm-up items start as W sets and don't count as working sets in the routine score.
+3. `trTarget(name, sets, prog)` uses the program's rep range (8–12, 10–12, 5, 15–20, 8–10, 8–15) for the weight suggestion and "add weight at the top" rule; routines without one still use 8–12.
+4. One-time switch: the old routines are copied to `coachtrain:routines-archive`; `coachtrain:program1` marks it done. Finished workouts untouched.
+5. 26 library rows added under his own names (images and strength standards copied from the nearest existing exercise). Rest choices in the routine editor now 1:00, 1:30, 2:00, 2:30, 3:00, 4:00.
+6. New test suite `v232`.
+
 ## v231 — The big build (20 Dec 2026)
 1. Clean code: removed bcBackFX/bcGlowFX, the old `.bc-*` stage CSS, and dead `exToast`, `sfxBell`, `sfxDrop`, `wpBottle`, `trWeekSets`. `TARGETS_CHANGED = false` in tests.
 2. One look (`css/19-one-look.css`): same radii for cards (22), sheets (28), buttons (18); same grab handle and sheet titles.

@@ -268,7 +268,7 @@ larger amount, token never in a backup. Full suite:
 1. A workout lives in `coach/workouts/YYYY-MM/<id>.json`. Fetch it fresh (and keep its `sha`).
 2. To add one: create a new file at that path; pick a new id (`Date.now().toString(36)` plus 4 random characters), set `d`, `start` and `end` in ms, `name`, and `ex` with each set marked `done: true`. Set `upd` to now.
 3. To edit one: change its sets or name, and set `upd` to now. Never change its `id`.
-4. To change a routine, edit `coach/store/coachtrain_routines.json` (`{"coachtrain:routines": [...]}`): `[{id, name, ex: [{n, sets, rest, ss}]}]` (`rest` and `ss` optional; to make a superset give neighbouring exercises the same `ss` letter).
+4. To change a routine, edit `coach/store/coachtrain_routines.json` (`{"coachtrain:routines": [...]}`): `[{id, name, circ?, ex: [{n, sets, rest, ss, reps?, rir?, tempo?, wu?}]}]` (`rest`, `ss` and the v232 program fields `reps` ("8-12"), `rir`, `tempo` ("3111"), `wu` (true = warm-up item) are optional; to make a superset give neighbouring exercises the same `ss` letter).
 5. Write that one file back with its `sha`. If GitHub says it changed, fetch again and redo the edit.
 6. The phone picks it up when COACH is next opened, or after Sync now. Ranks, the muscle map and history update by themselves.
 
@@ -404,3 +404,11 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - Time on food: no new field. The existing `at` (logged, today only) and `eat` (when actually eaten) are now shown quietly on each entry as HH:MM.
 - Custom charts, Fill my gaps, quick text logging: nothing saved, nothing new to sync (quick text adds normal entries only after the confirm list).
 - Look: one shared set of radii for sheets, cards and buttons. Startup order changed (food tables load after Today shows). No data change.
+
+## v232 — coach's program (21 Dec 2026)
+- Four routines from Bailey's trainer's Google Sheet (Block 1): ids `p1-upper1`, `p1-lower1`, `p1-upper2`, `p1-lower2` in `coach/store/coachtrain_routines.json`.
+  Each starts with a 3-item warm-up circuit (`wu: true`, same `ss: "A"`, `rest: 0`), then the working exercises: 3 sets, `rir: 1`, plus `reps`, `tempo` and `rest` (seconds) exactly as in the sheet. Routine field `circ` is the circuit's note.
+- One-time switch: on first open of v232 the routines that were there are copied unchanged into a new key `coachtrain:routines-archive` (`coach/store/coachtrain_routines-archive.json`), and `coachtrain:program1` marks it done. Nothing else is touched; finished workouts are never changed.
+- Exercises: 26 new library rows (the trainer's own names, e.g. "Pull-up (Pronated Grip)", "Goblet SS"). Library only, no saved data.
+- Live workout: each exercise copies `reps`, `rir`, `tempo`, `wu` from its routine; `wu` exercises start as warm-up (`t: "w"`) sets. Saved workouts keep these fields; nothing reads them back except the screen.
+
