@@ -6,6 +6,8 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v235 (21 Dec 2026): tidier session picker on Plan your week (spacing only)
+
 ## v234 (21 Dec 2026): plan week = his four sessions, Copy for sheet
 - Plan your week: each planned day has a Session picker (Upper 1, Lower 1, Upper 2, Lower 2). Turning a day on picks the next unused session. A week that doesn't have exactly the four sessions once each shows "Needs fixing" (in the editor and on the Train week card). Nothing is ever changed for him. Old plans without sessions are left as saved.
 - New optional `rt` per week in `coachplan:weeks`: {"YYYY-MM-DD": routine id}. The HQ file `coach-plan.json` gets an extra `sessions` map (date: name) per week; existing fields unchanged.

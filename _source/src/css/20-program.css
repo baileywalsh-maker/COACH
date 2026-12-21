@@ -3,8 +3,10 @@ html.c2 #view-train .tr-prog, .rx-ex .l.tr-prog{display:block; margin:0 0 8px; f
 .rx-ex .l.tr-prog{margin:3px 0 0; color:var(--t2);}
 html.c2 #view-train .tr-wuh, .tr-wuh{margin-top:18px;}
 .tr-wun{margin:-6px 2px 10px;}
-.pl-rt select{border:0; padding:8px 8px; border-radius:10px; background:rgba(255,255,255,.08); color:var(--text); font:650 14px/1 var(--ui); -webkit-appearance:none; appearance:none; color-scheme:dark; max-width:132px;}
 .pl-fix{margin:12px 4px 0; padding:11px 14px; border-radius:14px; background:rgba(255,170,90,.12); box-shadow:inset 0 0 0 1px rgba(255,170,90,.35); display:flex; flex-direction:column; gap:3px;}
 .pl-fix b{font:700 13px/1.2 var(--ui); color:#ffb26b;}
 .pl-fix span{font:500 12.5px/1.4 var(--ui); color:var(--t2, #b1b8c1);}
 .pl-badfix{font-style:normal; font:700 10.5px/1 var(--ui); color:#ffb26b; background:rgba(255,170,90,.14); padding:3px 7px; border-radius:99px; margin-left:4px; white-space:nowrap;}
+.pl-d.on{flex-wrap:wrap; row-gap:0;}
+.pl-rt{flex:1 1 100%; justify-content:space-between; padding:2px 4px 4px; gap:10px;}
+.pl-rt select{flex:1; border:0; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.08); color:var(--text); font:650 14px/1 var(--ui); -webkit-appearance:none; appearance:none; color-scheme:dark;}
