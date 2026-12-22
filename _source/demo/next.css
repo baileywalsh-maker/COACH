@@ -28,7 +28,7 @@ html.nx-live #body-panel .nxa svg circle:last-of-type{stroke:#7fe0b0!important}h
 html.nx-live .c2-wd.today{--x:1}
 .nx-sc .sc-hero>b,.nx-sc .sc-row em>b{color:var(--t1)!important}
 /* 4 week */
-html.x4 #view-week .week-summary,html.x4 #expend-card,html.x4 #adaptive-card,html.x4 #weight-trend-card,html.x4 #weekchart{display:none!important}
+html.x4 #view-week .week-summary,html.x4.nx-bal-on #expend-card,html.x4.nx-bal-on #adaptive-card,html.x4.nx-bal-on #weight-trend-card,html.x4 #weekchart{display:none!important}
 html.x4 #view-week .section-title:has(+ #weekchart){display:none}
 html.x4 #wk-board .wkb-h .s{display:none}
 #view-week .nx-story{padding:20px 18px;margin-bottom:14px}.nx-story h2,.nx-heat h2{font:700 25px/1.18 var(--display);letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
