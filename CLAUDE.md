@@ -14,6 +14,8 @@ Full version history: `_source/HISTORY.md`, read only when needed.
    `git pull`, then read the recent commits (`git log`) and the "Muse's app changes" list in
    `_source/COACH_SYNC.md`. Never assume the code is where you left it. Build on what's in `main`,
    keep any Muse changes, and mention them to Bailey in one line.
+   **Then read the fault log**: `coachfaults` in the private `coach-sync` repo (see `COACH_SYNC.md`, v247), and any open
+   "COACH tests failed" issue. Fix what they show, without being asked, and tell Bailey in one line.
 4. **Pull again right before pushing**, so nothing Muse did in the meantime is lost.
 5. **Every update:** run the tests (add tests for anything new), bump `_source/VERSION`, and never
    wipe or break data already saved on his phone (same keys, same entry shapes; new features use new keys).
@@ -40,6 +42,7 @@ bash _source/ship.sh      # builds, tests against the live files, copies the bui
 git add -A && git commit -m "vN" && git pull --rebase && git push
 ```
 - `ship.sh` needs Python 3, Node and Playwright with Chrome (set `CHROME=` / `NODE_PATH=` if needed).
+- GitHub runs the same tests on every push (`.github/workflows/tests.yml`) and opens an issue if one fails.
 - Commit message = the version, e.g. `v147`.
 - `ship.sh` keeps the `foods.<hash>.js` / `packets.<hash>.txt` that this version and the last one use, and removes older ones.
 - Rolling back = revert the last commit. Every version stays in the history.

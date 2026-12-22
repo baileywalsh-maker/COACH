@@ -98,7 +98,6 @@ function renderOnTarget(){
   box.querySelectorAll('[data-dspart]').forEach(b=>{
     b.onclick = ()=>{
       const k = b.dataset.dspart;
-      const es = loadEntries(currentDate);
       try{
         // The protein chip already opens the right sheet, so this goes through it
         // rather than keeping a second way in that could drift out of step.
@@ -364,11 +363,6 @@ function renderDay(){
     // day is - see mealScore(). A meal where nothing carries label figures shows
     // nothing rather than a zero, because unknown is not the same as bad.
     const ms = items.length ? mealScore(items.map(x=>x.e)) : null;
-    // v91: the pill opens the working out - what each item did to this number.
-    const msPill = (ms && ms.score !== null)
-      ? '<button class="mscore '+scoreBand(ms.score).cls+'" data-msq="'+meal+'">'+ms.score+'</button>'
-      : (ms && ms.of ? '<button class="mscore none" data-msq="'+meal+'" title="'+(ms.of - ms.used)+
-                       ' of '+ms.of+' items need packet figures">&mdash;</button>' : '');
     // v179: each meal its own card: colour, icon, score ring, kcal, a protein/carbs/fat bar,
     // and a dot per food for how good it is. Same ids, data attributes and actions as before.
     const MC = {Breakfast: '#f7c75a', Lunch: '#7fe0b0', Snack: '#ff9fb2', Dinner: '#8fb4ff'};

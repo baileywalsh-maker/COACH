@@ -19,7 +19,6 @@
    Saved: `coachfuelstart` (the day the new score parts began, so no old score moves) and an
    optional `eat` time on a food entry. Everything else is worked out, never stored.
    ---------------------------------------------------------------------------------------- */
-const FUEL_START_KEY = 'coachfuelstart';
 function fuelScoreStart(){
   let s = CS.getItem(FUEL_START_KEY);
   if(!s){ s = todayYMD(); lsSet(FUEL_START_KEY, s); }
@@ -223,7 +222,6 @@ function fuelRenderTomorrow(day, box){
   if(box && box.dataset.sig === sig) return true;
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card fg-in'; const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
   box.dataset.sig = sig; box.dataset.kind = 'tmr';
-  const ideas = left > 20 && left <= 120 ? fuelCarbIdeas(left) : [];
   box.classList.add('fg-slim');
   box.innerHTML = fuelRingHTML(p, '#8fb4ff', Math.round(p * 100) + '<s>%</s>') +
     '<div class="fs2-t"><div class="fs2-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank<em>Gym tomorrow' + (pt ? ' at ' + pt : '') + '</em></div>' +

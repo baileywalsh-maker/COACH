@@ -147,7 +147,6 @@ var searchShown = [];   // v135: keys of the rows on screen, in order
 document.getElementById('search-input').addEventListener('input', (e)=>{
   clearTimeout(searchTimer);
   const q = e.target.value.trim();
-  const box = document.getElementById('search-results');
   if(q.length<1){ renderUsuals(); return; }
   // Local search is instant — no debounce needed, no network involved.
   searchTimer = setTimeout(()=>renderSearch(q), 60);

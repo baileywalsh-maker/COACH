@@ -86,14 +86,13 @@ document.getElementById('micro-save').onclick = ()=>{
   if(!microEditFood) return;
   const L = labelFor(microEditFood.name) || {};
   const micros = Object.assign({}, (L.micros && typeof L.micros === 'object') ? L.micros : {});
-  let n = 0;
   document.querySelectorAll('#micro-body [data-microk]').forEach(el=>{
     const k = el.dataset.microk;
     const raw = String(el.value).trim();
     if(raw === ''){ delete micros[k]; return; }
     const v = Number(raw);
     if(!isFinite(v) || v < 0) return;
-    micros[k] = v; n++;
+    micros[k] = v;
   });
   saveLabel(microEditFood.name, {sug: L.sug == null ? null : L.sug, sat: L.sat == null ? null : L.sat,
                                  fib: L.fib == null ? null : L.fib, sod: L.sod == null ? null : L.sod,

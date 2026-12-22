@@ -172,13 +172,13 @@ function chHTML(k, weeks, rows){
   const T = libTarget(k), t = T.t, lim = !!T.limit;
   const bars = chBars(rows, weeks);
   if(rows.length < 2) return '<div class="dt-empty">Log a couple of days with ' + esc(nut.n.toLowerCase()) + ' in them and the chart appears.</div>';
-  const W = 320, H = 120, padB = 14, n = bars.length;
+  const W = 320, H = 120, padB = 14;
   const slots = weeks <= 12 ? weeks * 7 : weeks;
   const bw = Math.max(1.5, (W - 8) / slots - (weeks <= 4 ? 3 : weeks <= 12 ? 1 : 1.5));
   const top = Math.max(t || 0, ...bars.map(b => b.v)) * 1.12 || 1;
   const py = v => H - padB - Math.min(1, v / top) * (H - padB - 6);
   // x by position in the window, so gaps (empty days) stay visible
-  const first = parseYMD(rows[0].d), today = new Date(); today.setHours(0, 0, 0, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
   const startD = addDays(today, -(weeks * 7 - 1));
   const xOf = lab => { const d = parseYMD(lab); const idx = weeks <= 12 ? Math.round((d - startD) / 864e5) : Math.floor(Math.round((d - startD) / 864e5) / 7); return 4 + idx * ((W - 8) / slots) + ((W - 8) / slots - bw) / 2; };
   const hit = v => t ? (lim ? v <= t : v >= t * 0.9) : null;

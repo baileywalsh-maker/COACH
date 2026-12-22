@@ -435,6 +435,11 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - **New saved key `coachtrainlogas`** (synced automatically): `{"Banded Lat Stretch": "one", "Pull Up": "full"}`: how each exercise is logged. `"one"` = one tick, `"sets"` = each set is a tick, `"full"` = kg/reps (or time/km). Only exercises the user changed (plus any he switched) are in it.
 - A saved workout exercise can carry `"mode"` (same values). Muse: a `one` exercise has a single set `{done:true}` and no numbers.
 
+## v247 (22 Dec 2026)
+- New key `coachfaults`: COACH's own fault log, a list of `{at: "file:line" (in _source/src/js), msg, v: version, n: times, first, last (ms), crash?: 1}`. Written by the app only. Muse: read it if something seems wrong, don't edit it.
+- **Every push to `main` is now tested on GitHub** (`.github/workflows/tests.yml`), Muse's too. Change `_source/`, bump `VERSION`, and commit the built files with it: a push where `index.html` isn't what `_source` builds fails. Failures open an issue called "COACH tests failed".
+- The next-weight suggestion now uses each set's `rir` and the routine's `reps` and `rir`.
+
 ## v246 (22 Dec 2026)
 - No new keys. `coachtrain:prefs` can carry `focus` (true = workouts open in Focus mode) and `blockMon` (`YYYY-MM-DD`, the Monday of week 1 of the training block, only if Bailey corrected it).
 - Sets logged in Focus mode are saved exactly like sets logged in the list. "Your usual" adds ordinary food entries.

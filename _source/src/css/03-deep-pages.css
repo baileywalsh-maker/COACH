@@ -697,12 +697,6 @@
   .save-btn{width:100%; background:var(--accent); color:#0b1a12; border:none; border-radius:12px; padding:14px; font-size:15px; font-weight:700; margin-top:6px;}
   .err{color:var(--danger); font-size:13px; margin:-4px 0 10px; display:none;}
 
-  #search-results .sr-item{
-    display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:0.5px solid var(--border);
-  }
-  #search-results .sr-item .n{font-size:14px;} #search-results .sr-item .k{font-size:12px; color:var(--text3);}
-  #search-results .sr-item button{background:var(--card2); border:0.5px solid var(--border); color:var(--text); border-radius:8px; padding:6px 12px; font-size:12px;}
-
   /* One result. Name, then the grey line that tells you WHICH one it is, then
      the calories - the number you are actually scanning the list for - right
      aligned so the column reads straight down. The whole row is the button:
@@ -728,10 +722,6 @@
   .sr-row .sd i{width:7px; height:7px; border-radius:50%; display:inline-block; font-style:normal;}
   /* Your own saved foods are the most likely hit, so they read as first-class,
      not as a footnote under the built-in list. */
-  #search-results .sr-item.mine{background:rgba(45,212,160,.05);}
-  #search-results .sr-item.mine .n::after{content:'SAVED'; font-size:8.5px; letter-spacing:.08em;
-    color:var(--accent); border:0.5px solid var(--accent); border-radius:4px; padding:1px 4px; margin-left:7px;
-    vertical-align:1.5px; font-weight:700;}
   .mf-row{display:flex; justify-content:space-between; align-items:center; gap:10px;
     padding:11px 2px; border-bottom:0.5px solid var(--border);}
   .mf-row .n{font-size:14px;}

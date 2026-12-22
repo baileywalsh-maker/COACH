@@ -149,9 +149,6 @@ function trGymMenu(){
 }
 
 /* ---------- muscles and targets ---------- */
-const TR_GROUP = {Chest: 'Chest', Shoulders: 'Shoulders', Biceps: 'Biceps', Triceps: 'Triceps', Lats: 'Back', 'Upper Back': 'Back', 'Lower Back': 'Back',
-  Traps: 'Traps', Neck: 'Traps', Quads: 'Quads', Hamstrings: 'Hamstrings', Glutes: 'Glutes', Abductors: 'Glutes', Adductors: 'Quads', Calves: 'Calves', Abs: 'Abs', Forearms: 'Forearms'};
-const TR_GROUPS = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Traps', 'Abs'];
 // One good extra per muscle (first one not already in the routine wins).
 const TR_SUGGEST = {Chest: ['Chest Fly (Machine)', 'Incline Bench Press (Dumbbell)', 'Cable Fly Crossovers'], Back: ['Seated Cable Row - V Grip (Cable)', 'Lat Pulldown (Cable)', 'Chest Supported Row (Machine)'],
   Shoulders: ['Lateral Raise (Cable)', 'Lateral Raise (Dumbbell)', 'Rear Delt Reverse Fly (Cable)'], Biceps: ['Hammer Curl (Dumbbell)', 'Bicep Curl (Cable)', 'Incline Curl (Dumbbell)'],
@@ -196,28 +193,52 @@ function trTarget(name, sets, prog){
   const prev = trPreviousGym(name).filter(s => s.t !== 'w');
   if(x.t === 'c' || x.t === 't'){ const p = prev[0]; return {txt: p ? (p.km ? fmtKg(p.km) + ' km · ' : '') + (p.sec ? fmtMins(p.sec / 60) : '') : 'Warm-up', hint: p ? 'Last: ' + trFmtSet(p, x) : '', aim: p ? trFmtSet(p, x) : '', why: p ? 'last time' : ''}; }
   const reps = prev.map(s => Number(s.reps) || 0).filter(Boolean);
-  if(x.t === 'b' || x.t === 'a'){
-    const top = reps[0] || 0;
-    return {txt: (prog && trRepRange(prog.reps)) ? n + ' × ' + rg.txt : n + ' sets · to failure', hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
-  }
   const s0 = prev[0];
+  if(x.t === 'b' || x.t === 'a'){
+    const top = reps[0] || 0, own = prog && trRepRange(prog.reps), nx = top && own ? trNextLoad(x, s0, rg, prog, trStep(name), 0) : null;
+    const txt = own ? n + ' × ' + rg.txt : n + ' sets · to failure';
+    if(nx && (nx.move || !nx.beat)) return {kg: nx.kg, txt, hint: 'Last: ' + reps.join(', ') + ' · ' + nx.why, aim: trLoadTxt(x, nx.kg) + ' × ' + rg.txt, why: nx.short};
+    return {txt, hint: top ? 'Last: ' + reps.join(', ') + ' · beat ' + top + ' on set 1' : 'First time: find your max', aim: top ? (top + 1) + '+ reps' : 'As many as you can', why: top ? 'beat last time' : 'first time'};
+  }
   if(!s0 || !(Number(s0.kg) >= 0) || !reps.length){
     const b = trGymBase(name);
     if(b && b.kg){ const kk = fmtKg(trR25((b.kg * (1 + (b.reps || 1) / 30)) / (1 + 10 / 30))); return {kg: b.kg, txt: n + ' × ' + rg.txt + ' · ' + kk + ' kg', hint: 'From your best here: ' + fmtKg(b.kg) + ' × ' + b.reps, aim: kk + ' kg × ' + rg.txt, why: 'from your best'}; }
     return {txt: n + ' × ' + rg.txt, hint: 'First time: find a weight you can do ' + rg.txt + ' with', aim: rg.txt + ' reps', why: 'find the weight'};
   }
-  const kg = Number(s0.kg) || 0, r0 = Number(s0.reps) || 0, step = trStep(name);
-  let to = kg, why;
-  const trend = trSessionTrend(name);
-  if(r0 >= rg.hi){ to = kg + step; why = 'hit ' + r0 + ' last time → add ' + fmtKg(step) + ' kg'; }
-  else if(r0 < Math.max(1, rg.lo - 2) && kg > step){ to = kg - step; why = 'only ' + r0 + ' on set 1 → go lighter'; }
-  else if(trend < 0 && kg > step){ to = kg - step; why = 'going down → lighter, build back up'; }
-  else why = 'beat ' + r0 + ' on set 1';
-  const aim = to === kg ? fmtKg(kg) + ' kg × ' + (r0 + 1) + '+' : fmtKg(to) + ' kg × ' + rg.txt;
-  const short = to > kg ? 'up ' + fmtKg(step) + ' kg' : to < kg ? 'a step lighter' : 'beat last time';
-  return {kg: to, txt: n + ' × ' + rg.txt + ' · ' + fmtKg(to) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + why, aim, why: short};
+  const nx = trNextLoad(x, s0, rg, prog, trStep(name), trSessionTrend(name));
+  return {kg: nx.kg, txt: n + ' × ' + rg.txt + ' · ' + fmtKg(nx.kg) + ' kg', hint: 'Last: ' + reps.join(', ') + ' · ' + nx.why, aim: fmtKg(nx.kg) + ' kg × ' + (nx.beat ? nx.beat + '+' : rg.txt), why: nx.short};
 }
-// "Previous" that respects the gym for machines.
+function trLoadTxt(x, kg){ return !kg ? 'Bodyweight' : (x.t === 'b' ? '+' : x.t === 'a' ? '−' : '') + fmtKg(kg) + ' kg'; }
+// The exercise as your program sets it (rep range, RIR): from the routine the workout came from, else any routine with it.
+function trPlanOf(name, rt){
+  const R = trJSON(TR_RT, []), find = r => ((r && r.ex) || []).find(e => e.n === name && !e.wu);
+  return find(R.find(r => r.id === rt)) || R.map(find).find(Boolean) || null;
+}
+/* v247: ONE rule for the next weight, used before a session (trTarget) and after it (trTargetFrom), judged on set 1.
+   It reads your reps against your trainer's range, and your RIR against the RIR he set (1 if he set none):
+     top of the range, RIR as planned or easier   → heavier (two steps if 2+ easier than planned and the jump is under 10%)
+     top of the range, but harder than planned    → same weight until it's done with the planned reps left
+     short of the top, but 2+ easier than planned and would have got there → heavier
+     well under the range                         → lighter, unless you stopped with reps to spare
+   No RIR logged = judged on reps alone, exactly as before. */
+function trNextLoad(x, s0, rg, prog, step, trend){
+  const kg = Number(s0.kg) || 0, r0 = Number(s0.reps) || 0, has = s0.rir !== '' && s0.rir != null && isFinite(Number(s0.rir));
+  const plan = prog && prog.rir !== '' && prog.rir != null && isFinite(Number(prog.rir)) ? Number(prog.rir) : 1, rir = Number(s0.rir), spare = has ? rir - plan : 0;
+  const up = x.t === 'a' ? -1 : 1, left = has ? ' with ' + rir + ' left' : '';
+  const go = (d, why) => { const to = Math.max(0, kg + up * d * step), by = fmtKg(Math.abs(to - kg)); return {kg: to, move: to !== kg, why, short: to === kg ? 'beat last time' : d > 0 ? (up > 0 ? 'up ' + by + ' kg' : by + ' kg less help') : (up > 0 ? 'a step lighter' : by + ' kg more help')}; };
+  const say = by => up > 0 ? 'add ' + fmtKg(by * step) + ' kg' : 'take ' + fmtKg(Math.min(kg, by * step)) + ' kg of help off';
+  if(x.t === 'a' && !kg && r0 >= rg.hi) return {kg, move: false, beat: r0 + 1, why: 'beat ' + r0 + ' on set 1', short: 'beat last time'};
+  if(r0 >= rg.hi){
+    if(has && spare < 0) return {kg, move: false, why: 'hit ' + r0 + left + ' → same weight, aim to finish with ' + plan + ' left', short: 'leave ' + plan + ' in the tank'};
+    const two = spare >= 2 && kg > 0 && 2 * step <= kg * .1 ? 2 : 1; return go(two, 'hit ' + r0 + left + ' → ' + say(two));
+  }
+  if(spare >= 2 && r0 + spare >= rg.hi) return go(1, r0 + left + ' → ' + say(1));
+  const drop = x.t !== 'b' && kg > step;
+  if(r0 < Math.max(1, rg.lo - 2) && drop) return spare >= 2 ? {kg, move: false, beat: r0 + 1, why: 'only ' + r0 + left + ' → same weight, keep going longer', short: 'closer to failure'} : go(-1, 'only ' + r0 + ' on set 1 → go lighter');
+  if(trend < 0 && drop && spare < 1) return go(-1, 'going down → lighter, build back up');
+  return {kg, move: false, beat: r0 + 1, why: 'beat ' + r0 + ' on set 1', short: 'beat last time'};
+}
+
 function trPreviousGym(name, excludeId){
   if(!trMachineLike(name)) return trPrevious(name, excludeId);
   const cur = trGymCur();
@@ -300,10 +321,8 @@ function trRtApply(id, a){
 }
 
 /* ---------- routine page ---------- */
-let trRtOpen = null;
 function trOpenRoutine(id){
   const r = trJSON(TR_RT, []).find(x => x.id === id); if(!r) return;
-  trRtOpen = id;
   const sc = trRtScore(r);
   let h = '<div class="rx-hero">' + (sc ? trRing(sc.score) : '') + '<div style="min-width:0;"><div class="rx-h1">' + esc(r.name) + '</div><div class="rx-chips">' +
     '<span class="rx-chip">≈ ' + trRtMins(r) + ' min</span><span class="rx-chip">' + (sc ? sc.sets : r.ex.length) + ' sets</span>' +
@@ -489,13 +508,11 @@ function trSessionScore(w, cmp){
             {n: 'Reps', v: rv, s: rr.length ? Math.round(rv * 100) + '% in 5–30' : '—'},
             {n: 'Time', v: tv, s: mins && mins <= 120 ? Math.round(mins) + ' min' : '—'}]};
 }
-// Next-time target from this workout's own sets (set 1 rules).
+// "Next time" on a finished workout: the same rule you'll see when you start it (v247; it used to ignore your program's rep range).
 function trTargetFrom(e, w){
-  const x = trEx(e.n); const work = e.sets.filter(s => s.t !== 'w');
-  const s0 = work[0]; if(!s0) return {a: '', b: ''};
-  if(x.t !== 'w') return {a: 'beat ' + (Number(s0.reps) || 0), b: 'reps on set 1'};
-  const kg = Number(s0.kg) || 0, r0 = Number(s0.reps) || 0, step = trStep(e.n);
-  if(r0 >= 12) return {a: fmtKg(kg + step) + ' kg', b: 'all ' + r0 + 's → heavier'};
-  if(r0 < 6 && kg > step) return {a: fmtKg(kg - step) + ' kg', b: 'reps too low'};
-  return {a: fmtKg(kg) + ' kg', b: 'beat ' + r0 + ' on set 1'};
+  const x = trEx(e.n), s0 = e.sets.filter(s => s.t !== 'w')[0]; if(!s0) return {a: '', b: ''};
+  const p = trPlanOf(e.n, w && w.rt), own = p && trRepRange(p.reps), rg = own || {lo: 8, hi: 12, txt: '8–12'}, last = trHistoryOf(e.n)[0];
+  const nx = x.t === 'w' || own ? trNextLoad(x, s0, rg, p, trStep(e.n), x.t === 'w' && last && w && last.id === w.id ? trSessionTrend(e.n) : 0) : null;
+  if(x.t !== 'w' && !(nx && (nx.move || !nx.beat))) return {a: 'beat ' + (Number(s0.reps) || 0), b: 'reps on set 1'};
+  return {a: trLoadTxt(x, nx.kg).replace('Bodyweight', x.t === 'w' ? '0 kg' : 'Bodyweight') + (nx.beat ? '' : ' × ' + rg.txt), b: nx.why};
 }

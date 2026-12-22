@@ -57,7 +57,6 @@
 var MUSE_SYNC_OWNER = 'baileywalsh-maker';
 var MUSE_SYNC_REPO = 'coach-sync';
 var MUSE_SYNC_PATH = 'coach-sync.json';
-var MUSE_SYNC_API = 'https://api.github.com/repos/' + MUSE_SYNC_OWNER + '/' + MUSE_SYNC_REPO + '/contents/' + MUSE_SYNC_PATH;
 var MUSE_SYNC_STATE_KEY = 'coachmusesync';        // sync state (snapshot, version) — not a backup
 var MUSE_SYNC_TOKEN_KEY = 'coachmusesync-token';  // the token — never in a backup, never in code
 var museSyncBusy = false, museSyncSoonTimer = null, museSyncApplying = false;

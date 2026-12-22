@@ -391,19 +391,6 @@ function maybePromptWeighIn(){
   // could still pop up on top of it when the app came back to the front.
   // v177: never on its own any more. The morning page asks, and it has "No weigh-in today".
   return;
-  const todayStr = todayYMD();
-  const log = loadWeightLog();
-  if(log.some(e=>e.date===todayStr)) return;
-  if(CS.getItem(LASTPROMPT_KEY) === todayStr) return;
-  const profile = loadProfile();
-  if(!profile.weight) return; // don't prompt before setup
-  const hour = new Date().getHours();
-  if(hour < 4 || hour > 12) return; // morning window only
-  // There used to be a Notification here. It only ever fired while the app was
-  // already open and on screen, six tenths of a second before the sheet below
-  // appeared - so it told you nothing the sheet was not about to tell you, and
-  // it was the only reason the app asked for notification permission at all.
-  setTimeout(()=>openWeighIn(todayStr, true), 600);
 }
 
 let weighinDate = null;

@@ -11,8 +11,6 @@
      coachtrain:custom    exercises you made yourself
      coachtrain:prefs     rest timer etc.
    ===================================================================== */
-const TR_MODE = 'coachtrain:mode', TR_ACTIVE = 'coachtrain:active', TR_IDX = 'coachtrain:idx',
-      TR_W = 'coachtrain:w:', TR_RT = 'coachtrain:routines', TR_CUSTOM = 'coachtrain:custom', TR_PREFS = 'coachtrain:prefs';
 
 function trJSON(k, dflt){ try{ const v = JSON.parse(CS.getItem(k)); return v == null ? dflt : v; }catch(e){ return dflt; } }
 function trSave(k, v){ lsSet(k, JSON.stringify(v)); }
@@ -368,11 +366,6 @@ function trNextRt(rts, idx){
   rts.forEach(r => { if(!r.ex.length) return; const d = trRtLast(r, idx); if(best === null || (d || '') < (bestD || '')){ best = r; bestD = d; } });
   return best;
 }
-function txRing(v, size, col){
-  const C = 2 * Math.PI * 16, f = Math.max(0, Math.min(1, v / 10));
-  return '<span class="tx-ring" style="width:' + size + 'px;height:' + size + 'px"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="bg"/><circle cx="20" cy="20" r="16" class="fg" style="stroke:' + col +
-    ';stroke-dasharray:' + C.toFixed(1) + ';--off:' + (C * (1 - f)).toFixed(1) + '"/></svg><b>' + v.toFixed(1) + '</b></span>';
-}
 const TR_WEEK_AIM = [3, 5];
 // Days since a session with a leg lift as its main area. null = no leg lifts in any routine (nothing to nag about).
 function trLegsAgo(idx){
@@ -470,16 +463,6 @@ function trStart(rtId){
   setTimeout(() => trPreAsk(a.id), HANDOFF);
 }
 
-function trPreFoods(a){
-  // Food from the 3 hours before you started, plus anything added from here.
-  const out = [];
-  try{
-    const es = loadEntries(asDate(a.d));
-    const from = a.start - trPrefs().preHours * 3600000;
-    es.forEach((e, i) => { if((e.at && e.at >= from && e.at <= a.start) || e.pw === a.id) out.push(e); });
-  }catch(e){}
-  return out.sort((x, y) => (x.at || 0) - (y.at || 0));
-}
 // Food added from the workout goes into the normal food log (so it counts in
 // the day's totals) and is marked as this workout's pre-workout food.
 let trPreFor = null;
@@ -1080,28 +1063,6 @@ function trEditRoutine(id){
   if(!trRtEdit) return;
   trRtRender2();
   openSheet('tr-rt-backdrop');
-}
-function trRtRender(){
-  const r = trRtEdit;
-  let h = '<h3>' + (r.fresh ? 'New routine' : 'Edit routine') + '</h3><input class="tr-fld" id="tr-rt-name" placeholder="Name, e.g. Push" value="' + esc(r.name) + '">';
-  h += r.ex.map((e, i) => '<div class="tr-rt-ex"><span>' + esc(e.n) + '<div class="tr-mini">' + (e.sets || 3) + ' sets</div></span><button data-rs="' + i + ':-1">−</button><button data-rs="' + i + ':1">+</button><button data-rx="' + i + '">✕</button></div>').join('');
-  h += '<button class="tr-ghost" id="tr-rt-add" style="margin-top:12px;">' + TR_I.plus + ' Add exercises</button>';
-  h += '<button class="save-btn" id="tr-rt-save">Save routine</button>';
-  if(!r.fresh) h += '<button class="tr-ghost" id="tr-rt-del" style="border-style:solid; color:var(--danger); margin-top:12px;">Delete routine</button>';
-  const body = document.getElementById('tr-rt-body'); body.innerHTML = h;
-  body.querySelector('#tr-rt-name').oninput = ev => { r.name = ev.target.value; };
-  body.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.rs.split(':').map(Number); r.ex[i].sets = Math.max(1, Math.min(12, (r.ex[i].sets || 3) + d)); trRtRender(); });
-  body.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { r.ex.splice(+b.dataset.rx, 1); trRtRender(); });
-  body.querySelector('#tr-rt-add').onclick = () => { closeSheet('tr-rt-backdrop'); setTimeout(() => trOpenPicker('add', null, 'routine'), HANDOFF); };
-  body.querySelector('#tr-rt-save').onclick = () => {
-    r.name = (r.name || '').trim() || 'Routine';
-    const rts = trJSON(TR_RT, []).filter(x => x.id !== r.id); const o = {id: r.id, name: r.name.slice(0, 40), ex: r.ex};
-    const old = trJSON(TR_RT, []).findIndex(x => x.id === r.id);
-    if(old >= 0) rts.splice(old, 0, o); else rts.push(o);
-    trSave(TR_RT, rts); closeSheet('tr-rt-backdrop'); trRefresh();
-  };
-  const del = body.querySelector('#tr-rt-del');
-  if(del) del.onclick = () => { if(!confirm('Delete this routine?')) return; trSave(TR_RT, trJSON(TR_RT, []).filter(x => x.id !== r.id)); closeSheet('tr-rt-backdrop'); trRefresh(); };
 }
 function trRoutineAdd(names){
   if(!trRtEdit) return;

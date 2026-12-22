@@ -326,7 +326,7 @@ function renderScorePanel(food, opts){
       '<div class="sc-scale"><div class="bar"><div class="pin" style="left:'+pin.toFixed(0)+'%"></div></div>'+
       '<div class="lb"><span>0 g</span><span>6 g</span><span>12 g+ per 100 kcal</span></div></div>';
   } else if(scoreTab === 'health' && sc.v3){
-    const v3 = sc.v3, n = sc.ns;
+    const v3 = sc.v3;
     const lim = v3.limits;
     const cls = v=> v > 0 ? 'var(--accent)' : 'var(--danger)';
     body = '<div class="sc-top">'+scoreMeter(sc.health, hb.cls)+
@@ -486,7 +486,6 @@ function renderScorePanel(food, opts){
       const v = Number(b.dataset.freeset);
       if(!(v >= 0 && v <= 1) || !food || !food.name) return;
       saveLabel(food.name, {free: v});
-      try{ if(typeof clearFoodCaches === 'function') clearFoodCaches(); }catch(e){}
       renderScorePanel(food, opts);
       try{ renderDay(); }catch(e){}
     };

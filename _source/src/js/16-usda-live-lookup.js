@@ -702,7 +702,6 @@ function openNovaSheet(food, then){
     '<span class="nv-t">'+esc(NOVA_NAME[g])+'</span><span class="nv-s">'+esc(NOVA_EG[g])+'</span></button>').join('');
   document.getElementById('nova-body').querySelectorAll('[data-nova]').forEach(b=>{
     b.onclick = ()=>{
-      const L = labelFor(novaFood.name) || {};
       saveLabel(novaFood.name, {nova: Number(b.dataset.nova)});
       buzz();
       closeSheet('nova-backdrop');

@@ -61,7 +61,6 @@ function sysTrend(key, n){
     if(a.n < Math.max(3, Math.ceil(days.length / 2))) return;   // too patchy to say
     const avg = Math.round(a.sum / a.n);
     const nm = a.spec.n || k;
-    const over = a.n + ' of ' + days.length + ' days measured';
     if(a.spec.limit){
       if(avg > 100) res.bad.push({t: nm, v: avg + '%', w: avg - 100, p: 'Over the daily limit on average (' + avg + '% of max). Biggest sources: ' + andList(sxTop(k, a.spec, days)) + '.'});
       else if(avg <= 70) res.good.push({t: nm + ' kept low', v: avg + '%', w: 100 - avg, p: 'Only ' + avg + '% of the daily limit on average.'});

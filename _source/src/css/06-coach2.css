@@ -135,7 +135,6 @@ html.c2 #body-panel .sysc .sn{order:3; font:700 11px/1.2 var(--ui); color:var(--
 .c2-ring .bg{fill:none; stroke:rgba(255,255,255,.07); stroke-width:4;}
 .c2-ring .fg{fill:none; stroke-width:4; stroke-linecap:round; transition:stroke-dashoffset 1s var(--ez);}
 .c2-rn{position:absolute; top:0; left:0; right:0; height:54px; display:flex; align-items:center; justify-content:center; font:700 13px var(--display); color:var(--t1);}
-html.c2 #body-panel .syskey, html.c2 #body-panel .sysnote{opacity:.7;}
 
 /* ---- slide to finish ---- */
 html.c2 #day-complete{display:none !important;}
@@ -165,8 +164,7 @@ html.c2 #view-day .ring-card .dv-slide, html.c2 #view-day .ring-card .dv-track{b
    v182: the same rules on Week, Insights and Train.
    One surface per block (no borders, no inner boxes), big section headings.
    ===================================================================== */
-html.c2 #view-week .section-title, html.c2 #view-data .section-title, html.c2 #view-train .section-title,
-html.c2 #view-week .sec-t, html.c2 #view-data .dt-h{font:800 21px var(--display) !important; letter-spacing:-.03em !important; text-transform:none !important; color:var(--t1) !important; margin:30px 2px 10px !important; padding:0 !important;}
+html.c2 #view-week .section-title, html.c2 #view-data .section-title, html.c2 #view-train .section-title, html.c2 #view-data .dt-h{font:800 21px var(--display) !important; letter-spacing:-.03em !important; text-transform:none !important; color:var(--t1) !important; margin:30px 2px 10px !important; padding:0 !important;}
 html.c2 #view-data .dt-card .dt-h{margin:4px 2px 12px !important;}
 html.c2 #view-week > div, html.c2 #view-week .wkb-card, html.c2 #view-week #expend-card, html.c2 #view-week #adaptive-card, html.c2 #view-week #weight-trend-card,
 html.c2 #view-week #weekchart, html.c2 #view-week .macros, html.c2 #view-data .learned, html.c2 #view-data .dt-card, html.c2 #view-data .datarow,

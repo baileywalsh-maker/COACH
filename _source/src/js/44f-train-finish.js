@@ -13,11 +13,6 @@ function trMissedOf(a){
   });
   return {plan, list};
 }
-function trMissPenalty(w){
-  const m = w.missed || [], sets = m.reduce((n, x) => n + (x.sets || 0), 0), ex = m.filter(x => x.all).length;
-  if(!sets || !w.plan) return {pen: 0, sets: 0, ex: 0};
-  return {pen: Math.min(5, Math.round(sets / w.plan * 6 * 10) / 10), sets, ex};
-}
 
 /* v189: changes made during a session (exercises added, removed or swapped, sets added or
    deleted, order, rest, supersets) can be saved back to the routine at the review. */
@@ -113,8 +108,7 @@ function trReviewOpen(a){
     try{ const cur = trActive(); if(cur && (rv.rt === 'update' || rv.rt === 'new')){ const got = trRoutineApply(cur, rv.rt); if(got) setTimeout(() => { try{ showToast(rv.rt === 'new' ? 'Saved as a routine' : 'Routine updated'); }catch(e){} }, HANDOFF * 3); } }catch(e){}
     try{ const v = box.querySelector('#tr-rv-end').value; let e = trTimeOn(a.start, v); if(e != null){ if(e <= a.start) e += 864e5; if(e - a.start <= 6 * 3600e3) rv.end = e; } }catch(e){}
     rv.delay = HANDOFF;
-    let ok = false;
-    try{ ok = trFinishSave(rv) !== false; }catch(e){ ok = false; }
+    try{ trFinishSave(rv); }catch(e){}
     // Whatever happened above, the workout must not stay running: save it plainly.
     if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, end: rv.end, delay: HANDOFF, plain: true}); }catch(e){} }
     closeSheet('tr-rev-backdrop');

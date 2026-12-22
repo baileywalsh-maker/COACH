@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v246**.
+Current version: **v247**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -65,13 +65,15 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
   time on each food (`entTime`), one set of radii, food tables load after Today shows (boot test < 3 s), `libPool` built in slices.
 - **Program** (`64-program-v232.js`, v232): Bailey's routines are his trainer's Block 1 (Upper 1, Lower 1, Upper 2, Lower 2) with warm-up circuits; routine exercises can carry `reps`, `rir`, `tempo`, `wu`. Old routines are in `coachtrain:routines-archive`. Weeks 2–6 of the sheet repeat week 1, so one set of routines covers the block.
 - **v246** (`68-next.js`, `69-focus.js`, `css/21-next.css`): day line, "points so far" while today is open (`dayOpen`), Week story + balance card, Insights 12-week strip, muscle figures (`muFig`), Focus mode (`FOCUS`), block map, usual meals. `98-first-draw.js` must stay the last script: it draws Today once everything is attached (`STARTING`).
+- **Fault log** (`00-faults.js`, v247): every silent catch reports itself to `coachfaults`. New code can keep using `catch(e){}`.
+- **Next weight:** `trNextLoad` is the only rule (v247); `trTarget` and `trTargetFrom` both use it.
 - **Build:** the built page has comments and unused fonts stripped (`lean` in build.py). Read the source, not `index.html`.
 - **Morning page:** weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
 - **Plan week** (v234): each planned day picks one of the four program sessions (`rt` in `coachplan:weeks`); a week without the four once each shows "Needs fixing". **Copy for sheet** on Workout wrapped (`65-sheet-v234.js`) copies load/reps/RIR (paste at L32, L53... on the session tab) then notes (paste at AF); also in History. v236: per-set `rir` box on program exercises. His AD/AE columns are locked: never paste across them.
 
 ## Next build
-Nothing agreed yet. (The nine ideas of 22 Dec 2026 shipped as v246.)
+Nothing agreed yet. (Ideas still on the table from 22 Dec 2026: restore practice run, easier-week signal, weekly waist, screen-use count, daily row for the trainer's sheet.)
 Not now: recipe builder, fasting timer. Apple Health isn't reachable from a web app (Shortcut bridge only if asked).
 
 ## Open items

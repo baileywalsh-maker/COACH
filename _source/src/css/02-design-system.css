@@ -445,8 +445,6 @@
   .sr-head{display:flex; align-items:center; justify-content:space-between; font-size:11px;
     text-transform:uppercase; letter-spacing:0.06em; color:var(--text3); margin:14px 0 6px;}
   .sr-head:first-child{margin-top:2px;}
-  .sr-more{background:var(--card2); border:0.5px solid var(--border); color:var(--text2);
-    border-radius:8px; padding:5px 12px; font-size:11px; letter-spacing:0; text-transform:none;}
   .sr-note{padding:12px; font-size:12px; color:var(--text3); line-height:1.6;}
   .hist-yearnav{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;
     background:var(--card2); border-radius:12px; padding:8px 10px;}

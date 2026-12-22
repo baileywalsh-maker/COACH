@@ -5,6 +5,10 @@ const RECENTS_KEY = 'calorierecents';
 const TSNAP_PREFIX = 'calorietargetsnap:';   // what the target actually was on a given day
 const REVIEWS_KEY = 'caloriereviews';        // history of weekly reviews
 const LASTREVIEW_KEY = 'calorielastreview';  // week-start of the last review shown
+// v247: the training and fuel keys live here, with the rest: water and the day score ask for them while the app is still starting.
+const TR_MODE = 'coachtrain:mode', TR_ACTIVE = 'coachtrain:active', TR_IDX = 'coachtrain:idx',
+      TR_W = 'coachtrain:w:', TR_RT = 'coachtrain:routines', TR_CUSTOM = 'coachtrain:custom', TR_PREFS = 'coachtrain:prefs';
+const FUEL_START_KEY = 'coachfuelstart';
 let currentDate = new Date();
 let targets = { kcal: 2400, protein: 150, carbs: 250, fat: 80 };
 let stream = null, detector = null, scanLoop = null, zxingReader = null;
@@ -362,14 +366,6 @@ function renderWeighNudge(){
   if(!el) return;
   // v177: the morning page asks for the weigh-in now; no second prompt on the Day screen.
   el.style.display = 'none'; return;
-  const p = loadProfile();
-  const today = todayYMD();
-  const log = loadWeightLog();
-  const done = log.some(e=>e.date===today);
-  if(!p.weight || done){ el.style.display='none'; return; }
-  el.style.display = 'flex';
-  document.getElementById('weigh-nudge-label').textContent =
-    log.length ? "Log today's weight" : 'Log your first weigh-in';
 }
 
 // ---------------------------------------------------------------------------

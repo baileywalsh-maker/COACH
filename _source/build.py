@@ -31,6 +31,11 @@ APP = ''.join(open(os.path.join(S, n), encoding='utf-8').read() for n in parts)
 # v246: what the phone downloads is lighter than the source. Only whole-line comments and two old, unused fonts are
 # left out; the source files keep them. A JS file whose text could hide a comment-looking line inside a
 # backtick string (it has a backtick outside its comments) is left as it is.
+# v247: every silent catch reports to the fault log (js/00-faults.js) with the source file and line it is on.
+def report(name, t):
+    if not name.endswith('.js') or name.endswith('00-faults.js'): return t
+    tag = os.path.basename(name)[:-3]
+    return '\n'.join(re.sub(r'catch\((\w+)\)\{ *\}', lambda m: "catch(%s){fault(%s,'%s:%d')}" % (m[1], m[1], tag, i), l) for i, l in enumerate(t.split('\n'), 1))
 def lean(name, t):
     if name.endswith('.css'):
         t = re.sub(r"[ \t]*@font-face\{font-family:'App(?:UI|Display)'[^}]*\}\n?", '', t)      # replaced by Manrope and Sora in v120
@@ -42,7 +47,7 @@ def lean(name, t):
         t = u
     else: return t
     return re.sub(r'\n(?:[ \t]*\n)+', '\n', t)
-app = ''.join(lean(n, open(os.path.join(S, n), encoding='utf-8').read()) for n in parts)
+app = ''.join(lean(n, report(n, open(os.path.join(S, n), encoding='utf-8').read())) for n in parts)
 assert app.count('<!--COACH_DATA-->') == 1
 app = app.replace('<!--COACH_DATA-->',
     '<script>window.COACH_PACKETS = "' + packets + '"; window.COACH_VERSION = "' + V + '";</script>\n'

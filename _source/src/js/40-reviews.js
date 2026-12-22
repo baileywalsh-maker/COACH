@@ -1129,9 +1129,6 @@ function reviewPlanHTML(w, label){
       '<p class="nrev-sub">Nothing measured came up short '+esc(label)+'. Keep doing what you are doing.</p></div>';
   }
   if(!r.foods.length) return '';
-  const red = r.weak.filter(x=>x.tone === 'red').length;
-  const yellow = r.weak.filter(x=>x.tone === 'yellow').length;
-  const areas = red + yellow;
   return '<div class="nrev-sec"><div class="nrev-sh">Your plan</div>'+
     '<p class="nrev-sub"><b>'+r.gaps.length+' nutrient'+(r.gaps.length === 1 ? '' : 's')+' short.</b> Add these, top first.<br>'+
     '<span style="color:var(--text2)">\u2713 fills it &middot; % of the gap per portion &middot; red = badly short</span></p>'+

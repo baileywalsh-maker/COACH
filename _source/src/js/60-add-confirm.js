@@ -36,6 +36,12 @@ function savePill(sp){
     else { say('Still saving \u00b7 keep COACH open a moment'); sp.done.then(finish); }
   });
 }
+// A short message in the same pill. (v247: four places called this before it existed, so their messages never showed.)
+function showToast(text){
+  savePill({first: new Promise(() => {}), done: Promise.resolve()});      // makes the pill if it isn't there yet
+  const el = document.getElementById('save-pill'); el.className = 'on sv-saved'; el.querySelector('span').textContent = text;
+  clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 2200);
+}
 function addSaveWatch(){
   if(ADD_BTN_HANDLES) return;
   savePill(addSavedPromise());

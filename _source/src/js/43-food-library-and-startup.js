@@ -434,7 +434,6 @@ setInterval(handleDayRollover, 60000);
   // carries on quietly in the background, as before.
   const CAP = 1200, started = performance.now();
   let i = 0, covered = true;
-  const bar = null;
   try{ window.bootProgress(0.3, 'Getting today ready'); }catch(e){}
   const uncover = ()=>{
     if(!covered) return;

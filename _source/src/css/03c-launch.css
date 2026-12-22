@@ -126,17 +126,6 @@
   .ln-pick.train.hot{box-shadow:0 0 0 1px rgba(110,150,255,.6), 0 0 40px -6px rgba(110,150,255,.6);}
   .ln-pick:active{transform:scale(.97);}
   .ln-pick.chosen{transform:scale(1.03);}
-  .ln-pick-ic{width:58px; height:58px; border-radius:20px; display:grid; place-items:center; flex-shrink:0;}
-  .ln-pick.eat .ln-pick-ic{background:rgba(127,224,176,.16); color:var(--accent);}
-  .ln-pick.train .ln-pick-ic{background:rgba(110,150,255,.18); color:#9db8ff;}
-  .ln-pick-ic svg{width:30px; height:30px;}
-  .ln-pick-t{flex:1; display:flex; flex-direction:column; gap:4px;}
-  .ln-pick-t b{font-family:var(--display); font-size:32px; font-weight:700; letter-spacing:-.02em; line-height:1;}
-  .ln-pick-t small{font-size:13.5px; color:var(--t2); font-weight:600;}
-  .ln-pick-go{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.07);}
-  .ln-pick-go svg{width:18px; height:18px;}
-  .ln-pick-bar{position:absolute; left:22px; right:22px; bottom:16px; height:4px; border-radius:2px; background:rgba(255,255,255,.06); overflow:hidden;}
-  .ln-pick-bar i{display:block; height:100%; background:var(--accent); border-radius:2px; transform-origin:left; animation:lnGrow 1s .5s var(--e) both;}
   .ln-hint{text-align:center; font-size:12px; color:var(--t3); margin-top:6px;}
 
   /* ---- header streak badge: a living flame ---- */

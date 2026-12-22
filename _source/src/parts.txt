@@ -24,6 +24,7 @@ css/20-program.css
 css/21-next.css
 50-page.html
 51-store-loader.html
+js/00-faults.js
 js/01-core-dates-storage-targets.js
 js/02-label-gap-fill.js
 js/03-day-strip-and-burn-log.js

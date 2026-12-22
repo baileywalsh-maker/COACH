@@ -111,7 +111,7 @@ function weekStory(v){
   const lg = document.querySelector('#wk-board .wkt-leg'); if(any && lg && !lg.querySelector('.gy')) lg.insertAdjacentHTML('beforeend', '<span class="gy">Gym</span>');
 }
 function weekBalance(){
-  const ex = document.getElementById('expend-card'), ad = document.getElementById('adaptive-card'); if(!ex) return;
+  const ex = document.getElementById('expend-card'); if(!ex) return;
   let now = null, a = null; try{ now = burnNow(); }catch(e){} try{ a = adaptSuggestion(); }catch(e){}
   const root = document.documentElement; root.classList.toggle('nx-bal-on', !!now); if(!now) return;
   const ate = now.avgIntake, burn = now.tdee, diff = Math.round(ate - burn), wt = (document.getElementById('wt-change').textContent.match(/[+\u2212-]?[\d.]+/) || [''])[0], mx = Math.max(ate, burn) * 1.12;

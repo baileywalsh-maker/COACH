@@ -295,7 +295,6 @@ function dvCockpitLine(host, m){
 }
 
 /* ---------- the slides ---------- */
-function dvNames(){ return ['Today', 'Body', 'Living day', 'Cockpit']; }
 // v177: the Home card shows one view, chosen in Settings (Body unless changed). No swiping.
 // New key coachhomeview, so an older "open on" choice doesn't override the Body view.
 function dvDefault(){ var v = CS.getItem('coachhomeview'); v = v === null ? 1 : Number(v); return v >= 0 && v <= 3 ? v : 1; }
@@ -321,7 +320,7 @@ function dvSetup(card){
   card.insertBefore(bc.scroller, foot); card.insertBefore(bc.bar, foot);
   document.getElementById('view-day').classList.add('dv-on');
   bc.idx = dvDefault();
-  // v177: no swipe (dvSwipe kept but not wired); the view comes from Settings.
+  // v177: no swipe; the view comes from Settings.
   bc.bar.addEventListener('click', function(ev){
     var d = ev.target.closest('[data-dv]');
     if(d){ dvGo(Number(d.dataset.dv), true); return; }
@@ -330,50 +329,6 @@ function dvSetup(card){
   var rz = 0;
   window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ if(dvFit()) renderDayViews(); else dvGo(bodyCard.idx, false); }, 150); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && bodyCard && !bodyCard.raf) bodyCard.raf = requestAnimationFrame(bcTick); });
-}
-// v140: the swipe is done by hand rather than by the browser's scrolling. The
-// card follows the finger, a short flick is enough, and up-and-down still
-// scrolls the page. Dragging on the Cockpit chart reads the chart instead.
-function dvSwipe(bc){
-  var sc = bc.scroller, x0 = 0, y0 = 0, t0 = 0, dx = 0, lock = null, id = null, moved = false;
-  var set = function(px, anim){
-    bc.track.style.transition = anim ? 'transform .34s cubic-bezier(.2,.8,.2,1)' : 'none';
-    bc.track.style.transform = 'translate3d(' + (-bc.idx * sc.clientWidth + px) + 'px,0,0)';
-  };
-  sc.addEventListener('pointerdown', function(e){
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
-    if(e.target.closest('.bc-chart')){ id = null; return; }
-    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); dx = 0; lock = null; moved = false;
-  });
-  sc.addEventListener('pointermove', function(e){
-    if(e.pointerId !== id) return;
-    var mx = e.clientX - x0, my = e.clientY - y0;
-    if(lock === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)){
-      lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
-      if(lock === 'x'){ try{ sc.setPointerCapture(id); }catch(_){} }
-    }
-    if(lock !== 'x') return;
-    moved = true;
-    dx = mx;
-    var edge = (bc.idx === 0 && dx > 0) || (bc.idx === 3 && dx < 0);
-    set(edge ? dx * 0.3 : dx, false);
-    if(e.cancelable) e.preventDefault();
-  });
-  var end = function(e){
-    if(e.pointerId !== id) return;
-    id = null;
-    if(lock !== 'x'){ lock = null; return; }
-    var w = sc.clientWidth || 1, v = dx / Math.max(1, Date.now() - t0);
-    var i = bc.idx;
-    if((dx < -w * 0.18 || v < -0.35) && i < 3) i++;
-    else if((dx > w * 0.18 || v > 0.35) && i > 0) i--;
-    lock = null;
-    dvGo(i, true);
-  };
-  sc.addEventListener('pointerup', end);
-  sc.addEventListener('pointercancel', function(e){ if(e.pointerId === id && lock === 'x') end(e); else { id = null; lock = null; } });
-  // A swipe that ends over a button must not also press it.
-  sc.addEventListener('click', function(e){ if(moved){ moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function dvEnsure(i){
   var bc = bodyCard; if(!bc || !bc.stale || !bc.model) return;
@@ -411,11 +366,8 @@ function dvFit(){
   return true;
 }
 function dvBar(){
-  var bc = bodyCard, def = dvDefault(), names = dvNames();
+  var bc = bodyCard;
   bc.bar.innerHTML = ''; bc.bar.style.display = 'none'; return;
-  bc.bar.innerHTML = '<span class="dv-dots">' + names.map(function(n, i){ return '<button data-dv="' + i + '" class="' + (i === bc.idx ? 'on' : '') + '" aria-label="' + n + '"></button>'; }).join('') + '</span>' +
-    '<span class="dv-name">' + names[bc.idx] + '</span>' +
-    (bc.idx === def ? '<span class="dv-isdef">Opens here</span>' : '<button class="dv-set">Open on this</button>');
 }
 function bcTick(ts){
   var bc = bodyCard; if(!bc) return;
@@ -453,5 +405,3 @@ function renderDayViews(){
   bcDraw(now); dvDrawLive(now);
   if(!bc.raf) bc.raf = requestAnimationFrame(bcTick);
 }
-// The first draw of the day screen happened before this part existed.
-try{ renderDayViews(); }catch(e){}
