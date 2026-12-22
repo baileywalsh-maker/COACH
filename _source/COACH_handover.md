@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v244**.
+Current version: **v245**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -28,7 +28,7 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 - `src/parts.txt` lists the parts in order; the build joins them into one page.
   `src/js/` (~55 files, one script when joined, order matters), `src/css/` (last layers:
   `06-coach2.css`, `07-export.css`, `08-train2.css`, `09-type-v193.css`, `10-fuel-plan.css`).
-- `data/`: food data, `EXERCISES.json` (888), `STRENGTH.json` (158 lifts). Edit JSON as JSON.
+- `data/`: food data, `EXERCISES.json` (976), `STRENGTH.json` (158 lifts). Edit JSON as JSON.
 - `VERSION` (bump every build), `build.py`, `ship.sh` (build + test + copy into root),
   `tests/run.js` (~360 checks; `--only <suite>`), `demo/` (make_demo.py, tryit.js).
 - `share-worker/`: trainer-sharing Cloudflare worker. Deployed by the **jot** repo's
@@ -69,7 +69,7 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 - **Plan week** (v234): each planned day picks one of the four program sessions (`rt` in `coachplan:weeks`); a week without the four once each shows "Needs fixing". **Copy for sheet** on Workout wrapped (`65-sheet-v234.js`) copies load/reps/RIR (paste at L32, L53... on the session tab) then notes (paste at AF); also in History. v236: per-set `rir` box on program exercises. His AD/AE columns are locked: never paste across them.
 
 ## Next build
-Nothing agreed yet. (The 9-item build of 20 Dec 2026 shipped as v231, see HISTORY.md.)
+Nine ideas are on the COACH designs page (`demo/next.js`, 22 Dec 2026), waiting for Bailey to pick numbers. (The 9-item build of 20 Dec 2026 shipped as v231, see HISTORY.md.)
 Not now: recipe builder, fasting timer. Apple Health isn't reachable from a web app (Shortcut bridge only if asked).
 
 ## Open items

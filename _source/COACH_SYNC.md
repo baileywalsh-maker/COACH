@@ -435,6 +435,9 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - **New saved key `coachtrainlogas`** (synced automatically): `{"Banded Lat Stretch": "one", "Pull Up": "full"}`: how each exercise is logged. `"one"` = one tick, `"sets"` = each set is a tick, `"full"` = kg/reps (or time/km). Only exercises the user changed (plus any he switched) are in it.
 - A saved workout exercise can carry `"mode"` (same values). Muse: a `one` exercise has a single set `{done:true}` and no numbers.
 
+## v245 (22 Dec 2026)
+- No new keys. `coachtrain:gyms` (`best`, `asked`): `Preacher Curl (Barbell)` is now `Preacher Curl (EZ Bar)` there too. `coachtrainrenamed` gains `gyms: 1` once done.
+
 ## v244 (21 Dec 2026)
 - New key `coachtrainrenamed` (map old name → new name, set once the rename ran). Muse: exercise `Preacher Curl (Barbell)` is now `Preacher Curl (EZ Bar)` everywhere (workouts `coachtrain:w:<id>`, `coachtrain:idx` `x`, routines, `coachtrainlogas`). Treat the old name as an alias. 62 new exercise names in the library (Base (Equipment) pattern).
 

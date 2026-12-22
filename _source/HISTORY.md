@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v245 — Today is right from the first second (22 Dec 2026)
+`67-v245.js`: Today is redrawn once after every part has attached (the first draw missed the Fuel Gauge, COACH suggests and the carbs & fat part of the score, so Home could say 44 while the breakdown said 37). `trRenameGyms`: the v244 preacher curl rename now also moves the per-gym bests in `coachtrain:gyms` (marker `gyms` inside `coachtrainrenamed`). The v244 Smith machine lifts are equipment "Machine", so the Machine filter finds them. Test: suite v245. `demo/next.js` + `next.css`: nine numbered design ideas for the COACH designs page (demo only, not in the app).
+
 ## v244 — More variants + Preacher Curl (EZ Bar) (21 Dec 2026)
 62 equipment variants added to EXERCISES.json (EZ bar, cable, dumbbell, Smith machine, machine versions of common lifts, weighted pull/chin/dip). `66-v244.js`: one-time rename map `TR_RENAMES` (Preacher Curl (Barbell) → (EZ Bar)) over workouts, index, routines, archive, active workout, log-as choices; marker `coachtrainrenamed`. Names only; sets untouched. Test: suite v240.
 

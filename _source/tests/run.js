@@ -154,7 +154,7 @@ const TESTS = {
     p = await page(b, s.url, {ctx, wait: 4000});
     const after = await snapStore(p);
     const today = await p.evaluate(()=>todayYMD());
-    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|fuelstart|cyclingretired|autobackup|diag|tomb)/.test(k) || k === 'calorieadjustlog' || /^coachtrain:(program1|routines|routines-archive)$/.test(k);   // v232: the one-time switch to the trainer's program
+    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|fuelstart|cyclingretired|autobackup|diag|tomb)/.test(k) || k === 'calorieadjustlog' || /^coachtrain:(program1|routines|routines-archive)$/.test(k) || k === 'coachtrainrenamed';   // v232: the one-time switch to the trainer's program; v244: the rename marker
     // The estimate log rewrites today's line by design; every older line must be untouched.
     const tdeeOk = k => { if(k !== 'coachtdeelog') return false; try{ const a = JSON.parse(before[k]).filter(e => e.date !== today), c = JSON.parse(after[k]).filter(e => e.date !== today); return JSON.stringify(a) === JSON.stringify(c); }catch(e){ return false; } };
     const changed = Object.keys(after).filter(k => before[k] !== after[k] && k in before && !allowed(k) && !tdeeOk(k));
@@ -3089,6 +3089,24 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  async v245(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-22T13:00:00'});
+    await p.evaluate(SEED);
+    await p.evaluate(() => { const m = planMon(new Date()); planSave(m, {'2026-12-22': '17:30'}); });
+    await p.reload(); await p.waitForTimeout(3500);
+    const r = await p.evaluate(() => { const o = {}; o.home = document.querySelector('.bc-score .bc-num').textContent; o.parts = String(dayScoreParts(todayYMD()).score);
+      o.fuel = Array.from(document.querySelectorAll('#view-day > *')).some(x => x.offsetHeight && /Fuel Gauge/.test(x.textContent));
+      const g = trGyms(); g.best.all = {'Preacher Curl (Barbell)': {kg: 35, reps: 8}, 'Bench Press (Barbell)': {kg: 80, reps: 5}}; g.asked = {'Preacher Curl (Barbell)': 1}; trGymSave(g);
+      lsSet('coachtrainrenamed', JSON.stringify({'Preacher Curl (Barbell)': 'Preacher Curl (EZ Bar)'})); trRenameRun(); const h = trGyms();
+      o.gym = h.best.all['Preacher Curl (EZ Bar)'].kg === 35 && !h.best.all['Preacher Curl (Barbell)'] && h.best.all['Bench Press (Barbell)'].kg === 80 && h.asked['Preacher Curl (EZ Bar)'] === 1;
+      o.smith = trEx('Hip Thrust (Smith Machine)').e === 'Machine' && trEx('Squat (Smith Machine)').e === 'Machine';
+      return o; });
+    check('v245 Today opens with the same score as its breakdown, and the Fuel Gauge on a gym day', r.home === r.parts && r.fuel, JSON.stringify(r));
+    check('v245 gym bests follow the preacher curl rename (also when v244 already ran); Smith lifts are under Machine', r.gym && r.smith, JSON.stringify(r));
+    check('v245: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v239(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const p = await page(b, s.url, {ctx, time: '2026-12-21T10:00:00'});

@@ -6,9 +6,19 @@
    It only changes the name text: sets, weights, dates, notes are untouched.
    ===================================================================== */
 const TR_RENAMES = {'Preacher Curl (Barbell)': 'Preacher Curl (EZ Bar)'};
+// v245: the per-gym "my best here" numbers (coachtrain:gyms) use the name too. Missed in v244, so it has its own marker.
+function trRenameGyms(done){
+  if(done.gyms) return;
+  const g = trJSON(TR_GYM, null); let ch = false;
+  if(g) Object.keys(TR_RENAMES).forEach(o => { const n = TR_RENAMES[o];
+    [g.asked].concat(Object.keys(g.best || {}).map(k => g.best[k])).forEach(m => { if(m && m[o] != null){ if(m[n] == null) m[n] = m[o]; delete m[o]; ch = true; } }); });
+  if(ch) trGymSave(g);
+  done.gyms = 1; lsSet('coachtrainrenamed', JSON.stringify(done));
+}
 function trRenameRun(){
   let done = {}; try{ done = JSON.parse(CS.getItem('coachtrainrenamed')) || {}; }catch(e){}
   const todo = Object.keys(TR_RENAMES).filter(k => done[k] !== TR_RENAMES[k]);
+  try{ trRenameGyms(done); }catch(e){}
   if(!todo.length) return 0;
   const fix = n => (todo.indexOf(n) >= 0 ? TR_RENAMES[n] : n);
   let changed = 0;
@@ -33,8 +43,8 @@ function trRenameRun(){
   });
   { const raw = CS.getItem(TR_ACTIVE); if(raw){ try{ const a = JSON.parse(raw); (a.ex || []).forEach(e => { e.n = fix(e.n); }); putIf(TR_ACTIVE, a, raw); }catch(e){} } }
   { const raw = CS.getItem(TR_LOGAS); if(raw){ try{ const m = JSON.parse(raw); todo.forEach(o => { if(m[o] != null && m[TR_RENAMES[o]] == null){ m[TR_RENAMES[o]] = m[o]; delete m[o]; } }); putIf(TR_LOGAS, m, raw); }catch(e){} } }
-  if(changed){ todo.forEach(k => { done[k] = TR_RENAMES[k]; }); lsSet('coachtrainrenamed', JSON.stringify(done)); }
+  todo.forEach(k => { done[k] = TR_RENAMES[k]; }); lsSet('coachtrainrenamed', JSON.stringify(done));   // once, even if there was nothing to move
   try{ TR_LIB = null; if(typeof trLib === 'function') trLib(); }catch(e){}
   return changed;
 }
-setTimeout(() => { try{ trRenameRun(); }catch(e){} }, 6000);
+setTimeout(() => { try{ if(trRenameRun()) trRefresh(); }catch(e){} }, 0);
