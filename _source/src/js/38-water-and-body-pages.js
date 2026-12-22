@@ -524,13 +524,15 @@ function renderBody(entries){
       esc(orph.concat(unk).join(', '))+'. This is a fault in COACH, not in your food.</div>'
     : '';
 
+  // v246: while today is still open, a part is judged against how much of the day you've eaten.
+  const share = dayShare(entries);
   html += '<div class="sysgrid">' + states.map(st=>{
     const trust = systemTrusted(st);
     const tone = sysTone(st.pct);
     const w = trust ? (st.pct === null ? 0 : Math.min(100, st.pct)) : st.coverage * 100;
     const col = trust ? SYS_COL[tone] : 'var(--border)';
     return '<button class="sysc'+(trust ? '' : ' dim')+'" data-sys="'+esc(st.sys.k)+'">'+
-      (typeof c2On === 'function' && c2On() ? c2Ring(trust ? (st.pct || 0) : 0, trust ? SYS_COL[tone] : 'rgba(255,255,255,.12)') +
+      (typeof c2On === 'function' && c2On() ? c2Ring(trust ? (st.pct || 0) : 0, trust ? (share ? fairCol(st.pct, share) : SYS_COL[tone]) : 'rgba(255,255,255,.12)') +
         '<b class="c2-rn">'+(trust && st.pct !== null ? st.pct : '–')+'</b>' : '')+
       '<div class="si">'+st.sys.ico+'</div>'+
       '<div class="sn">'+esc(st.sys.n)+'</div>'+
@@ -541,7 +543,8 @@ function renderBody(entries){
       '</div></button>';
   }).join('') + '</div>';
 
-  html += '<div class="syslegend">'+
+  html += share ? '<div class="syslegend"><span><i style="background:#7fe0b0"></i>ahead of your food</span><span><i style="background:#8fb4ff"></i>on pace</span><span><i style="background:#f3c969"></i>worth a lift</span></div>'
+    : '<div class="syslegend">'+
     '<span><i style="background:var(--accent)"></i>well fuelled</span>'+
     '<span><i style="background:var(--caution)"></i>running low</span>'+
     '<span><i style="background:var(--danger)"></i>short</span>'+

@@ -1,0 +1,177 @@
+/* ===== v246: the nine ideas (68-next.js, 69-focus.js) ===== */
+/* 1 clean-up: every control uses COACH's own font. Several rules asked for --body, which was never defined, so
+   they fell back to the phone's font; buttons with no font of their own got the browser's. */
+:root{--body:var(--ui)}
+:where(button,input,select,textarea){font-family:var(--ui)}
+html.c2 #view-week, html.c2 #view-data{padding-top:14px}
+#view-day .ml-v .ml-leg{padding-bottom:8px}
+#view-day .meal-group.ml-v:not(.is-empty)::before{display:none}
+#view-day .ml-v .meal-add.ml-plus{width:36px;height:36px;min-width:36px}
+.ln-step{flex:none;aspect-ratio:1;border-radius:50%!important}
+.dt-legend i.dash{background:none!important;border-top:2px dashed var(--t3);height:0!important;width:14px!important;border-radius:0!important}
+.tr-sets:not(.hd){align-items:center}
+.tr-sets input.tr-in,#focus .fo-st input{margin:0!important}   /* every input has a bottom margin; in a row it pushed the numbers up */
+
+/* shared */
+.nx-card{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.022));border-radius:var(--r-card,22px);padding:18px;margin:14px 0 0}
+.nx-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.nx-h b{font:700 17px/1.2 var(--display);letter-spacing:-.02em}
+.nx-h span,.nx-h button{color:var(--t2);font-size:13.5px}
+.nx-h button{border:0;background:none;padding:12px 0 12px 16px;margin:-12px 0;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
+.nx-card p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--t2)}
+.nx-card p b{color:var(--t1);font-weight:700}
+.nx-card p em{font-style:normal;color:#a9c4ff}
+.nx-ax{display:flex;justify-content:space-between;color:var(--t3);font-size:12px;margin-top:4px}
+.nx-card button:focus-visible,#focus button:focus-visible,.nx-usual:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+
+/* 2 the day line */
+.nx-dl{position:relative;height:44px;margin:0 6px}
+.nx-dl>i{position:absolute;top:20px;height:4px;border-radius:2px;left:0}
+.nx-dl>.t{right:0;background:rgba(255,255,255,.09)}
+.nx-dl>.p{background:linear-gradient(90deg,#f3c969,#7fe0b0)}
+.nx-dl>.g{position:absolute;top:12px;width:6.5%;height:20px;border-radius:7px;background:rgba(143,180,255,.3);border:1.5px solid #8fb4ff;box-sizing:border-box}
+.nx-dl>.m{position:absolute;top:0;width:44px;height:44px;margin-left:-22px;border:0;background:none;padding:0;display:grid;place-items:center}
+.nx-dl .m i{width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #101218}
+.nx-dl .todo i{background:#101218;border:2px dashed var(--c);box-sizing:border-box;opacity:.85}
+.nx-dl>.n{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none}
+
+/* 4 Week: what the story and the balance card replace stays in the page (the app fills it), out of sight */
+#view-week .week-summary,#view-week #weekchart,#view-week .section-title:has(+ #weekchart),#wk-board .wkb-h .s{display:none!important}
+html.nx-bal-on #adaptive-card,html.nx-bal-on #weight-trend-card,html.nx-bal-on:not(.nx-bal-open) #expend-card{display:none!important}
+#wk-board .wkt.gym>*:last-child{position:relative}
+#wk-board .wkt.gym>*:last-child::after{content:'';position:absolute;left:50%;bottom:-8px;width:14px;height:3px;margin-left:-7px;border-radius:2px;background:#8fb4ff}
+#wk-board .wkt-leg{margin-top:20px!important}
+html.c2 #view-week .nx-story{padding:20px 18px;margin-bottom:14px}
+.nx-story h2,.nx-heat h2{font:700 25px/1.18 var(--display);letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+.nx-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.nx-seg{display:flex;gap:3px;margin-bottom:9px}
+.nx-seg i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.1)}
+.nx-three b{font:700 22px/1 var(--display);display:block}
+.nx-three small{font:500 13px var(--ui);color:var(--t2)}
+.nx-three em{font-style:normal;color:var(--t2);font-size:13px;display:block;margin-top:5px}
+.nx-eb{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;align-items:center;gap:10px;margin:10px 0;font-size:14.5px}
+.nx-eb span{color:var(--t2)}
+.nx-eb u{height:16px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;display:block;text-decoration:none}
+.nx-eb i{display:block;height:100%;border-radius:8px}
+.nx-eb b{text-align:right;font-weight:700}
+.nx-eq{display:flex;align-items:center;justify-content:space-evenly;margin:20px 0 4px;text-align:center;color:var(--t3)}
+.nx-eq b{font:700 24px/1 var(--display);letter-spacing:-.02em;color:var(--t1)}
+.nx-eq em{display:block;font-style:normal;color:var(--t2);font-size:13px;margin-top:6px}
+.nx-tgt{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+.nx-tgt span{color:var(--t2);font-size:13.5px}
+.nx-tgt b{display:block;color:var(--t1);font-size:17px;margin-top:3px}
+.nx-tgt button{border:0;border-radius:var(--r-btn,18px);height:44px;padding:0 24px;background:var(--accent);color:#08130d;font-weight:700;font-size:15px}
+.nx-more{display:block;width:100%;border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:12px 0 0;margin-top:10px;text-align:left;min-height:36px}
+
+/* 5 Insights */
+html.c2 #view-data{display:flex;flex-direction:column}
+#view-data>*{flex:none}
+#view-data #ins-seg{order:-2}
+#view-data #nx-heat{order:-1;margin:16px 0}
+#view-data #lib-entry{order:39;margin-top:18px}
+#view-data #ex-cta{order:40;margin-top:14px}
+.nx-heat button{display:grid;grid-template-columns:106px minmax(0,1fr);gap:12px;align-items:center;width:100%;border:0;background:none;color:inherit;padding:7px 0;text-align:left}
+.nx-heat button b{display:block;font-size:14.5px;font-weight:650}
+.nx-heat button em{font-style:normal;font-size:13px;color:var(--t2)}
+.nx-heat u{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;text-decoration:none}
+.nx-heat u i{height:30px;border-radius:6px;background:rgba(255,255,255,.05)}
+.nx-heat .nx-ax{margin-left:118px}
+
+/* 6 muscles */
+.mu{display:block;width:100%;height:100%}
+.mu .b{fill:#1d222c;stroke:#1d222c;stroke-width:.8}
+.mu .o{fill:none;stroke:rgba(180,200,240,.28);stroke-width:1.3}
+.mu .m{fill:#8fb4ff}
+.mu-th{background:#14171e!important;overflow:hidden;position:relative}
+.mu-th>svg{width:100%;height:100%;display:block}
+.mu-th>.mu-k{padding:26%;box-sizing:border-box;color:var(--t2)}
+.mu-th>img{position:absolute;inset:0}
+.mu-th.s{width:36px;height:36px;border-radius:11px;flex:none;display:block}
+.mu-hero{position:relative}
+.mu-hf{position:absolute;right:14px;top:62px;width:142px;height:182px;pointer-events:none}
+.mu-hero .tx-hero-mid{padding-right:150px}
+.mu-nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.mu-nm .rx-pill{font-style:normal;margin:0}
+.mu-rt .tx-rt-s{white-space:normal}
+.mu-list{list-style:none;padding:0;margin:14px 0 20px;font-size:14.5px;line-height:1.35}
+.mu-list li{padding:5px 0;overflow-wrap:break-word}
+.mu-list li:nth-child(-n+3){padding-right:150px}
+.mu-list .more{color:var(--t2)}
+.mu-rf{width:66px;height:84px;flex:none;margin-right:12px}
+
+/* 8 the block map */
+.nx-blk{display:grid;grid-template-columns:62px repeat(6,minmax(0,1fr));gap:6px;align-items:center;font-size:13.5px}
+.nx-blk>span{color:var(--t2)}
+.nx-blk em{font-style:normal;text-align:center;color:var(--t3);font-size:13px}
+.nx-blk em.on{color:#a9c4ff;font-weight:700}
+.nx-blk i,.nx-blk .done{height:36px;border-radius:10px;background:rgba(255,255,255,.045);display:grid;place-items:center;border:0;padding:0}
+.nx-blk .done{background:linear-gradient(160deg,#a9c4ff,#7d9ff5);color:#0b1020}
+.nx-blk .now{box-shadow:inset 0 0 0 1.5px rgba(143,180,255,.7)}
+.nx-blk .miss{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 4px,transparent 4px 8px)}
+.nx-lift{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:14px;width:100%;border:0;background:none;color:var(--t1);padding:2px 0;text-align:left}
+.nx-lift>span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-lift b{color:var(--accent);font-weight:700}
+.nx-blk+.nx-lift{margin-top:18px}
+
+/* 9 your usual */
+.nx-usual{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--t2);font-weight:500;font-size:13.5px;padding:8px 14px 4px;text-align:left;min-height:44px}
+.nx-usual b{flex:1;min-width:0;color:var(--t1);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-usual em{font-style:normal}
+.nx-usual i{width:32px;height:32px;border-radius:50%;background:var(--accent-dim);color:var(--accent);display:grid;place-items:center;flex:none}
+.nx-usual svg{width:16px;height:16px}
+.nx-usual:disabled{opacity:.5}
+
+/* 7 Focus mode. Below the sheets (50), so menus and "how to do it" open over it. */
+html.focus-on{overflow:hidden}
+html.focus-on #c2-tabs,html.focus-on #c2-nav,html.focus-on #tr-rest{display:none!important}
+#tr-focus{margin-right:8px;background:rgba(143,180,255,.16);color:#a9c4ff}
+#focus{position:fixed;inset:0;z-index:49;background:radial-gradient(120% 60% at 50% 0,#1b2747 0,#0b0e16 60%,#07090d 100%);color:var(--t1);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) max(22px,calc((100vw - 480px)/2)) calc(env(safe-area-inset-bottom,0px) + 20px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#focus button{border:0;color:inherit;touch-action:manipulation}
+.fo-top{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--t2);flex:none}
+.fo-top>button{background:rgba(255,255,255,.08);color:var(--t1)!important;border-radius:14px;height:40px;padding:0 14px;font-weight:650;font-size:14px}
+.fo-seg{flex:1;min-width:0;display:flex;gap:4px}
+.fo-seg button{flex:1;min-width:0;height:40px;padding:0;background:none;display:flex;align-items:center;position:relative}
+.fo-seg button::before{content:'';position:absolute;left:0;right:0;height:5px;border-radius:3px;background:rgba(255,255,255,.13)}
+.fo-seg .on::before{background:rgba(143,180,255,.75)}
+.fo-seg i{position:relative;height:5px;border-radius:3px;background:#7fe0b0}
+#focus .fo-pic{flex:1 1 90px;min-height:80px;max-height:290px;margin:8px 0;padding:0;background:none}
+.fo-n{text-align:center;flex:none}
+.fo-n small{color:#a9c4ff;font-size:13.5px}
+.fo-n h1{font:700 26px/1.15 var(--display);letter-spacing:-.03em;margin:5px 0;text-wrap:balance}
+.fo-n p{margin:0;color:var(--t2);font-size:14px}
+.fo-sets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 10px;flex:none}
+.fo-sets button{min-width:46px;height:40px;padding:0 11px;border-radius:13px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-weight:650;font-size:14px;color:var(--t2)!important}
+.fo-sets .done{background:#1c3a2c;color:#7fe0b0!important}
+.fo-sets .on{box-shadow:inset 0 0 0 2px #8fb4ff;color:#fff!important}
+.fo-sets .more{background:none;min-width:40px;padding:0}
+.fo-aim{text-align:center;font-size:15px;color:var(--t2);margin-bottom:10px;flex:none}
+.fo-aim b{color:#7fe0b0}
+.fo-aim span{display:block;font-size:13.5px;margin-top:3px}
+.fo-steps{display:grid;gap:8px;flex:none}
+.fo-st{display:grid;grid-template-columns:46px 56px minmax(0,1fr) 56px;align-items:center;gap:4px;background:rgba(255,255,255,.05);border-radius:20px;padding:6px 6px 6px 16px}
+.fo-st label{color:var(--t2);font-size:14.5px}
+.fo-st button{height:50px;border-radius:16px;background:rgba(255,255,255,.09);font-size:25px;font-weight:500;padding:0}
+.fo-st input{width:100%;min-width:0;border:0;background:none;color:#fff;text-align:center;height:50px;font:700 29px/50px var(--display);letter-spacing:-.03em;padding:0;outline:0;border-radius:12px;-webkit-user-select:text;user-select:text}
+.fo-st input:focus{background:rgba(143,180,255,.16)}
+.fo-st input.ghost{color:#8791a0}
+.fo-st.nudge{box-shadow:inset 0 0 0 2px #f3c969}
+/* the main button always sits in the same place, under your thumb */
+#focus .fo-go,.fo-two{margin-top:auto!important}
+.fo-steps,.fo-sets,.fo-next{margin-bottom:14px}
+#focus .fo-go{height:62px;flex:none;border-radius:20px;background:linear-gradient(100deg,#7d9ff5,#b9a5f7);color:#0a0e1a;font:700 18px var(--display);padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo-rest{position:relative;width:min(58vw,30vh,230px);margin:20px auto 14px;flex:none}
+.fo-rest svg{display:block;transform:rotate(-90deg)}
+.fo-rest circle{fill:none;stroke-width:11;stroke:rgba(255,255,255,.08)}
+.fo-rest .fg{stroke:#8fb4ff;stroke-linecap:round;stroke-dasharray:553;transition:stroke-dashoffset .25s linear}
+.fo-rest div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.fo-rest b{font:700 44px/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.fo-rest em{font-style:normal;color:var(--t2);margin-top:4px}
+.fo-next{text-align:center;color:var(--t2);font-size:14.5px;margin-bottom:16px;flex:none}
+.fo-next b{color:var(--t1)}
+.fo-two{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:14px;flex:none}
+.fo-two.two{grid-template-columns:1fr 1.3fr}
+.fo-two button{height:58px;border-radius:18px;background:rgba(255,255,255,.08);font-weight:650;font-size:15px}
+#focus .fo-two .go{background:#8fb4ff;color:#0a0e1a}
+@media(prefers-reduced-motion:reduce){.fo-rest .fg{transition:none}}
+#wk-board .wkt-leg .gy::before{content:''!important;display:inline-block;width:12px!important;height:3px!important;border-radius:2px!important;background:#8fb4ff!important;margin-right:6px;vertical-align:middle}
+@media(max-height:700px){.fo-st{padding-block:4px}.fo-st button,.fo-st input{height:44px;line-height:44px}#focus .fo-pic{min-height:64px}#focus .fo-go{height:56px}.fo-sets{margin-top:8px}}

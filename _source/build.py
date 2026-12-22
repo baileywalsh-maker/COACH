@@ -5,7 +5,7 @@ build simply joins them, so the order in that file is the order on the page.
 The food tables go into foods.<hash>.js and the UK packets into packets.<hash>.txt.
 Their names change only when their contents change, so the phone keeps them
 between app updates."""
-import hashlib, json, os, shutil, sys, zipfile
+import hashlib, json, os, re, shutil, sys, zipfile
 H = os.path.dirname(os.path.abspath(__file__))
 V = open(os.path.join(H, 'VERSION')).read().strip()
 D = os.path.join(H, 'dist')
@@ -28,7 +28,21 @@ parts = [l.strip() for l in open(os.path.join(S, 'parts.txt')) if l.strip()]
 on_disk = sorted(os.path.relpath(os.path.join(r, f), S).replace(os.sep, '/') for r, _, fs in os.walk(S) for f in fs if f != 'parts.txt')
 assert sorted(parts) == on_disk, 'src/parts.txt and the files in src/ do not match: ' + str(set(parts) ^ set(on_disk))
 APP = ''.join(open(os.path.join(S, n), encoding='utf-8').read() for n in parts)
-app = APP
+# v246: what the phone downloads is lighter than the source. Only whole-line comments and two old, unused fonts are
+# left out; the source files keep them. A JS file whose text could hide a comment-looking line inside a
+# backtick string (it has a backtick outside its comments) is left as it is.
+def lean(name, t):
+    if name.endswith('.css'):
+        t = re.sub(r"[ \t]*@font-face\{font-family:'App(?:UI|Display)'[^}]*\}\n?", '', t)      # replaced by Manrope and Sora in v120
+        t = re.sub(r'/\*.*?\*/', '', t, flags=re.S)
+    elif name.endswith('.js'):
+        u = re.sub(r'^[ \t]*/\*.*?\*/[ \t]*$', '', t, flags=re.S | re.M)
+        u = re.sub(r'^[ \t]*//.*$', '', u, flags=re.M)
+        if '`' in u: return t
+        t = u
+    else: return t
+    return re.sub(r'\n(?:[ \t]*\n)+', '\n', t)
+app = ''.join(lean(n, open(os.path.join(S, n), encoding='utf-8').read()) for n in parts)
 assert app.count('<!--COACH_DATA-->') == 1
 app = app.replace('<!--COACH_DATA-->',
     '<script>window.COACH_PACKETS = "' + packets + '"; window.COACH_VERSION = "' + V + '";</script>\n'

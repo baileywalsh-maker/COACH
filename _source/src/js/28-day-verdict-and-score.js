@@ -108,7 +108,7 @@ function dsSystemScore(entries){
 
 function dayScoreParts(dateOrStr){
   const d = asDate(dateOrStr);
-  const es = loadEntries(d);
+  const es = loadEntriesRO(d);
   const v = dayVerdict(ymd(d));
   const t = v.targets;
 
@@ -218,7 +218,7 @@ function dayVerdict(dateOrStr){
 function dayVerdictRaw(dateOrStr){
   const d = asDate(dateOrStr);
   const ds = ymd(d);
-  const es = loadEntries(d);
+  const es = loadEntriesRO(d);
   const t = snapFor(d);
   const kcal = es.reduce((a,e)=>a+(Number(e.kcal)||0),0);
   const pro  = es.reduce((a,e)=>a+(Number(e.protein)||0),0);

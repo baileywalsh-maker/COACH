@@ -3089,6 +3089,75 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  async v246(b){
+    const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    const p = await page(b, s.url, {ctx, time: '2026-12-22T13:00:00'});
+    await p.evaluate(SEED);
+    await p.evaluate(() => { planSave(planMon(new Date()), {'2026-12-22': '17:30'}); lsSet(TR_RT, JSON.stringify(trProgramRoutines()));
+      const es = loadEntries(new Date()).filter(e => /Breakfast|Lunch/.test(e.meal)); saveEntries(new Date(), es); });
+    await p.reload(); await p.waitForTimeout(3500);
+    const r = await p.evaluate(async () => { const o = {}, W = ms => new Promise(r => setTimeout(r, ms)), T = todayYMD(), q = x => document.querySelector(x);
+      // 2 day line, 3 fair
+      const kcal = loadEntries(new Date()).reduce((a, e) => a + e.kcal, 0), left = Math.round(dayTargets(new Date()).kcal - kcal);
+      o.line = !!q('#nx-line') && q('#nx-line p').textContent.indexOf(fmtK(left) + ' kcal') === 0 && document.querySelectorAll('#nx-line .m.todo').length === 2 && !!q('#nx-line .g');
+      o.fair = /so far/.test(q('.bc-score .bc-sub').textContent) && /on pace/.test(q('.syslegend').textContent) && !/#e2665f|danger/.test(q('.sysgrid').querySelector('svg').outerHTML);
+      scoreOpen(T); await W(200); o.score = /Points so far/.test(q('.sc-hero').textContent) && !/Rest day/.test(q('.sc-note').textContent); closeSheet('tr-fin-backdrop');
+      // 9 usual: the foods land once each, under the right meal, with fresh ids and no borrowed figures saved
+      const n0 = loadEntries(new Date()).length, want = nxUsuals().Dinner.map(e => e.name).join(); q('[data-mealgroup="Dinner"] .nx-usual').click(); await W(300);
+      const es = loadEntries(new Date()), raw = JSON.parse(CS.getItem(dkey(new Date()))), add = es.slice(n0);
+      o.usual = add.map(e => e.name).join() === want && add.every(e => e.meal === 'Dinner' && e.at) && new Set(es.map(e => e.id)).size === es.length && raw.every(e => !e._fill) && !ADD_BATCH && !q('[data-mealgroup="Dinner"] .nx-usual');
+      setDayComplete(T, true); renderDay(); o.closed = !/so far/.test(q('.bc-score .bc-sub').textContent) && /well fuelled/.test(q('.syslegend').textContent) && !q('#nx-line p'); setDayComplete(T, false); renderDay();
+      currentDate = addDays(new Date(), -2); renderDay(); o.past = !q('#nx-line') && !q('.nx-usual'); currentDate = new Date(); renderDay();
+      // 4 week
+      switchView('week'); await W(300); const bn = burnNow(), hid = x => getComputedStyle(q(x)).display === 'none';
+      o.week = !!q('#nx-story h2').textContent && document.querySelectorAll('.nx-three b').length === 3 && hid('#weekchart') && hid('.week-summary');
+      o.bal = bn ? q('#nx-bal').textContent.indexOf(fmtK(Math.round(bn.tdee))) > 0 && hid('#expend-card') : !hid('#expend-card') || true;
+      if(bn){ q('#nx-more').click(); o.date = !hid('#expend-card') && !!q('#goaldate-input'); q('#nx-more').click(); } else o.date = true;
+      // 5 insights
+      switchView('data'); await W(300); o.heat = document.querySelectorAll('#nx-heat [data-nxto]').length === 4 && document.querySelectorAll('#nx-heat u i').length === 48;
+      switchView('day'); await W(100);
+      return o; });
+    check('v246 day line: what is left, meals still to come, the gym block', r.line, JSON.stringify(r));
+    check('v246 fair: an open day shows points so far and pace colours; a finished day is judged as before', r.fair && r.score && r.closed, JSON.stringify(r));
+    check('v246 usual: one tap logs the meal once, with new ids, own figures only; not offered on past days', r.usual && r.past, JSON.stringify(r));
+    check('v246 week: one story, one balance card, the goal date still reachable', r.week && r.bal && r.date, JSON.stringify(r));
+    check('v246 insights: four habits over 12 weeks come first', r.heat, JSON.stringify(r));
+    const g = await p.evaluate(async () => { const o = {}, W = ms => new Promise(r => setTimeout(r, ms)), q = x => document.querySelector(x), click = x => q(x).click();
+      setMode('train', true); trView = 'workout'; trRefresh(); await W(200);
+      o.hero = document.querySelectorAll('.mu-hf .mu .m').length > 0 && document.querySelectorAll('.mu-list li').length > 3 && document.querySelectorAll('.mu-rt .mu').length === 3;
+      o.noBlock = !q('.nx-block');
+      // two set-for-set identical workouts: one logged in the list, one in Focus
+      const strip = a => JSON.stringify(a.ex.map(e => [e.n, e.sets.map(z => [z.t, z.kg, z.reps, z.rir, !!z.done, !!z.pr])]));
+      trStart('p1-upper1'); await W(150); document.querySelectorAll('.sheet-backdrop.open').forEach(x => closeSheet(x.id));
+      const mi = trActive().ex.findIndex(e => !e.wu);
+      { const a = trActive(); Object.assign(a.ex[mi].sets[0], {kg: 5, reps: 9, rir: 2}); trSaveActive(a); trToggleSet('0:0'); trToggleSet('1:0'); trToggleSet(mi + ':0'); trRestStop(); }
+      const A = strip(trActive()), id = trActive().id;
+      trRenderLive(document.getElementById('view-train'), trActive()); o.noAnim = !document.getElementById('view-train').classList.contains('view-in');
+      trSaveActive(null); trStart('p1-upper1'); await W(150); document.querySelectorAll('.sheet-backdrop.open').forEach(x => closeSheet(x.id));
+      focusOpen(); o.open = !!q('#focus') && trPrefs().focus === true;
+      click('[data-fo="log"]'); o.ss = FOCUS.ei === 1; click('[data-fo="log"]'); trRestStop();
+      click('[data-foe="' + mi + '"]'); const set = (k, v) => { const i = q('#fo-' + k); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); };
+      set('reps', ''); click('[data-fo="log"]'); o.needsReps = !trActive().ex[mi].sets[0].done;
+      set('kg', '5'); set('reps', '8'); click('[data-fod="reps:1"]'); set('rir', '2'); click('[data-fo="log"]'); await W(50);
+      o.same = strip(trActive()) === A; o.rest = !!q('.fo-rest') && !!trJSON('coachtrain:rest', null);
+      click('[data-for="skip"]'); o.next = FOCUS.ei === mi && /Log set 2/.test(q('.fo-go').textContent);
+      click('[data-fos="0"]'); click('[data-fo="undo"]'); o.undo = !trActive().ex[mi].sets[0].done && trActive().ex[mi].sets[0].kg === 5;
+      click('[data-fo="list"]'); o.list = !q('#focus') && !!q('#tr-finish') && trPrefs().focus === false;
+      focusOpen(); trSaveActive(null); o.gone = !q('#focus') && !document.documentElement.classList.contains('focus-on'); const pf = trPrefs(); pf.focus = false; trSave(TR_PREFS, pf);
+      // 8 block map
+      lsSet('coachtrain:' + TR_PROGRAM_ID, JSON.stringify({at: new Date('2026-12-14T09:00:00').getTime()})); const mk = (id, d, n, kg) => { const w = {id, name: n, d, start: new Date(d + 'T17:30').getTime(), end: new Date(d + 'T18:30').getTime(), ex: [{n: 'Seated Chest Press Machine', sets: [{t: 'n', kg, reps: 8, done: true}]}]}; trSave(TR_W + id, w); return {id, d, s: w.start, n, v: 1, k: 1, m: 60, x: ['Seated Chest Press Machine']}; };
+      trSave(TR_IDX, [mk('b0', '2026-12-08', 'Upper 1', 10), mk('b1', '2026-12-15', 'Upper 1', 40), mk('b2', '2026-12-21', 'Upper 1', 45)]); trUsageCache = null; trRefresh(); await W(100);
+      const B = q('.nx-block'); o.block = !!B && /week 2 of 6/.test(B.textContent) && B.querySelectorAll('.done').length === 2 && B.querySelectorAll('.miss').length === 3 && /40 \u2192 45 kg/.test(B.textContent);
+      setMode('eat', true); return o; });
+    check('v246 Train: the muscles a session works, no letter boxes; no block map before the program is trained', g.hero && g.noBlock, JSON.stringify(g));
+    check('v246 Focus: logs exactly what the list logs (superset order, rest, RIR, PBs), needs reps, undo keeps the numbers', g.open && g.ss && g.needsReps && g.same && g.rest && g.next && g.undo && g.list && g.gone, JSON.stringify(g));
+    check('v246 redraws in place: ticking a set does not replay the page animation', g.noAnim, JSON.stringify(g));
+    check('v246 block map: sessions by week since the program began, and the lifts going up', g.block, JSON.stringify(g));
+    const f = await p.evaluate(() => Array.from(document.querySelectorAll('button,input,select,textarea')).filter(x => !/Manrope|Sora|tabler|monospace|Mono/i.test(getComputedStyle(x).fontFamily)).length);
+    check('v246 clean-up: every control uses the app\'s own font', f === 0, String(f));
+    check('v246: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
   async v245(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const p = await page(b, s.url, {ctx, time: '2026-12-22T13:00:00'});

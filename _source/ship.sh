@@ -10,4 +10,6 @@ cd "$S" && python3 build.py
 NODE_PATH="${NODE_PATH:-$(npm root -g)}" CHROME="${CHROME:-$(command -v google-chrome || true)}" \
   node tests/run.js --old "$OLD" --new "$S/dist"
 cp "$S"/dist/* "$R"/
+# Keep only the food files this version and the one before it use (every older one is in the git history).
+for f in "$R"/foods.*.js "$R"/packets.*.txt; do n="$(basename "$f")"; grep -q "$n" "$S/dist/index.html" "$OLD/index.html" || rm -f "$f"; done
 echo "Built v$(cat "$S/VERSION") into the repo root. Now commit and push."

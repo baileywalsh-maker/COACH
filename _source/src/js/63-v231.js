@@ -149,7 +149,7 @@ function chSeries(k, weeks){
       const end = performance.now() + 10;
       while(i >= 0){
         const d = addDays(today, -i); i--;
-        let es = []; try{ es = loadEntries(d); }catch(e){}
+        let es = []; try{ es = loadEntriesRO(d); }catch(e){}
         if(es.length && !isDaySkipped(ymd(d))){ const v = read(es); if(v != null) out.push({d: ymd(d), v: v}); }
         if(performance.now() > end){ setTimeout(step, 0); return; }
       }
@@ -596,7 +596,8 @@ function qtCommit(){
   if(!rows.length) return;
   const meal = QT.meal;
   ADD_BTN_HANDLES = true;
-  rows.forEach(r => {
+  rows.forEach((r, i) => {
+    ADD_BATCH = i < rows.length - 1;
     const f = r.cands[r.pick].food, e = qtEntry(f, r.am, meal);
     try{ if(f.src === 'off' || f.src === 'mine') rememberFood(f); }catch(x){}
     addEntry(e);

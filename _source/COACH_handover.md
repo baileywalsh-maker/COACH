@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v245**.
+Current version: **v246**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
@@ -27,10 +27,10 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 ## Source (`_source/`)
 - `src/parts.txt` lists the parts in order; the build joins them into one page.
   `src/js/` (~55 files, one script when joined, order matters), `src/css/` (last layers:
-  `06-coach2.css`, `07-export.css`, `08-train2.css`, `09-type-v193.css`, `10-fuel-plan.css`).
+  `06-coach2.css` … `19-one-look.css`, `21-next.css`).
 - `data/`: food data, `EXERCISES.json` (976), `STRENGTH.json` (158 lifts). Edit JSON as JSON.
 - `VERSION` (bump every build), `build.py`, `ship.sh` (build + test + copy into root),
-  `tests/run.js` (~360 checks; `--only <suite>`), `demo/` (make_demo.py, tryit.js).
+  `tests/run.js` (~360 checks; `--only <suite>`), `demo/` (make_demo.py, seed_body.js; add ideas.js / ideas.css to mock something new).
 - `share-worker/`: trainer-sharing Cloudflare worker. Deployed by the **jot** repo's
   "COACH trainer helper" workflow: bump `coach-share-retry.txt` in jot to redeploy.
 
@@ -64,12 +64,14 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
   custom nutrient charts (4/12/52 wk, `chMount`), Fill my gaps in Day wrapped (`fgPick`), quick text logging with confirm list (`qtParse`/`qtMatch`),
   time on each food (`entTime`), one set of radii, food tables load after Today shows (boot test < 3 s), `libPool` built in slices.
 - **Program** (`64-program-v232.js`, v232): Bailey's routines are his trainer's Block 1 (Upper 1, Lower 1, Upper 2, Lower 2) with warm-up circuits; routine exercises can carry `reps`, `rir`, `tempo`, `wu`. Old routines are in `coachtrain:routines-archive`. Weeks 2–6 of the sheet repeat week 1, so one set of routines covers the block.
+- **v246** (`68-next.js`, `69-focus.js`, `css/21-next.css`): day line, "points so far" while today is open (`dayOpen`), Week story + balance card, Insights 12-week strip, muscle figures (`muFig`), Focus mode (`FOCUS`), block map, usual meals. `98-first-draw.js` must stay the last script: it draws Today once everything is attached (`STARTING`).
+- **Build:** the built page has comments and unused fonts stripped (`lean` in build.py). Read the source, not `index.html`.
 - **Morning page:** weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
 - **Plan week** (v234): each planned day picks one of the four program sessions (`rt` in `coachplan:weeks`); a week without the four once each shows "Needs fixing". **Copy for sheet** on Workout wrapped (`65-sheet-v234.js`) copies load/reps/RIR (paste at L32, L53... on the session tab) then notes (paste at AF); also in History. v236: per-set `rir` box on program exercises. His AD/AE columns are locked: never paste across them.
 
 ## Next build
-Nine ideas are on the COACH designs page (`demo/next.js`, 22 Dec 2026), waiting for Bailey to pick numbers. (The 9-item build of 20 Dec 2026 shipped as v231, see HISTORY.md.)
+Nothing agreed yet. (The nine ideas of 22 Dec 2026 shipped as v246.)
 Not now: recipe builder, fasting timer. Apple Health isn't reachable from a web app (Shortcut bridge only if asked).
 
 ## Open items

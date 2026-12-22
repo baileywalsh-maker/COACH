@@ -192,7 +192,7 @@ function hydTarget(d){
 function hydDay(dateOrStr){
   const d = (typeof asDate === 'function') ? asDate(dateOrStr) : new Date(dateOrStr);
   const waterLog = waterMl(d);
-  const es = loadEntries(d);
+  const es = loadEntriesRO(d);
   const drinks = [];
   es.forEach((e, i)=>{ if(hydIsDrink(e)){ const x = hydDrink(e); x.idx = i; drinks.push(x); } });
   const fromDrinks = drinks.reduce((a, x)=>a + (x.unknown ? 0 : x.ml), 0);

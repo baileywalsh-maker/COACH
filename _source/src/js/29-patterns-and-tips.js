@@ -431,7 +431,7 @@ function systemRecord(nDays){
   let days = 0;
   for(let i = nDays; i >= 1; i--){
     const d = addDays(end, -i);
-    const entries = loadEntries(d);
+    const entries = loadEntriesRO(d);
     if(!entries.length || !isDayComplete(ymd(d))) continue;
     days++;
     SYSTEMS.forEach(s=>{

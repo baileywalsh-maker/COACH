@@ -303,6 +303,7 @@ function trRankTag(r){
    Eat / Train switch.
    --------------------------------------------------------------------- */
 let trMode = 'eat', trView = 'workout';
+var FOCUS = {on: false, ei: null, si: null};      // v246: Focus mode (69-focus.js)
 function setMode(m, quiet){
   trMode = m === 'train' ? 'train' : 'eat';
   lsSet(TR_MODE, trMode);
@@ -322,16 +323,17 @@ function setMode(m, quiet){
 }
 document.querySelectorAll('#mode-sw .mode-b').forEach(b => b.onclick = () => { if(b.dataset.mode !== trMode) setMode(b.dataset.mode); });
 document.querySelectorAll('#tr-tabs .view-tab').forEach(t => t.onclick = () => trShow(t.dataset.tv));
-function trShow(v){
+function trShow(v, same){   // same: a redraw in place (v246), so the entry animation doesn't replay on every ticked set
   trView = v;
   document.querySelectorAll('#tr-tabs .view-tab').forEach(t => t.classList.toggle('active', t.dataset.tv === v));
   const box = document.getElementById('view-train');
   if(v === 'history') trRenderHistory(box);
   else if(v === 'exercises') trRenderExercises(box);
   else trRenderWorkout(box);
-  try{ box.classList.remove('view-in'); void box.offsetWidth; box.classList.add('view-in'); }catch(e){}
+  if(same) box.classList.remove('view-in');
+  else try{ box.classList.remove('view-in'); void box.offsetWidth; box.classList.add('view-in'); }catch(e){}
 }
-function trRefresh(){ if(trMode === 'train') trShow(trView); }
+function trRefresh(){ if(trMode === 'train') trShow(trView, true); }
 
 /* ---------------------------------------------------------------------
    Icons (inline: the app's icon font only carries what it already uses).
@@ -389,12 +391,11 @@ function trRenderWorkout(box){
   let h = '';
   if(next){
     const m = trRtMeta(next), sc = trRtScore(next);
-    h += '<div class="tx-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Up next</span>' + gym + '</div>' +
-      '<div class="tx-hero-mid" data-rtedit="' + next.id + '"><div><div class="tx-hero-n">' + esc(next.name) + '</div>' +
+    h += '<div class="tx-hero mu-hero tx-rise" style="--d:0"><div class="tx-hero-glow"></div><div class="tx-hero-top"><span class="tx-k">Up next</span>' + gym + '</div><div class="mu-hf">' + muFig(muMain(next)) + '</div>' +
+      '<div class="tx-hero-mid" data-rtedit="' + next.id + '"><div><div class="mu-nm"><div class="tx-hero-n">' + esc(next.name) + '</div>' + (sc ? ' <i class="rx-pill" style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '</i>' : '') + '</div>' +
       '<div class="tx-hero-m">' + next.ex.length + ' exercises · ' + m.sets + ' sets · about ' + m.mins + ' min</div>' +
-      '<div class="tx-hero-l">' + (trRtLast(next, idx) ? 'Last done ' + esc(trAgo(trRtLast(next, idx))) : 'Not done yet') + '</div></div>' + (sc ? txRing(sc.score, 64, trScoreCol(sc.score)) : '') + '</div>' +
-      '<div class="tx-thumbs">' + next.ex.slice(0, 6).map(e => trThumb(e.n)).join('') + (next.ex.length > 6 ? '<span class="tx-more">+' + (next.ex.length - 6) + '</span>' : '') + '</div>' +
-      '<div class="tx-areas">' + TR_CATS.filter(c => m.areas[c]).map(c => '<span>' + c + ' <b>' + m.areas[c] + '</b></span>').join('') + '</div>' +
+      '<div class="tx-hero-l">' + (trRtLast(next, idx) ? 'Last done ' + esc(trAgo(trRtLast(next, idx))) : 'Not done yet')+ '</div></div></div>' +
+      '<ol class="mu-list">' + muMain(next).slice(0, 6).map(n => '<li>' + esc(n) + '</li>').join('') + (muMain(next).length > 6 ? '<li class="more">and ' + (muMain(next).length - 6) + ' more</li>' : '') + '</ol>' +
       '<button class="tx-go" data-rtstart="' + next.id + '"><span>Start ' + esc(next.name) + '</span>' + TR_I.arrow + '</button></div>';
     h += '<div class="tx-duo tx-rise" style="--d:1"><button id="tr-start">' + TR_I.plus + ' Start empty</button><button id="tr-newrt">' + TR_I.plus + ' New routine</button></div>';
   } else {
@@ -408,10 +409,9 @@ function trRenderWorkout(box){
     h += '<div class="section-title">Your routines</div><div class="tx-rts">';
     others.forEach((r, i) => {
       const sc = trRtScore(r), m = trRtMeta(r);
-      h += '<div class="tx-rt tx-rise" style="--d:' + (i + 2) + '"><div class="tx-rt-main" data-rtedit="' + r.id + '"><div class="tx-rt-h"><b>' + esc(r.name) + '</b>' +
+      h += '<div class="tx-rt mu-rt tx-rise" style="--d:' + (i + 2) + '"><div class="mu-rf" data-rtedit="' + r.id + '">' + muFig(muMain(r)) + '</div><div class="tx-rt-main" data-rtedit="' + r.id + '"><div class="tx-rt-h"><b>' + esc(r.name) + '</b>' +
         (sc ? '<i class="rx-pill" style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '</i>' : '') + '</div>' +
-        '<div class="tx-rt-s">' + r.ex.length + ' exercises · ~' + m.mins + ' min · ' + esc(trAgo(trRtLast(r, idx))) + '</div>' +
-        '<div class="tx-thumbs sm">' + r.ex.slice(0, 5).map(e => trThumb(e.n)).join('') + '</div></div>' +
+        '<div class="tx-rt-s">' + r.ex.length + ' exercises · ~' + m.mins + ' min · ' + esc(trAgo(trRtLast(r, idx))) + '</div></div>' +
         '<button class="tx-rt-go" data-rtstart="' + r.id + '" aria-label="Start ' + esc(r.name) + '">' + TR_I.arrow + '</button></div>';
     });
     h += '</div>';
@@ -521,10 +521,11 @@ function trFmtSet(s, x){
 }
 
 function trRenderLive(box, a){
+  if(FOCUS.on){ focusDraw(); return; }      // v246: Focus mode covers the list, so the list isn't rebuilt behind it
   const st = trWorkoutStats(a);
   let h = '<div class="tr-liveh tw-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
     '<div class="tr-ls" id="tr-clock">' + fmtDur((Date.now() - a.start) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div></div>' +
-    '<button class="tr-pill solid" id="tr-finish">Finish</button>' +
+    '<button class="tr-pill" id="tr-focus">Focus</button><button class="tr-pill solid" id="tr-finish">Finish</button>' +
     // v161: how much of the session is ticked off.
     '<div class="tx-prog"><i style="width:' + (function(){ let t = 0, d = 0; a.ex.forEach(e => e.sets.forEach(q => { t++; if(q.done) d++; })); return t ? Math.round(d / t * 100) : 0; })() + '%"></i></div></div>';
   // v191: a session left running (no set ticked for 90 min): finish it at the right time.
@@ -557,6 +558,7 @@ function trRenderLive(box, a){
   box.innerHTML = h;
   // Wiring.
   box.querySelector('#tr-finish').onclick = trFinish;
+  box.querySelector('#tr-focus').onclick = () => focusOpen();
   box.querySelector('#tr-addex').onclick = () => trOpenPicker('add');
   try{ trFuelWire(box, a); }catch(e){}
   box.querySelector('#tr-discard').onclick = () => { if(confirm('Discard this workout? Nothing from it is saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };

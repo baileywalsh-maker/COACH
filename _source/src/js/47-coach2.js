@@ -109,7 +109,7 @@ function c2Sync(){
   if(tt && tt.textContent !== t.title){ tt.textContent = t.title; tt.classList.toggle('long', t.title.length > 12); }
   if(kk) kk.textContent = t.kick; if(nt) nt.textContent = t.title;
   document.documentElement.classList.toggle('c2-train', k === 'train');
-  c2Scroll();
+  requestAnimationFrame(c2Scroll);
 }
 function c2Scroll(){
   const y = window.scrollY, nav = document.getElementById('c2-nav'), h1 = document.getElementById('c2-title');

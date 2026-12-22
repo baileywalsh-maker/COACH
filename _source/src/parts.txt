@@ -21,6 +21,7 @@ css/17-food-link.css
 css/18-v231.css
 css/19-one-look.css
 css/20-program.css
+css/21-next.css
 50-page.html
 51-store-loader.html
 js/01-core-dates-storage-targets.js
@@ -104,5 +105,7 @@ js/63-v231.js
 js/64-program-v232.js
 js/65-sheet-v234.js
 js/66-v244.js
-js/67-v245.js
+js/68-next.js
+js/69-focus.js
+js/98-first-draw.js
 99-tail.html

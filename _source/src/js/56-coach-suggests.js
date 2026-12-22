@@ -34,7 +34,7 @@ const csN = v => Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.
 /* ---------- 1 + 2: targets and habits ---------- */
 function csDays(n){ // the last n confirmed or eaten days before today
   const out = []; for(let i = 1; i <= 28 && out.length < n; i++){ const d = addDays(new Date(), -i), ds = ymd(d);
-    const es = loadEntries(d).filter(e => !e.supp); if(!es.length) continue;
+    const es = loadEntriesRO(d).filter(e => !e.supp); if(!es.length) continue;
     out.push({ds, es, t: dayTargets(d) || {}}); }
   return out;
 }
@@ -164,11 +164,11 @@ function csSessions(){
     const str = ratios.length >= 2 ? ratios[Math.floor(ratios.length / 2)] * 100 : null;
     const rest = prev ? Math.round((parseYMD(x.d) - parseYMD(prev)) / 864e5) : null; prev = x.d;
     if(str == null && !x.en) return;
-    const d = asDate(x.d), y1 = loadEntries(addDays(d, -1)).filter(e => !e.supp), y2 = loadEntries(addDays(d, -2)).filter(e => !e.supp);
-    if(!y1.length && !loadEntries(d).length) return;  // no food logged around it: nothing to learn from
+    const d = asDate(x.d), y1 = loadEntriesRO(addDays(d, -1)).filter(e => !e.supp), y2 = loadEntriesRO(addDays(d, -2)).filter(e => !e.supp);
+    if(!y1.length && !loadEntriesRO(d).length) return;  // no food logged around it: nothing to learn from
     let m = null; try{ m = fuelModel(x.d, {T: x.s, wid: x.id}); }catch(e){}
     const sum = (es, k) => es.reduce((a, e) => a + (Number(e[k]) || 0), 0);
-    let k3 = 0, t3 = 0; for(let i = 1; i <= 3; i++){ const dd = addDays(d, -i), es = loadEntries(dd).filter(e => !e.supp), t = dayTargets(dd) || {}; if(es.length && t.kcal){ k3 += sum(es, 'kcal'); t3 += t.kcal; } }
+    let k3 = 0, t3 = 0; for(let i = 1; i <= 3; i++){ const dd = addDays(d, -i), es = loadEntriesRO(dd).filter(e => !e.supp), t = dayTargets(dd) || {}; if(es.length && t.kcal){ k3 += sum(es, 'kcal'); t3 += t.kcal; } }
     const ty = dayTargets(addDays(d, -1)) || {};
     let hy = null; try{ const h = hydDay(addDays(d, -1)); if(h.any) hy = h.total / h.target * 100; }catch(e){}
     const before = m ? m.foods.filter(f => f.inWin && f.e).map(f => f.e) : [];

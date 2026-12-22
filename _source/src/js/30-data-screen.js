@@ -181,7 +181,7 @@ function renderData(){
     } else html += dataLine(wp, {colour:'var(--accent)', guide: gw || undefined, h:92});
     if(prog && Math.abs(prog.toGo) >= 0.15){
       html += '<div class="dt-legend"><span>'+
-        (gw && !wpm ? '<i style="background:var(--border)"></i>dashed line is your '+gw+' kg goal \u00b7 ' : '')+
+        (gw && !wpm ? '<i class="dash"></i>dashed line is your '+gw+' kg goal \u00b7 ' : '')+
         Math.abs(prog.toGo)+' kg to '+(prog.toGo>0?'gain':'lose')+(gw && wpm ? ' to reach '+gw+' kg' : '')+'</span></div>';
     }
   }
@@ -238,7 +238,7 @@ function renderData(){
       const avgTk = tks.reduce((a,b)=>a+b,0) / tks.length;
       const varies = Math.max(...tks) - Math.min(...tks) >= 25;
       html += dataLine(kp, {colour:'var(--accent)', guide: avgTk, h:70});
-      html += '<div class="dt-legend"><span><i style="background:var(--border)"></i>dashed line is your '+
+      html += '<div class="dt-legend"><span><i class="dash"></i>dashed line is your '+
         (varies ? 'average target, ' : '') + fmtK(avgTk)+' kcal' + (varies ? ' (days ranged ' + fmtK(Math.min(...tks)) + '–' + fmtK(Math.max(...tks)) + ')' : ' target') + '</span></div>';
     }
   }
@@ -259,7 +259,7 @@ function renderData(){
         hp.length+'</span></b><span>days over it</span></div>'+
     '</div>'+
     dataLine(hp, {colour:'var(--accent)', guide: healthFloor(), min:0, max:100, h:70})+
-    '<div class="dt-legend"><span><i style="background:var(--border)"></i>dashed line is your '+
+    '<div class="dt-legend"><span><i class="dash"></i>dashed line is your '+
       healthFloor()+' floor</span></div>';
   }
   html += '</div>';

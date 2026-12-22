@@ -247,7 +247,13 @@ function entTime(e){
   const ms = Number(e && (e.eat || e.at)) || 0; if(!ms) return '';
   const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
+/* v246: while the app is starting, Today isn't drawn until every part has attached itself (98-first-draw.js), so it
+   is drawn once and completely instead of twice. The timer is the safety net: if a later part ever fails to
+   load, Today is still drawn. */
+var STARTING = true;
+setTimeout(() => { if(STARTING){ STARTING = false; try{ renderDay(); }catch(e){} } }, 0);
 function renderDay(){
+  if(STARTING) return;
   try{ renderReviewPills(); }catch(e){}
   renderTargetProvenance();
   renderWeighNudge();

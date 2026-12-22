@@ -131,7 +131,17 @@ function proteinSpec(){
 // microTargetsFor does the work of turning a reference intake into today's
 // target - sugar and saturated fat are a share of what you ate, not a fixed
 // number, so they move with your calorie target.
+// v246: the twelve systems ask for the same day's targets one after another, so the answer is kept for that one
+// run (same list, same length, same last food, same day) and forgotten as soon as the browser gets a turn.
+let specMemo = null;
 function systemSpecs(entries){
+  const day = typeof currentDate !== 'undefined' && currentDate ? +currentDate : 0, n = entries ? entries.length : 0;
+  if(specMemo && entries && specMemo.es === entries && specMemo.n === n && specMemo.last === entries[n - 1] && specMemo.day === day && specMemo.t === targets) return Object.assign({}, specMemo.by);
+  const by = systemSpecsRaw(entries);
+  if(entries){ if(!specMemo) Promise.resolve().then(() => { specMemo = null; }); specMemo = {es: entries, n: n, last: entries[n - 1], day: day, t: targets, by: by}; return Object.assign({}, by); }
+  return by;
+}
+function systemSpecsRaw(entries){
   const by = {};
   microTargetsFor(entries || []).forEach(m=>{ by[m.k] = m; });
   by.protein = proteinSpec();

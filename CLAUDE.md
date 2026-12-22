@@ -41,9 +41,9 @@ git add -A && git commit -m "vN" && git pull --rebase && git push
 ```
 - `ship.sh` needs Python 3, Node and Playwright with Chrome (set `CHROME=` / `NODE_PATH=` if needed).
 - Commit message = the version, e.g. `v147`.
-- Old `foods.<hash>.js` / `packets.<hash>.txt` in the root do no harm; leave them.
+- `ship.sh` keeps the `foods.<hash>.js` / `packets.<hash>.txt` that this version and the last one use, and removes older ones.
 - Rolling back = revert the last commit. Every version stays in the history.
-- Demo: edit `_source/demo/tryit.js`, run `python3 _source/demo/make_demo.py` (after a build),
+- Demo: run `python3 _source/demo/make_demo.py` (after a build; add `demo/ideas.js` / `ideas.css` for unbuilt ideas),
   and publish `_source/demo/coach_demo.html` to the "COACH designs" link above.
 
 @_source/COACH_handover.md

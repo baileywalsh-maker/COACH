@@ -151,7 +151,7 @@ function bcBuild(){
     // v228: the figure and its stages (Glass, Lit, Charged, Radiant) are drawn by bcFigSVG (61-stages.js).
     bcFigSVG({tier: tier, burst: burst, layers: bcLayers(m), height: Math.max(160, (bc.H || 420) - 72),
       tides: bcTides(m), glow: bcGoalDots(gv), nodes: nodes}) +
-    '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">day score' + (typeof c2On === 'function' && c2On() && m.score !== null ? '<br>' + (m.score >= 85 ? 'strong day' : m.score >= 70 ? 'good day' : m.score >= 55 ? 'fair day' : 'building') : '') + '</span></div>' +
+    '<div class="side r"><div class="bc-score"><span class="bc-num">' + (m.score === null ? '–' : m.score) + '</span><span class="bc-sub">' + (m.open && m.score !== null ? '' : 'day score') + (typeof c2On === 'function' && c2On() && m.score !== null ? (m.open ? 'points<br>so far' : '<br>' + ( m.score >= 85 ? 'strong day' : m.score >= 70 ? 'good day' : m.score >= 55 ? 'fair day' : 'building')) : '') + '</span></div>' +
       mm('fat', 'Fat', fmt0(m.f), fmt0(m.t.fat), 'g', C.fat, pct(m.f, m.t.fat)) + mm('water', 'Hydration', (m.hyd.total / 1000).toFixed(1), (m.hyd.target / 1000).toFixed(1), ' L', C.water, pct(m.hyd.total, m.hyd.target)) + '</div>' +
     '<button class="bc-sys"><span><span class="n">' + s.n + '</span><span class="w">' + bcToneWord(s.pct) + (m.isToday ? ' today' : '') + ' · tap to open</span></span><span class="p" style="color:' + (s.pct === null ? 'var(--t3)' : bcTone(s.pct)) + '">' + (s.pct === null ? '–' : s.pct + '%') + '</span></button>' +
     '</div>';

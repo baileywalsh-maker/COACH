@@ -33,9 +33,10 @@ const TR_IMG_EXTRA = {'Knee Raise Parallel Bars': 'Knee_Hip_Raise_On_Parallel_Ba
 /* ---------- pictures ---------- */
 function trImgId(name){ const x = trEx(name); return x.img || TR_IMG_EXTRA[name] || ''; }
 function trThumb(name){
+  // v246: no photo (or no signal) shows the muscle it works, not two letters.
   const id = trImgId(name);
-  if(!id) return '<div class="rx-th rx-th0">' + esc(TR_EQ_ICON[trEx(name).e] || '•') + '</div>';
-  return '<div class="rx-th"><img loading="lazy" alt="" src="' + TR_IMG + id + '/0.jpg" onerror="this.parentNode.classList.add(\'rx-th0\');this.remove();">' +
+  if(!id) return '<div class="rx-th mu-th">' + muGlyph(name) + '</div>';
+  return '<div class="rx-th mu-th">' + muGlyph(name) + '<img loading="lazy" alt="" src="' + TR_IMG + id + '/0.jpg" onerror="const p=this.parentNode.querySelector(\'.rx-play\');if(p)p.remove();this.remove();">' +
     '<span class="rx-play"><svg width="7" height="7" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span></div>';
 }
 const trHowCache = {};
@@ -315,9 +316,9 @@ function trOpenRoutine(id){
     trOpenRoutine.tips = tips;
   }
   h += '<button class="rx-start" id="rx-go">Start routine</button>';
-  h += '<div class="section-title">Aim for today</div>';
+  if(r.ex.length && !r.ex[0].wu) h += '<div class="section-title">Aim for today</div>';
   r.ex.forEach((e, i) => {
-    const t = trEx(e.n).t === 'k' ? {txt: 'Check off' + (e.reps ? ' · ' + e.reps.toString().replace(/breaths/, ' breaths') : ''), hint: ''} : e.wu ? {txt: (e.sets || 3) + ' × ' + trRepsTxt(e.reps, true), hint: ''} : trTarget(e.n, e.sets, e), rk = e.wu ? null : trRankOf(e.n);
+    const t = trEx(e.n).t === 'k' ? {txt: 'Check off' + (e.reps ? ' · ' + e.reps.toString().replace(/breaths/, ' breaths') : ''), hint: ''} : e.wu ? {txt: e.reps ? (e.sets || 3) + ' × ' + trRepsTxt(e.reps, true) : (e.sets || 3) + ' rounds', hint: ''} : trTarget(e.n, e.sets, e), rk = e.wu ? null : trRankOf(e.n);
     if(e.wu && (i === 0 || !r.ex[i - 1].wu)) h += '<div class="section-title tr-wuh">Warm-up circuit</div>' + (r.circ ? '<div class="tr-mini tr-wun">' + esc(r.circ) + '</div>' : '');
     if(!e.wu && i > 0 && r.ex[i - 1].wu) h += '<div class="section-title tr-wuh">Working sets</div>';
     h += trSsHead(r.ex, i) + '<button class="rx-ex' + trSsCls(r.ex, i) + '" data-rxo="' + i + '">' + trThumb(e.n) + '<div class="mid"><div class="n">' + esc(e.n) + '</div><div class="t">' + esc(t.txt) + '</div>' +

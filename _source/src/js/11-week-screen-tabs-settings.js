@@ -180,6 +180,8 @@ function plateEntry(items, name, meal){
   };
 }
 
+// v246: several foods at once save one by one but draw (and sound) once, on the last.
+var ADD_BATCH = false;
 function addEntry(entry){
   // Built a meal? Then this food belongs to the meal, not to the day.
   if(builderTarget){
@@ -211,6 +213,7 @@ function addEntry(entry){
   // v228: say "Saved" only once it really is.
   try{ addSaveWatch(); }catch(e){}
   try{ histCache = null; }catch(e){}
+  if(ADD_BATCH){ pushRecent(entry); return; }
   buzz();
   sfx('food');
   try{

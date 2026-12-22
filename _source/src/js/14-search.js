@@ -95,7 +95,14 @@ const WORD_SYNONYMS = {
 // "ham and cheese on toast" matches "Ham and cheese toasted sandwich".
 const STOPWORDS = new Set(['and','with','a','an','the','of','on','in','some','my','&','plus']);
 
+// v246: the same few thousand names are cleaned up over and over, so each is only worked out once.
+const normMemo = new Map();
 function normalise(s){
+  const k = String(s || ''); let v = normMemo.get(k);
+  if(v === undefined){ v = normaliseRaw(k); if(normMemo.size > 20000) normMemo.clear(); normMemo.set(k, v); }
+  return v;
+}
+function normaliseRaw(s){
   let t = ' ' + String(s||'').toLowerCase()
     .replace(/&/g,' and ')
     .replace(/[^a-z0-9\s]/g,' ')

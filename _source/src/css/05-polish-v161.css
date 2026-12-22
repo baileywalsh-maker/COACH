@@ -36,8 +36,8 @@
 
   /* ---- cards ---- */
   #view-day > div[style*="var(--card)"], #view-week > div[style*="var(--card)"], #view-data > div[style*="var(--card)"],
-  .meal-card, .tr-card, .rx-wk, .tx-rt, .wsum-card{border:0.5px solid var(--glass-bd) !important;}
-  .meal-card, .tr-card, .rx-wk{background:var(--card);}
+  .tr-card, .rx-wk, .tx-rt, .wsum-card{border:0.5px solid var(--glass-bd) !important;}
+  .tr-card, .rx-wk{background:var(--card);}
 
   /* ---- motion: each screen's blocks rise in, one after another ---- */
   .view-in{animation:none;}
@@ -457,7 +457,7 @@ html.m-train #ptr .ptr-i{color:#6fb7ff;}
 #view-day .ml-v .meal-add.ml-more{width:100%; margin:4px 0 6px; height:36px; border-radius:12px; border:.5px dashed rgba(255,255,255,.16); background:none; color:var(--text2); font:600 13px var(--body, system-ui); justify-content:center;}
 #view-day .meal-group.ml-v.is-empty{padding:0; border:0; background:none; margin-bottom:10px;}
 #view-day .meal-group.ml-v.is-empty::before{display:none;}
-#view-day .ml-v .meal-add.ml-empty{width:100%; display:flex; align-items:center; gap:11px; padding:10px 14px; border-radius:18px; border:.5px dashed rgba(255,255,255,.14); background:none; color:var(--text3); font:600 14px var(--body, system-ui); text-align:left; justify-content:flex-start; height:auto;}
+#view-day .ml-v .meal-add.ml-empty{width:100%; display:flex; align-items:center; gap:11px; padding:10px 14px; border-radius:18px; border:0; background:rgba(255,255,255,.035); color:var(--text3); font:600 14px var(--body, system-ui); text-align:left; justify-content:flex-start; height:auto;}
 #view-day .ml-v .meal-add.ml-empty .ml-ic{width:32px; height:32px; border-radius:11px; font-size:15px;}
 #view-day .ml-v .meal-add.ml-empty .ml-pl{margin-left:auto;}
 /* v179: Week, a tube per day + the budget ring */

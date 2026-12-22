@@ -435,6 +435,11 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 - **New saved key `coachtrainlogas`** (synced automatically): `{"Banded Lat Stretch": "one", "Pull Up": "full"}`: how each exercise is logged. `"one"` = one tick, `"sets"` = each set is a tick, `"full"` = kg/reps (or time/km). Only exercises the user changed (plus any he switched) are in it.
 - A saved workout exercise can carry `"mode"` (same values). Muse: a `one` exercise has a single set `{done:true}` and no numbers.
 
+## v246 (22 Dec 2026)
+- No new keys. `coachtrain:prefs` can carry `focus` (true = workouts open in Focus mode) and `blockMon` (`YYYY-MM-DD`, the Monday of week 1 of the training block, only if Bailey corrected it).
+- Sets logged in Focus mode are saved exactly like sets logged in the list. "Your usual" adds ordinary food entries.
+- On an open today the Home score is shown as "points so far"; the number and its parts are worked out as before.
+
 ## v245 (22 Dec 2026)
 - No new keys. `coachtrain:gyms` (`best`, `asked`): `Preacher Curl (Barbell)` is now `Preacher Curl (EZ Bar)` there too. `coachtrainrenamed` gains `gyms: 1` once done.
 

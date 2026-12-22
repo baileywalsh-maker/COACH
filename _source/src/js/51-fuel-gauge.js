@@ -218,7 +218,7 @@ function fuelRenderTomorrow(day, box){
   const tds = ymd(addDays(new Date(), 1)); let pt = null; try{ pt = planTimeFor(tds); }catch(e){}
   if(pt == null) return false;
   const t = snapFor(new Date()), cT = (t && t.carbs) || (targets && targets.carbs) || 300, need = Math.round(cT * 0.9);
-  const c = loadEntries(new Date()).reduce((a, e) => a + (e.supp ? 0 : Number(e.carbs) || 0), 0), p = Math.min(1, c / need), left = Math.max(0, need - Math.round(c));
+  const c = loadEntriesRO(new Date()).reduce((a, e) => a + (e.supp ? 0 : Number(e.carbs) || 0), 0), p = Math.min(1, c / need), left = Math.max(0, need - Math.round(c));
   const sig = 'tmr|' + Math.round(c) + '|' + pt;
   if(box && box.dataset.sig === sig) return true;
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card fg-in'; const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
@@ -396,7 +396,7 @@ function fuelSwapWire(food, boxId){
 // Biggest fat sources, last 14 days, each with its best swap.
 function fuelSources(){
   const by = new Map(); let days = 0;
-  for(let i = 0; i < 14; i++){ const d = addDays(new Date(), -i), es = loadEntries(d).filter(e => !e.supp); if(es.length) days++;
+  for(let i = 0; i < 14; i++){ const d = addDays(new Date(), -i), es = loadEntriesRO(d).filter(e => !e.supp); if(es.length) days++;
     es.forEach(e => { const k = String(e.name || '').toLowerCase(); if(!k) return; const o = by.get(k) || {name: e.name, f: 0, c: 0, n: 0, e}; o.f += Number(e.fat) || 0; o.c += Number(e.carbs) || 0; o.n++; by.set(k, o); }); }
   return {days, list: [...by.values()].filter(o => o.f >= 15).sort((a, b) => b.f - a.f).slice(0, 5)};
 }
@@ -484,14 +484,14 @@ const SCORE_COL = {cal: '#7fe0b0', protein: '#c49bff', macro: '#f3a65a', quality
 function scoreOpen(ds){
   ds = ds || ymd(currentDate);
   const body = document.getElementById('tr-fin-body'); if(!body) return;
-  const S = dayScoreParts(ds), band = dsBand(S.score), total = S.parts.reduce((a, x) => a + x.weight, 0);
-  let h = '<div class="sc-page"><div class="sc-hero"><b style="color:' + (S.score == null ? 'var(--t3)' : scoreColour(band.cls)) + '">' + (S.score == null ? '–' : S.score) + '</b><div><span>' + esc(band.word) + '</span><small>' +
+  const S = dayScoreParts(ds), open = dayOpen(ds), band = open ? {cls: 'open', word: 'Points so far'} : dsBand(S.score), total = S.parts.reduce((a, x) => a + x.weight, 0);
+  let h = '<div class="sc-page"><div class="sc-hero"><b style="color:' + (S.score == null ? 'var(--t3)' : open ? 'var(--t1)' : scoreColour(band.cls)) + '">' + (S.score == null ? '–' : S.score) + '</b><div><span>' + esc(band.word) + '</span><small>' +
     esc(asDate(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})) + (S.provisional ? ' · most it can reach: ' + S.ceiling : '') + '</small></div></div>';
   h += '<div class="sc-bar">' + S.parts.filter(x => x.points > 0).map(x => '<i style="width:' + x.points + '%;background:' + SCORE_COL[x.k] + '"></i>').join('') + '</div>';
   h += '<div class="sc-rows">' + S.parts.map(x => '<button class="sc-row" data-scp="' + x.k + '"><i style="background:' + (x.pct == null ? 'var(--border)' : SCORE_COL[x.k]) + '"></i><span><b>' + esc(x.label) + '</b><small>' + esc(x.value) + ' · ' + esc(x.sub) + '</small></span>' +
-    '<em><b style="color:' + (x.pct == null ? 'var(--t3)' : scoreColour(dsBand(x.pct).cls)) + '">' + (x.pct == null ? '–' : x.points) + '</b><small>' + (x.pct == null ? 'not yet' : 'of ' + Math.round(x.share * 100)) + '</small></em></button>').join('') + '</div>';
+    '<em><b style="color:' + (x.pct == null ? 'var(--t3)' : open ? 'var(--t1)' : scoreColour(dsBand(x.pct).cls)) + '">' + (x.pct == null ? '–' : x.points) + '</b><small>' + (x.pct == null ? 'not yet' : 'of ' + Math.round(x.share * 100)) + '</small></em></button>').join('') + '</div>';
   const miss = S.parts.filter(x => x.pct == null);
-  h += '<p class="sc-note">' + (total < 100 ? 'Rest day: Fuelled only counts on days you train, so today is out of the other parts. ' : '') +
+  h += '<p class="sc-note">' + (open ? 'Today is still open, so nothing is marked down. Calories and macros land once you\'ve eaten the rest. ' : '') + (total < 100 ? (open && planTimeFor(ds) !== null ? 'Fuelled joins in once you start today\'s session. ' : 'Rest day: Fuelled only counts on days you train, so today is out of the other parts. ') : '') +
     (miss.length ? esc(miss.map(x => x.label.toLowerCase()).join(' and ')) + ' couldn\'t be measured yet, so ' + (miss.length === 1 ? 'its' : 'their') + ' points went to the rest.' + (S.raw > S.score ? ' Capped at ' + S.ceiling + ' until more is measured.' : '') : '') + '</p>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
   body.innerHTML = h;
@@ -518,7 +518,7 @@ function fuelReviewLines(shown){
   const s = reviewStats(shown) || shown.stats || {}, good = [], focus = [];
   const days = (s.days || []).filter(x => x.logged && fuelInScore(x.date));
   if(days.length >= 3){
-    const ms = days.map(x => { try{ return macroDay(loadEntries(asDate(x.date)), snapFor(asDate(x.date))); }catch(e){ return null; } }).filter(Boolean);
+    const ms = days.map(x => { try{ return macroDay(loadEntriesRO(asDate(x.date)), snapFor(asDate(x.date))); }catch(e){ return null; } }).filter(Boolean);
     if(ms.length >= 3){
       const avg = k => ms.reduce((a, m) => a + m[k], 0) / ms.length, sc = avg('pct'), c = avg('c'), f = avg('f'), t = snapFor(asDate(days[days.length - 1].date));
       if(sc >= 85) good.push('Carbs and fat on point: ' + fmt0(c) + ' g carbs and ' + fmt0(f) + ' g fat a day.');
