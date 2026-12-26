@@ -25,9 +25,9 @@ function obOpen(step){
   const s = obS, n = s.step;
   let h = '';
   if(n === 0) h = '<div class="ob-w"><div class="ob-orb"><b>C</b></div><h1 class="ob-h ln-rise" style="--d:1">Welcome to COACH</h1>' +
-    '<p class="ob-p ln-rise" style="--d:2">Food, water and training in one place. Set-up takes about a minute, and everything stays on your phone.</p>' +
+    '<p class="ob-p ln-rise" style="--d:2">Food, water and training in one place. Set-up takes about a minute, and everything stays on this device unless you link another.</p>' +
     '<div class="ob-foot ln-rise" style="--d:3">' + dots(0) + '<button class="ob-cta" data-ob="next">Create my profile</button>' +
-    '<button class="ob-ghost" data-ob="trainer">I\'m a personal trainer</button></div></div>';
+    '<button class="ob-ghost ob-link" data-ob="link">I already use COACH: link this ' + linkKind() + '</button><button class="ob-ghost" data-ob="trainer">I\'m a personal trainer</button></div></div>';
   else if(n === 1) h = '<div class="ob-w">' + back + '<div class="ob-q ln-rise" style="--d:0">What should we call you?</div><p class="ob-qs ln-rise" style="--d:1">Just your first name.</p>' +
     '<input class="ob-in ln-rise" style="--d:2" id="ob-name" autocomplete="given-name" placeholder="Your name" value="' + esc(s.name) + '">' +
     '<div class="ob-foot">' + dots(1) + '<button class="ob-cta" data-ob="next">Continue</button></div></div>';
@@ -65,6 +65,7 @@ function obOpen(step){
   box.querySelectorAll('[data-ob]').forEach(b => b.onclick = () => {
     const a = b.dataset.ob; take(); try{ tick(); }catch(e){}
     if(a === 'back') return obOpen(Math.max(0, n - 1));
+    if(a === 'link') return linkCard();
     if(a === 'trainer'){ try{ return ptTrainerStart(); }catch(e){ return; } }
     if(a === 'next'){
       if(n === 3){ const age = Number(s.age), ht = Number(s.height), wt = Number(s.weight), er = document.getElementById('ob-err');

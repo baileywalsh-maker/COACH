@@ -4,11 +4,11 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v247**.
+Current version: **v248**.
 
 ## What COACH is
-My own calorie, nutrition, hydration and training tracker. Personal use only. PWA on my
-iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/COACH/
+My own calorie, nutrition, hydration and training tracker. Personal use only. On my iPhone
+(home screen) and my computer (v248), linked, hosted on GitHub Pages: https://baileywalsh-maker.github.io/COACH/
 (case-sensitive). Setup and how to ship: see `CLAUDE.md`.
 
 ## Rules (non-negotiable)
@@ -27,7 +27,7 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
 ## Source (`_source/`)
 - `src/parts.txt` lists the parts in order; the build joins them into one page.
   `src/js/` (~55 files, one script when joined, order matters), `src/css/` (last layers:
-  `06-coach2.css` … `19-one-look.css`, `21-next.css`).
+  `06-coach2.css` … `19-one-look.css`, `21-next.css`, `22-devices.css`).
 - `data/`: food data, `EXERCISES.json` (976), `STRENGTH.json` (158 lifts). Edit JSON as JSON.
 - `VERSION` (bump every build), `build.py`, `ship.sh` (build + test + copy into root),
   `tests/run.js` (~360 checks; `--only <suite>`), `demo/` (make_demo.py, seed_body.js; add ideas.js / ideas.css to mock something new).
@@ -39,7 +39,10 @@ iPhone home screen, hosted on GitHub Pages: https://baileywalsh-maker.github.io/
   localStorage until confirmed; failed writes back off, then one safe reload. Add ledger
   (`__coachadds`) puts back food that vanished without being deleted.
 - **Sync** (called "Sync" in the app, Muse reads it): small files under `coach/` in private
-  repo `coach-sync`. Three-way merge; deletions kept in `coachtomb`. Live workout not synced.
+  repo `coach-sync`. Three-way merge, joined piece by piece (v248); deletions kept in `coachtomb`. Live workout not synced.
+  **Two devices** (`43b-link.js`): copy key → paste; changes cross in seconds. Any change to sync must pass suites `v248`, `v145sync`, `v174`.
+- **Computer** (`71-computer.js`, `css/22-devices.css`, v248): from 1000 px wide, `html.pc`. The phone's own cards are placed in columns after each draw (`PC_COLS`);
+  a new card goes in the middle column unless listed there. Check visible changes at 390, 1040 and 1440 wide. Logbook = `70-year-log.js`.
 - **Home:** COACH 2 look (`47-coach2.js`): large title, floating tab bar (Today, Week, +, Train,
   Insights), body card with time-of-day sky, glass body that fills with the day's food.
 - **Day score** (v200): calories 22, protein 20, carbs & fat 15, quality 18, body systems 12,

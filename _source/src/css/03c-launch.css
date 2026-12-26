@@ -8,9 +8,9 @@
   .ln.out{opacity:0; transform:scale(1.04); pointer-events:none;}
   .ln-bg{position:absolute; inset:-20%; pointer-events:none; filter:blur(60px); opacity:.55;}
   .ln-bg i{position:absolute; border-radius:50%; animation:lnDrift 18s ease-in-out infinite alternate;}
-  .ln-bg .o1{width:55%; height:40%; left:5%; top:2%; background:radial-gradient(circle, rgba(127,224,176,.55), transparent 70%);}
-  .ln-bg .o2{width:60%; height:45%; right:-5%; top:30%; background:radial-gradient(circle, rgba(90,140,255,.38), transparent 70%); animation-duration:22s; animation-delay:-6s;}
-  .ln-bg .o3{width:50%; height:40%; left:15%; bottom:-5%; background:radial-gradient(circle, rgba(185,143,224,.32), transparent 70%); animation-duration:26s; animation-delay:-12s;}
+  .ln-bg .o1{width:55%; height:40%; left:5%; top:2%; background:radial-gradient(closest-side, rgba(127,224,176,.55), transparent);}
+  .ln-bg .o2{width:60%; height:45%; right:-5%; top:30%; background:radial-gradient(closest-side, rgba(90,140,255,.38), transparent); animation-duration:22s; animation-delay:-6s;}
+  .ln-bg .o3{width:50%; height:40%; left:15%; bottom:-5%; background:radial-gradient(closest-side, rgba(185,143,224,.32), transparent); animation-duration:26s; animation-delay:-12s;}
   @keyframes lnDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8%,6%) scale(1.12)}100%{transform:translate(-6%,10%) scale(.95)}}
   .ln-in{position:relative; height:100%; display:flex; flex-direction:column; transition:opacity .35s var(--e), transform .35s var(--e);}
   .ln-in.leaving{opacity:0; transform:translateY(-14px) scale(.98);}
@@ -252,9 +252,9 @@
   /* night */
   .ln.night{background:#05060c;}
   .ln.night .ln-bg{opacity:.75;}
-  .ln.night .ln-bg .o1{background:radial-gradient(circle, rgba(90,75,181,.55), transparent 70%);}
-  .ln.night .ln-bg .o2{background:radial-gradient(circle, rgba(40,70,160,.5), transparent 70%);}
-  .ln.night .ln-bg .o3{background:radial-gradient(circle, rgba(138,108,200,.35), transparent 70%);}
+  .ln.night .ln-bg .o1{background:radial-gradient(closest-side, rgba(90,75,181,.55), transparent);}
+  .ln.night .ln-bg .o2{background:radial-gradient(closest-side, rgba(40,70,160,.5), transparent);}
+  .ln.night .ln-bg .o3{background:radial-gradient(closest-side, rgba(138,108,200,.35), transparent);}
   .ln-in.night{align-items:center; justify-content:center; text-align:center;}
   .de-sky{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
   .de-sky i{position:absolute; width:var(--s); height:var(--s); border-radius:50%; background:#fff; opacity:.2; animation:deTw var(--t) var(--dl) ease-in-out infinite alternate;}

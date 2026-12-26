@@ -14,11 +14,11 @@
   /* ---- ambient light ---- */
   .app-amb{position:fixed; inset:-15% -25%; z-index:-1; pointer-events:none; filter:blur(70px); opacity:.42; transition:opacity .6s;}
   .app-amb i{position:absolute; border-radius:50%; animation:lnDrift 24s ease-in-out infinite alternate; transition:background 1s;}
-  .app-amb .o1{width:60%; height:34%; left:0; top:0; background:radial-gradient(circle, rgba(127,224,176,.42), transparent 70%);}
-  .app-amb .o2{width:60%; height:40%; right:0; top:36%; background:radial-gradient(circle, rgba(90,140,255,.26), transparent 70%); animation-duration:30s; animation-delay:-8s;}
-  .app-amb .o3{width:55%; height:36%; left:12%; bottom:0; background:radial-gradient(circle, rgba(185,143,224,.2), transparent 70%); animation-duration:34s; animation-delay:-16s;}
-  html.m-train .app-amb .o1{background:radial-gradient(circle, rgba(90,140,255,.45), transparent 70%);}
-  html.m-train .app-amb .o2{background:radial-gradient(circle, rgba(127,224,176,.16), transparent 70%);}
+  .app-amb .o1{width:60%; height:34%; left:0; top:0; background:radial-gradient(closest-side, rgba(127,224,176,.42), transparent);}
+  .app-amb .o2{width:60%; height:40%; right:0; top:36%; background:radial-gradient(closest-side, rgba(90,140,255,.26), transparent); animation-duration:30s; animation-delay:-8s;}
+  .app-amb .o3{width:55%; height:36%; left:12%; bottom:0; background:radial-gradient(closest-side, rgba(185,143,224,.2), transparent); animation-duration:34s; animation-delay:-16s;}
+  html.m-train .app-amb .o1{background:radial-gradient(closest-side, rgba(90,140,255,.45), transparent);}
+  html.m-train .app-amb .o2{background:radial-gradient(closest-side, rgba(127,224,176,.16), transparent);}
   @media (prefers-reduced-motion: reduce){ .app-amb i, .ln-bg i{animation:none;} }
 
   /* ---- header ---- */

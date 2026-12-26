@@ -8,8 +8,8 @@ Full version history: `_source/HISTORY.md`, read only when needed.
    https://baileywalsh-maker.github.io/COACH/ (case-sensitive). No zips, no uploads.
    - Repo root = the live files (`index.html`, `sw.js`, `foods.<hash>.js`, `packets.<hash>.txt`, icons…).
    - `_source/` = the source, as plain files. GitHub Pages doesn't publish `_` folders.
-2. **Claude pushes straight to `main`.** Bailey doesn't touch the laptop. He opens COACH
-   on his phone, closes it once, and the next open is the new version (about a minute after the push).
+2. **Claude pushes straight to `main`.** He uses COACH on his phone and his computer (linked, v248). He opens it,
+   closes it once, and the next open is the new version (about a minute after the push).
 3. **Muse runs COACH day to day and can change its code too.** Before any change:
    `git pull`, then read the recent commits (`git log`) and the "Muse's app changes" list in
    `_source/COACH_SYNC.md`. Never assume the code is where you left it. Build on what's in `main`,

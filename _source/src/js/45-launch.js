@@ -310,7 +310,7 @@ function lnChoose(fromMorning){
       '<span class="lc-body">' + ring + '<span class="lc-t"><b>' + eatMain + '</b><small>' + esc(eatSub) + '</small></span></span></button>' +
     '<button class="ln-pick train lc-card ln-rise' + (trHot ? ' hot' : '') + '" style="--d:2" data-pick="train"><span class="lc-glow"></span><span class="lc-head"><span class="lc-k">' + LN_I.train + 'Train' + (trHot ? '<em class="lc-live">Live</em>' : '') + '</span><span class="lc-go">' + LN_I.arrow + '</span></span>' +
       '<span class="lc-t"><b>' + trMain + '</b><small>' + trSub + '</small></span><span class="lc-week">' + dots + '</span></button>' +
-    '<div class="ln-hint ln-rise" style="--d:3">Switch any time from the tabs at the bottom</div></div>';
+    '<div class="ln-hint ln-rise" style="--d:3">' + (typeof isPC === 'function' && isPC() ? 'Switch any time from the side' : 'Switch any time from the tabs at the bottom') + '</div></div>';
   box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     b.classList.add('chosen'); try{ tick(); }catch(e){}
     setTimeout(() => lnClose(b.dataset.pick), 160);

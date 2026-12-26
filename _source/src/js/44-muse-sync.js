@@ -90,7 +90,25 @@ function museSyncCanon(o){
     .map(function(k){ return JSON.stringify(k) + ':' + museSyncCanon(o[k]); }).join(',') + '}';
   return JSON.stringify(o === undefined ? null : o);
 }
-function museSyncH(o){ return museSyncHash(museSyncCanon(o)); }
+/* v248: with a linked device a sync runs often, so nothing is worked out twice. A day's food and a
+   saved item are parsed and hashed once and kept until their stored text changes. Kept values are
+   never edited in place (the merge always builds new ones). */
+var MUSE_KEPT = new WeakMap(), MUSE_DAYS = new Map(), MUSE_VALS = new Map();
+function museSyncH(o){
+  if(o && typeof o === 'object'){
+    var c = MUSE_KEPT.get(o); if(c){ if(!c.h) c.h = museSyncHash(museSyncCanon(o)); return c.h; }
+    // A day: its food list may be a kept one.
+    var f = o.entries && MUSE_KEPT.get(o.entries);
+    if(f){ if(!f.t) f.t = museSyncCanon(o.entries);
+      return museSyncHash('{' + Object.keys(o).sort().filter(function(k){ return o[k] !== undefined; }).map(function(k){ return JSON.stringify(k) + ':' + (k === 'entries' ? f.t : museSyncCanon(o[k])); }).join(',') + '}'); }
+  }
+  return museSyncHash(museSyncCanon(o));
+}
+function museSyncEntryHashes(es){
+  var c = MUSE_KEPT.get(es); if(c && c.e) return Object.assign({}, c.e);
+  var m = {}; (es || []).forEach(function(e){ if(e && e.id) m[e.id] = museSyncEntryHash(e); });
+  if(c) c.e = Object.assign({}, m); return m;
+}
 function museSyncSame(o, h){ return !!h && (museSyncH(o) === h || museSyncHash(JSON.stringify(o)) === h); }
 function museSyncEntryHash(e){ return museSyncH(museSyncEntryCore(e)); }
 function museSyncEntrySame(e, h){ return !!h && (museSyncEntryHash(e) === h || museSyncHash(JSON.stringify(museSyncEntryCore(e))) === h); }
@@ -181,9 +199,15 @@ function museSyncDayDates(){
 }
 function museSyncDayLocal(ds){
   var d = parseYMD(ds), day = {};
-  var es = [];
-  try{ es = loadEntries(d); }catch(e){ es = []; }
-  if(typeof dehydrateEntry === 'function') es = (es || []).map(dehydrateEntry);
+  var es = [], raw = CS.getItem(dkey(d)), kept = MUSE_DAYS.get(ds);
+  if(kept && kept.raw === raw) es = kept.es;
+  else {
+    // Straight from the stored text: loadEntries fills in nutrients (over a second for a year of food) only for them to be taken off again here.
+    es = null; try{ es = raw ? JSON.parse(raw) : []; }catch(e){ es = null; }
+    if(!Array.isArray(es)){ try{ es = loadEntries(d); }catch(e){ es = []; } }
+    es = (es || []).map(dehydrateEntry);
+    if(Array.isArray(es) && raw){ MUSE_KEPT.set(es, {}); MUSE_DAYS.set(ds, {raw: raw, es: es}); }
+  }
   if(Array.isArray(es) && es.length) day.entries = es;
   var ml = 0;
   try{ ml = waterMl(d); }catch(e){ ml = 0; }
@@ -192,7 +216,8 @@ function museSyncDayLocal(ds){
   try{ if(isTrainingDay(d)) day.training = true; }catch(e){}
   return day;
 }
-function museSyncPackLocal(){
+// insights: only the copy that goes up needs them (the ranks and patterns are the slow part).
+function museSyncPackLocal(bare){
   var st = museSyncState();
   var days = {};
   museSyncDayDates().forEach(function(ds){
@@ -203,12 +228,12 @@ function museSyncPackLocal(){
   try{ weight = loadWeightLog() || []; }catch(e){ weight = []; }
   return {
     __coachSync: 1, version: (st.version || 0) + 1,
-    updatedAt: new Date().toISOString(), updatedBy: 'phone',
+    updatedAt: new Date().toISOString(), updatedBy: linkKind(),
     days: days,
     weight: weight.map(function(w){ return {date: w.date, kg: w.kg}; }),
     workouts: museSyncWorkoutsLocal(),
     store: museSyncStoreLocal(),
-    insights: museSyncInsights()
+    insights: bare ? {} : museSyncInsights()
   };
 }
 
@@ -250,7 +275,12 @@ function museSyncStoreLocal(){
       if(!k || !museSyncStoreKey(k)) continue;
       raw = CS.getItem(k);
       if(raw == null) continue;
-      try{ out[k] = JSON.parse(raw); }catch(e){ out[k] = {__raw: String(raw)}; }
+      var kept = MUSE_VALS.get(k);
+      if(!kept || kept.raw !== raw){
+        var v; try{ v = JSON.parse(raw); }catch(e){ v = {__raw: String(raw)}; }
+        kept = {raw: raw, v: v}; MUSE_VALS.set(k, kept); if(v && typeof v === 'object') MUSE_KEPT.set(v, {});
+      }
+      out[k] = kept.v;
     }
   }catch(e){}
   return out;
@@ -300,7 +330,8 @@ function museSyncInsights(){
 }
 // Three-way merge of a keyed map (workouts or store), against the hashes
 // from the last good sync. bothChanged(l, r) picks when both sides changed.
-function museSyncMergeMap(l, r, s, name, bothChanged){
+// v248: no snapshot for an item both sides have = this device is joining, so `joining` decides.
+function museSyncMergeMap(l, r, s, name, bothChanged, joining){
   l = l || {}; r = r || {}; s = s || {};
   var out = {}, conflicts = [], keys = {};
   Object.keys(l).forEach(function(k){ keys[k] = 1; });
@@ -315,29 +346,86 @@ function museSyncMergeMap(l, r, s, name, bothChanged){
     }
     if(b !== undefined && a === undefined){
       if(!h){ out[k] = b; return; }
-      if(!museSyncSame(b, h)){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this phone.'); }
+      if(!museSyncSame(b, h)){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this device.'); }
       return;
     }
     if(ha === hb){ out[k] = a; return; }
     var ac = h && !museSyncSame(a, h), bc = h && !museSyncSame(b, h);
     if(ac && !bc){ out[k] = a; return; }
     if(bc && !ac){ out[k] = b; return; }
-    if(!h){ out[k] = a; return; }
-    var pick = bothChanged(a, b);
+    if(!h){ out[k] = joining ? joining(a, b, k) : a; return; }
+    var pick = bothChanged(a, b, k);
     out[k] = pick;
-    conflicts.push(name(k, pick) + ' was changed in both places \u2014 kept ' + (pick === a ? 'this phone\u2019s' : 'the newer') + ' copy.');
+    if(pick !== a && pick !== b) return;                                  // joined: nothing from either side was dropped
+    conflicts.push(name(k, pick) + ' was changed in both places \u2014 kept ' + (pick === a ? 'this device\u2019s' : 'the newer') + ' copy.');
   });
   return {map: out, conflicts: conflicts};
 }
+/* v248: two devices, one COACH. The same saved item changed on both (your check-ins on the
+   phone, a routine on the computer) used to keep one whole copy. Now they are joined piece by
+   piece against the last synced copy: what only one side changed is taken from that side, what
+   either side added is kept, what one side removed goes. Only the very same figure changed on
+   both sides needs a choice, and then this device's stands. Lists are matched by id, name, date
+   or time. `base` undefined = no last copy known: everything from both sides is kept, `a` first. */
+var MUSE_ID_KEYS = ['id', 'name', 'date', 'ds', 'd', 't', 'at', 'n', 'k'];
+function museSyncIdOf(list){
+  for(var i = 0; i < MUSE_ID_KEYS.length; i++){
+    var k = MUSE_ID_KEYS[i], seen = {}, ok = true;
+    for(var j = 0; j < list.length && ok; j++){ var v = list[j] && list[j][k]; if(v == null || typeof v === 'object' || seen['_' + v]) ok = false; else seen['_' + v] = 1; }
+    if(ok) return k;
+  }
+  return null;
+}
+function museSyncJoinVal(a, b, base){
+  if(museSyncCanon(a) === museSyncCanon(b)) return a;
+  if(base !== undefined){
+    var c = museSyncCanon(base);
+    if(museSyncCanon(a) === c) return b;
+    if(museSyncCanon(b) === c) return a;
+  }
+  var isO = function(x){ return x && typeof x === 'object' && !Array.isArray(x); };
+  if(isO(a) && isO(b)){
+    var o = {}, bo = isO(base) ? base : {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function(k){
+      if(k in o) return;
+      var ina = k in a, inb = k in b, inBase = k in bo;
+      if(ina && inb) o[k] = museSyncJoinVal(a[k], b[k], inBase ? bo[k] : undefined);
+      else { var v = ina ? a[k] : b[k]; if(!inBase || museSyncCanon(v) !== museSyncCanon(bo[k])) o[k] = v; }   // removed there and untouched here: gone
+    });
+    return o;
+  }
+  if(Array.isArray(a) && Array.isArray(b)){
+    var ba = Array.isArray(base) ? base : [], all = a.concat(b, ba);
+    if(!all.every(isO)){
+      if(all.some(function(x){ return x && typeof x === 'object'; })) return a;
+      // plain values (ids, dates): a set
+      if(new Set(a).size !== a.length || new Set(b).size !== b.length) return a;
+      return a.filter(function(x){ return b.indexOf(x) >= 0 || ba.indexOf(x) < 0; }).concat(b.filter(function(x){ return a.indexOf(x) < 0 && ba.indexOf(x) < 0; }));
+    }
+    var key = museSyncIdOf(a); if(!key || museSyncIdOf(b) === null) return a;
+    if(!b.every(function(x){ return x[key] != null; })) return a;
+    var idx = function(l){ var m = new Map(); l.forEach(function(x){ if(x && x[key] != null) m.set(x[key], x); }); return m; };
+    var B = idx(b), S = idx(ba), A = idx(a), out = [];
+    if(B.size !== b.length) return a;
+    a.forEach(function(x){ var y = B.get(x[key]), z = S.get(x[key]);
+      if(y) out.push(museSyncJoinVal(x, y, z)); else if(!z || museSyncCanon(x) !== museSyncCanon(z)) out.push(x); });
+    b.forEach(function(y, i){ if(A.has(y[key])) return; var z = S.get(y[key]); if(z && museSyncCanon(y) === museSyncCanon(z)) return;
+      // goes in after the neighbour it had over there
+      var at = i ? out.findIndex(function(q){ return q[key] === b[i - 1][key]; }) + 1 : 0; if(i && !at) at = out.length; out.splice(at, 0, y); });
+    return out;
+  }
+  return a;
+}
+// The last synced copy of the saved items, whole (a throwaway cache: without it, this device's copy is kept as before).
+var MUSE_SYNC_LAST_KEY = 'coachmusesync-cache-store';
+function museSyncLastStore(){ try{ return JSON.parse(CS.getItem(MUSE_SYNC_LAST_KEY)) || {}; }catch(e){ return {}; } }
+function museSyncSaveLast(store){ try{ var raw = JSON.stringify(store || {}); if(CS.getItem(MUSE_SYNC_LAST_KEY) !== raw) CS.setItem(MUSE_SYNC_LAST_KEY, raw); }catch(e){} }
 function museSyncHashMap(m){ var o = {}; Object.keys(m || {}).sort().forEach(function(k){ o[k] = museSyncH(m[k]); }); return o; }
 function museSyncSnapOf(pack){
   var snap = {days:{}, weight:''};
   Object.keys(pack.days || {}).sort().forEach(function(ds){
     var day = pack.days[ds] || {};
-    var entries = {};
-    (day.entries || []).forEach(function(e){
-      if(e && e.id) entries[e.id] = museSyncEntryHash(e);
-    });
+    var entries = museSyncEntryHashes(day.entries || []);
     snap.days[ds] = {
       hash: museSyncH(day),
       entries: entries,
@@ -400,7 +488,7 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
 }
 // Three-way merge: local (this phone) vs remote (the private repo),
 // against the snapshot from the last good sync. Returns {pack, conflicts}.
-function museSyncMerge(local, remote, snap){
+function museSyncMerge(local, remote, snap, lastStore){
   snap = snap || {days:{}, weight:''};
   snap.days = snap.days || {};
   var conflicts = [];
@@ -442,19 +530,20 @@ function museSyncMerge(local, remote, snap){
       return;
     }
     if(rChanged && !lChanged){ days[ds] = r; return; }
-    if(!s){ days[ds] = l; return; }                                       // both added it: keep this phone's
-    // Changed on both sides: merge entry by entry, then the day's numbers.
+    // Both added it (v248: a second device joining), or both changed it: merge entry by entry, then the day's numbers.
+    var joined = !s; s = s || {};
     var em = museSyncMergeEntries(l.entries, r.entries, s.entries);
     conflicts = conflicts.concat(em.conflicts);
     var day = {entries: em.entries};
-    var lw = l.waterMl || 0, rw = r.waterMl || 0;
-    if(lw !== rw){
-      day.waterMl = Math.max(lw, rw);
-      if(lw !== (s.waterMl || 0) && rw !== (s.waterMl || 0))
-        conflicts.push('Water on ' + ds + ' was logged in both places \u2014 kept the larger amount (' + Math.max(lw, rw) + ' ml).');
-    } else if(lw) day.waterMl = lw;
-    if(l.complete || r.complete) day.complete = true;
-    if(l.training || r.training) day.training = true;
+    var lw = l.waterMl || 0, rw = r.waterMl || 0, sw = s.waterMl || 0;
+    // v248: a glass logged on each device is two glasses, so each side's change counts.
+    var w = joined ? Math.max(lw, rw) : Math.max(0, lw + rw - sw);
+    if(w) day.waterMl = w;
+    // A tick follows whichever side changed it; if neither is known, either tick counts.
+    var tickOf = function(k){ var a = !!l[k], b = !!r[k], c = !!s[k]; return a === b ? a : joined ? (a || b) : a !== c ? a : b; };
+    if(tickOf('complete')) day.complete = true;
+    if(tickOf('training')) day.training = true;
+    if(!day.entries.length) delete day.entries;
     days[ds] = day;
   });
   // The weight log merges by date. A date weighed on both sides keeps the
@@ -474,7 +563,7 @@ function museSyncMerge(local, remote, snap){
     }
     if(e.remote && !e.local){
       if(sKg === undefined){ weight.push(e.remote); return; }
-      if(rKg !== sKg){ weight.push(e.remote); conflicts.push('Kept the synced weigh-in for ' + dt + ' (' + rKg + ' kg) \u2014 it was deleted on this phone.'); return; }
+      if(rKg !== sKg){ weight.push(e.remote); conflicts.push('Kept the synced weigh-in for ' + dt + ' (' + rKg + ' kg) \u2014 it was deleted on this device.'); return; }
       return;
     }
     if(lKg === rKg){ weight.push(e.local); return; }
@@ -482,21 +571,24 @@ function museSyncMerge(local, remote, snap){
     if(lChanged && !rChanged){ weight.push(e.local); return; }
     if(rChanged && !lChanged){ weight.push(e.remote); return; }
     weight.push(e.local);
-    conflicts.push('You weighed in twice on ' + dt + ' \u2014 kept this phone\u2019s ' + lKg + ' kg.');
+    conflicts.push('You weighed in twice on ' + dt + ' \u2014 kept this device\u2019s ' + lKg + ' kg.');
   });
+  var last = lastStore || museSyncLastStore();
   // v145: workouts (newer copy wins when both changed) and everything else
-  // (this phone's copy wins when both changed).
+  // (joined piece by piece when both changed, v248).
   var wm = museSyncMergeMap(local.workouts, remote.workouts, snap.workouts,
     function(k, w){ return 'workout \u201c' + ((w && w.name) || k) + '\u201d'; },
+    function(a, b){ return ((b.upd || b.end || 0) > (a.upd || a.end || 0)) ? b : a; },
     function(a, b){ return ((b.upd || b.end || 0) > (a.upd || a.end || 0)) ? b : a; });
   var sm = museSyncMergeMap(local.store, remote.store, snap.store,
     function(k){ return 'setting \u201c' + k + '\u201d'; },
-    function(a){ return a; });
+    function(a, b, k){ var lb = last[k]; return lb !== undefined && museSyncSame(lb, (snap.store || {})[k]) ? museSyncJoinVal(a, b, lb) : a; },
+    function(a, b, k){ return museSyncJoinVal(b, a, undefined); });
   conflicts = conflicts.concat(wm.conflicts, sm.conflicts);
   return {
     pack: {
       __coachSync: 1, version: Math.max(local.version || 0, remote.version || 0) + 1,
-      updatedAt: new Date().toISOString(), updatedBy: 'phone',
+      updatedAt: new Date().toISOString(), updatedBy: linkKind(),
       days: days, weight: weight, workouts: wm.map, store: sm.map, insights: local.insights || {}
     },
     conflicts: conflicts
@@ -518,7 +610,7 @@ function museSyncApply(pack){
       }
     });
     // v175: only days that actually differ are written (a sync used to rewrite every day).
-    var mine = {}; try{ mine = museSyncPackLocal().days || {}; }catch(e){}
+    var mine = {}; try{ mine = museSyncPackLocal(true).days || {}; }catch(e){}
     mergedDates.forEach(function(ds){
       var day = pack.days[ds] || {}, d = parseYMD(ds);
       if(mine[ds] && museSyncH(mine[ds]) === museSyncH(day)) return;
@@ -559,6 +651,7 @@ function museSyncApply(pack){
       if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){} }
       try{ trUsageCache = null; TR_LIB = null; }catch(e){}
     }
+    try{ loadTargets(); }catch(e){}   // v248: the target may have been changed on the other device
   }finally{ museSyncApplying = false; }
 }
 /* ---------------------------------------------------------------------
@@ -593,6 +686,7 @@ async function museSyncGH(token, method, path, body){
       headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
       body: body ? JSON.stringify(body) : undefined});
   }catch(e){ throw museSyncErr('offline'); }
+  if((r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0') throw museSyncErr('later', 'GitHub asked for a short break');
   if(r.status === 401 || r.status === 403) throw museSyncErr('auth');
   var j = null; try{ j = await r.json(); }catch(e){ j = null; }
   return {status: r.status, json: j};
@@ -703,6 +797,11 @@ async function museSyncRead(token, st){
 // Write the pack as small files: every changed file in one commit.
 // Returns false when nothing needed writing. Throws 'conflict' when the repo moved underneath.
 async function museSyncWrite(token, read, pack){
+  // v248: the key opened the space but can't write to it: say exactly that.
+  try{ return await museSyncWriteAll(token, read, pack); }
+  catch(e){ if(e.code === 'auth') throw museSyncErr('readonly', 'this key can read your space but not write to it. On GitHub, give it Contents: Read and write'); throw e; }
+}
+async function museSyncWriteAll(token, read, pack){
   if(read.empty){
     // A brand-new repo has no commit yet; make the first one with the contents API.
     var init = await museSyncGH(token, 'PUT', '/contents/' + MUSE_SYNC_DIR + 'index.json',
@@ -726,6 +825,7 @@ async function museSyncWrite(token, read, pack){
   var u = await museSyncGH(token, 'PATCH', '/git/refs/heads/' + read.branch, {sha: c.json.sha, force: false});
   if(u.status === 422 || u.status === 409) throw museSyncErr('conflict');
   if(u.status !== 200) throw museSyncErr('http', 'http ' + u.status);
+  read.head = c.json.sha;
   var fresh = {};
   Object.keys(files).forEach(function(p){ fresh[p] = {sha: shas[p], text: files[p]}; });
   museSyncSaveCache(fresh);
@@ -733,7 +833,7 @@ async function museSyncWrite(token, read, pack){
 }
 function museSyncLocalChanged(st){
   if(!st.snapshot) return true;
-  var cur = museSyncSnapOf(museSyncPackLocal());
+  var cur = museSyncSnapOf(museSyncPackLocal(true));
   if(cur.weight !== st.snapshot.weight) return true;
   if(JSON.stringify(cur.workouts || {}) !== JSON.stringify(st.snapshot.workouts || {})) return true;
   if(JSON.stringify(cur.store || {}) !== JSON.stringify(st.snapshot.store || {})) return true;
@@ -786,17 +886,22 @@ function museSyncRenderRow(){
       '<input type="checkbox" class="st-sw" id="musesync-toggle"' + (on ? ' checked' : '') + ' aria-label="Sync"></div>';
   var body;
   if(!on){
-    body = '<p class="sy-p">Keeps everything in COACH (food, water, weight, workouts and settings) in your own private space on GitHub. It’s safe off the phone, and the same on any device you set up. Your key never leaves the phone.</p>';
+    body = '<p class="sy-p">Keeps everything in COACH (food, water, weight, workouts and settings) in your own private space on GitHub. It’s safe if you lose a device, and the same on every device you link.</p>';
   } else if(!tok){
-    body = '<p class="sy-p">Paste a GitHub key that can only read and write your private <b>coach-sync</b> space. It stays on this phone and is never backed up.</p>' +
+    body = '<p class="sy-p">Paste a GitHub key that can only read and write your private <b>coach-sync</b> space. On a device that’s already linked: Settings, Sync, <b>Copy key for another device</b>. It stays on this device and is never backed up.</p>' +
       '<input type="password" id="musesync-token" class="sy-in" placeholder="Paste your GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false">';
   } else {
     body = '<div class="sy-stats"><div><b>' + days + '</b><span>days</span></div><div><b>' + wos + '</b><span>workouts</span></div><div><b>All</b><span>settings</span></div></div>' +
       (conflicts ? '<ul class="sy-cf">' + conflicts + '</ul>' : '') +
-      '<p class="sy-p sy-small">Syncs on its own when you open COACH, after changes and when you leave. Anything with access to your space, like Muse, can read and add to it.</p>' +
+      '<p class="sy-p sy-small">Changes on one device show on the others within a few seconds while COACH is open.</p>' +
+      '<div class="sy-dev" id="sy-dev">' + linkDevicesHTML() + '</div>' +
+      '<button class="sy-b sy-copy" id="musesync-copy">' + LINK_I.copy + '<span>Copy key for another device</span></button><p class="sy-p sy-small" id="sy-copy-say">Paste it into COACH on the other device. It opens all your data, so delete it from wherever you sent it.</p>' +
       '<div class="sy-acts"><button class="sy-b main" id="musesync-now">Sync now</button><button class="sy-b" id="musesync-forget">Remove key</button></div>';
   }
+  // Don't take the box away while a key is being pasted into it.
+  if(document.activeElement && document.activeElement.id === 'musesync-token' && on && !tok) return;
   box.innerHTML = '<div class="sy">' + head + body + '</div>';
+  try{ linkPaint(); }catch(e){}
   var tog = document.getElementById('musesync-toggle');
   if(tog) tog.onchange = function(e){
     museSyncSetEnabled(e.target.checked);
@@ -813,6 +918,7 @@ function museSyncRenderRow(){
   };
   var now = document.getElementById('musesync-now');
   if(now) now.onclick = function(){ now.classList.add('busy'); now.textContent = 'Syncing…'; Promise.resolve(museSyncNow({})).then(function(){ if(now.isConnected && now.classList.contains('busy')){ now.classList.remove('busy'); if(!now.classList.contains('done')) now.textContent = 'Sync now'; } }); };
+  var cp = document.getElementById('musesync-copy'); if(cp) cp.onclick = function(){ linkCopy(cp); };
   var forget = document.getElementById('musesync-forget');
   if(forget) forget.onclick = function(){
     museSyncSetToken(null);
@@ -821,7 +927,15 @@ function museSyncRenderRow(){
 }
 // The main sync. Quiet when automatic (opening the app, leaving it);
 // chatty when you tap Sync now. Returns a small result for tests.
+// v248: one sync at a time across every COACH window on this device, too.
 async function museSyncNow(opts){
+  var locks = null; try{ locks = navigator.locks; }catch(e){}
+  if(!locks || !locks.request || !museSyncEnabled() || !museSyncToken()) return museSyncRun(opts);
+  var ran = false;
+  try{ return await locks.request('coach-sync', {ifAvailable: true}, function(l){ if(!l) return {ok:false, reason:'busy'}; ran = true; return museSyncRun(opts); }); }
+  catch(e){ if(ran) throw e; return museSyncRun(opts); }
+}
+async function museSyncRun(opts){
   opts = opts || {};
   if(museSyncBusy) return {ok:false, reason:'busy'};
   if(!museSyncEnabled()) return {ok:false, reason:'off'};
@@ -841,13 +955,14 @@ async function museSyncNow(opts){
     catch(e){
       st.lastError = e.code === 'auth' ? 'GitHub did not accept the token — check it, or make a new one'
         : e.code === 'offline' ? 'No connection — try again when you are back online'
+        : e.code === 'later' ? e.message
         : 'GitHub said no (' + e.message + ')';
       museSyncSaveState(st); museSyncRenderRow();
       if(!opts.quiet) museSyncSay(st.lastError, 'bad');
       return {ok:false, reason:e.code};
     }
     st.branch = fetched.branch;
-    var local = museSyncPackLocal();
+    var local = museSyncPackLocal(!!fetched.pack);
     var tries = 0;
     if(!fetched.pack){
       // First sync ever: this phone's days become the synced copy.
@@ -856,20 +971,30 @@ async function museSyncNow(opts){
         catch(e){ if(e.code !== 'conflict' || tries > 1) throw e; tries++; fetched = await museSyncRead(token, st); if(fetched.pack) break; }
       }
       if(!fetched.pack){
-        var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
-        museSyncSaveState(ns0); museSyncRenderRow();
+        var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), head:fetched.head, lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
+        museSyncSaveLast(local.store); museSyncSaveState(ns0); museSyncRenderRow();
         try{ renderDay(); renderStreak(); }catch(e){}
         if(!opts.quiet) museSyncSay('Synced · ' + Object.keys(local.days).length + ' days and ' + Object.keys(local.workouts || {}).length + ' workouts', 'ok');
         return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
       }
     }
     var remote = fetched.pack;
-    var localChanged = museSyncLocalChanged(st);
+    // v248: a device with no food, weight or workouts of its own takes the synced copy whole:
+    // its blank settings must never win over the real ones.
+    var blank = !st.snapshot && !(local.weight || []).length && !Object.keys(local.workouts || {}).length &&
+      !Object.keys(local.days || {}).some(function(ds){ return (local.days[ds].entries || []).length; });
+    if(blank) local = {__coachSync: 1, version: 0, days: {}, weight: [], workouts: {}, store: {}, insights: remote.insights || {}};
+    var localChanged = blank ? true : museSyncLocalChanged(st);
+    // Puts this device on the list (and its time), only when it has something to send.
+    if(localChanged) linkStamp(local, remote);
+    // The summary is worked out again at most every 20 minutes, and not in the first minute after opening.
+    var ri = remote.insights, age = ri && ri.at ? Date.now() - new Date(ri.at).getTime() : Infinity;
+    if(!blank) local.insights = !localChanged || age >= 0 && (age < 12e5 || age < 864e5 && performance.now() < 60000) ? ri : museSyncInsights();
     // Changed remotely if the remote copy no longer matches the snapshot —
     // version numbers alone are not trusted, Muse may write any version.
     var remoteChanged = !st.snapshot || !museSyncSnapEqual(museSyncSnapOf(remote), st.snapshot);
     if(!localChanged && !remoteChanged && !fetched.legacy){
-      st.lastSync = new Date().toISOString(); st.lastError = null; museSyncSaveState(st); museSyncRenderRow();
+      st.lastSync = new Date().toISOString(); st.lastError = null; st.head = fetched.head; museSyncSaveState(st); museSyncRenderRow();
       if(!opts.quiet) museSyncSay('Up to date', 'ok');
       return {ok:true, pushed:0, pulled:0, conflicts:[]};
     }
@@ -892,7 +1017,8 @@ async function museSyncNow(opts){
         var again = await museSyncRead(token, st);
         if(!again.pack) throw e;
         fetched = again;
-        local = museSyncPackLocal();
+        if(!blank){ var ins = local.insights; local = museSyncPackLocal(true); local.insights = ins; }
+        linkStamp(local, again.pack);
         merged = museSyncMerge(local, again.pack, st.snapshot);
       }
     }
@@ -903,22 +1029,26 @@ async function museSyncNow(opts){
     // by the older copy the sync started from. Merge those changes in on top;
     // they go up on the next sync.
     var toApply = merged.pack, later = false;
-    var nowLocal = museSyncPackLocal();
+    var nowLocal = museSyncPackLocal(true);
+    if(blank) nowLocal = local;
+    else if(local.store.coachdevices) nowLocal.store.coachdevices = local.store.coachdevices;
     if(!museSyncSnapEqual(museSyncSnapOf(nowLocal), museSyncSnapOf(local))){
-      toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local)).pack;
+      toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local), local.store).pack;
       later = true;
     }
     // Nothing new for the phone (only ours went up)? Leave the phone alone.
     var changedHere = !museSyncSnapEqual(museSyncSnapOf(toApply), museSyncSnapOf(nowLocal));
     if(changedHere) museSyncApply(toApply);
+    else if(local.store.coachdevices) linkKeep(local.store.coachdevices);
+    museSyncSaveLast(merged.pack.store);
     try{ ledgerCheck('sync'); }catch(e){}
-    var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
+    var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack), head:fetched.head,
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
     if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){} museSyncRestored = 0; }
     try{ renderBackupNag(); }catch(e){}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); }catch(e){} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){}
@@ -926,11 +1056,12 @@ async function museSyncNow(opts){
         : pulled > 0 ? 'Synced \u2014 ' + pulled + ' day' + (pulled > 1 ? 's' : '') + ' came in from elsewhere'
         : 'Synced', 'ok');
     }
-    return {ok:true, pushed:localChanged ? 1 : 0, pulled:pulled, conflicts:merged.conflicts};
+    return {ok:true, pushed:localChanged ? 1 : 0, pulled:pulled, conflicts:merged.conflicts, changed:changedHere, joined:blank};
   }catch(e){
     var st2 = museSyncState();
     st2.lastError = e.code === 'auth' ? 'GitHub did not accept the token \u2014 check it, or make a new one'
       : e.code === 'offline' ? 'No connection \u2014 try again when you are back online'
+      : e.code === 'later' || e.code === 'readonly' ? e.message.charAt(0).toUpperCase() + e.message.slice(1)
       : 'Sync failed (' + (e.message || 'unknown') + ')';
     museSyncSaveState(st2); museSyncRenderRow();
     if(!opts.quiet) museSyncSay(st2.lastError, 'bad');
@@ -943,7 +1074,7 @@ function museSyncSoon(){
     if(!museSyncEnabled() || !museSyncToken()) return;
     clearTimeout(museSyncSoonTimer);
     // v175: sync is for catching up, not for every tap: once things have been quiet for 30 s.
-    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || 30000);
+    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || linkSoonMs());
   }catch(e){}
 }
 // Startup: paint the Settings row, sync quietly shortly after opening,

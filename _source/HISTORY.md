@@ -6,6 +6,20 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v248 (26 Dec 2026): on the computer, linked devices, Logbook
+- **Linked devices** (`43b-link.js`, `44-muse-sync.js`): Settings → Sync → Copy key for another device; link card on a new device (`linkCard`, from the welcome
+  screen). A blank device takes everything (`blank` in `museSyncRun`) and reloads. Live: `linkPoll` (ref + ETag, 304s are free), `linkSoonMs`. One sync at a time
+  across windows (`navigator.locks`). New key `coachdevices`; phone-only `coachmusesync-device`, `coachmusesync-cache-store` (last synced store, for joining).
+- **Joining** (`museSyncJoinVal`): three-way, piece by piece, for store items; water adds both changes; ticks follow the side that changed; no-snapshot days are merged.
+- **Lighter sync:** days are read from stored text (first pack 1.2 s → 4 ms on real data, same result on 183/183 days), values and hashes kept until they change
+  (`MUSE_KEPT`), insights at most every 20 min and never in the first minute.
+- **Computer layout** (`71-computer.js`, `css/22-devices.css`, from 1000 px): rail, columns (`PC_COLS`, `pcArrange`; cards are moved, not rebuilt, and put back when
+  narrow), sheets centred, pages as a side panel, Find (`palOpen`, Ctrl K), keys (`pcKeys`).
+- **Logbook** (`70-year-log.js`): Year, Days, Sessions, Foods. Phone: Insights → Your record → Your year and foods (Year and Foods only; the rest already exists there).
+- **Fixed:** USDA replying with a web page (14 faults in the log) is handled and searched again without the filter; brackets in that filter are encoded. A target changed
+  elsewhere is used straight away (`loadTargets` after a sync). Glow behind every screen has no hard edges (`closest-side`).
+- Tests: suite `v248` (24: two devices against one pretend GitHub, layout, keys, Find, Logbook).
+
 ## v247 — Fault log, tests on GitHub, RIR in the next weight, a tidy backend (22 Dec 2026)
 Bailey picked ideas 1, 2, 4, 5 of the "professional opinions" list, plus another clean-up.
 **Fault log** (`00-faults.js`): `build.py` (`report`) turns each empty `catch(e){}` into `catch(e){fault(e,'file:line')}`, uncaught errors are caught too. Saved in `coachfaults` (synced), at most 60 places, 30 days, no keys or link details, saved at most every 10 minutes. Nothing for Bailey to do or see.

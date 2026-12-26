@@ -206,11 +206,11 @@ async function fdcRequest(path){
     // FoodData Central explains a 400 in the body. Printing "HTTP 400" and
     // throwing that away leaves nothing to act on.
     let why = '';
-    try{
-      const body = await r.json();
+    // v248: when USDA is having trouble it answers with a web page, not data (the fault log caught 14 of these).
+    const text = await r.text();
+    if(/^\s*[{[]/.test(text)){ const body = JSON.parse(text);
       why = body && (body.message || body.error || (body.errors &&
-            (body.errors.message || JSON.stringify(body.errors))));
-    }catch(e){}
+            (body.errors.message || JSON.stringify(body.errors)))); }
     throw new Error('HTTP ' + r.status + (why ? ' — ' + why : ''));
   }
   return r.json();
@@ -224,7 +224,8 @@ const FDC_TYPES = ['Foundation', 'SR Legacy', 'Survey (FNDDS)'];
 // list through encodeURIComponent turns them into %2C, which FoodData Central
 // reads as ONE data type named "Foundation,SR Legacy,Survey (FNDDS)" - and
 // answers with a 400. Each value is encoded; the separators are not.
-function fdcTypeParam(){ return FDC_TYPES.map(encodeURIComponent).join(','); }
+// v248: brackets too (encodeURIComponent leaves them alone, and some servers refuse a raw one).
+function fdcTypeParam(){ return FDC_TYPES.map(t => encodeURIComponent(t).replace(/\(/g, '%28').replace(/\)/g, '%29')).join(','); }
 
 async function fdcSearch(q, opts){
   opts = opts || {};
@@ -248,7 +249,7 @@ async function fdcSearch(q, opts){
   }catch(e){
     // If the filter itself is what it objects to, the search is still worth
     // doing unfiltered - branded rows are dropped below anyway.
-    if(!/HTTP 400/.test(e.message)) throw e;
+    if(!/HTTP (400|404|5\d\d)/.test(e.message)) throw e;
     const d = await fdcRequest(base);
     return ((d && d.foods) || []).filter(f=>f && f.dataType !== 'Branded');
   }

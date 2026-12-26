@@ -22,6 +22,7 @@ css/18-v231.css
 css/19-one-look.css
 css/20-program.css
 css/21-next.css
+css/22-devices.css
 50-page.html
 51-store-loader.html
 js/00-faults.js
@@ -75,6 +76,7 @@ js/42d-weight-path.js
 js/61-stages.js
 js/42e-body-card.js
 js/43-food-library-and-startup.js
+js/43b-link.js
 js/44-muse-sync.js
 js/44-train.js
 js/44b-hevy-import.js
@@ -108,5 +110,7 @@ js/65-sheet-v234.js
 js/66-v244.js
 js/68-next.js
 js/69-focus.js
+js/70-year-log.js
+js/71-computer.js
 js/98-first-draw.js
 99-tail.html

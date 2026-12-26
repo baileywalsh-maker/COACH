@@ -1610,9 +1610,9 @@
   .ln.out{opacity:0; transform:scale(1.04); pointer-events:none;}
   .ln-bg{position:absolute; inset:-20%; pointer-events:none; filter:blur(60px); opacity:.55;}
   .ln-bg i{position:absolute; border-radius:50%; animation:lnDrift 18s ease-in-out infinite alternate;}
-  .ln-bg .o1{width:55%; height:40%; left:5%; top:2%; background:radial-gradient(circle, rgba(127,224,176,.55), transparent 70%);}
-  .ln-bg .o2{width:60%; height:45%; right:-5%; top:30%; background:radial-gradient(circle, rgba(90,140,255,.38), transparent 70%); animation-duration:22s; animation-delay:-6s;}
-  .ln-bg .o3{width:50%; height:40%; left:15%; bottom:-5%; background:radial-gradient(circle, rgba(185,143,224,.32), transparent 70%); animation-duration:26s; animation-delay:-12s;}
+  .ln-bg .o1{width:55%; height:40%; left:5%; top:2%; background:radial-gradient(closest-side, rgba(127,224,176,.55), transparent);}
+  .ln-bg .o2{width:60%; height:45%; right:-5%; top:30%; background:radial-gradient(closest-side, rgba(90,140,255,.38), transparent); animation-duration:22s; animation-delay:-6s;}
+  .ln-bg .o3{width:50%; height:40%; left:15%; bottom:-5%; background:radial-gradient(closest-side, rgba(185,143,224,.32), transparent); animation-duration:26s; animation-delay:-12s;}
   @keyframes lnDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8%,6%) scale(1.12)}100%{transform:translate(-6%,10%) scale(.95)}}
   .ln-in{position:relative; height:100%; display:flex; flex-direction:column; transition:opacity .35s var(--e), transform .35s var(--e);}
   .ln-in.leaving{opacity:0; transform:translateY(-14px) scale(.98);}
@@ -1834,9 +1834,9 @@
   .de-back{border:0; background:none; color:var(--t2); font:600 14px var(--body, system-ui); padding:10px 16px;}
   .ln.night{background:#05060c;}
   .ln.night .ln-bg{opacity:.75;}
-  .ln.night .ln-bg .o1{background:radial-gradient(circle, rgba(90,75,181,.55), transparent 70%);}
-  .ln.night .ln-bg .o2{background:radial-gradient(circle, rgba(40,70,160,.5), transparent 70%);}
-  .ln.night .ln-bg .o3{background:radial-gradient(circle, rgba(138,108,200,.35), transparent 70%);}
+  .ln.night .ln-bg .o1{background:radial-gradient(closest-side, rgba(90,75,181,.55), transparent);}
+  .ln.night .ln-bg .o2{background:radial-gradient(closest-side, rgba(40,70,160,.5), transparent);}
+  .ln.night .ln-bg .o3{background:radial-gradient(closest-side, rgba(138,108,200,.35), transparent);}
   .ln-in.night{align-items:center; justify-content:center; text-align:center;}
   .de-sky{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
   .de-sky i{position:absolute; width:var(--s); height:var(--s); border-radius:50%; background:#fff; opacity:.2; animation:deTw var(--t) var(--dl) ease-in-out infinite alternate;}
@@ -2495,11 +2495,11 @@
   html, body{background:#07080b;}
   .app-amb{position:fixed; inset:-15% -25%; z-index:-1; pointer-events:none; filter:blur(70px); opacity:.42; transition:opacity .6s;}
   .app-amb i{position:absolute; border-radius:50%; animation:lnDrift 24s ease-in-out infinite alternate; transition:background 1s;}
-  .app-amb .o1{width:60%; height:34%; left:0; top:0; background:radial-gradient(circle, rgba(127,224,176,.42), transparent 70%);}
-  .app-amb .o2{width:60%; height:40%; right:0; top:36%; background:radial-gradient(circle, rgba(90,140,255,.26), transparent 70%); animation-duration:30s; animation-delay:-8s;}
-  .app-amb .o3{width:55%; height:36%; left:12%; bottom:0; background:radial-gradient(circle, rgba(185,143,224,.2), transparent 70%); animation-duration:34s; animation-delay:-16s;}
-  html.m-train .app-amb .o1{background:radial-gradient(circle, rgba(90,140,255,.45), transparent 70%);}
-  html.m-train .app-amb .o2{background:radial-gradient(circle, rgba(127,224,176,.16), transparent 70%);}
+  .app-amb .o1{width:60%; height:34%; left:0; top:0; background:radial-gradient(closest-side, rgba(127,224,176,.42), transparent);}
+  .app-amb .o2{width:60%; height:40%; right:0; top:36%; background:radial-gradient(closest-side, rgba(90,140,255,.26), transparent); animation-duration:30s; animation-delay:-8s;}
+  .app-amb .o3{width:55%; height:36%; left:12%; bottom:0; background:radial-gradient(closest-side, rgba(185,143,224,.2), transparent); animation-duration:34s; animation-delay:-16s;}
+  html.m-train .app-amb .o1{background:radial-gradient(closest-side, rgba(90,140,255,.45), transparent);}
+  html.m-train .app-amb .o2{background:radial-gradient(closest-side, rgba(127,224,176,.16), transparent);}
   @media (prefers-reduced-motion: reduce){ .app-amb i, .ln-bg i{animation:none;} }
   .wordmark{background:linear-gradient(100deg,#fff 30%,#a9f0cf 75%,#8fb4ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
   .gear{background:rgba(255,255,255,.035); border:0.5px solid var(--glass-bd);}
@@ -4947,6 +4947,248 @@ html.focus-on #c2-tabs,html.focus-on #c2-nav,html.focus-on #tr-rest{display:none
 @media(prefers-reduced-motion:reduce){.fo-rest .fg{transition:none}}
 #wk-board .wkt-leg .gy::before{content:''!important;display:inline-block;width:12px!important;height:3px!important;border-radius:2px!important;background:#8fb4ff!important;margin-right:6px;vertical-align:middle}
 @media(max-height:700px){.fo-st{padding-block:4px}.fo-st button,.fo-st input{height:44px;line-height:44px}#focus .fo-pic{min-height:64px}#focus .fo-go{height:56px}.fo-sets{margin-top:8px}}
+
+.sy-dev{display:grid;gap:4px}
+.sy-dev:empty{display:none}
+.sy-dv{display:flex;align-items:center;gap:12px;min-height:48px}
+.sy-dv>svg{width:24px;height:24px;color:#9ff0c8;flex:none}
+.sy-dv b{display:block;font:700 15px var(--ui);color:var(--t1)}
+.sy-dv small{font:500 13px var(--ui);color:var(--t2)}
+.sy-copy{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;flex:none;min-height:48px;background:rgba(127,224,176,.13);color:#a9f1cd}
+.sy-copy svg{width:18px;height:18px}
+.sy-copy.done{background:#7fe0b0;color:#07120d}
+.lk{position:fixed;inset:0;z-index:9900;overflow-y:auto;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 22px calc(env(safe-area-inset-bottom,0px) + 24px);background:radial-gradient(70% 46% at 50% 8%,rgba(127,224,176,.16),transparent 70%),#08090c;color:var(--t1);animation:lkIn .32s var(--ez,ease)}
+@keyframes lkIn{from{opacity:0}to{opacity:1}}
+.lk-in{width:100%;max-width:400px;text-align:center}
+.lk-art{display:flex;align-items:center;justify-content:center;gap:9px;color:#9ff0c8;margin-bottom:20px}
+.lk-art svg{width:46px;height:46px;stroke-width:1.4}
+.lk-art svg:last-child{width:62px;height:62px;color:#8fb4ff}
+.lk-art i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2)}
+.lk.on .lk-art i{animation:lkDot 1s infinite both}
+.lk.on .lk-art i:nth-of-type(2){animation-delay:.16s}.lk.on .lk-art i:nth-of-type(3){animation-delay:.32s}
+.lk.ok .lk-art i{background:#7fe0b0;animation:none}
+@keyframes lkDot{0%,70%,100%{background:rgba(255,255,255,.2)}30%{background:#7fe0b0;transform:scale(1.5)}}
+.lk h1{font:800 34px/1.08 var(--display);letter-spacing:-.035em;margin:0 0 10px}
+.lk p{font:500 15px/1.5 var(--ui);color:var(--t2);margin:0}
+.lk ol{list-style:none;counter-reset:s;margin:26px 0 22px;padding:0;text-align:left;display:grid;gap:14px}
+.lk li{counter-increment:s;display:flex;gap:13px;align-items:baseline;font:500 15px/1.45 var(--ui);color:var(--t2)}
+.lk li::before{content:counter(s);flex:none;font:800 16px var(--display);color:#7fe0b0;width:12px}
+.lk li b{color:var(--t1)}
+.lk form{display:flex;gap:8px}
+.lk input{flex:1;min-width:0;height:52px;margin:0;padding:0 16px;border:0;border-radius:16px;background:rgba(255,255,255,.08);color:var(--t1);font:600 16px var(--ui)}
+.lk form button{flex:none;height:52px;padding:0 24px;border:0;border-radius:16px;background:linear-gradient(135deg,#9ff0c8,#7fe0b0 50%,#8fd3ff);color:#07120d;font:800 16px var(--ui)}
+.lk form button:disabled{opacity:.5}
+.lk .lk-say{min-height:44px;margin-top:14px;color:#a9f1cd;font-size:14px}
+.lk .lk-say.bad{color:#ffb4a5}
+.lk-back{border:0;background:none;color:var(--t2);font:700 14.5px var(--ui);min-height:44px;padding:0 20px}
+html.c2 .ob-ghost.ob-link{background:rgba(255,255,255,.07);color:var(--t1);height:52px;border-radius:26px}
+#view-log{display:none}
+#lb-backdrop .lb{padding:4px 16px 24px}
+.lb-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.lb-tabs{flex:1 1 220px;margin:0!important}
+.lb-top input{flex:1 1 180px;height:44px;margin:0!important;padding:0 16px;border:0;border-radius:14px;background:rgba(255,255,255,.06);color:var(--t1);font:600 16px var(--ui)}
+.lb-sp{display:flex;gap:2px}
+.lb-sp button,.lb-ms button{min-height:40px;padding:0 12px;border:0;border-radius:20px;background:none;color:var(--t2);font:700 13.5px var(--ui);white-space:nowrap}
+.lb-sp button.on{background:rgba(255,255,255,.1);color:var(--t1)}
+.lb-yh{display:flex;align-items:center;gap:4px}
+.lb-yh h2{font:800 34px/1 var(--display);letter-spacing:-.04em;margin:0}
+.lb-yh button{width:44px;height:44px;border:0;background:none;color:var(--t1);font:400 28px/1 var(--ui)}
+.lb-yh button:first-child{margin-left:-14px}
+.lb-yh button:disabled{opacity:.2}
+.lb-st{display:flex;flex-wrap:wrap;gap:16px 30px;margin:14px 0 22px}
+.lb-st b{display:block;font:800 25px/1.1 var(--display);letter-spacing:-.03em;color:var(--t1)}
+.lb-st b small{font-size:.58em;margin-left:3px;color:var(--t2);letter-spacing:0}
+.lb-st span{font:500 13px var(--ui);color:var(--t2)}
+.lb-ms{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.lb-ms::-webkit-scrollbar{display:none}
+.lb-ms button::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:7px;opacity:.55}
+.lb-ms button.on{background:rgba(255,255,255,.1);color:var(--t1)}
+.lb-ms button.on::before{opacity:1}
+.lb-pk{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:62px;padding:8px 0;margin:8px 0 6px;font:500 14px/1.4 var(--ui);color:var(--t2)}
+#lb-backdrop .lb-pk{top:calc(env(safe-area-inset-top,0px) + 58px);background:var(--bg);margin-inline:-16px;padding-inline:16px}
+.lb-pk0{color:var(--t3)}
+.lb-pkd{flex:1 1 auto;font:700 15px var(--ui);color:var(--t1)}
+.lb-pkb{order:3;flex:1 1 100%}
+.lb-pkb b{color:var(--t1);font-weight:700}
+.lb-pkb i{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--t4,#6b727d);margin:0 8px 3px}
+.lb-pk button{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(255,255,255,.1);color:var(--t1);font:700 13px var(--ui)}
+.lb-yr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}
+.lb-mo h3{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:0 0 9px;font:700 14px var(--ui);color:var(--t1)}
+.lb-mo h3 span{font:500 12px var(--ui);color:var(--t2);white-space:nowrap}
+.lb-mo.fut{opacity:.35}
+.lb-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.lb-g i,.lb-g button{display:block;aspect-ratio:1;border:0;padding:0;border-radius:27%;background:rgba(255,255,255,.045);min-width:0}
+.lb-g i{background:rgba(255,255,255,.02)}
+html.c2 .lb-g button{transition:box-shadow .15s}
+.lb-g .t{box-shadow:0 0 0 1.5px rgba(255,255,255,.45)}
+.lb-g .on,.lb-g button:focus-visible{box-shadow:0 0 0 2px #fff;outline:0}
+.lb-key{display:flex;align-items:center;justify-content:center;gap:5px;margin:24px 0 0;font:500 12.5px var(--ui);color:var(--t2)}
+.lb-key i{width:13px;height:13px;border-radius:4px}
+.lb-key span:first-child{margin-right:5px}.lb-key span:last-child{margin-left:5px}
+.lb-rh{font:700 18px var(--display)!important;letter-spacing:-.02em;margin:0!important;padding:36px 0 12px;color:var(--t1)}
+.lb-rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lb-rec button{text-align:left;border:0;background:none;padding:0;color:var(--t2);font:500 13px/1.4 var(--ui)}
+.lb-rec small{display:block;font-size:13px}
+.lb-rec b{display:block;font:800 20px/1.25 var(--display);letter-spacing:-.025em;color:var(--t1)}
+.lb-sum{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 12px;font:500 14px var(--ui);color:var(--t2)}
+.lb-sum b{color:var(--t1);font-weight:700}
+.lb-tw{overflow-x:auto;margin:0 -16px;padding:0 16px}
+.lb-t{width:100%;border-collapse:collapse;font:500 14px/1.35 var(--ui);color:var(--t1);font-variant-numeric:tabular-nums}
+.lb-t th{text-align:right;padding:0;border-bottom:1px solid rgba(255,255,255,.09)}
+.lb-t th button{width:100%;min-height:44px;padding:0 10px;border:0;background:none;color:var(--t2);font:600 13px var(--ui);text-align:inherit;white-space:nowrap}
+.lb-t th[aria-sort=descending] button,.lb-t th[aria-sort=ascending] button{color:var(--t1)}
+.lb-t th[aria-sort=descending] button::after{content:' \2193'}.lb-t th[aria-sort=ascending] button::after{content:' \2191'}
+.lb-t td{padding:12px 10px;text-align:right;white-space:nowrap;border-bottom:.5px solid rgba(255,255,255,.055)}
+.lb-t td em{color:var(--t4,#6b727d);font-style:normal}
+.lb-t td b{font-weight:700}
+.lb-t th:first-child,.lb-t td:first-child,.lb-t .c-w,.lb-t.sess .c-n{text-align:left}
+.lb-t th:first-child button,.lb-t td:first-child{padding-left:0}
+.lb-t tbody tr{cursor:pointer}
+.lb-t tr:focus-visible{outline:2px solid #8fb4ff;outline-offset:-2px;border-radius:8px}
+.lb-sc{display:inline-block;min-width:36px;padding:4px 0;border-radius:9px;text-align:center;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.lb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 8px 1px 0;background:rgba(255,255,255,.16)}
+.lb-dot.y{background:#7fe0b0}
+.lb-chip{border:0;border-radius:9px;padding:5px 10px;background:rgba(143,180,255,.15);color:#bcd1ff;font:650 13px var(--ui)}
+.lb-pr{color:#f3c969;font-weight:700}
+.lb-en{display:inline-flex;gap:3px}
+.lb-en i{width:12px;height:5px;border-radius:3px;background:rgba(255,255,255,.1)}.lb-en .on{background:#8fb4ff}
+.lb-fn{display:block;white-space:normal;min-width:150px}
+.lb-fn b{display:block}.lb-fn small{color:var(--t2);font-size:12.5px}
+.lb-bar{display:inline-block;vertical-align:middle;width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-right:12px;overflow:hidden}
+.lb-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7fe0b0,#8fd3ff)}
+.lb-more{display:block;margin:18px auto 0;min-height:44px;padding:0 22px;border:0;border-radius:22px;background:rgba(255,255,255,.07);color:var(--t1);font:700 14px var(--ui)}
+.lb-none{color:var(--t2);font:500 15px var(--ui);padding:40px 0;text-align:center}
+@media(max-width:560px){#lb-backdrop .lb-st{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}#lb-backdrop .lb-t td,#lb-backdrop .lb-t th button{padding-inline:6px}#lb-backdrop .lb-t td:first-child,#lb-backdrop .lb-t th:first-child button{padding-left:0}#lb-backdrop .lb-t :is(td,th):last-child,#lb-backdrop .lb-t th:last-child button{padding-right:0}#lb-backdrop .foods .c-g,#lb-backdrop .foods .c-p,#lb-backdrop .foods .c-last,#lb-backdrop .lb-bar{display:none}.lb-fn{min-width:120px}}
+#pc-side,#pc-days,#pc-pal{display:none}
+@media(min-width:1000px){
+html.pc{--rail:232px;scrollbar-color:#2b303a transparent;scrollbar-gutter:stable}
+html.pc #c2-tabs,html.pc #c2-nav,html.pc #ptr,html.pc #target-btn{display:none!important}
+html.pc .wrap:not(.ln-in){max-width:none!important;margin:0!important;padding:26px 36px 70px calc(var(--rail) + 36px)!important}
+html.pc .wrap:not(.ln-in)>*{max-width:1320px!important;margin-left:auto!important;margin-right:auto!important}
+html.pc button,html.pc summary,html.pc label,html.pc select,html.pc [role=button]{cursor:pointer}
+html.pc button:disabled{cursor:default}
+html.pc :focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+html.pc input:focus-visible{outline-offset:0}html.pc #search-input,html.pc #lib-q{outline:0!important}
+#pc-side{position:fixed;z-index:46;left:0;top:0;bottom:0;width:232px;box-sizing:border-box;padding:24px 14px 16px;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border-right:1px solid rgba(255,255,255,.055)}
+html.pc #pc-side{display:flex}
+.pc-brand{display:flex;align-items:center;gap:11px;padding:0 10px 24px}
+.pc-brand b{font:800 20px var(--display);letter-spacing:-.02em;color:var(--t1)}
+#pc-side button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--t2);font:650 14.5px var(--ui);text-align:left}
+#pc-side button>svg{width:20px;height:20px;flex:none}
+#pc-side button>span{flex:1;min-width:0}
+.pc-find span{white-space:nowrap}
+#pc-side button:hover{background:rgba(255,255,255,.05);color:var(--t1)}
+#pc-side button.on{background:rgba(255,255,255,.08);color:var(--t1)}
+#pc-side button.on>svg{color:#7fe0b0}
+html.pc.c2-train #pc-side button.on>svg{color:#8fb4ff}
+kbd{font:650 11.5px var(--ui);color:var(--t3);letter-spacing:.02em}
+#pc-side nav kbd{opacity:0;transition:opacity .15s}#pc-side nav:hover kbd{opacity:1}
+#pc-side nav{display:grid;gap:2px;margin-top:18px}
+#pc-side .pc-new{background:linear-gradient(135deg,#bff3d9,#7fe0b0 55%,#8fd3ff);color:#08130e;font-weight:800;min-height:48px;margin-bottom:8px}
+#pc-side .pc-new:hover{color:#08130e;filter:brightness(1.07);background:linear-gradient(135deg,#bff3d9,#7fe0b0 55%,#8fd3ff)}
+#pc-side .pc-new kbd{color:rgba(8,19,14,.6)}
+#pc-side .pc-find{background:rgba(255,255,255,.05)}
+.pc-foot{margin-top:auto;display:grid;gap:2px}
+.pc-link>i{width:9px;height:9px;margin:0 6px 0 5px;border-radius:50%;background:#6b727d;flex:none}
+.pc-link.ok>i{background:#7fe0b0}.pc-link.busy>i{background:#8fd3ff;animation:lkDot 1s infinite}.pc-link.warn>i{background:#f6c86b}.pc-link.bad>i{background:#ff8a7a}
+.pc-link b{display:block;font:650 13.5px var(--ui);color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-link small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 12.5px/1.35 var(--ui);color:var(--t2)}
+.pc-link.flash{animation:pcFlash 1.4s ease-out}
+@keyframes pcFlash{0%{background:rgba(127,224,176,.28)}100%{background:transparent}}
+html.pc .c2-top{padding:0 0 20px;align-items:center;justify-content:flex-start;gap:18px}
+html.pc .c2-me{margin-left:auto}
+html.pc .c2-tl small{font:600 14px var(--ui);letter-spacing:0;text-transform:none;color:var(--t2)}
+html.pc .c2-tl h1{font-size:38px;opacity:1!important;transform:none!important}
+html.pc[data-pcv=today] #pc-days{display:flex;align-items:center;gap:2px;align-self:flex-end}
+#pc-days button,#pc-days label{position:relative;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--t1);font:400 25px/1 var(--ui);display:grid;place-items:center}
+#pc-days button:hover,#pc-days label:hover{background:rgba(255,255,255,.07)}
+#pc-days button:disabled{opacity:.25;background:none}
+#pc-days label svg{width:19px;height:19px;color:var(--t2)}
+#pc-days input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;color-scheme:dark}
+html.pc #nav-row:has(#tr-tabs[style*="none"]){display:none}
+html.pc #tr-tabs{max-width:420px;margin:0 0 20px}
+html.pc .pc-cols{display:grid;grid-template-columns:minmax(290px,340px) minmax(0,1.5fr) minmax(290px,340px);gap:0 30px;align-items:start;max-width:none}
+html.pc .pc-cols.two{grid-template-columns:minmax(0,1fr) minmax(320px,400px)}
+html.pc .pc-cols.two>.pc-a{display:none}
+.pc-cols>*{min-width:0}
+html.pc .pc-cols>*>:first-child,html.pc .pc-c>.section-title:first-child{margin-top:0!important}
+html.pc .pc-c>.section-title{margin-top:26px}
+html.pc #view-day .ring-card{margin-top:0!important}
+html.pc #view-day .c2-week{padding-top:0;padding-bottom:16px}
+html.pc #view-week,html.pc #view-data{padding-top:0}
+html.pc #view-day .pc-b>.section-title{display:none}
+html.pc #view-week .pc-cols{background:none!important;border-radius:0!important}
+html.pc #nx-story{background:rgba(255,255,255,.035);border-radius:22px;margin-bottom:14px}
+html.pc .app-amb{inset:0;opacity:1;background:radial-gradient(900px 520px at 26% -8%,rgba(127,224,176,.13),transparent 70%),radial-gradient(800px 700px at 104% 46%,rgba(90,140,255,.09),transparent 70%)}
+html.pc.m-train .app-amb{background:radial-gradient(900px 520px at 26% -8%,rgba(90,140,255,.17),transparent 70%),radial-gradient(800px 700px at 104% 46%,rgba(127,224,176,.06),transparent 70%)}
+html.pc .app-amb i,html.pc .ln-bg i{display:none}
+html.pc .ln-bg{background:radial-gradient(1000px 640px at 22% 6%,rgba(127,224,176,.2),transparent 70%),radial-gradient(900px 760px at 92% 50%,rgba(90,140,255,.15),transparent 70%),radial-gradient(900px 560px at 34% 106%,rgba(185,143,224,.11),transparent 70%);inset:0}
+html.pc .ln-foot{background:linear-gradient(transparent,#0a0d10 46%)!important;border-radius:28px 28px 0 0}
+html.pc #view-day .c2-slide{margin-top:26px}
+html.pc #ins-seg{max-width:320px;margin-bottom:22px}
+html.pc #data-body{columns:2;column-gap:18px}
+html.pc #data-body>*{break-inside:avoid;margin:0 0 18px!important;display:inline-block;width:100%;box-sizing:border-box}
+html.pc #open-hist,html.pc #open-lb{display:none}
+html.pc #view-data.ins-tr>.pc-cols:not(#ex-cta):not(#ins-seg):not(#ins-train){display:grid!important;grid-template-columns:minmax(0,1fr)}
+html.pc #view-data.ins-tr .pc-c,html.pc #view-data.ins-tr .pc-b>:not(#ins-train){display:none!important}
+html.pc #view-train:not(.pc-idle)>*{max-width:820px}
+html.pc.pc-log .wrap>*:not(#c2-top):not(#view-log){display:none!important}
+html.pc.pc-log #view-log{display:block}
+html.pc #c2-sh-body{margin-top:26px}
+html.pc #entries .entry:hover,html.pc .datarow:hover,html.pc .lb-t tbody tr:hover{background:rgba(255,255,255,.035)}
+html.pc .fg-card:hover,html.pc .cs-row:hover,html.pc .lib-entry:hover,html.pc .tr-hist:hover{filter:brightness(1.12)}
+html.pc .lb-g button:hover{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+html.pc .lb-rec button:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+html.pc .lb-tabs{flex:0 0 400px}
+html.pc .lb-top input{flex:1 1 260px;font-size:15px}
+html.pc .lb-ms{margin:0;padding:0}
+html.pc #view-log .lb-pk{flex-wrap:nowrap;min-height:52px;position:static}
+html.pc #view-log .lb-pkd{flex:0 0 auto}html.pc #view-log .lb-pkb{order:0;flex:1 1 auto}
+html.pc .lb-st{gap:16px 48px}html.pc .lb-st b{font-size:32px}
+html.pc #view-log .lb-yr{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 34px}
+html.pc #view-log .lb-g{gap:4px}
+html.pc #view-log .lb-rec{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.pc #view-log .lb-tw{margin:0;padding:0;overflow:visible}
+html.pc .lb-t th{position:sticky;top:0;z-index:1;background:#0b0d11}
+html.pc .sheet-backdrop:not(.pagemode){align-items:center;padding-left:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html.pc .sheet-backdrop:not(.pagemode)>.sheet{max-width:560px;max-height:88vh!important;border-radius:28px;padding:18px 26px 26px;border:0;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 100px -20px rgba(0,0,0,.9)}
+html.pc .sheet-handle,html.pc .db-grab{display:none}
+html.pc .sheet-backdrop.open:not(.pagemode)>.sheet{animation:pcPop .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes pcPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+html.pc .sheet-backdrop.pagemode{background:rgba(4,5,7,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html.pc .sheet-backdrop.pagemode>.sheet{max-width:620px;margin:0 0 0 auto;background:#0c0e12;box-shadow:-30px 0 80px rgba(0,0,0,.6)}
+html.pc .sheet-backdrop.lib-page>.sheet{max-width:760px}
+html.pc #db-bd .db-sh{left:50%;right:auto;bottom:auto;top:50%;width:min(560px,92vw);max-height:86vh;border-radius:28px!important;opacity:0;transform:translate(-50%,-48%) scale(.98);transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s}
+html.pc #db-bd.on .db-sh{opacity:1;transform:translate(-50%,-50%)}
+html.pc .ln-in>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+.pc-keys{display:grid;gap:2px;margin-top:8px}
+.pc-keys div{display:flex;align-items:center;gap:18px;min-height:42px;font:500 15px var(--ui);color:var(--t1)}
+.pc-keys kbd{flex:0 0 74px;font-size:14px;font-weight:700;color:#9ff0c8}
+#pc-pal.on{display:block;position:fixed;inset:0;z-index:9700;background:rgba(4,5,7,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:12vh 20px 20px}
+.pal{max-width:620px;margin:0 auto;border-radius:26px;overflow:hidden;background:#14171d;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 40px 110px rgba(0,0,0,.8);animation:pcPop .2s cubic-bezier(.2,.8,.2,1)}
+.pal label{display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--t2)}
+.pal label svg{width:21px;height:21px;flex:none}
+.pal input{flex:1;height:64px;margin:0;padding:0;border:0;background:none;color:var(--t1);font:600 18px var(--ui);outline:0!important}
+#pal-l{max-height:min(56vh,480px);overflow-y:auto;padding:8px}
+.pal-g{display:block;padding:12px 14px 5px;font:650 12.5px var(--ui);color:var(--t3)}
+#pal-l button{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:7px 14px;border:0;border-radius:15px;background:none;color:var(--t1);font:600 15px var(--ui);text-align:left;transition:none}
+#pal-l button.on{background:rgba(127,224,176,.14)}
+#pal-l button svg{width:20px;height:20px;flex:none;color:var(--t2)}
+#pal-l button.on svg{color:#9ff0c8}
+#pal-l button b{flex:1;min-width:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pal-l button span{color:var(--t2);font:500 13px var(--ui);max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(min-width:1000px) and (max-width:1279px){
+html.pc{--rail:204px}#pc-side{width:204px;padding-inline:10px}#pc-side .pc-find kbd{display:none}
+html.pc .wrap:not(.ln-in){padding-right:26px!important;padding-left:calc(var(--rail) + 26px)!important}
+html.pc .pc-cols:not(.two){grid-template-columns:320px minmax(0,1fr);gap:0 28px}
+html.pc .pc-cols:not(.two)>.pc-a{grid-row:1/3}
+html.pc .pc-cols:not(.two)>.pc-c{grid-column:2;margin-top:26px}
+html.pc .pc-cols.two{grid-template-columns:minmax(0,1fr) 320px;gap:0 26px}
+html.pc #data-body{columns:1}
+html.pc .lb-tabs{flex-basis:340px}html.pc .lb-t td,html.pc .lb-t th button{padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){.lk,.lk-art i,.pal,.pc-link.flash,.pc-link>i,html.pc .sheet{animation:none!important}}
 </style>
 </head>
 <body>
@@ -6321,7 +6563,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "247";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "248";</script>
 <script src="foods.96a332b7c2.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -11840,17 +12082,16 @@ async function fdcRequest(path){
   if(r.status === 429) throw new Error('Hourly limit reached — try again shortly');
   if(!r.ok){
     let why = '';
-    try{
-      const body = await r.json();
+    const text = await r.text();
+    if(/^\s*[{[]/.test(text)){ const body = JSON.parse(text);
       why = body && (body.message || body.error || (body.errors &&
-            (body.errors.message || JSON.stringify(body.errors))));
-    }catch(e){fault(e,'16-usda-live-lookup:213')}
+            (body.errors.message || JSON.stringify(body.errors)))); }
     throw new Error('HTTP ' + r.status + (why ? ' — ' + why : ''));
   }
   return r.json();
 }
 const FDC_TYPES = ['Foundation', 'SR Legacy', 'Survey (FNDDS)'];
-function fdcTypeParam(){ return FDC_TYPES.map(encodeURIComponent).join(','); }
+function fdcTypeParam(){ return FDC_TYPES.map(t => encodeURIComponent(t).replace(/\(/g, '%28').replace(/\)/g, '%29')).join(','); }
 async function fdcSearch(q, opts){
   opts = opts || {};
   const base = '/foods/search?query=' + encodeURIComponent(q) + '&pageSize=25';
@@ -11863,7 +12104,7 @@ async function fdcSearch(q, opts){
   try{
     return (await fdcRequest(base + '&dataType=' + fdcTypeParam())).foods || [];
   }catch(e){
-    if(!/HTTP 400/.test(e.message)) throw e;
+    if(!/HTTP (400|404|5\d\d)/.test(e.message)) throw e;
     const d = await fdcRequest(base);
     return ((d && d.foods) || []).filter(f=>f && f.dataType !== 'Branded');
   }
@@ -11915,16 +12156,16 @@ const LOG_KEYS_RE = /^(calorielog:|caloriecomplete:|calorietargetsnap:|caloriewe
 const SCORE_NEUTRAL_RE = /^(coachlib:|caloriewater:|calorielog:|caloriecomplete:|calorietargetsnap:|calorietrain:|caloriereviews|calorielastreview|coachmonthreviews|coachlastmonthreview|coachreviewbtn|calorierecents|calorieweightlog|coachhydstart|coachdrinkflags|coachsound|coachhaptic|coachtdeelog|coachlaststreak|calorielastprompt|coachlastbackup|coachtiplog|calorieadjustlog|calorielastauto|coachadaptsnooze|coachbin|coachthumbs|coachcarry|coachgoaldate|coachdemoseed|coachcyclingretired|coachscandiag|coachproteinring|coachoffcache|coachcloud|coachdayview|coachscorefold|coachautobackup|coachfdckey|caloriesavedmeals|caloriecorrupt|coachmusesync)/; // v144: + sync state and token (they never change a score) // v141: + view, fold and backup keys (they never change a score)
 function lsSet(k, v){
   dataEpoch++;
-  try{ if(typeof museSyncSoon === 'function' && /^(coach|calorie)/.test(k) && !/^(coachmusesync|coachtrain:active|coachtrain:rest|coachoffcache|coachthumbs|coachscandiag)/.test(k)) museSyncSoon(); }catch(e){fault(e,'16-usda-live-lookup:334')}
+  try{ if(typeof museSyncSoon === 'function' && /^(coach|calorie)/.test(k) && !/^(coachmusesync|coachtrain:active|coachtrain:rest|coachoffcache|coachthumbs|coachscandiag)/.test(k)) museSyncSoon(); }catch(e){fault(e,'16-usda-live-lookup:335')}
   if(!SCORE_NEUTRAL_RE.test(String(k))) scoreEpoch++;
   if(LOG_KEYS_RE.test(String(k))) logEpoch++;
   if(k === 'coachmyfoods' || k === 'coachlabels' || k === 'coachfdcfill' || k === 'coachfdcfoods'){
     fillEpoch++;
-    try{ for(const x in fillSrcCache) delete fillSrcCache[x]; }catch(e){fault(e,'16-usda-live-lookup:341')}
-    try{ for(const x in gfCache) delete gfCache[x]; }catch(e){fault(e,'16-usda-live-lookup:342')}
-    try{ for(const x in extraFillCache) delete extraFillCache[x]; }catch(e){fault(e,'16-usda-live-lookup:343')}
-    try{ for(const x in richCache) delete richCache[x]; }catch(e){fault(e,'16-usda-live-lookup:344')}
-    try{ richPoolCache = null; superPool = null; }catch(e){fault(e,'16-usda-live-lookup:345')}
+    try{ for(const x in fillSrcCache) delete fillSrcCache[x]; }catch(e){fault(e,'16-usda-live-lookup:342')}
+    try{ for(const x in gfCache) delete gfCache[x]; }catch(e){fault(e,'16-usda-live-lookup:343')}
+    try{ for(const x in extraFillCache) delete extraFillCache[x]; }catch(e){fault(e,'16-usda-live-lookup:344')}
+    try{ for(const x in richCache) delete richCache[x]; }catch(e){fault(e,'16-usda-live-lookup:345')}
+    try{ richPoolCache = null; superPool = null; }catch(e){fault(e,'16-usda-live-lookup:346')}
   }
   try{
     CS.setItem(k, v);
@@ -24231,6 +24472,148 @@ if('serviceWorker' in navigator){
   });
 }
 
+var LINK_I = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+  computer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M9 20h6M12 16v4"/></svg>'
+};
+var LINK_KEY = 'coachdevices', LINK_ME = 'coachmusesync-device';
+var linkBusy = false, linkEtag = '', linkTouched = Date.now(), linkTimer = null, linkPending = false;
+function linkName(){
+  var u = navigator.userAgent || '';
+  return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android phone' : /Windows/.test(u) ? 'Windows computer' : /Mac/.test(u) ? (navigator.maxTouchPoints > 1 ? 'iPad' : 'Mac') : 'Computer';
+}
+function linkKind(){ return /iPhone|iPad|Android/.test(linkName()) ? 'phone' : 'computer'; }
+function linkMe(make){
+  var id = CS.getItem(LINK_ME) || '';
+  if(!id && make){ id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); CS.setItem(LINK_ME, id); }
+  return id;
+}
+function linkAll(){ try{ var d = JSON.parse(CS.getItem(LINK_KEY)); return d && typeof d === 'object' ? d : {}; }catch(e){ return {}; } }
+function linkOthers(){
+  var d = linkAll(), me = linkMe();
+  return Object.keys(d).filter(function(id){ return id !== me && d[id] && d[id].at > Date.now() - 60 * 864e5; }).map(function(id){ return d[id]; }).sort(function(a, b){ return b.at - a.at; });
+}
+function linkStamp(local, remote){
+  var out = {}, cut = Date.now() - 120 * 864e5;
+  [remote && remote.store && remote.store[LINK_KEY], local.store[LINK_KEY]].forEach(function(m){
+    Object.keys(m || {}).forEach(function(id){ var x = m[id]; if(x && x.at > cut && (!out[id] || out[id].at < x.at)) out[id] = {n: String(x.n || 'Device').slice(0, 30), at: x.at}; }); });
+  out[linkMe(true)] = {n: linkName(), at: Date.now()};
+  local.store[LINK_KEY] = out;
+  if(remote && remote.store) remote.store[LINK_KEY] = Object.assign({}, remote.store[LINK_KEY]);
+}
+function linkKeep(d){ var raw = JSON.stringify(d); if(CS.getItem(LINK_KEY) !== raw) CS.setItem(LINK_KEY, raw); }
+function linkReady(){ return museSyncEnabled() && !!museSyncToken(); }
+function linkSoonMs(){ return linkOthers().length ? 3000 : 30000; }
+function linkAgo(t){ var m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h ago' : Math.floor(m / 1440) + (m < 2880 ? ' day ago' : ' days ago'); }
+async function linkPoll(){
+  if(linkBusy || museSyncBusy || !linkReady() || document.visibilityState !== 'visible' || navigator.onLine === false) return;
+  var st = museSyncState(); if(!st.branch || !st.snapshot) return;      // the first full sync comes first
+  linkBusy = true;
+  try{
+    var h = {'Authorization': 'Bearer ' + museSyncToken(), 'Accept': 'application/vnd.github+json'};
+    if(linkEtag) h['If-None-Match'] = linkEtag;
+    var r = await fetch(MUSE_SYNC_BASE + '/git/ref/heads/' + st.branch, {headers: h, cache: 'no-store'});
+    if(r.status === 200){
+      var tag = r.headers.get('ETag') || '', j = await r.json();
+      if(j.object && j.object.sha !== museSyncState().head){
+        var s = await museSyncNow({auto: true, quiet: true});
+        if(s && s.ok){ linkEtag = museSyncState().head === j.object.sha ? tag : ''; if(s.changed) linkFlash(); }
+      } else linkEtag = tag;
+    }
+  }catch(e){ /* no signal: the next look will do */ }
+  linkBusy = false; linkPaint();
+}
+function linkLoop(){
+  clearTimeout(linkTimer);
+  linkTimer = setTimeout(function(){ Promise.resolve(linkPoll()).then(linkLoop, linkLoop); }, window.__LINK_MS || (!linkOthers().length ? 60000 : Date.now() - linkTouched > 180000 ? 20000 : 5000));
+}
+['pointerdown', 'keydown', 'wheel'].forEach(function(n){ window.addEventListener(n, function(){ linkTouched = Date.now(); }, {passive: true, capture: true}); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ linkTouched = Date.now(); setTimeout(function(){ linkPoll(); }, 300); } });
+window.addEventListener('focus', function(){ linkTouched = Date.now(); linkPoll(); });
+window.addEventListener('online', function(){ museSyncSoon(); linkPoll(); });
+setTimeout(linkLoop, 4000);
+function linkRedraw(){
+  if(typeof trMode !== 'undefined' && trMode === 'train') return;
+  if(currentView === 'week') renderWeek(); else if(currentView === 'data') renderDataView();
+  if(typeof lbRefresh === 'function') lbRefresh();
+}
+function linkInfo(){
+  if(!linkReady()) return {k: 'off', t: 'Not linked', s: 'Link your phone'};
+  var st = museSyncState(), o = linkOthers()[0];
+  if(navigator.onLine === false) return {k: 'warn', t: 'Offline', s: 'Changes are kept and sent later'};
+  if(st.lastError) return {k: 'bad', t: 'Sync needs a look', s: st.lastError};
+  if(museSyncBusy) return {k: 'busy', t: o ? 'Linked with ' + o.n : 'Syncing', s: 'Updating'};
+  return {k: 'ok', t: o ? 'Linked with ' + o.n : 'Synced', s: st.lastSync ? 'Up to date' : 'Getting your data'};
+}
+function linkPaint(){
+  var el = document.getElementById('pc-link'); if(!el) return;
+  var i = linkInfo(), h = '<i></i><span><b>' + esc(i.t) + '</b><small>' + esc(i.s) + '</small></span>';
+  el.className = 'pc-link ' + i.k; if(el._h !== h){ el._h = h; el.innerHTML = h; }
+}
+function linkFlash(){ var el = document.getElementById('pc-link'); if(!el) return; linkPaint(); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function linkDevicesHTML(){
+  var d = linkAll(), me = linkMe(), ids = Object.keys(d).sort(function(a, b){ return a === me ? -1 : b === me ? 1 : d[b].at - d[a].at; }).slice(0, 5);
+  return ids.map(function(id){ var x = d[id], pc = /computer|mac/i.test(x.n);
+    return '<div class="sy-dv">' + LINK_I[pc ? 'computer' : 'phone'] + '<span><b>' + esc(x.n) + '</b><small>' + (id === me ? 'this device' : 'last change ' + linkAgo(x.at)) + '</small></span></div>'; }).join('');
+}
+async function linkCopy(btn){
+  var k = museSyncToken(), say = document.getElementById('sy-copy-say'), ok = false; if(!k) return;
+  try{ await navigator.clipboard.writeText(k); ok = true; }
+  catch(e){
+    var t = document.createElement('textarea'); t.value = k; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(t);
+    t.focus(); t.setSelectionRange(0, k.length); ok = document.execCommand('copy'); t.remove();
+  }
+  var sp = btn.querySelector('span'); btn.classList.toggle('done', ok);
+  if(sp) sp.textContent = ok ? 'Key copied' : 'Couldn\u2019t copy it here';
+  if(say && ok) say.innerHTML = '<b>Now, on the other device:</b> open COACH, choose <b>Link this ' + (linkKind() === 'phone' ? 'computer' : 'phone') + '</b> (or Settings, Sync) and paste it. Then delete it from wherever you sent it.';
+  try{ buzz('tap'); }catch(e){fault(e,'43b-link:115')}
+  setTimeout(function(){ if(btn.isConnected){ btn.classList.remove('done'); sp.textContent = 'Copy key for another device'; } }, 4000);
+}
+async function linkWith(key){
+  var r;
+  try{ r = await fetch(MUSE_SYNC_BASE, {headers: {'Authorization': 'Bearer ' + key, 'Accept': 'application/vnd.github+json'}, cache: 'no-store'}); }
+  catch(e){ return 'offline'; }
+  if(r.status === 401) return 'dead';
+  if(!r.ok) return 'no';
+  museSyncSetToken(key); museSyncSetEnabled(true);
+  var s = null;
+  for(var i = 0; i < 8; i++){ s = await museSyncNow({quiet: true}); if(!s || s.reason !== 'busy') break; await new Promise(function(z){ setTimeout(z, 700); }); }
+  if(s && s.ok){ await CS.whenSaved(); return 'ok'; }
+  museSyncSetToken(null); museSyncSetEnabled(false);                    // a key that didn't work is never kept
+  return s && s.reason === 'readonly' ? 'readonly' : s && s.reason === 'offline' ? 'offline' : 'failed';
+}
+var LINK_WHY = {
+  offline: 'No connection. Try again when you\u2019re online.',
+  dead: 'GitHub says that key has expired or been deleted. Copy it again from your other device.',
+  no: 'That key can\u2019t open your COACH space. Copy it from COACH itself: Settings, Sync, Copy key for another device.',
+  readonly: 'That key can read your data but not save to it. On GitHub, give it Contents: Read and write, then try again.',
+  failed: 'The key works, but your data didn\u2019t come through. Nothing was changed. Try again.'
+};
+function linkCard(){
+  var old = document.getElementById('link-card'); if(old) old.remove();
+  var kind = linkKind(), from = kind === 'computer' ? 'phone' : 'other device', el = document.createElement('div');
+  el.id = 'link-card'; el.className = 'lk';
+  el.innerHTML = '<div class="lk-in"><div class="lk-art" aria-hidden="true">' + LINK_I.phone + '<i></i><i></i><i></i>' + LINK_I.computer + '</div>' +
+    '<h1>Link this ' + kind + '</h1><p>Your food, water, weight, workouts and settings come across, and stay the same on both.</p>' +
+    '<ol><li><span>On your ' + from + ', open COACH, then <b>Settings</b> and <b>Sync</b></span></li><li><span>Tap <b>Copy key for another device</b></span></li><li><span>Get it to this ' + kind + ' and paste it here</span></li></ol>' +
+    '<form id="lk-f"><input id="lk-key" type="password" placeholder="Paste your key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sync key"><button type="submit" id="lk-go">Link</button></form>' +
+    '<p class="lk-say" id="lk-say" role="status"></p><button type="button" class="lk-back" id="lk-back">Back</button></div>';
+  document.body.appendChild(el);
+  var say = function(t, bad){ var s = document.getElementById('lk-say'); s.textContent = t; s.classList.toggle('bad', !!bad); };
+  document.getElementById('lk-back').onclick = function(){ if(!linkPending) el.remove(); };
+  document.getElementById('lk-f').onsubmit = async function(ev){
+    ev.preventDefault(); if(linkPending) return;
+    var v = document.getElementById('lk-key').value.trim(), go = document.getElementById('lk-go');
+    if(!v) return say('Paste the key first.', true);
+    linkPending = true; go.disabled = true; el.classList.add('on'); say('Bringing your COACH across\u2026');
+    var res = await linkWith(v); linkPending = false; go.disabled = false;
+    if(res === 'ok'){ el.classList.add('ok'); say('Linked. Opening your COACH.'); setTimeout(function(){ (window.__csReload || function(){ location.reload(); })(); }, 900); return; }
+    el.classList.remove('on'); say(LINK_WHY[res], true);
+  };
+  if(kind === 'computer') setTimeout(function(){ document.getElementById('lk-key').focus(); }, 60);
+}
+
 var MUSE_SYNC_OWNER = 'baileywalsh-maker';
 var MUSE_SYNC_REPO = 'coach-sync';
 var MUSE_SYNC_PATH = 'coach-sync.json';
@@ -24259,18 +24642,32 @@ function museSyncCanon(o){
     .map(function(k){ return JSON.stringify(k) + ':' + museSyncCanon(o[k]); }).join(',') + '}';
   return JSON.stringify(o === undefined ? null : o);
 }
-function museSyncH(o){ return museSyncHash(museSyncCanon(o)); }
+var MUSE_KEPT = new WeakMap(), MUSE_DAYS = new Map(), MUSE_VALS = new Map();
+function museSyncH(o){
+  if(o && typeof o === 'object'){
+    var c = MUSE_KEPT.get(o); if(c){ if(!c.h) c.h = museSyncHash(museSyncCanon(o)); return c.h; }
+    var f = o.entries && MUSE_KEPT.get(o.entries);
+    if(f){ if(!f.t) f.t = museSyncCanon(o.entries);
+      return museSyncHash('{' + Object.keys(o).sort().filter(function(k){ return o[k] !== undefined; }).map(function(k){ return JSON.stringify(k) + ':' + (k === 'entries' ? f.t : museSyncCanon(o[k])); }).join(',') + '}'); }
+  }
+  return museSyncHash(museSyncCanon(o));
+}
+function museSyncEntryHashes(es){
+  var c = MUSE_KEPT.get(es); if(c && c.e) return Object.assign({}, c.e);
+  var m = {}; (es || []).forEach(function(e){ if(e && e.id) m[e.id] = museSyncEntryHash(e); });
+  if(c) c.e = Object.assign({}, m); return m;
+}
 function museSyncSame(o, h){ return !!h && (museSyncH(o) === h || museSyncHash(JSON.stringify(o)) === h); }
 function museSyncEntryHash(e){ return museSyncH(museSyncEntryCore(e)); }
 function museSyncEntrySame(e, h){ return !!h && (museSyncEntryHash(e) === h || museSyncHash(JSON.stringify(museSyncEntryCore(e))) === h); }
 function museSyncState(){
   var s = null;
-  try{ s = JSON.parse(CS.getItem(MUSE_SYNC_STATE_KEY)); }catch(e){fault(e,'44-muse-sync:99')}
+  try{ s = JSON.parse(CS.getItem(MUSE_SYNC_STATE_KEY)); }catch(e){fault(e,'44-muse-sync:117')}
   return s && typeof s === 'object'
     ? s
     : {enabled:false, version:0, sha:null, snapshot:null, lastSync:null, lastError:null, conflicts:[]};
 }
-function museSyncSaveState(s){ try{ lsSet(MUSE_SYNC_STATE_KEY, JSON.stringify(s)); }catch(e){fault(e,'44-muse-sync:104')} }
+function museSyncSaveState(s){ try{ lsSet(MUSE_SYNC_STATE_KEY, JSON.stringify(s)); }catch(e){fault(e,'44-muse-sync:122')} }
 function museSyncToken(){
   try{ return CS.getItem(MUSE_SYNC_TOKEN_KEY) || null; }catch(e){ return null; }
 }
@@ -24320,7 +24717,7 @@ function museSyncEnsureIds(){
       c.id = museSyncUid(); c.upd = Date.now();
       return c;
     });
-    try{ saveEntries(parseYMD(ds), stamped); }catch(e){fault(e,'44-muse-sync:165')}
+    try{ saveEntries(parseYMD(ds), stamped); }catch(e){fault(e,'44-muse-sync:183')}
   });
 }
 function museSyncDayDates(){
@@ -24333,23 +24730,28 @@ function museSyncDayDates(){
          k.indexOf('caloriecomplete:') === 0 || k.indexOf('calorietrain:') === 0)
         out[k.slice(k.indexOf(':') + 1)] = 1;
     }
-  }catch(e){fault(e,'44-muse-sync:179')}
+  }catch(e){fault(e,'44-muse-sync:197')}
   return Object.keys(out).sort();
 }
 function museSyncDayLocal(ds){
   var d = parseYMD(ds), day = {};
-  var es = [];
-  try{ es = loadEntries(d); }catch(e){ es = []; }
-  if(typeof dehydrateEntry === 'function') es = (es || []).map(dehydrateEntry);
+  var es = [], raw = CS.getItem(dkey(d)), kept = MUSE_DAYS.get(ds);
+  if(kept && kept.raw === raw) es = kept.es;
+  else {
+    es = null; try{ es = raw ? JSON.parse(raw) : []; }catch(e){ es = null; }
+    if(!Array.isArray(es)){ try{ es = loadEntries(d); }catch(e){ es = []; } }
+    es = (es || []).map(dehydrateEntry);
+    if(Array.isArray(es) && raw){ MUSE_KEPT.set(es, {}); MUSE_DAYS.set(ds, {raw: raw, es: es}); }
+  }
   if(Array.isArray(es) && es.length) day.entries = es;
   var ml = 0;
   try{ ml = waterMl(d); }catch(e){ ml = 0; }
   if(ml > 0) day.waterMl = ml;
-  try{ if(isDayComplete(ds)) day.complete = true; }catch(e){fault(e,'44-muse-sync:191')}
-  try{ if(isTrainingDay(d)) day.training = true; }catch(e){fault(e,'44-muse-sync:192')}
+  try{ if(isDayComplete(ds)) day.complete = true; }catch(e){fault(e,'44-muse-sync:215')}
+  try{ if(isTrainingDay(d)) day.training = true; }catch(e){fault(e,'44-muse-sync:216')}
   return day;
 }
-function museSyncPackLocal(){
+function museSyncPackLocal(bare){
   var st = museSyncState();
   var days = {};
   museSyncDayDates().forEach(function(ds){
@@ -24360,12 +24762,12 @@ function museSyncPackLocal(){
   try{ weight = loadWeightLog() || []; }catch(e){ weight = []; }
   return {
     __coachSync: 1, version: (st.version || 0) + 1,
-    updatedAt: new Date().toISOString(), updatedBy: 'phone',
+    updatedAt: new Date().toISOString(), updatedBy: linkKind(),
     days: days,
     weight: weight.map(function(w){ return {date: w.date, kg: w.kg}; }),
     workouts: museSyncWorkoutsLocal(),
     store: museSyncStoreLocal(),
-    insights: museSyncInsights()
+    insights: bare ? {} : museSyncInsights()
   };
 }
 var MUSE_SYNC_SKIP = /^(coachmusesync|coachpush:|coachptkey|coachcloudtoken$|coachfdckey$|coachoffcache|coachthumbs|coachscandiag|coachbackup|coachautobackup|caloriecorrupt:|coachtrain:rest$|coachtrain:active$|coachtrain:idx$|coachtrain:w:|coach:|calorielog:|caloriewater:|caloriecomplete:|calorietrain:|calorieweightlog$)/;
@@ -24378,9 +24780,14 @@ function museSyncStoreLocal(){
       if(!k || !museSyncStoreKey(k)) continue;
       raw = CS.getItem(k);
       if(raw == null) continue;
-      try{ out[k] = JSON.parse(raw); }catch(e){ out[k] = {__raw: String(raw)}; }
+      var kept = MUSE_VALS.get(k);
+      if(!kept || kept.raw !== raw){
+        var v; try{ v = JSON.parse(raw); }catch(e){ v = {__raw: String(raw)}; }
+        kept = {raw: raw, v: v}; MUSE_VALS.set(k, kept); if(v && typeof v === 'object') MUSE_KEPT.set(v, {});
+      }
+      out[k] = kept.v;
     }
-  }catch(e){fault(e,'44-muse-sync:255')}
+  }catch(e){fault(e,'44-muse-sync:285')}
   return out;
 }
 function museSyncStoreRaw(v){
@@ -24391,8 +24798,8 @@ function museSyncWorkoutsLocal(){
   var out = {};
   try{
     var idx = JSON.parse(CS.getItem('coachtrain:idx') || '[]') || [];
-    idx.forEach(function(w){ try{ var x = JSON.parse(CS.getItem('coachtrain:w:' + w.id)); if(x && x.id) out[x.id] = x; }catch(e){fault(e,'44-muse-sync:266')} });
-  }catch(e){fault(e,'44-muse-sync:267')}
+    idx.forEach(function(w){ try{ var x = JSON.parse(CS.getItem('coachtrain:w:' + w.id)); if(x && x.id) out[x.id] = x; }catch(e){fault(e,'44-muse-sync:296')} });
+  }catch(e){fault(e,'44-muse-sync:297')}
   return out;
 }
 function museSyncInsights(){
@@ -24400,8 +24807,8 @@ function museSyncInsights(){
   try{
     var t = targetsFor(new Date());
     o.todayTargets = {kcal: t.kcal, protein: t.protein, carbs: t.carbs, fat: t.fat};
-  }catch(e){fault(e,'44-muse-sync:276')}
-  try{ o.hydrationTargetMl = hydTarget(new Date()); }catch(e){fault(e,'44-muse-sync:277')}
+  }catch(e){fault(e,'44-muse-sync:306')}
+  try{ o.hydrationTargetMl = hydTarget(new Date()); }catch(e){fault(e,'44-muse-sync:307')}
   try{
     if(typeof trUsage === 'function'){
       var ranks = [], bests = {};
@@ -24419,12 +24826,12 @@ function museSyncInsights(){
       o.muscles = mm;
       o.rankSource = 'Strength Level standards (strengthlevel.com) by sex and bodyweight';
       try{ var fs = trFuelStats(); o.fuelAndEnergy = {ratedSessions: fs.n, withFuelLog: fs.fuelled, avgEnergy: fs.base == null ? null : Math.round(fs.base * 100) / 100,
-        byWhenEaten: fs.when, byCarbs: fs.carbs, byFood: fs.foods, note: 'avg = mean energy 1-5; n = sessions. Groups under 3 sessions mean little.'}; }catch(e){fault(e,'44-muse-sync:296')}
+        byWhenEaten: fs.when, byCarbs: fs.carbs, byFood: fs.foods, note: 'avg = mean energy 1-5; n = sessions. Groups under 3 sessions mean little.'}; }catch(e){fault(e,'44-muse-sync:326')}
     }
-  }catch(e){fault(e,'44-muse-sync:298')}
+  }catch(e){fault(e,'44-muse-sync:328')}
   return o;
 }
-function museSyncMergeMap(l, r, s, name, bothChanged){
+function museSyncMergeMap(l, r, s, name, bothChanged, joining){
   l = l || {}; r = r || {}; s = s || {};
   var out = {}, conflicts = [], keys = {};
   Object.keys(l).forEach(function(k){ keys[k] = 1; });
@@ -24439,29 +24846,77 @@ function museSyncMergeMap(l, r, s, name, bothChanged){
     }
     if(b !== undefined && a === undefined){
       if(!h){ out[k] = b; return; }
-      if(!museSyncSame(b, h)){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this phone.'); }
+      if(!museSyncSame(b, h)){ out[k] = b; conflicts.push('Kept the synced ' + name(k, b) + ' \u2014 it was deleted on this device.'); }
       return;
     }
     if(ha === hb){ out[k] = a; return; }
     var ac = h && !museSyncSame(a, h), bc = h && !museSyncSame(b, h);
     if(ac && !bc){ out[k] = a; return; }
     if(bc && !ac){ out[k] = b; return; }
-    if(!h){ out[k] = a; return; }
-    var pick = bothChanged(a, b);
+    if(!h){ out[k] = joining ? joining(a, b, k) : a; return; }
+    var pick = bothChanged(a, b, k);
     out[k] = pick;
-    conflicts.push(name(k, pick) + ' was changed in both places \u2014 kept ' + (pick === a ? 'this phone\u2019s' : 'the newer') + ' copy.');
+    if(pick !== a && pick !== b) return;                                  // joined: nothing from either side was dropped
+    conflicts.push(name(k, pick) + ' was changed in both places \u2014 kept ' + (pick === a ? 'this device\u2019s' : 'the newer') + ' copy.');
   });
   return {map: out, conflicts: conflicts};
 }
+var MUSE_ID_KEYS = ['id', 'name', 'date', 'ds', 'd', 't', 'at', 'n', 'k'];
+function museSyncIdOf(list){
+  for(var i = 0; i < MUSE_ID_KEYS.length; i++){
+    var k = MUSE_ID_KEYS[i], seen = {}, ok = true;
+    for(var j = 0; j < list.length && ok; j++){ var v = list[j] && list[j][k]; if(v == null || typeof v === 'object' || seen['_' + v]) ok = false; else seen['_' + v] = 1; }
+    if(ok) return k;
+  }
+  return null;
+}
+function museSyncJoinVal(a, b, base){
+  if(museSyncCanon(a) === museSyncCanon(b)) return a;
+  if(base !== undefined){
+    var c = museSyncCanon(base);
+    if(museSyncCanon(a) === c) return b;
+    if(museSyncCanon(b) === c) return a;
+  }
+  var isO = function(x){ return x && typeof x === 'object' && !Array.isArray(x); };
+  if(isO(a) && isO(b)){
+    var o = {}, bo = isO(base) ? base : {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function(k){
+      if(k in o) return;
+      var ina = k in a, inb = k in b, inBase = k in bo;
+      if(ina && inb) o[k] = museSyncJoinVal(a[k], b[k], inBase ? bo[k] : undefined);
+      else { var v = ina ? a[k] : b[k]; if(!inBase || museSyncCanon(v) !== museSyncCanon(bo[k])) o[k] = v; }   // removed there and untouched here: gone
+    });
+    return o;
+  }
+  if(Array.isArray(a) && Array.isArray(b)){
+    var ba = Array.isArray(base) ? base : [], all = a.concat(b, ba);
+    if(!all.every(isO)){
+      if(all.some(function(x){ return x && typeof x === 'object'; })) return a;
+      if(new Set(a).size !== a.length || new Set(b).size !== b.length) return a;
+      return a.filter(function(x){ return b.indexOf(x) >= 0 || ba.indexOf(x) < 0; }).concat(b.filter(function(x){ return a.indexOf(x) < 0 && ba.indexOf(x) < 0; }));
+    }
+    var key = museSyncIdOf(a); if(!key || museSyncIdOf(b) === null) return a;
+    if(!b.every(function(x){ return x[key] != null; })) return a;
+    var idx = function(l){ var m = new Map(); l.forEach(function(x){ if(x && x[key] != null) m.set(x[key], x); }); return m; };
+    var B = idx(b), S = idx(ba), A = idx(a), out = [];
+    if(B.size !== b.length) return a;
+    a.forEach(function(x){ var y = B.get(x[key]), z = S.get(x[key]);
+      if(y) out.push(museSyncJoinVal(x, y, z)); else if(!z || museSyncCanon(x) !== museSyncCanon(z)) out.push(x); });
+    b.forEach(function(y, i){ if(A.has(y[key])) return; var z = S.get(y[key]); if(z && museSyncCanon(y) === museSyncCanon(z)) return;
+      var at = i ? out.findIndex(function(q){ return q[key] === b[i - 1][key]; }) + 1 : 0; if(i && !at) at = out.length; out.splice(at, 0, y); });
+    return out;
+  }
+  return a;
+}
+var MUSE_SYNC_LAST_KEY = 'coachmusesync-cache-store';
+function museSyncLastStore(){ try{ return JSON.parse(CS.getItem(MUSE_SYNC_LAST_KEY)) || {}; }catch(e){ return {}; } }
+function museSyncSaveLast(store){ try{ var raw = JSON.stringify(store || {}); if(CS.getItem(MUSE_SYNC_LAST_KEY) !== raw) CS.setItem(MUSE_SYNC_LAST_KEY, raw); }catch(e){fault(e,'44-muse-sync:422')} }
 function museSyncHashMap(m){ var o = {}; Object.keys(m || {}).sort().forEach(function(k){ o[k] = museSyncH(m[k]); }); return o; }
 function museSyncSnapOf(pack){
   var snap = {days:{}, weight:''};
   Object.keys(pack.days || {}).sort().forEach(function(ds){
     var day = pack.days[ds] || {};
-    var entries = {};
-    (day.entries || []).forEach(function(e){
-      if(e && e.id) entries[e.id] = museSyncEntryHash(e);
-    });
+    var entries = museSyncEntryHashes(day.entries || []);
     snap.days[ds] = {
       hash: museSyncH(day),
       entries: entries,
@@ -24500,7 +24955,7 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
     }
     if(e.remote && !e.local){
       if(!inSnap){ merged.push(e.remote); return; }
-      var tb = {}; try{ tb = tombLoad(); }catch(x){fault(x,'44-muse-sync:385')}
+      var tb = {}; try{ tb = tombLoad(); }catch(x){fault(x,'44-muse-sync:473')}
       if(!tb[id]){ merged.push(e.remote); museSyncRestored = (museSyncRestored || 0) + 1; }
       return;
     }
@@ -24516,7 +24971,7 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
   });
   return {entries: merged, conflicts: conflicts};
 }
-function museSyncMerge(local, remote, snap){
+function museSyncMerge(local, remote, snap, lastStore){
   snap = snap || {days:{}, weight:''};
   snap.days = snap.days || {};
   var conflicts = [];
@@ -24535,7 +24990,7 @@ function museSyncMerge(local, remote, snap){
     }
     if(r && !l){
       if(!s){ days[ds] = r; return; }                                     // added over there
-      var tb2 = {}; try{ tb2 = tombLoad(); }catch(x){fault(x,'44-muse-sync:424')}
+      var tb2 = {}; try{ tb2 = tombLoad(); }catch(x){fault(x,'44-muse-sync:512')}
       var add = (r.entries || []).filter(function(e){ return e && e.id && (!(s.entries || {})[e.id] || !tb2[e.id]); });
       var rest = {};
       if(add.length) rest.entries = add;
@@ -24554,18 +25009,17 @@ function museSyncMerge(local, remote, snap){
       return;
     }
     if(rChanged && !lChanged){ days[ds] = r; return; }
-    if(!s){ days[ds] = l; return; }                                       // both added it: keep this phone's
+    var joined = !s; s = s || {};
     var em = museSyncMergeEntries(l.entries, r.entries, s.entries);
     conflicts = conflicts.concat(em.conflicts);
     var day = {entries: em.entries};
-    var lw = l.waterMl || 0, rw = r.waterMl || 0;
-    if(lw !== rw){
-      day.waterMl = Math.max(lw, rw);
-      if(lw !== (s.waterMl || 0) && rw !== (s.waterMl || 0))
-        conflicts.push('Water on ' + ds + ' was logged in both places \u2014 kept the larger amount (' + Math.max(lw, rw) + ' ml).');
-    } else if(lw) day.waterMl = lw;
-    if(l.complete || r.complete) day.complete = true;
-    if(l.training || r.training) day.training = true;
+    var lw = l.waterMl || 0, rw = r.waterMl || 0, sw = s.waterMl || 0;
+    var w = joined ? Math.max(lw, rw) : Math.max(0, lw + rw - sw);
+    if(w) day.waterMl = w;
+    var tickOf = function(k){ var a = !!l[k], b = !!r[k], c = !!s[k]; return a === b ? a : joined ? (a || b) : a !== c ? a : b; };
+    if(tickOf('complete')) day.complete = true;
+    if(tickOf('training')) day.training = true;
+    if(!day.entries.length) delete day.entries;
     days[ds] = day;
   });
   var weight = [], byDate = {};
@@ -24583,7 +25037,7 @@ function museSyncMerge(local, remote, snap){
     }
     if(e.remote && !e.local){
       if(sKg === undefined){ weight.push(e.remote); return; }
-      if(rKg !== sKg){ weight.push(e.remote); conflicts.push('Kept the synced weigh-in for ' + dt + ' (' + rKg + ' kg) \u2014 it was deleted on this phone.'); return; }
+      if(rKg !== sKg){ weight.push(e.remote); conflicts.push('Kept the synced weigh-in for ' + dt + ' (' + rKg + ' kg) \u2014 it was deleted on this device.'); return; }
       return;
     }
     if(lKg === rKg){ weight.push(e.local); return; }
@@ -24591,19 +25045,22 @@ function museSyncMerge(local, remote, snap){
     if(lChanged && !rChanged){ weight.push(e.local); return; }
     if(rChanged && !lChanged){ weight.push(e.remote); return; }
     weight.push(e.local);
-    conflicts.push('You weighed in twice on ' + dt + ' \u2014 kept this phone\u2019s ' + lKg + ' kg.');
+    conflicts.push('You weighed in twice on ' + dt + ' \u2014 kept this device\u2019s ' + lKg + ' kg.');
   });
+  var last = lastStore || museSyncLastStore();
   var wm = museSyncMergeMap(local.workouts, remote.workouts, snap.workouts,
     function(k, w){ return 'workout \u201c' + ((w && w.name) || k) + '\u201d'; },
+    function(a, b){ return ((b.upd || b.end || 0) > (a.upd || a.end || 0)) ? b : a; },
     function(a, b){ return ((b.upd || b.end || 0) > (a.upd || a.end || 0)) ? b : a; });
   var sm = museSyncMergeMap(local.store, remote.store, snap.store,
     function(k){ return 'setting \u201c' + k + '\u201d'; },
-    function(a){ return a; });
+    function(a, b, k){ var lb = last[k]; return lb !== undefined && museSyncSame(lb, (snap.store || {})[k]) ? museSyncJoinVal(a, b, lb) : a; },
+    function(a, b, k){ return museSyncJoinVal(b, a, undefined); });
   conflicts = conflicts.concat(wm.conflicts, sm.conflicts);
   return {
     pack: {
       __coachSync: 1, version: Math.max(local.version || 0, remote.version || 0) + 1,
-      updatedAt: new Date().toISOString(), updatedBy: 'phone',
+      updatedAt: new Date().toISOString(), updatedBy: linkKind(),
       days: days, weight: weight, workouts: wm.map, store: sm.map, insights: local.insights || {}
     },
     conflicts: conflicts
@@ -24616,42 +25073,42 @@ function museSyncApply(pack){
     var mergedDates = Object.keys(pack.days || {});
     localDates.forEach(function(ds){
       if(mergedDates.indexOf(ds) < 0){
-        try{ var gone0 = JSON.parse(CS.getItem(dkey(parseYMD(ds))) || '[]') || []; ledgerNote(ds, [], gone0.map(function(e){ return e && e.id; }).filter(Boolean)); }catch(e){fault(e,'44-muse-sync:513')}
-        try{ CS.removeItem(dkey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:514')}
-        try{ CS.removeItem(waterKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:515')}
-        try{ CS.removeItem(COMPLETE_PREFIX + ds); }catch(e){fault(e,'44-muse-sync:516')}
-        try{ CS.removeItem(trainKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:517')}
+        try{ var gone0 = JSON.parse(CS.getItem(dkey(parseYMD(ds))) || '[]') || []; ledgerNote(ds, [], gone0.map(function(e){ return e && e.id; }).filter(Boolean)); }catch(e){fault(e,'44-muse-sync:605')}
+        try{ CS.removeItem(dkey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:606')}
+        try{ CS.removeItem(waterKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:607')}
+        try{ CS.removeItem(COMPLETE_PREFIX + ds); }catch(e){fault(e,'44-muse-sync:608')}
+        try{ CS.removeItem(trainKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:609')}
       }
     });
-    var mine = {}; try{ mine = museSyncPackLocal().days || {}; }catch(e){fault(e,'44-muse-sync:521')}
+    var mine = {}; try{ mine = museSyncPackLocal(true).days || {}; }catch(e){fault(e,'44-muse-sync:613')}
     mergedDates.forEach(function(ds){
       var day = pack.days[ds] || {}, d = parseYMD(ds);
       if(mine[ds] && museSyncH(mine[ds]) === museSyncH(day)) return;
       var es = Array.isArray(day.entries) ? day.entries : [];
-      try{ saveEntries(d, es); }catch(e){fault(e,'44-muse-sync:526')}
+      try{ saveEntries(d, es); }catch(e){fault(e,'44-muse-sync:618')}
       try{
         if(day.waterMl > 0) saveWaterMl(d, day.waterMl);
         else CS.removeItem(waterKey(d));
-      }catch(e){fault(e,'44-muse-sync:530')}
-      try{ setDayComplete(ds, !!day.complete); }catch(e){fault(e,'44-muse-sync:531')}
-      try{ setTrainingDay(d, !!day.training); }catch(e){fault(e,'44-muse-sync:532')}
+      }catch(e){fault(e,'44-muse-sync:622')}
+      try{ setDayComplete(ds, !!day.complete); }catch(e){fault(e,'44-muse-sync:623')}
+      try{ setTrainingDay(d, !!day.training); }catch(e){fault(e,'44-muse-sync:624')}
     });
-    try{ lsSet(WEIGHTLOG_KEY, JSON.stringify(pack.weight || [])); }catch(e){fault(e,'44-muse-sync:534')}
+    try{ lsSet(WEIGHTLOG_KEY, JSON.stringify(pack.weight || [])); }catch(e){fault(e,'44-muse-sync:626')}
     var store = pack.store || {}, haveStore = museSyncStoreLocal();
     Object.keys(store).forEach(function(k){
       if(!museSyncStoreKey(k)) return;                       // never a secret or a cache
       var raw = museSyncStoreRaw(store[k]);
-      if(CS.getItem(k) !== raw){ try{ lsSet(k, raw); }catch(e){fault(e,'44-muse-sync:540')} }
+      if(CS.getItem(k) !== raw){ try{ lsSet(k, raw); }catch(e){fault(e,'44-muse-sync:632')} }
     });
-    if(pack.store) Object.keys(haveStore).forEach(function(k){ if(!(k in store)){ try{ CS.removeItem(k); }catch(e){fault(e,'44-muse-sync:542')} } });
+    if(pack.store) Object.keys(haveStore).forEach(function(k){ if(!(k in store)){ try{ CS.removeItem(k); }catch(e){fault(e,'44-muse-sync:634')} } });
     if(pack.workouts){
       var ws = pack.workouts, have = museSyncWorkoutsLocal();
-      Object.keys(have).forEach(function(id){ if(!ws[id]){ try{ CS.removeItem('coachtrain:w:' + id); }catch(e){fault(e,'44-muse-sync:546')} } });
+      Object.keys(have).forEach(function(id){ if(!ws[id]){ try{ CS.removeItem('coachtrain:w:' + id); }catch(e){fault(e,'44-muse-sync:638')} } });
       var idx = [];
       Object.keys(ws).forEach(function(id){
         var w = ws[id]; if(!w || !w.id || !w.d || !Array.isArray(w.ex)) return;
         var raw = JSON.stringify(w);
-        if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){fault(e,'44-muse-sync:551')} }
+        if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){fault(e,'44-muse-sync:643')} }
         var st = (typeof trWorkoutStats === 'function') ? trWorkoutStats(w) : {vol: 0, sets: 0, mins: 0};
         var ix = {id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(function(e){ return e.n; })};
         if(w.energy) ix.en = w.energy;
@@ -24659,9 +25116,10 @@ function museSyncApply(pack){
       });
       idx.sort(function(a, b){ return a.s - b.s; });
       var idxRaw = JSON.stringify(idx);
-      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){fault(e,'44-muse-sync:559')} }
-      try{ trUsageCache = null; TR_LIB = null; }catch(e){fault(e,'44-muse-sync:560')}
+      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){fault(e,'44-muse-sync:651')} }
+      try{ trUsageCache = null; TR_LIB = null; }catch(e){fault(e,'44-muse-sync:652')}
     }
+    try{ loadTargets(); }catch(e){fault(e,'44-muse-sync:654')}   // v248: the target may have been changed on the other device
   }finally{ museSyncApplying = false; }
 }
 var MUSE_SYNC_BASE = 'https://api.github.com/repos/' + MUSE_SYNC_OWNER + '/' + MUSE_SYNC_REPO;
@@ -24675,6 +25133,7 @@ async function museSyncGH(token, method, path, body){
       headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
       body: body ? JSON.stringify(body) : undefined});
   }catch(e){ throw museSyncErr('offline'); }
+  if((r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0') throw museSyncErr('later', 'GitHub asked for a short break');
   if(r.status === 401 || r.status === 403) throw museSyncErr('auth');
   var j = null; try{ j = await r.json(); }catch(e){ j = null; }
   return {status: r.status, json: j};
@@ -24734,7 +25193,7 @@ function museSyncJoin(files){
   return pack;
 }
 function museSyncCache(){ try{ return JSON.parse(CS.getItem(MUSE_SYNC_CACHE_KEY)) || {}; }catch(e){ return {}; } }
-function museSyncSaveCache(c){ try{ CS.setItem(MUSE_SYNC_CACHE_KEY, JSON.stringify(c)); }catch(e){fault(e,'44-muse-sync:658')} }
+function museSyncSaveCache(c){ try{ CS.setItem(MUSE_SYNC_CACHE_KEY, JSON.stringify(c)); }catch(e){fault(e,'44-muse-sync:752')} }
 async function museSyncRead(token, st){
   var branch = st.branch;
   if(!branch){
@@ -24778,6 +25237,10 @@ async function museSyncRead(token, st){
   return {pack: pack, empty: false, branch: branch, head: head, treeSha: cm.json.tree.sha, tree: tree, files: files, legacy: legacy};
 }
 async function museSyncWrite(token, read, pack){
+  try{ return await museSyncWriteAll(token, read, pack); }
+  catch(e){ if(e.code === 'auth') throw museSyncErr('readonly', 'this key can read your space but not write to it. On GitHub, give it Contents: Read and write'); throw e; }
+}
+async function museSyncWriteAll(token, read, pack){
   if(read.empty){
     var init = await museSyncGH(token, 'PUT', '/contents/' + MUSE_SYNC_DIR + 'index.json',
       {message: 'Coach sync: start', content: museSyncB64(museSyncText({__coachSync: 1, layout: 2, files: []})), branch: read.branch});
@@ -24800,6 +25263,7 @@ async function museSyncWrite(token, read, pack){
   var u = await museSyncGH(token, 'PATCH', '/git/refs/heads/' + read.branch, {sha: c.json.sha, force: false});
   if(u.status === 422 || u.status === 409) throw museSyncErr('conflict');
   if(u.status !== 200) throw museSyncErr('http', 'http ' + u.status);
+  read.head = c.json.sha;
   var fresh = {};
   Object.keys(files).forEach(function(p){ fresh[p] = {sha: shas[p], text: files[p]}; });
   museSyncSaveCache(fresh);
@@ -24807,7 +25271,7 @@ async function museSyncWrite(token, read, pack){
 }
 function museSyncLocalChanged(st){
   if(!st.snapshot) return true;
-  var cur = museSyncSnapOf(museSyncPackLocal());
+  var cur = museSyncSnapOf(museSyncPackLocal(true));
   if(cur.weight !== st.snapshot.weight) return true;
   if(JSON.stringify(cur.workouts || {}) !== JSON.stringify(st.snapshot.workouts || {})) return true;
   if(JSON.stringify(cur.store || {}) !== JSON.stringify(st.snapshot.store || {})) return true;
@@ -24837,7 +25301,7 @@ function museSyncSay(msg, tone){
     if(el){ el.className = 'sy-st ' + (tone || 'ok'); el.innerHTML = '<i></i>' + esc(msg); }
     var b = document.getElementById('musesync-now');
     if(b && tone === 'ok'){ b.classList.add('done'); b.textContent = 'Synced'; setTimeout(function(){ if(b.isConnected){ b.classList.remove('done'); b.textContent = 'Sync now'; } }, 1800); }
-  }catch(e){fault(e,'44-muse-sync:771')}
+  }catch(e){fault(e,'44-muse-sync:871')}
 }
 function museSyncRenderRow(){
   var box = document.getElementById('musesync-box');
@@ -24848,28 +25312,32 @@ function museSyncRenderRow(){
   var tone = !on ? 'off' : !tok ? 'warn' : st.lastError ? 'bad' : st.lastSync ? 'ok' : 'warn';
   var conflicts = (st.conflicts || []).map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('');
   var days = 0, wos = 0;
-  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:782')}
+  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:882')}
   var head =
     '<div class="sy-head"><div class="sy-ic ' + tone + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></div>' +
       '<div class="sy-tt"><b>Sync</b><span id="musesync-state" class="sy-st ' + tone + '"><i></i>' + esc(museSyncStatusText()) + '</span></div>' +
       '<input type="checkbox" class="st-sw" id="musesync-toggle"' + (on ? ' checked' : '') + ' aria-label="Sync"></div>';
   var body;
   if(!on){
-    body = '<p class="sy-p">Keeps everything in COACH (food, water, weight, workouts and settings) in your own private space on GitHub. It’s safe off the phone, and the same on any device you set up. Your key never leaves the phone.</p>';
+    body = '<p class="sy-p">Keeps everything in COACH (food, water, weight, workouts and settings) in your own private space on GitHub. It’s safe if you lose a device, and the same on every device you link.</p>';
   } else if(!tok){
-    body = '<p class="sy-p">Paste a GitHub key that can only read and write your private <b>coach-sync</b> space. It stays on this phone and is never backed up.</p>' +
+    body = '<p class="sy-p">Paste a GitHub key that can only read and write your private <b>coach-sync</b> space. On a device that’s already linked: Settings, Sync, <b>Copy key for another device</b>. It stays on this device and is never backed up.</p>' +
       '<input type="password" id="musesync-token" class="sy-in" placeholder="Paste your GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false">';
   } else {
     body = '<div class="sy-stats"><div><b>' + days + '</b><span>days</span></div><div><b>' + wos + '</b><span>workouts</span></div><div><b>All</b><span>settings</span></div></div>' +
       (conflicts ? '<ul class="sy-cf">' + conflicts + '</ul>' : '') +
-      '<p class="sy-p sy-small">Syncs on its own when you open COACH, after changes and when you leave. Anything with access to your space, like Muse, can read and add to it.</p>' +
+      '<p class="sy-p sy-small">Changes on one device show on the others within a few seconds while COACH is open.</p>' +
+      '<div class="sy-dev" id="sy-dev">' + linkDevicesHTML() + '</div>' +
+      '<button class="sy-b sy-copy" id="musesync-copy">' + LINK_I.copy + '<span>Copy key for another device</span></button><p class="sy-p sy-small" id="sy-copy-say">Paste it into COACH on the other device. It opens all your data, so delete it from wherever you sent it.</p>' +
       '<div class="sy-acts"><button class="sy-b main" id="musesync-now">Sync now</button><button class="sy-b" id="musesync-forget">Remove key</button></div>';
   }
+  if(document.activeElement && document.activeElement.id === 'musesync-token' && on && !tok) return;
   box.innerHTML = '<div class="sy">' + head + body + '</div>';
+  try{ linkPaint(); }catch(e){fault(e,'44-muse-sync:904')}
   var tog = document.getElementById('musesync-toggle');
   if(tog) tog.onchange = function(e){
     museSyncSetEnabled(e.target.checked);
-    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:803')}
+    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:908')}
     museSyncRenderRow();
     if(e.target.checked && museSyncToken()) museSyncNow({auto:true, quiet:true});
   };
@@ -24882,6 +25350,7 @@ function museSyncRenderRow(){
   };
   var now = document.getElementById('musesync-now');
   if(now) now.onclick = function(){ now.classList.add('busy'); now.textContent = 'Syncing…'; Promise.resolve(museSyncNow({})).then(function(){ if(now.isConnected && now.classList.contains('busy')){ now.classList.remove('busy'); if(!now.classList.contains('done')) now.textContent = 'Sync now'; } }); };
+  var cp = document.getElementById('musesync-copy'); if(cp) cp.onclick = function(){ linkCopy(cp); };
   var forget = document.getElementById('musesync-forget');
   if(forget) forget.onclick = function(){
     museSyncSetToken(null);
@@ -24889,6 +25358,13 @@ function museSyncRenderRow(){
   };
 }
 async function museSyncNow(opts){
+  var locks = null; try{ locks = navigator.locks; }catch(e){fault(e,'44-muse-sync:932')}
+  if(!locks || !locks.request || !museSyncEnabled() || !museSyncToken()) return museSyncRun(opts);
+  var ran = false;
+  try{ return await locks.request('coach-sync', {ifAvailable: true}, function(l){ if(!l) return {ok:false, reason:'busy'}; ran = true; return museSyncRun(opts); }); }
+  catch(e){ if(ran) throw e; return museSyncRun(opts); }
+}
+async function museSyncRun(opts){
   opts = opts || {};
   if(museSyncBusy) return {ok:false, reason:'busy'};
   if(!museSyncEnabled()) return {ok:false, reason:'off'};
@@ -24908,13 +25384,14 @@ async function museSyncNow(opts){
     catch(e){
       st.lastError = e.code === 'auth' ? 'GitHub did not accept the token — check it, or make a new one'
         : e.code === 'offline' ? 'No connection — try again when you are back online'
+        : e.code === 'later' ? e.message
         : 'GitHub said no (' + e.message + ')';
       museSyncSaveState(st); museSyncRenderRow();
       if(!opts.quiet) museSyncSay(st.lastError, 'bad');
       return {ok:false, reason:e.code};
     }
     st.branch = fetched.branch;
-    var local = museSyncPackLocal();
+    var local = museSyncPackLocal(!!fetched.pack);
     var tries = 0;
     if(!fetched.pack){
       while(true){
@@ -24922,24 +25399,30 @@ async function museSyncNow(opts){
         catch(e){ if(e.code !== 'conflict' || tries > 1) throw e; tries++; fetched = await museSyncRead(token, st); if(fetched.pack) break; }
       }
       if(!fetched.pack){
-        var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
-        museSyncSaveState(ns0); museSyncRenderRow();
-        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:861')}
+        var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), head:fetched.head, lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
+        museSyncSaveLast(local.store); museSyncSaveState(ns0); museSyncRenderRow();
+        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:976')}
         if(!opts.quiet) museSyncSay('Synced · ' + Object.keys(local.days).length + ' days and ' + Object.keys(local.workouts || {}).length + ' workouts', 'ok');
         return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
       }
     }
     var remote = fetched.pack;
-    var localChanged = museSyncLocalChanged(st);
+    var blank = !st.snapshot && !(local.weight || []).length && !Object.keys(local.workouts || {}).length &&
+      !Object.keys(local.days || {}).some(function(ds){ return (local.days[ds].entries || []).length; });
+    if(blank) local = {__coachSync: 1, version: 0, days: {}, weight: [], workouts: {}, store: {}, insights: remote.insights || {}};
+    var localChanged = blank ? true : museSyncLocalChanged(st);
+    if(localChanged) linkStamp(local, remote);
+    var ri = remote.insights, age = ri && ri.at ? Date.now() - new Date(ri.at).getTime() : Infinity;
+    if(!blank) local.insights = !localChanged || age >= 0 && (age < 12e5 || age < 864e5 && performance.now() < 60000) ? ri : museSyncInsights();
     var remoteChanged = !st.snapshot || !museSyncSnapEqual(museSyncSnapOf(remote), st.snapshot);
     if(!localChanged && !remoteChanged && !fetched.legacy){
-      st.lastSync = new Date().toISOString(); st.lastError = null; museSyncSaveState(st); museSyncRenderRow();
+      st.lastSync = new Date().toISOString(); st.lastError = null; st.head = fetched.head; museSyncSaveState(st); museSyncRenderRow();
       if(!opts.quiet) museSyncSay('Up to date', 'ok');
       return {ok:true, pushed:0, pulled:0, conflicts:[]};
     }
     museSyncRestored = 0;
     if(CS.getItem('coachtomb:seeded') === null && st.snapshot && st.snapshot.days){
-      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:880')} var nowT = Date.now();
+      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:1005')} var nowT = Date.now();
       Object.keys(st.snapshot.days).forEach(function(ds){ var se = (st.snapshot.days[ds] || {}).entries || {}, ld = local.days[ds] || {}, have = {};
         (ld.entries || []).forEach(function(e){ if(e && e.id) have[e.id] = 1; });
         Object.keys(se).forEach(function(id){ if(!have[id]) seed[id] = nowT; }); });
@@ -24954,40 +25437,46 @@ async function museSyncNow(opts){
         var again = await museSyncRead(token, st);
         if(!again.pack) throw e;
         fetched = again;
-        local = museSyncPackLocal();
+        if(!blank){ var ins = local.insights; local = museSyncPackLocal(true); local.insights = ins; }
+        linkStamp(local, again.pack);
         merged = museSyncMerge(local, again.pack, st.snapshot);
       }
     }
     var sha = null;
     var beforeDays = Object.keys(local.days).length;
     var toApply = merged.pack, later = false;
-    var nowLocal = museSyncPackLocal();
+    var nowLocal = museSyncPackLocal(true);
+    if(blank) nowLocal = local;
+    else if(local.store.coachdevices) nowLocal.store.coachdevices = local.store.coachdevices;
     if(!museSyncSnapEqual(museSyncSnapOf(nowLocal), museSyncSnapOf(local))){
-      toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local)).pack;
+      toApply = museSyncMerge(nowLocal, merged.pack, museSyncSnapOf(local), local.store).pack;
       later = true;
     }
     var changedHere = !museSyncSnapEqual(museSyncSnapOf(toApply), museSyncSnapOf(nowLocal));
     if(changedHere) museSyncApply(toApply);
-    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:914')}
-    var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack),
+    else if(local.store.coachdevices) linkKeep(local.store.coachdevices);
+    museSyncSaveLast(merged.pack.store);
+    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:1044')}
+    var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack), head:fetched.head,
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
-    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:918')} museSyncRestored = 0; }
-    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:919')}
+    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1048')} museSyncRestored = 0; }
+    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1049')}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); }catch(e){fault(e,'44-muse-sync:921')} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1051')} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
-      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:924')}
+      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1054')}
       museSyncSay(merged.conflicts.length ? 'Synced \u2014 kept the newer copy of ' + merged.conflicts.length + ' thing' + (merged.conflicts.length > 1 ? 's' : '') + ' changed in both places (see Settings)'
         : pulled > 0 ? 'Synced \u2014 ' + pulled + ' day' + (pulled > 1 ? 's' : '') + ' came in from elsewhere'
         : 'Synced', 'ok');
     }
-    return {ok:true, pushed:localChanged ? 1 : 0, pulled:pulled, conflicts:merged.conflicts};
+    return {ok:true, pushed:localChanged ? 1 : 0, pulled:pulled, conflicts:merged.conflicts, changed:changedHere, joined:blank};
   }catch(e){
     var st2 = museSyncState();
     st2.lastError = e.code === 'auth' ? 'GitHub did not accept the token \u2014 check it, or make a new one'
       : e.code === 'offline' ? 'No connection \u2014 try again when you are back online'
+      : e.code === 'later' || e.code === 'readonly' ? e.message.charAt(0).toUpperCase() + e.message.slice(1)
       : 'Sync failed (' + (e.message || 'unknown') + ')';
     museSyncSaveState(st2); museSyncRenderRow();
     if(!opts.quiet) museSyncSay(st2.lastError, 'bad');
@@ -24999,13 +25488,13 @@ function museSyncSoon(){
     if(museSyncApplying) return;
     if(!museSyncEnabled() || !museSyncToken()) return;
     clearTimeout(museSyncSoonTimer);
-    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || 30000);
-  }catch(e){fault(e,'44-muse-sync:947')}
+    museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || linkSoonMs());
+  }catch(e){fault(e,'44-muse-sync:1078')}
 }
-try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:951')}
-setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:952')} }, 2000);
+try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1082')}
+setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1083')} }, 2000);
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:955')} }
+  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1086')} }
 });
 
 function trJSON(k, dflt){ try{ const v = JSON.parse(CS.getItem(k)); return v == null ? dflt : v; }catch(e){ return dflt; } }
@@ -27770,7 +28259,7 @@ function lnChoose(fromMorning){
       '<span class="lc-body">' + ring + '<span class="lc-t"><b>' + eatMain + '</b><small>' + esc(eatSub) + '</small></span></span></button>' +
     '<button class="ln-pick train lc-card ln-rise' + (trHot ? ' hot' : '') + '" style="--d:2" data-pick="train"><span class="lc-glow"></span><span class="lc-head"><span class="lc-k">' + LN_I.train + 'Train' + (trHot ? '<em class="lc-live">Live</em>' : '') + '</span><span class="lc-go">' + LN_I.arrow + '</span></span>' +
       '<span class="lc-t"><b>' + trMain + '</b><small>' + trSub + '</small></span><span class="lc-week">' + dots + '</span></button>' +
-    '<div class="ln-hint ln-rise" style="--d:3">Switch any time from the tabs at the bottom</div></div>';
+    '<div class="ln-hint ln-rise" style="--d:3">' + (typeof isPC === 'function' && isPC() ? 'Switch any time from the side' : 'Switch any time from the tabs at the bottom') + '</div></div>';
   box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     b.classList.add('chosen'); try{ tick(); }catch(e){fault(e,'45-launch:315')}
     setTimeout(() => lnClose(b.dataset.pick), 160);
@@ -27859,9 +28348,9 @@ function obOpen(step){
   const s = obS, n = s.step;
   let h = '';
   if(n === 0) h = '<div class="ob-w"><div class="ob-orb"><b>C</b></div><h1 class="ob-h ln-rise" style="--d:1">Welcome to COACH</h1>' +
-    '<p class="ob-p ln-rise" style="--d:2">Food, water and training in one place. Set-up takes about a minute, and everything stays on your phone.</p>' +
+    '<p class="ob-p ln-rise" style="--d:2">Food, water and training in one place. Set-up takes about a minute, and everything stays on this device unless you link another.</p>' +
     '<div class="ob-foot ln-rise" style="--d:3">' + dots(0) + '<button class="ob-cta" data-ob="next">Create my profile</button>' +
-    '<button class="ob-ghost" data-ob="trainer">I\'m a personal trainer</button></div></div>';
+    '<button class="ob-ghost ob-link" data-ob="link">I already use COACH: link this ' + linkKind() + '</button><button class="ob-ghost" data-ob="trainer">I\'m a personal trainer</button></div></div>';
   else if(n === 1) h = '<div class="ob-w">' + back + '<div class="ob-q ln-rise" style="--d:0">What should we call you?</div><p class="ob-qs ln-rise" style="--d:1">Just your first name.</p>' +
     '<input class="ob-in ln-rise" style="--d:2" id="ob-name" autocomplete="given-name" placeholder="Your name" value="' + esc(s.name) + '">' +
     '<div class="ob-foot">' + dots(1) + '<button class="ob-cta" data-ob="next">Continue</button></div></div>';
@@ -27899,6 +28388,7 @@ function obOpen(step){
   box.querySelectorAll('[data-ob]').forEach(b => b.onclick = () => {
     const a = b.dataset.ob; take(); try{ tick(); }catch(e){fault(e,'45c-onboard:66')}
     if(a === 'back') return obOpen(Math.max(0, n - 1));
+    if(a === 'link') return linkCard();
     if(a === 'trainer'){ try{ return ptTrainerStart(); }catch(e){ return; } }
     if(a === 'next'){
       if(n === 3){ const age = Number(s.age), ht = Number(s.height), wt = Number(s.weight), er = document.getElementById('ob-err');
@@ -27927,14 +28417,14 @@ function obPlan(){
 function obFinish(){
   const p = obProfile(), prev = loadProfile(), plan = obPlan();
   saveProfile(Object.assign({}, prev, p));
-  try{ pushWeight(p.weight); }catch(e){fault(e,'45c-onboard:97')}
-  try{ setTargets(macrosFor(plan.kcal), 'manual', 'Set from your profile when you joined COACH.'); }catch(e){fault(e,'45c-onboard:98')}
+  try{ pushWeight(p.weight); }catch(e){fault(e,'45c-onboard:98')}
+  try{ setTargets(macrosFor(plan.kcal), 'manual', 'Set from your profile when you joined COACH.'); }catch(e){fault(e,'45c-onboard:99')}
   lsSet(OB_KEY, todayYMD());
-  try{ CS.setItem(LAUNCH_DAY, todayYMD()); }catch(e){fault(e,'45c-onboard:100')}   // today's morning page would ask the same things again
-  try{ buzz('big'); sfx('dayDone'); }catch(e){fault(e,'45c-onboard:101')}
+  try{ CS.setItem(LAUNCH_DAY, todayYMD()); }catch(e){fault(e,'45c-onboard:101')}   // today's morning page would ask the same things again
+  try{ buzz('big'); sfx('dayDone'); }catch(e){fault(e,'45c-onboard:102')}
   obS = null;
   lnClose('eat');
-  try{ renderDay(); }catch(e){fault(e,'45c-onboard:104')}
+  try{ renderDay(); }catch(e){fault(e,'45c-onboard:105')}
 }
 
 (function(){
@@ -33655,6 +34145,352 @@ function focusWire(f){
   const sm = setMode; setMode = function(m){ if(m !== 'train' && FOCUS.on) focusClose(true); const r = sm.apply(this, arguments); try{ if(m === 'train' && trView === 'workout' && trPrefs().focus && trActive() && !FOCUS.on) focusOpen(); }catch(e){fault(e,'69-focus:110')} return r; };
   const sa = trSaveActive; trSaveActive = function(a){ const r = sa.apply(this, arguments); if(!a && FOCUS.on) focusClose(true); return r; };
 })();
+
+const LB = {tab: 'year', year: new Date().getFullYear(), m: 'score', pick: null, sort: {days: ['d', 1], sess: ['s', 1], foods: ['n', 1]}, q: '', span: 90, n: 60};
+const LB_M = {
+  score: {n: 'Day score', c: '127,224,176', u: '', f: x => x.score, lo: 40, hi: 90, say: v => Math.round(v) + ' of 100'},
+  kcal: {n: 'Calories', c: '127,224,176', f: x => x.kcal && x.tk ? Math.max(0, 100 - Math.abs(x.kcal - x.tk) / x.tk * 250) : null, lo: 0, hi: 95, raw: x => x.kcal, say: v => fmtK(v) + ' kcal'},
+  protein: {n: 'Protein', c: '196,155,255', f: x => x.kcal && x.tp ? Math.min(100, x.p / x.tp * 100) : null, lo: 40, hi: 100, raw: x => x.p, say: v => Math.round(v) + ' g'},
+  quality: {n: 'Food quality', c: '243,201,105', f: x => x.q, lo: 45, hi: 90, say: v => Math.round(v) + ' of 100'},
+  water: {n: 'Hydration', c: '95,180,234', f: x => x.hy, lo: 30, hi: 100, raw: x => x.ml / 1000, say: v => v.toFixed(1) + ' L'},
+  train: {n: 'Training', c: '143,180,255', f: x => x.w.length ? 100 : null, lo: 0, hi: 100, raw: x => x.w.reduce((s, w) => s + (w.v || 0), 0), say: v => fmtK(v) + ' kg'}
+};
+const lbWork = nxMemo(() => { const m = {}; trIdx().forEach(w => { (m[w.d] = m[w.d] || []).push(w); }); return m; });
+const lbKg = nxMemo(() => { const m = {}; loadWeightLog().forEach(w => { m[w.date] = w.kg; }); return m; });
+const LB_DAY = new Map();
+function lbDay(ds){
+  const d = parseYMD(ds), raw = CS.getItem(dkey(d)), w = lbWork()[ds] || [], kg = lbKg()[ds] || null, wml = waterMl(d);
+  const k = (raw ? raw.length + raw.slice(-60) : '') + '|' + scoreEpoch + '|' + fillEpoch + '|' + wml + '|' + (CS.getItem(snapKey(d)) || '') + '|' + w.length + '|' + kg, hit = LB_DAY.get(ds);
+  if(hit && hit.k === k && hit.raw === raw) return hit.v;
+  const es = raw ? loadEntriesRO(d) : [], sum = f => es.reduce((s, e) => s + (Number(e[f]) || 0), 0), v = {d: ds, w, kg, kcal: sum('kcal'), p: sum('protein'), c: sum('carbs'), f: sum('fat'), n: es.length, ml: 0, hy: null, score: null, q: null, tk: 0, tp: 0};
+  if(v.kcal){ const s = dayScoreParts(ds); v.score = s.score; v.q = s.verdict.healthKnown ? s.verdict.health : null; v.tk = s.verdict.targets.kcal; v.tp = s.verdict.targets.protein; v.cal = s.verdict.cal; v.pro = s.verdict.protein;
+    v.fib = es.reduce((a, e) => a + (Number((e.micros || {}).fiber) || 0), 0); }
+  if(v.kcal || wml){ const h = hydDay(d); if(h.any){ v.hy = h.pct; v.ml = h.total; } }
+  LB_DAY.set(ds, {k, raw, v}); return v;
+}
+const lbDates = nxMemo(() => {     // every date with anything on it, oldest first
+  const s = new Set(); CS.keys().forEach(k => { const m = /^(?:calorielog|caloriewater):(\d{4}-\d\d-\d\d)$/.exec(k); if(m && (m[0].charCodeAt(7) !== 108 || CS.getItem(k) !== '[]')) s.add(m[1]); });
+  Object.keys(lbWork()).forEach(d => s.add(d)); Object.keys(lbKg()).forEach(d => s.add(d)); const T = todayYMD();
+  return Array.from(s).filter(d => d <= T).sort();
+});
+const lbNice = (ds, o) => parseYMD(ds).toLocaleDateString('en-GB', o || {weekday: 'short', day: 'numeric', month: 'short'});
+function lbCell(x, M){
+  const v = x && M.f(x); if(v == null) return '';
+  return 'background:rgba(' + M.c + ',' + (.16 + .84 * Math.pow(Math.max(0, Math.min(1, (v - M.lo) / (M.hi - M.lo))), 1.35)).toFixed(2) + ')';
+}
+function lbPeek(ds){
+  if(!ds) return '<span class="lb-pk0">Pick a day to see it</span>';
+  const x = lbDay(ds), bits = [];
+  if(x.kcal) bits.push('<b>' + fmtK(x.kcal) + '</b> kcal', '<b>' + Math.round(x.p) + '</b> g protein'); if(x.score != null) bits.push('score <b>' + x.score + '</b>');
+  if(x.ml) bits.push('<b>' + (x.ml / 1000).toFixed(1) + '</b> L'); x.w.forEach(w => bits.push('<b>' + esc(w.n) + '</b>')); if(x.kg) bits.push('<b>' + x.kg + '</b> kg');
+  return '<span class="lb-pkd">' + lbNice(ds, {weekday: 'long', day: 'numeric', month: 'long'}) + '</span><span class="lb-pkb">' + (bits.join('<i></i>') || 'Nothing logged') + '</span><button type="button" data-lbgo="' + ds + '">Open day</button>';
+}
+function lbYear(){
+  const Y = LB.year, all = lbDates(), first = all.length ? Number(all[0].slice(0, 4)) : Y, T = todayYMD(), M = LB_M[LB.m];
+  const mine = all.filter(d => d.slice(0, 4) === String(Y)).map(lbDay), food = mine.filter(x => x.kcal), avg = (a, f) => { const b = a.map(f).filter(v => v != null); return b.length ? b.reduce((s, v) => s + v, 0) / b.length : null; };
+  const ws = [].concat(...mine.map(x => x.w)), vol = ws.reduce((s, w) => s + (w.v || 0), 0), kgs = mine.filter(x => x.kg), dk = kgs.length > 1 ? kgs[kgs.length - 1].kg - kgs[0].kg : null;
+  const st = (n, l) => '<div><b>' + n + '</b><span>' + l + '</span></div>';
+  let h = '<div class="lb-yh"><button type="button" data-lby="-1" aria-label="Year before"' + (Y <= first ? ' disabled' : '') + '>\u2039</button><h2>' + Y + '</h2><button type="button" data-lby="1" aria-label="Year after"' + (Y >= new Date().getFullYear() ? ' disabled' : '') + '>\u203a</button></div>' +
+    '<div class="lb-st">' + st(food.length, 'days logged') + st(ws.length, 'sessions') + st(vol >= 1e4 ? (vol / 1000).toFixed(vol >= 1e5 ? 0 : 1) + '<small>t</small>' : fmtK(vol) + '<small>kg</small>', 'lifted') + st(avg(food, x => x.score) == null ? '\u2013' : Math.round(avg(food, x => x.score)), 'average score') + (dk == null ? '' : st((dk >= 0 ? '+' : '\u2212') + Math.abs(dk).toFixed(1) + '<small>kg</small>', 'bodyweight')) + '</div>' +
+    '<div class="lb-ms" role="group" aria-label="Colour the days by">' + Object.keys(LB_M).map(k => '<button type="button" data-lbm="' + k + '"' + (k === LB.m ? ' class="on" aria-pressed="true"' : '') + ' style="--c:rgb(' + LB_M[k].c + ')">' + LB_M[k].n + '</button>').join('') + '</div>' +
+    '<div class="lb-pk" id="lb-pk">' + lbPeek(LB.pick) + '</div><div class="lb-yr">';
+  const f0 = mine.find(x => M.f(x) != null), m0 = f0 ? Number(f0.d.slice(5, 7)) - 1 : 0, m1 = Y < new Date().getFullYear() ? 11 : Math.min(11, Math.max(new Date().getMonth(), m0 + 3));
+  for(let m = Math.min(m0, Math.max(0, m1 - 3)); m <= m1; m++){
+    const a = new Date(Y, m, 1), n = new Date(Y, m + 1, 0).getDate(), pad = (a.getDay() + 6) % 7, mk = Y + '-' + String(m + 1).padStart(2, '0'), xs = mine.filter(x => x.d.slice(0, 7) === mk);
+    const v = LB.m === 'train' ? (xs.reduce((s, x) => s + x.w.length, 0) || null) : avg(xs.filter(x => M.f(x) != null), M.raw || M.f);
+    h += '<section class="lb-mo' + (mk + '-01' > T ? ' fut' : '') + '"><h3>' + a.toLocaleDateString('en-GB', {month: 'long'}) + '<span>' + (v == null ? '' : LB.m === 'train' ? v + (v === 1 ? ' session' : ' sessions') : M.say(v)) + '</span></h3><div class="lb-g">' + '<u></u>'.repeat(pad);
+    for(let i = 1; i <= n; i++){ const ds = mk + '-' + String(i).padStart(2, '0'); if(ds > T){ h += '<i></i>'; continue; }
+      const x = xs.find(q => q.d === ds), css = lbCell(x, M);
+      h += '<button type="button" data-lbd="' + ds + '" aria-label="' + lbNice(ds) + (css ? '' : ', nothing') + '" class="' + (css ? 'v' : '') + (ds === LB.pick ? ' on' : '') + (ds === T ? ' t' : '') + '" style="' + css + '"></button>'; }
+    h += '</div></section>';
+  }
+  h += '</div><div class="lb-key"><span>Further off</span>' + [.16, .36, .58, .8, 1].map(o => '<i style="background:rgba(' + M.c + ',' + o + ')"></i>').join('') + '<span>On target</span></div>';
+  if(LB.m === 'train') h = h.replace('Further off', '').replace('On target', 'trained').replace(/<i style="background:rgba\([^)]*,0?\.\d+\)"><\/i>/g, '');
+  const best = food.filter(x => x.score != null).sort((a, b) => b.score - a.score || (a.d < b.d ? 1 : -1))[0], big = ws.slice().sort((a, b) => (b.v || 0) - (a.v || 0))[0];
+  let run = 0, top = 0, end = '', prev = null; food.forEach(x => { run = prev && ymd(addDays(parseYMD(prev), 1)) === x.d ? run + 1 : 1; prev = x.d; if(run > top){ top = run; end = x.d; } });
+  const wk = {}; food.forEach(x => { if(x.score == null) return; const k = planMon(parseYMD(x.d)); (wk[k] = wk[k] || []).push(x.score); });
+  const bw = Object.keys(wk).filter(k => wk[k].length >= 5).map(k => [k, wk[k].reduce((a, b) => a + b, 0) / wk[k].length]).sort((a, b) => b[1] - a[1])[0];
+  const rec = (l, v, s, go) => '<button type="button" ' + go + '><small>' + l + '</small><b>' + v + '</b><span>' + s + '</span></button>', R = [];
+  if(best) R.push(rec('Best day', best.score + ' of 100', lbNice(best.d), 'data-lbgo="' + best.d + '"'));
+  if(bw) R.push(rec('Best week', Math.round(bw[1]) + ' average', 'week of ' + lbNice(bw[0], {day: 'numeric', month: 'short'}), 'data-lbgo="' + bw[0] + '"'));
+  if(top > 1) R.push(rec('Longest run logged', top + ' days', 'to ' + lbNice(end, {day: 'numeric', month: 'short'}), 'data-lbgo="' + end + '"'));
+  if(big && big.v) R.push(rec('Biggest session', fmtK(big.v) + ' kg', esc(big.n) + ', ' + lbNice(big.d, {day: 'numeric', month: 'short'}), 'data-lbw="' + big.id + '"'));
+  if(R.length) h += '<h3 class="lb-rh">Your bests in ' + Y + '</h3><div class="lb-rec">' + R.join('') + '</div>';
+  return h;
+}
+const lbDot = (ok) => ok == null ? '' : '<i class="lb-dot ' + (ok ? 'y' : 'n') + '"></i>';
+const LB_COL = {
+  days: [['d', 'Day', x => x.d, x => '<b>' + lbNice(x.d, {weekday: 'short', day: 'numeric', month: 'short', year: x.d.slice(0, 4) === todayYMD().slice(0, 4) ? undefined : '2-digit'}) + '</b>'], ['score', 'Score', x => x.score, x => x.score == null ? '' : '<span class="lb-sc" style="' + lbCell(x, LB_M.score) + '">' + x.score + '</span>'],
+    ['kcal', 'Calories', x => x.kcal || null, x => x.kcal ? lbDot(x.cal) + fmtK(x.kcal) : ''], ['p', 'Protein', x => x.kcal ? x.p : null, x => x.kcal ? lbDot(x.pro) + Math.round(x.p) + ' g' : ''], ['c', 'Carbs', x => x.kcal ? x.c : null, x => x.kcal ? Math.round(x.c) + ' g' : ''], ['f', 'Fat', x => x.kcal ? x.f : null, x => x.kcal ? Math.round(x.f) + ' g' : ''],
+    ['fib', 'Fibre', x => x.fib || null, x => x.fib ? Math.round(x.fib) + ' g' : ''], ['ml', 'Drinks', x => x.ml || null, x => x.ml ? (x.ml / 1000).toFixed(1) + ' L' : ''], ['kg', 'Weight', x => x.kg, x => x.kg ? x.kg.toFixed(1) + ' kg' : ''], ['w', 'Session', x => x.w.length ? x.w[0].n : null, x => x.w.map(w => '<button type="button" class="lb-chip" data-lbw="' + w.id + '">' + esc(w.n) + '</button>').join('')]],
+  sess: [['s', 'Day', x => x.s, x => '<b>' + lbNice(x.d, {weekday: 'short', day: 'numeric', month: 'short', year: x.d.slice(0, 4) === todayYMD().slice(0, 4) ? undefined : '2-digit'}) + '</b>'], ['n', 'Session', x => x.n, x => esc(x.n)], ['m', 'Time', x => x.m, x => trDur(x.m)], ['k', 'Sets', x => x.k, x => x.k], ['v', 'Lifted', x => x.v, x => fmtK(x.v) + ' kg'], ['pr', 'Bests', x => x.pr || null, x => x.pr ? '<span class="lb-pr">' + x.pr + '</span>' : ''], ['en', 'Energy', x => x.en || null, x => x.en ? '<span class="lb-en">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= x.en ? ' class="on"' : '') + '></i>').join('') + '</span>' : '']],
+  foods: [['name', 'Food', x => x.name.toLowerCase(), x => '<span class="lb-fn"><b>' + esc(shownName(x.name, x.e)) + '</b><small>' + esc(brandLine(x.name, x.e)) + '</small></span>'], ['n', 'Times', x => x.n, x => x.n], ['g', 'Usual amount', x => x.g, x => x.g ? Math.round(x.g) + (x.e.basis === 'ml' ? ' ml' : ' g') : ''], ['k', 'Each time', x => x.kcal / x.n, x => fmtK(x.kcal / x.n) + ' kcal'], ['p', 'Protein each', x => x.p / x.n, x => Math.round(x.p / x.n) + ' g'], ['share', 'Share', x => x.kcal, (x, t) => '<span class="lb-bar"><i style="width:' + Math.min(100, x.kcal / t.top * 100).toFixed(1) + '%"></i></span>' + (x.kcal / t.all * 100).toFixed(1) + '%'], ['last', 'Last had', x => x.last, x => lbNice(x.last, {day: 'numeric', month: 'short'})]]
+};
+const trDur = m => m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min';
+const lbSess = nxMemo(() => trIdx().map(ix => { const w = trLoadW(ix.id); return Object.assign({}, ix, {pr: w ? w.ex.reduce((s, e) => s + e.sets.filter(q => q.pr).length, 0) : 0}); }));
+function lbFoods(){
+  const from = LB.span ? ymd(addDays(new Date(), -LB.span)) : '', m = {};
+  lbDates().filter(d => d >= from).forEach(d => loadEntriesRO(parseYMD(d)).forEach(e => { if(e.supp || !e.name) return; const x = m[e.name] = m[e.name] || {name: e.name, n: 0, kcal: 0, p: 0, gs: 0, e}; x.n++; x.kcal += Number(e.kcal) || 0; x.p += Number(e.protein) || 0; x.gs += Number(e.grams) || 0; x.last = d; x.e = e; }));
+  return Object.values(m).map(x => Object.assign(x, {g: x.gs / x.n}));
+}
+function lbRows(){
+  const q = LB.q.trim().toLowerCase(), t = LB.tab, from = LB.span ? ymd(addDays(new Date(), -LB.span)) : '';
+  let r = t === 'days' ? lbDates().filter(d => d >= from).map(lbDay) : t === 'sess' ? lbSess().filter(x => x.d >= from) : lbFoods();
+  const T = t === 'foods' ? {all: r.reduce((s, x) => s + x.kcal, 0) || 1, top: Math.max(1, ...r.map(x => x.kcal))} : null;
+  if(q) r = r.filter(x => t === 'foods' ? x.name.toLowerCase().includes(q) : t === 'sess' ? (x.n + ' ' + (x.x || []).join(' ')).toLowerCase().includes(q) : x.w.some(w => w.n.toLowerCase().includes(q)) || loadEntriesRO(parseYMD(x.d)).some(e => String(e.name).toLowerCase().includes(q)));
+  const [k, desc] = LB.sort[t], f = LB_COL[t].find(c => c[0] === k)[2];
+  r.sort((a, b) => { const x = f(a), y = f(b); if(x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1; return (x < y ? -1 : x > y ? 1 : 0) * (desc ? -1 : 1); });
+  return {r, T};
+}
+function lbTableHTML(){
+  const t = LB.tab, {r, T} = lbRows(), C = LB_COL[t], S = LB.sort[t], a = f => { const b = r.map(f).filter(x => x != null && x > 0); return b.length ? b.reduce((s, x) => s + x, 0) / b.length : 0; };
+  const sum = t === 'days' ? ['<b>' + r.length + '</b> days', a(x => x.kcal) ? '<b>' + fmtK(a(x => x.kcal)) + '</b> kcal average' : '', a(x => x.kcal ? x.p : 0) ? '<b>' + Math.round(a(x => x.kcal ? x.p : 0)) + '</b> g protein average' : ''] :
+    t === 'sess' ? ['<b>' + r.length + '</b> sessions', '<b>' + fmtK(r.reduce((s, x) => s + (x.v || 0), 0)) + '</b> kg lifted', r.length ? '<b>' + trDur(Math.round(a(x => x.m))) + '</b> average' : ''] : ['<b>' + r.length + '</b> foods', r.length ? 'your top 5 are <b>' + Math.round(r.slice().sort((x, y) => y.kcal - x.kcal).slice(0, 5).reduce((s, x) => s + x.kcal, 0) / T.all * 100) + '%</b> of your calories' : ''];
+  return '<div class="lb-sum">' + sum.filter(Boolean).map(x => '<span>' + x + '</span>').join('') + '</div>' + (r.length ? '<div class="lb-tw"><table class="lb-t ' + t + '"><thead><tr>' + C.map(c => '<th class="c-' + c[0] + '" aria-sort="' + (S[0] === c[0] ? (S[1] ? 'descending' : 'ascending') : 'none') + '"><button type="button" data-lbs="' + c[0] + '">' + c[1] + '</button></th>').join('') + '</tr></thead><tbody>' +
+    r.slice(0, LB.n).map(x => '<tr tabindex="0" ' + (t === 'days' ? 'data-lbgo="' + x.d + '"' : t === 'sess' ? 'data-lbw="' + x.id + '"' : 'data-lbf="' + esc(x.name) + '"') + '>' + C.map(c => '<td class="c-' + c[0] + '">' + (c[3](x, T) || '<em>\u2013</em>') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' + (r.length > LB.n ? '<button type="button" class="lb-more" data-lbmore>Show more</button>' : '') : '<p class="lb-none">' + (LB.q ? 'Nothing matches \u201c' + esc(LB.q) + '\u201d. Try a shorter word.' : 'Nothing here yet.') + '</p>');
+}
+const lbTabs = () => (typeof isPC === 'function' && isPC()) ? [['year', 'Year'], ['days', 'Days'], ['sess', 'Sessions'], ['foods', 'Foods']] : [['year', 'Year'], ['foods', 'Foods']];
+function lbBox(){ return document.getElementById('lb-body'); }
+function lbDraw(){
+  const b = lbBox(); if(!b) return;
+  if(!lbTabs().some(x => x[0] === LB.tab)) LB.tab = 'year';
+  const t = LB.tab, ph = {days: 'Find a food or session', sess: 'Find a session or exercise', foods: 'Find a food'}[t];
+  b.innerHTML = '<div class="lb-top"><div class="tabs lb-tabs">' + lbTabs().map(x => '<button type="button" class="tab' + (x[0] === t ? ' active' : '') + '" data-lbt="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+    (t === 'year' ? '' : '<input id="lb-q" type="search" placeholder="' + ph + '" value="' + esc(LB.q) + '" autocomplete="off" spellcheck="false" aria-label="' + ph + '"><div class="lb-sp">' + [[30, '30 days'], [90, '90 days'], [365, 'A year'], [0, 'All']].map(s => '<button type="button" data-lbsp="' + s[0] + '"' + (s[0] === LB.span ? ' class="on"' : '') + '>' + s[1] + '</button>').join('') + '</div>') + '</div>' +
+    '<div id="lb-in">' + (t === 'year' ? lbYear() : lbTableHTML()) + '</div>';
+  const q = document.getElementById('lb-q'); let tm;
+  if(q) q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { LB.q = q.value; LB.n = 60; document.getElementById('lb-in').innerHTML = lbTableHTML(); }, 140); };
+  b._k = lbStamp();
+}
+const lbStamp = () => LB.tab + writeEpoch + todayYMD();
+function lbRefresh(){ const b = lbBox(); if(b && b.offsetParent && b._k !== lbStamp() && document.activeElement !== document.getElementById('lb-q')) lbDraw(); }
+function lbLeave(){ const p = document.getElementById('lb-backdrop'); if(p && p.classList.contains('open')) closeSheet('lb-backdrop'); }
+function lbGoDay(ds){ lbLeave(); currentDate = parseYMD(ds); if(c2Cur() !== 'today' || document.documentElement.classList.contains('pc-log')) c2Go('today'); renderDay(); window.scrollTo(0, 0); }
+function lbLogFood(name){
+  const c = searchCandidates(name).find(x => x.food && x.name === name) || searchCandidates(name).find(x => x.food);
+  lbLeave();
+  if(c) openPortion(c.food); else { openSheet('add-backdrop'); const i = document.getElementById('search-input'); i.value = name; i.dispatchEvent(new Event('input', {bubbles: true})); }
+}
+function lbWire(b){
+  b.addEventListener('click', ev => {
+    const g = s => ev.target.closest('[data-' + s + ']'); let x;
+    if((x = g('lbt'))){ LB.tab = x.dataset.lbt; LB.q = ''; LB.n = 60; lbDraw(); }
+    else if((x = g('lby'))){ LB.year += Number(x.dataset.lby); LB.pick = null; lbDraw(); }
+    else if((x = g('lbm'))){ LB.m = x.dataset.lbm; lbDraw(); }
+    else if((x = g('lbd'))){ LB.pick = x.dataset.lbd; b.querySelectorAll('.lb-g .on').forEach(o => o.classList.remove('on')); x.classList.add('on'); document.getElementById('lb-pk').innerHTML = lbPeek(LB.pick); }
+    else if((x = g('lbs'))){ const S = LB.sort[LB.tab]; if(S[0] === x.dataset.lbs) S[1] = S[1] ? 0 : 1; else { S[0] = x.dataset.lbs; S[1] = x.dataset.lbs === 'name' ? 0 : 1; } document.getElementById('lb-in').innerHTML = lbTableHTML(); }
+    else if((x = g('lbsp'))){ LB.span = Number(x.dataset.lbsp); LB.n = 60; lbDraw(); }
+    else if(g('lbmore')){ LB.n += 120; document.getElementById('lb-in').innerHTML = lbTableHTML(); }
+    else if((x = g('lbw'))) trOpenWorkout(x.dataset.lbw);
+    else if((x = g('lbf'))) lbLogFood(x.dataset.lbf);
+    else if((x = g('lbgo'))) lbGoDay(x.dataset.lbgo);
+  });
+  b.addEventListener('mouseover', ev => { const x = ev.target.closest('[data-lbd]'), p = document.getElementById('lb-pk'); if(x && p && matchMedia('(hover:hover)').matches) p.innerHTML = lbPeek(x.dataset.lbd); });
+  b.addEventListener('mouseout', ev => { const p = document.getElementById('lb-pk'); if(p && ev.target.closest('.lb-g') && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.lb-g')) && matchMedia('(hover:hover)').matches) p.innerHTML = lbPeek(LB.pick); });
+  b.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.matches('tr')) ev.target.click(); });
+}
+function openLogbook(){
+  let bd = document.getElementById('lb-backdrop');
+  if(!bd){
+    bd = document.createElement('div'); bd.id = 'lb-backdrop'; bd.className = 'sheet-backdrop pagemode';
+    bd.innerHTML = '<div class="sheet"><div class="pagebar"><button type="button" id="lb-x" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><b>Logbook</b></div><div class="lb"></div></div>';
+    document.body.insertBefore(bd, document.getElementById('c2-tabs'));
+    document.getElementById('lb-x').onclick = () => closeSheet('lb-backdrop');
+  }
+  const box = bd.querySelector('.lb'), cur = lbBox(); if(cur) cur.removeAttribute('id');
+  if(!box._w){ box._w = 1; lbWire(box); } box.id = 'lb-body';
+  LB.tab = 'year'; LB.q = ''; lbDraw(); openSheet('lb-backdrop'); bd.querySelector('.sheet').scrollTop = 0;
+}
+(function(){
+  const h = document.getElementById('open-hist'); if(!h) return;
+  const b = document.createElement('button'); b.className = h.className; b.id = 'open-lb'; b.type = 'button'; b.innerHTML = h.innerHTML.replace('Every logged day', 'Your year and foods');
+  h.parentNode.insertBefore(b, h); b.onclick = () => openLogbook();
+})();
+
+const PC_MQ = window.matchMedia('(min-width: 1000px)');
+function isPC(){ return document.documentElement.classList.contains('pc'); }
+const PC_CMD = /Mac/.test(navigator.platform || '') ? '\u2318' : 'Ctrl ';
+const pcSvg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const PC_IC = {
+  find: pcSvg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'), log: pcSvg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M9.5 9.5V20"/>'),
+  lib: pcSvg('<path d="M12 21c5-2 8-5.5 8-10.5C20 6 17 3 12 3S4 6 4 10.5C4 15.5 7 19 12 21z"/><path d="M12 21V10M12 14l3.5-3M12 12 9 9.5"/>'), drop: pcSvg('<path d="M12 3.5s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'),
+  scale: pcSvg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a5 5 0 0 1 7 0M12 9.5V12"/>'), day: pcSvg('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'), food: pcSvg('<path d="M7 3v7a2.5 2.5 0 0 1-5 0V3M4.5 12.5V21M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3z"/>')
+};
+const PC_NAV = [['today', 'Today', C2_I.today], ['week', 'Week', C2_I.week], ['train', 'Train', C2_I.train], ['data', 'Insights', C2_I.data], ['log', 'Logbook', PC_IC.log], ['lib', 'Food library', PC_IC.lib]];
+function pcBuild(){
+  if(document.getElementById('pc-side')) return;
+  const s = document.createElement('aside'); s.id = 'pc-side'; s.setAttribute('aria-label', 'COACH');
+  s.innerHTML = '<div class="pc-brand"><svg viewBox="0 0 34 34" width="34" height="34" fill="none" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#14171d"/><circle cx="17" cy="17" r="8" stroke="rgba(127,224,176,.22)"/><path d="M17 9a8 8 0 1 1-7.6 5.5" stroke="#7fe0b0"/></svg><b>COACH</b></div>' +
+    '<button type="button" class="pc-new" id="pc-add">' + C2_I.add + '<span>Log food</span><kbd>N</kbd></button><button type="button" class="pc-find" id="pc-find">' + PC_IC.find + '<span>Find anything</span><kbd>' + PC_CMD + 'K</kbd></button>' +
+    '<nav>' + PC_NAV.map((n, i) => '<button type="button" data-pcn="' + n[0] + '">' + n[2] + '<span>' + n[1] + '</span><kbd>' + (i + 1) + '</kbd></button>').join('') + '</nav>' +
+    '<div class="pc-foot"><button type="button" id="pc-set">' + C2_I.cog + '<span>Settings</span></button><button type="button" id="pc-link" class="pc-link"></button></div>';
+  document.body.insertBefore(s, document.body.firstChild);
+  s.querySelectorAll('[data-pcn]').forEach(b => b.onclick = () => pcGo(b.dataset.pcn));
+  document.getElementById('pc-add').onclick = () => c2Go('add');
+  document.getElementById('pc-find').onclick = () => palOpen();
+  document.getElementById('pc-set').onclick = () => document.getElementById('target-btn').click();
+  document.getElementById('pc-link').onclick = () => { if(linkReady() && !museSyncState().lastError) museSyncNow({}); else pcSync(); };
+  const nav = document.createElement('div'); nav.id = 'pc-days'; nav.innerHTML = '<button type="button" data-pcd="-1" aria-label="Day before">\u2039</button><label aria-label="Pick a day">' + PC_IC.day + '<input type="date" id="pc-date"></label><button type="button" data-pcd="1" aria-label="Day after">\u203a</button>';
+  document.querySelector('#c2-top .c2-tl').after(nav);
+  nav.querySelectorAll('[data-pcd]').forEach(b => b.onclick = () => pcDay(Number(b.dataset.pcd)));
+  const di = nav.querySelector('input'); di.onchange = () => { if(di.value && di.value <= todayYMD()){ currentDate = parseYMD(di.value); renderDay(); } };
+  di.onclick = () => { try{ di.showPicker(); }catch(e){ /* older browser: the field itself works */ } };
+  const lg = document.createElement('div'); lg.id = 'view-log'; lg.innerHTML = '<div class="lb"></div>'; document.querySelector('.wrap').appendChild(lg); lbWire(lg.firstChild);
+}
+function pcSync(){ document.getElementById('target-btn').click(); setTimeout(() => { const b = document.getElementById('musesync-box'); if(b) b.scrollIntoView({block: 'center'}); }, 80); }
+function pcDay(n){ if(c2Cur() !== 'today') return; const d = addDays(currentDate, n); if(ymd(d) > todayYMD()) return; currentDate = d; renderDay(); }
+function pcLogOn(on){ document.documentElement.classList.toggle('pc-log', on);
+  if(on){ const cur = lbBox(); if(cur) cur.removeAttribute('id'); document.querySelector('#view-log .lb').id = 'lb-body'; } }
+function pcGo(k){
+  if(k === 'lib') return openLibrary();
+  if(k === 'log'){ if(!document.documentElement.classList.contains('pc-log')){ C2.scroll[c2Cur()] = window.scrollY; pcLogOn(true); } if(!lbBox()._k || lbBox()._k !== lbStamp()) lbDraw(); window.scrollTo(0, 0); c2Sync(); return; }
+  c2Go(k);
+}
+(function(){
+  const go = c2Go; c2Go = function(k){ const was = document.documentElement.classList.contains('pc-log'); if(was && k !== 'add'){ pcLogOn(false); if(k === c2Cur()){ window.scrollTo(0, C2.scroll[k] || 0); c2Sync(); return; } } return go.apply(this, arguments); };
+  const ti = c2Title; c2Title = function(){ return document.documentElement.classList.contains('pc-log') ? {kick: 'Everything you\u2019ve recorded', title: 'Logbook'} : ti(); };
+  const sy = c2Sync; c2Sync = function(){ const r = sy.apply(this, arguments); if(!isPC()) return r;
+    const log = document.documentElement.classList.contains('pc-log'), k = log ? 'log' : c2Cur();
+    document.querySelectorAll('[data-pcn]').forEach(b => { const on = b.dataset.pcn === k; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    document.documentElement.dataset.pcv = k;
+    const di = document.getElementById('pc-date'); if(di){ di.max = todayYMD(); di.value = ymd(currentDate); document.querySelector('[data-pcd="1"]').disabled = ymd(currentDate) >= todayYMD(); }
+    return r; };
+})();
+const PC_COLS = {
+  day: {a: ['.ring-card', '#c2-under', '#c2-sh-water', '.water-card', '#hyd-card', '#c2-sh-supp', '#supp-card'],
+        c: ['#fg-card', '#cs-row', '#tf-row', '#backup-nag', '#adapt-card', '#c2-sh-body', '#ntabs', '#body-panel', '#lib-spot', '#micro-panel', '#micro-coverage', '#c2-slide', '#sk-card', '#day-complete']},
+  week: {c: ['#nx-bal', '#expend-card', '#adaptive-card', '#weight-trend-card', '.section-title:has(+ .macros), .pc-c > .section-title', '.macros'], b: ['#nx-story', '#wk-board']},
+  data: {top: ['#ins-seg'], b: ['#data-range', '#data-body', '#ins-train'], c: ['#nx-heat', '#learned-card', '#lib-entry', '#ex-cta', '.section-title', '#open-lb', '#open-hist', '#open-reviews-row', '#data-prov']}
+};
+function pcCols(box, top, a, b, c){
+  let w = box.querySelector(':scope > .pc-cols');
+  if(!w){ w = document.createElement('div'); w.className = 'pc-cols'; w.innerHTML = '<div class="pc-a"></div><div class="pc-b"></div><div class="pc-c"></div>'; box.appendChild(w); }
+  const [A, B, C] = w.children;
+  const put = (col, list) => list.forEach((el, i) => { if(col.children[i] !== el) col.insertBefore(el, col.children[i] || null); });
+  top.forEach((el, i) => { if(box.children[i] !== el) box.insertBefore(el, box.children[i]); });
+  put(A, a); put(B, b); put(C, c); w.classList.toggle('two', !a.length);
+}
+function pcArrange(v){
+  const box = document.getElementById('view-' + v), S = PC_COLS[v]; if(!box || !S) return;
+  const w = box.querySelector(':scope > .pc-cols');
+  if(!isPC()){ if(!w) return;
+    const all = Array.from(box.children).filter(x => x !== w).concat(...Array.from(w.children).map(c => Array.from(c.children)));
+    all.sort((x, y) => (x.__o == null ? 1e6 : x.__o) - (y.__o == null ? 1e6 : y.__o)).forEach(x => box.appendChild(x)); w.remove(); return; }
+  const inner = w ? Array.from(w.children).map(c => Array.from(c.children)) : [[], [], []], loose = Array.from(box.children).filter(x => x !== w);
+  if(!w) loose.forEach((x, i) => { x.__o = i; });
+  const all = loose.concat(...inner); let last = -1; all.forEach(x => { if(x.__o == null) x.__o = last + .5; last = x.__o; });
+  const pick = l => [].concat(...(l || []).map(s => all.filter(x => x.matches(s)))), a = pick(S.a), c = pick(S.c), top = pick(S.top), lead = pick(S.b), used = new Set(a.concat(c, top, lead));
+  pcCols(box, top, a, lead.concat(all.filter(x => !used.has(x)).sort((x, y) => x.__o - y.__o)), c);
+  if(v === 'day' && typeof bodyCard !== 'undefined' && bodyCard && bodyCard.scroller){ const w2 = bodyCard.scroller.clientWidth; if(w2 && bodyCard.pcW !== w2){ bodyCard.pcW = w2; dvFit(); renderDayViews(); dvGo(bodyCard.idx, false); } }
+}
+function pcTrain(){
+  const box = document.getElementById('view-train'); if(!isPC() || !box || box.querySelector('.pc-cols')) return;
+  box.classList.toggle('pc-idle', trView === 'workout' && !trActive());
+  if(!box.classList.contains('pc-idle')) return;
+  const b = [], c = []; let g = null;
+  Array.from(box.children).forEach(x => { if(x.classList.contains('section-title')){ g = /This week|Last session|What fuels/i.test(x.textContent) ? c : b; } else if(x.matches('.nx-block')) g = c; else if(!g) g = b; g.push(x); });
+  pcCols(box, [], [], b, c);
+}
+function pcAll(){ ['day', 'week', 'data'].forEach(pcArrange); pcTrain(); }
+(function(){
+  const after = (name, f) => { const o = window[name]; window[name] = function(){ const r = o.apply(this, arguments); if(isPC()) f(); return r; }; };
+  after('renderDay', () => pcArrange('day')); after('renderWeek', () => pcArrange('week')); after('renderDataView', () => pcArrange('data')); after('renderData', () => pcArrange('data')); after('trShow', pcTrain);
+  document.addEventListener('click', ev => { if(isPC() && ev.target.closest('#ins-seg')) setTimeout(() => pcArrange('data'), 0); });
+})();
+function pcSet(){
+  const on = PC_MQ.matches && c2On(), was = isPC(); if(on === was) return;
+  document.documentElement.classList.toggle('pc', on);
+  if(on){ pcBuild(); linkPaint(); } else pcLogOn(false);
+  if(!STARTING){ pcAll(); if(!on && trMode === 'train') trRefresh(); c2Sync(); }
+}
+PC_MQ.addEventListener('change', pcSet); pcSet();
+let palI = 0, palR = [];
+function palOpen(){
+  let p = document.getElementById('pc-pal');
+  if(!p){
+    p = document.createElement('div'); p.id = 'pc-pal';
+    p.innerHTML = '<div class="pal" role="dialog" aria-label="Find anything"><label>' + PC_IC.find + '<input id="pal-q" type="text" placeholder="A food, exercise, nutrient, date, or \u201c2 eggs and toast\u201d" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-l"></label><div id="pal-l" role="listbox"></div></div>';
+    document.body.appendChild(p);
+    p.addEventListener('mousedown', ev => { if(ev.target === p) palClose(); });
+    const q = document.getElementById('pal-q'); let tm;
+    q.oninput = () => { clearTimeout(tm); tm = setTimeout(palFind, 60); };
+    q.onkeydown = ev => {
+      if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); palI = (palI + (ev.key === 'ArrowDown' ? 1 : -1) + palR.length) % (palR.length || 1); palPaint(); }
+      else if(ev.key === 'Enter'){ ev.preventDefault(); clearTimeout(tm); if(palLast !== q.value) palFind(); palRun(palI); } };
+    document.getElementById('pal-l').addEventListener('click', ev => { const b = ev.target.closest('[data-pal]'); if(b) palRun(Number(b.dataset.pal)); });
+    document.getElementById('pal-l').addEventListener('mousemove', ev => { const b = ev.target.closest('[data-pal]'); if(b && Number(b.dataset.pal) !== palI){ palI = Number(b.dataset.pal); palPaint(true); } });
+  }
+  p.classList.add('on'); const q = document.getElementById('pal-q'); q.value = ''; palFind(); q.focus();
+}
+function palClose(){ const p = document.getElementById('pc-pal'); if(p) p.classList.remove('on'); }
+function palRun(i){ const r = palR[i]; if(!r) return; palClose(); r.go(); }
+let palLast = null;
+function palDate(q){
+  const now = new Date(), M = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], D = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  if(q === 'today') return now; if(q === 'yesterday') return addDays(now, -1);
+  let m = /^(?:last )?(sun|mon|tue|wed|thu|fri|sat)[a-z]*$/.exec(q); if(m) return addDays(now, -(((now.getDay() - D.indexOf(m[1]) + 6) % 7) + 1));
+  let d = 0, mo = -1, y = 0;
+  if((m = /^(\d{1,2})(?:st|nd|rd|th)? ?([a-z]{3,})(?: (\d{4}))?$/.exec(q))){ d = +m[1]; mo = M.indexOf(m[2].slice(0, 3)); y = +m[3] || 0; }
+  else if((m = /^([a-z]{3,}) (\d{1,2})$/.exec(q))){ d = +m[2]; mo = M.indexOf(m[1].slice(0, 3)); }
+  else if((m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(q))){ d = +m[1]; mo = +m[2] - 1; y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : 0; }
+  if(mo < 0 || mo > 11 || !d) return null;
+  let r = new Date(y || now.getFullYear(), mo, d); if(r.getMonth() !== mo) return null; if(!y && r > now) r = new Date(now.getFullYear() - 1, mo, d); return r > now ? null : r;
+}
+const PAL_DO = [
+  ['Log food', 'N', C2_I.add, () => c2Go('add'), 'add eat meal'], ['Add a glass of water', 'W', PC_IC.drop, () => pcWater(), 'drink hydration'], ['Weigh in', '', PC_IC.scale, () => openWeighIn(), 'weight scales kg'],
+  ['Today', 'T', C2_I.today, () => pcToday(), 'home day'], ['Week', '2', C2_I.week, () => pcGo('week'), ''], ['Train', '3', C2_I.train, () => pcGo('train'), 'gym workout session'], ['Insights', '4', C2_I.data, () => pcGo('data'), 'trends charts'],
+  ['Logbook', '5', PC_IC.log, () => pcGo('log'), 'year days sessions history'], ['Food library', '6', PC_IC.lib, () => openLibrary(), 'nutrients'], ['Plan your gym week', '', PC_IC.day, () => { pcGo('train'); planOpen(); }, 'schedule training days'],
+  ['Export', '', PC_IC.log, () => exOpen({}), 'report spreadsheet share'], ['Settings', '', C2_I.cog, () => document.getElementById('target-btn').click(), 'target sync backup'], ['Link a device', '', LINK_I.phone, () => pcSync(), 'sync key phone copy'], ['Keyboard shortcuts', '?', PC_IC.find, () => pcKeys(), 'help keys']
+];
+function palFind(){
+  const raw = document.getElementById('pal-q').value, q = raw.trim().toLowerCase(), R = []; palLast = raw; palI = 0;
+  const add = (g, t, s, ic, go) => R.push({g, t, s, ic, go});
+  if(!q) PAL_DO.slice(0, 9).forEach(x => add('', x[0], x[1], x[2], x[3]));
+  else {
+    if(qtLooksLikeList(raw) || /^\d+(\.\d+)?\s*(g|kg|ml|l|oz|x)?\s*[a-z]{3,}/i.test(raw) && !palDate(q)) add('Log', 'Log \u201c' + raw.trim() + '\u201d', 'you check it first', C2_I.add, () => { qtOpen(raw.trim()); if(!qtLooksLikeList(raw)) qtRead(raw.trim()); });
+    const d = palDate(q); if(d) add('Day', d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), '', PC_IC.day, () => lbGoDay(ymd(d)));
+    PAL_DO.filter(x => (x[0] + ' ' + x[4]).toLowerCase().split(' ').some(w => w.startsWith(q)) || x[0].toLowerCase().includes(q)).slice(0, 4).forEach(x => add('Go', x[0], x[1], x[2], x[3]));
+    if(q.length > 1){
+      const w = trWords(q); let ex = trLib().filter(x => w.every(z => x._name.some(n => n.startsWith(z)))); const used = trUsage(); ex.sort((a, b) => (used.has(b.n) - used.has(a.n)) || (b.core - a.core) || a.n.length - b.n.length);
+      const f = searchCandidates(q).filter(c => c.food).slice(0, 5), nu = libNuts().filter(n => (' ' + n.words).includes(' ' + q)).slice(0, 3), first = t => trWords(t).some(z => z.startsWith(w[0]));
+      [[f.some(c => first(c.name)) ? 0 : 3, () => f.forEach(c => add('Food', shownName(c.name, c.food), [brandLine(c.name, c.food), c.food.kcal100 != null ? Math.round(c.food.kcal100) + ' kcal per 100 ' + (c.food.basis === 'ml' || c.food.unit === 'ml' ? 'ml' : 'g') : ''].filter(Boolean).join(' \u00b7 '), PC_IC.food, () => openPortion(c.food)))],
+       [ex.length ? 1 : 4, () => ex.slice(0, 4).forEach(x => add('Exercise', x.n, x.p + (used.has(x.n) ? ' \u00b7 in your history' : ''), C2_I.train, () => trOpenExercise(x.n)))],
+       [nu.some(n => n.n.toLowerCase().startsWith(q)) ? -1 : 2, () => nu.forEach(n => add('Nutrient', n.n, 'best foods for it', PC_IC.lib, () => openLibNutrient(n.k)))]].sort((x, y) => x[0] - y[0]).forEach(x => x[1]());
+    }
+    if(!R.length) add('', 'Search the full food list for \u201c' + raw.trim() + '\u201d', '', PC_IC.find, () => { c2Go('add'); const i = document.getElementById('search-input'); i.value = raw.trim(); i.dispatchEvent(new Event('input', {bubbles: true})); });
+  }
+  palR = R; palPaint();
+}
+function palPaint(quiet){
+  const l = document.getElementById('pal-l'); let g = null;
+  if(quiet){ l.querySelectorAll('[data-pal]').forEach(b => b.classList.toggle('on', Number(b.dataset.pal) === palI)); return; }
+  l.innerHTML = palR.map((r, i) => { const h = r.g && r.g !== g ? '<small class="pal-g">' + r.g + '</small>' : ''; g = r.g; return h + '<button type="button" role="option" data-pal="' + i + '"' + (i === palI ? ' class="on" aria-selected="true"' : '') + '>' + r.ic + '<b>' + esc(r.t) + '</b>' + (r.s ? /^.$/.test(r.s) ? '<kbd>' + r.s + '</kbd>' : '<span>' + esc(r.s) + '</span>' : '') + '</button>'; }).join('');
+  const on = l.querySelector('.on'); if(on) on.scrollIntoView({block: 'nearest'});
+}
+function pcToday(){ currentDate = new Date(); if(c2Cur() !== 'today' || document.documentElement.classList.contains('pc-log')) c2Go('today'); renderDay(); window.scrollTo(0, 0); }
+function pcWater(){ const ml = 250; saveWaterMl(currentDate, waterMl(currentDate) + ml); renderDay(); showToast('+' + ml + ' ml water'); }
+function pcKeys(){
+  const K = [['N', 'Log food'], [PC_CMD + 'K', 'Find or log anything'], ['W', 'Add 250 ml of water'], ['T', 'Today'], ['\u2190 \u2192', 'Day before, day after'], ['1 \u2013 6', 'Today, Week, Train, Insights, Logbook, Food library'], ['Esc', 'Close what\u2019s open']];
+  dbSheet('<div class="db-h"><div><div class="db-k">Keyboard shortcuts</div></div><button class="db-x" data-db-close aria-label="Close">\u2715</button></div><div class="pc-keys">' + K.map(k => '<div><kbd>' + k[0] + '</kbd><span>' + k[1] + '</span></div>').join('') + '</div>');
+}
+function pcEsc(){
+  const pal = document.getElementById('pc-pal'); if(pal && pal.classList.contains('on')) return palClose(), true;
+  const db = document.getElementById('db-bd'); if(db && db.classList.contains('on')) return dbClose(), true;
+  const o = Array.from(document.querySelectorAll('.sheet-backdrop.open')); if(!o.length) return false;
+  const top = o.sort((a, b) => ((+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0)) || (a.compareDocumentPosition(b) & 4 ? -1 : 1)).pop();
+  closeSheet(top.id); return true;
+}
+document.addEventListener('keydown', ev => {
+  if(!isPC() || ev.defaultPrevented) return;
+  if((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k'){ ev.preventDefault(); if(!window.COACH_LAUNCH_ON) palOpen(); return; }
+  if(ev.key === 'Escape'){ if(pcEsc()) ev.preventDefault(); return; }
+  if(ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest('input, textarea, select, [contenteditable]')) return;
+  if(window.COACH_LAUNCH_ON || document.querySelector('.sheet-backdrop.open, #db-bd.on, #pc-pal.on, #link-card') || document.documentElement.classList.contains('focus-on') || document.documentElement.classList.contains('ln-lock') || document.documentElement.classList.contains('ex-on')) return;
+  const k = ev.key.toLowerCase(), n = '123456'.indexOf(k);
+  const f = n >= 0 && k ? () => pcGo(PC_NAV[n][0]) : {n: () => c2Go('add'), t: pcToday, w: pcWater, '/': palOpen, '?': pcKeys, arrowleft: () => pcDay(-1), arrowright: () => pcDay(1)}[k];
+  if(f){ ev.preventDefault(); f(); }
+});
+(function(){ const o = openSheet; openSheet = function(id){ const r = o.apply(this, arguments); if(isPC() && id === 'add-backdrop') setTimeout(() => { const i = document.getElementById('search-input'); if(i && i.offsetParent) i.focus(); }, 60); return r; }; })();
 
 STARTING = false;
 try{ if(currentView === 'day') renderDay(); csMemo.t = 0; }catch(e){fault(e,'98-first-draw:4')}   // csMemo: the start-up count isn't reused

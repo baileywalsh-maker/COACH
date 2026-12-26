@@ -103,7 +103,8 @@ function check(name, ok, detail){ results.push({name, ok: !!ok, detail}); consol
 function fakeGitHub(ctx, opt){
   opt = opt || {};
   const crypto = require('crypto');
-  const R = {commits: {}, head: null, n: 0, blobs: {}, puts: 0};
+  // v248: opt.repo shares one repo between two devices (browser contexts); opt.key turns on key checks; ETags as GitHub sends them.
+  const R = opt.repo || {commits: {}, head: null, n: 0, blobs: {}, puts: 0, polls: 0, notModified: 0};
   const sha1 = t => { const b = Buffer.from(t, 'utf8'); return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + b.length + '\0'), b])).digest('hex'); };
   R.files = () => R.head ? Object.assign({}, R.commits[R.head].files) : {};
   R.commit = (files, parent) => { const id = 'c' + (++R.n); for(const p in files) R.blobs[sha1(files[p])] = files[p]; R.commits[id] = {files, parent}; return id; };
@@ -113,10 +114,15 @@ function fakeGitHub(ctx, opt){
     if(url.indexOf('/repos/baileywalsh-maker/coach-sync') < 0) return route.fulfill({status: 404, body: '{}'});
     await wait();
     const body = req.postData() ? JSON.parse(req.postData()) : null;
-    const J = (x, st) => route.fulfill({status: st || 200, contentType: 'application/json', body: JSON.stringify(x)});
+    const HD = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'ETag, x-ratelimit-remaining'};
+    if(m === 'OPTIONS') return route.fulfill({status: 204, headers: HD});
+    const J = (x, st, h) => route.fulfill({status: st || 200, contentType: 'application/json', headers: Object.assign({}, HD, h), body: JSON.stringify(x)});
+    if(opt.off) return route.abort('internetdisconnected');
+    if(opt.key && req.headers().authorization !== 'Bearer ' + opt.key) return J({}, /wrong/.test(req.headers().authorization) ? 404 : 401);
+    if(R.readOnly && m !== 'GET') return J({}, 403);
     const path = url.split('/repos/baileywalsh-maker/coach-sync')[1].split('?')[0];
     if(path === '') return J({default_branch: 'main'});
-    if(path === '/git/ref/heads/main') return R.head ? J({object: {sha: R.head}}) : J({message: 'Git Repository is empty.'}, 409);
+    if(path === '/git/ref/heads/main') { if(req.headers()['if-none-match'] === '"' + R.head + '"'){ R.notModified++; return route.fulfill({status: 304, headers: HD}); } R.polls++; } if(path === '/git/ref/heads/main') return R.head ? J({object: {sha: R.head}}, 200, {ETag: '"' + R.head + '"'}) : J({message: 'Git Repository is empty.'}, 409);
     if(path.startsWith('/git/commits/') && m === 'GET') return J({tree: {sha: 't' + path.split('/').pop()}});
     if(path.startsWith('/git/trees/') && m === 'GET'){ const c = R.commits[path.split('/').pop().slice(1)]; const tree = [];
       for(const p in c.files) tree.push({path: p, type: 'blob', sha: sha1(c.files[p])}); return J({tree, truncated: false}); }
@@ -3089,6 +3095,104 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  // v248: a phone and a computer on one COACH (linking, live both ways, nothing lost), the computer layout, the Logbook, Find.
+  async v248(b){
+    const KEY = 'test-key-not-real', s = serve(NEW), repo = {commits: {}, head: null, n: 0, blobs: {}, puts: 0, polls: 0, notModified: 0};
+    const opts = [], dev = async (ua, w, h) => { const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: w, height: h}, userAgent: ua, permissions: ['clipboard-read', 'clipboard-write']});
+      const o = {repo, key: KEY}; opts.push(o); await fakeGitHub(ctx, o); await ctx.addInitScript(() => { window.__LINK_MS = 400; window.__MUSE_SOON_MS = 300; }); return page(b, s.url, {ctx, wait: 3500}); };
+    const ph = await dev('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 390, 844);
+    await ph.evaluate(SEED);
+    await ph.evaluate(async k => { saveProfile(Object.assign({}, loadProfile(), {name: 'Test', sex: 'male', age: 30, height: 180, weight: 80, activity: 1.55, goal: 'build'}));
+      setTargets({kcal: 2750, protein: 171, carbs: 333, fat: 77}, 'you', 'test'); trSave(TR_RT, [{id: 'r1', name: 'Push', ex: [{n: 'Bench Press (Barbell)', sets: 3}]}]);
+      const d = ymd(new Date()); trSave(TR_W + 'w1', {id: 'w1', name: 'Push', d, start: Date.now() - 4e6, end: Date.now() - 1e6, ex: [{n: 'Bench Press (Barbell)', sets: [{t: 'n', done: true, kg: 60, reps: 8}]}]}); trSave(TR_IDX, [{id: 'w1', d, s: Date.now() - 4e6, n: 'Push', v: 480, k: 1, m: 50, x: ['Bench Press (Barbell)']}]);
+      museSyncSetToken(k); museSyncSetEnabled(true); await museSyncNow({quiet: true}); await CS.whenSaved(); }, KEY);
+    const copied = await ph.evaluate(async () => { document.getElementById('target-btn').click(); museSyncRenderRow(); document.getElementById('musesync-copy').click(); await new Promise(r => setTimeout(r, 300));
+      const r = {k: await navigator.clipboard.readText(), shown: document.getElementById('musesync-box').innerHTML, dev: document.getElementById('sy-dev').textContent}; closeSheet('target-backdrop'); return r; });
+    check('v248 link: Settings copies the key for another device, and never shows it', copied.k === KEY && !copied.shown.includes(KEY) && /iPhone/.test(copied.dev), copied.dev);
+    // a new computer
+    const pc = await dev('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36', 1440, 900);
+    const card = await pc.evaluate(() => { obOpen(0); document.querySelector('[data-ob=link]').click(); return document.querySelector('#link-card h1').textContent; });
+    check('v248 link: a new computer can be linked from the first screen', card === 'Link this computer', card);
+    const tryKey = async k => { await pc.fill('#lk-key', k); await pc.click('#lk-go'); await pc.waitForFunction(() => !linkPending && document.getElementById('lk-say').textContent, null, {timeout: 15000}); return pc.evaluate(() => [document.getElementById('lk-say').textContent, museSyncToken(), museSyncEnabled()]); };
+    let t = await tryKey('wrong'); check('v248 link: a wrong key says so and is not kept', /can’t open/.test(t[0]) && !t[1] && !t[2], t[0]);
+    repo.readOnly = true; t = await tryKey(KEY); repo.readOnly = false;
+    check('v248 link: a key that can only read says so and is not kept', /not save/.test(t[0]) && !t[1], t[0]);
+    const nav = pc.waitForNavigation({timeout: 20000}); await pc.fill('#lk-key', copied.k); await pc.click('#lk-go'); await nav; await pc.waitForTimeout(3500);
+    const all = p => p.evaluate(() => { const o = {}; CS.keys().filter(k => /^(calorie|coach)/.test(k) && !/^(coachmusesync|coachdiag|coachfaults|coachautobackup|coachbackup|coachoffcache|coachthumbs|coachtomb:|coachtrain:mode|coachtrain:rest)/.test(k)).sort().forEach(k => { let v = CS.getItem(k); try{ v = museSyncCanon(JSON.parse(v)); }catch(e){} if(v !== '[]' && v !== '{}') o[k] = v; }); return o; });
+    const settle = async () => { for(let i = 0; i < 40; i++){ await pc.waitForTimeout(400); const st = await Promise.all([ph, pc].map(p => p.evaluate(() => [museSyncState().head, museSyncBusy, museSyncLocalChanged(museSyncState())]))); if(st[0][0] === st[1][0] && st.every(x => !x[1] && !x[2])) return true; } return false; };
+    const diff = async () => { const A = await all(ph), B = await all(pc); return Object.keys(Object.assign({}, A, B)).filter(k => A[k] !== B[k]); };
+    let ok = await settle(), d = await diff();
+    const got = await pc.evaluate(() => [targets.kcal, loadProfile().name, trJSON(TR_RT, []).length, trIdx().length, loadWeightLog().length, obNeeded()]);
+    check('v248 link: pasting the key brings everything across (a blank computer never wins)', ok && !d.length && got[0] === 2750 && got[1] === 'Test' && got[2] >= 1 && got[3] === 1 && got[4] > 20 && !got[5], JSON.stringify(got) + ' ' + d.join(', '));
+    const soon = async (p, f, a) => { try{ await p.waitForFunction(f, a, {timeout: 9000}); return true; }catch(e){ return false; } };
+    // live, both ways
+    const mk = (n, m) => ({name: n, grams: 100, kcal: 111, protein: 5, carbs: 10, fat: 2, meal: m, micros: {}});
+    await pc.evaluate(e => { currentDate = new Date(); addEntry(e); }, mk('From computer', 'Lunch'));
+    check('v248 live: food added on the computer shows on the phone, untouched', await soon(ph, () => loadEntries(new Date()).some(e => e.name === 'From computer') && /From computer/.test(document.getElementById('entries').textContent)));
+    await ph.evaluate(() => { const es = loadEntries(new Date()); es.find(e => e.name === 'From computer').grams = 222; saveEntries(new Date(), es); renderDay(); });
+    check('v248 live: changed on the phone, changed on the computer', await soon(pc, () => (loadEntries(new Date()).find(e => e.name === 'From computer') || {}).grams === 222));
+    await pc.evaluate(() => { saveEntries(new Date(), loadEntries(new Date()).filter(e => e.name !== 'From computer')); renderDay(); });
+    check('v248 live: deleted on the computer, gone from the phone', await soon(ph, () => !loadEntries(new Date()).some(e => e.name === 'From computer')));
+    await ph.waitForTimeout(1800); await ph.evaluate(() => ledgerCheck('test')); await settle();
+    check('v248 live: ...and it stays gone', await ph.evaluate(() => !loadEntries(new Date()).some(e => e.name === 'From computer')) && await pc.evaluate(() => !loadEntries(new Date()).some(e => e.name === 'From computer')));
+    await ph.evaluate(() => setTargets({kcal: 2801, protein: 171, carbs: 333, fat: 77}, 'you', 'test'));
+    check('v248 live: a new target reaches the computer without a reload', await soon(pc, () => targets.kcal === 2801));
+    // both offline, both busy
+    await settle(); const off = async v => { opts.forEach(o => { o.off = v; }); };
+    const w0 = await ph.evaluate(() => waterMl(new Date())); await off(true);
+    await ph.evaluate(e => { currentDate = new Date(); addEntry(e); saveWaterMl(new Date(), waterMl(new Date()) + 250); lsSet('coachcheckin', JSON.stringify({'2026-01-02': {energy: 4}})); const r = trJSON(TR_RT, []); r[0].name = 'Push A'; trSave(TR_RT, r); const p = trPrefs(); p.focus = 1; trSave(TR_PREFS, p); lsSet('coachskipdays', JSON.stringify(['2026-02-01'])); }, mk('Phone offline', 'Snack'));
+    await pc.evaluate(e => { currentDate = new Date(); addEntry(e); saveWaterMl(new Date(), waterMl(new Date()) + 500); lsSet('coachcheckin', JSON.stringify({'2026-01-03': {energy: 2}})); const r = trJSON(TR_RT, []); r.push({id: 'r2', name: 'Pull', ex: []}); r[0].ex[0].sets = 5; trSave(TR_RT, r); const p = trPrefs(); p.blockMon = '2026-01-05'; trSave(TR_PREFS, p); lsSet('coachskipdays', JSON.stringify(['2026-02-02'])); }, mk('Computer offline', 'Dinner'));
+    await ph.waitForTimeout(900); await off(false); await Promise.all([ph, pc].map(p => p.evaluate(() => { window.dispatchEvent(new Event('online')); })));
+    ok = await soon(ph, () => loadEntries(new Date()).some(e => e.name === 'Computer offline')) && await soon(pc, () => loadEntries(new Date()).some(e => e.name === 'Phone offline')); await settle(); d = await diff();
+    const both = await pc.evaluate(() => ({w: waterMl(new Date()), ci: Object.keys(JSON.parse(CS.getItem('coachcheckin'))).length, rt: trJSON(TR_RT, []).map(r => r.name + ':' + (r.ex[0] || {}).sets), pr: [trPrefs().focus, trPrefs().blockMon], sk: JSON.parse(CS.getItem('coachskipdays')).length}));
+    check('v248 both changed while offline: food, water, check-ins, routines and settings all kept from both', ok && !d.length && both.w === w0 + 750 && both.ci === 2 && both.rt.includes('Push A:5') && both.rt.some(x => /^Pull/.test(x)) && both.pr[0] === 1 && both.pr[1] === '2026-01-05' && both.sk === 2, JSON.stringify(both) + ' ' + d.join(', '));
+    // quiet when nothing happens
+    await settle(); const p0 = repo.puts, n0 = repo.notModified; await pc.waitForTimeout(3000);
+    check('v248 live: two devices left alone write nothing (no ping-pong), and the looks are the free kind', repo.puts === p0 && repo.notModified > n0 + 4, (repo.puts - p0) + ' writes, ' + (repo.notModified - n0) + ' free looks');
+    check('v248 link: the key and this device\'s id never reach the files', !Object.values(repo.commits[repo.head].files).join('').match(/test-key-not-real|coachmusesync/));
+    check('v248 link: each says what it is linked with', await pc.evaluate(() => { linkPaint(); return /Linked with iPhone/.test(document.getElementById('pc-link').textContent); }) && await ph.evaluate(() => linkOthers()[0].n === 'Windows computer'));
+    // joining values on their own
+    const jv = await ph.evaluate(() => { const J = museSyncJoinVal, c = museSyncCanon; return [
+      c(J({a: 1, b: 2}, {a: 1, c: 3}, {a: 1})) === c({a: 1, b: 2, c: 3}), c(J({a: 1}, {a: 1, b: 9}, {a: 1, b: 2})) === c({a: 1, b: 9}), c(J({a: 1}, {a: 1, b: 2, z: 1}, {a: 1, b: 2})) === c({a: 1, z: 1}),
+      c(J([{id: 1, v: 1}, {id: 3, v: 3}], [{id: 1, v: 5}, {id: 2, v: 2}], [{id: 1, v: 1}, {id: 2, v: 2}])) === c([{id: 1, v: 5}, {id: 3, v: 3}]), c(J(['a', 'c'], ['a', 'b', 'd'], ['a', 'b'])) === c(['a', 'c', 'd']), J(5, 7, 6) === 5, J(6, 7, 6) === 7, c(J([1, 1, 2], [1, 3], [1])) === c([1, 1, 2])]; });
+    check('v248 join: each side\'s changes kept, removals respected, one figure changed twice keeps this device\'s', jv.every(Boolean), jv.join());
+    check('v248 link: no errors on either', !ph.errs.length && !pc.errs.length, ph.errs.concat(pc.errs).join(' | '));
+
+    // the computer layout
+    const L = await pc.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {over: []};
+      document.querySelectorAll('#launch').forEach(x => { x.style.display = 'none'; }); window.COACH_LAUNCH_ON = false; document.documentElement.classList.remove('ln-lock');
+      for(const k of ['today', 'week', 'data', 'train', 'log']){ pcGo(k); await W(350); if(document.documentElement.scrollWidth > innerWidth + 1) o.over.push(k); }
+      o.log = !!document.querySelector('#view-log .lb-yr') && document.getElementById('c2-title').textContent; o.tabs = getComputedStyle(document.getElementById('c2-tabs')).display;
+      pcGo('today'); await W(200); const r = s => document.querySelector(s).getBoundingClientRect(); o.three = r('.ring-card').right <= r('#entries').left && r('#entries').right <= r('#body-panel').left; o.body = bodyCard.host.getBoundingClientRect().left >= r('.ring-card').left - 2;
+      const n = document.querySelectorAll('#view-day .pc-b > *').length; renderDay(); renderDay(); o.steady = n === document.querySelectorAll('#view-day .pc-b > *').length;
+      return o; });
+    check('v248 computer: rail, three columns on Today, nothing wider than the window, redraws keep their place', !L.over.length && L.log === 'Logbook' && L.tabs === 'none' && L.three && L.body && L.steady, JSON.stringify(L));
+    const at = await pc.evaluate(() => waterMl(new Date()));
+    await pc.keyboard.press('w'); await pc.keyboard.press('ArrowLeft'); const y = await pc.evaluate(() => [waterMl(new Date()), ymd(currentDate) === ymd(addDays(new Date(), -1))]); await pc.keyboard.press('t'); await pc.keyboard.press('3'); const k3 = await pc.evaluate(() => c2Cur());
+    await pc.keyboard.press('1'); await pc.keyboard.press('n'); await pc.waitForTimeout(400); const add = await pc.evaluate(() => document.activeElement.id); await pc.keyboard.type('3w'); const typed = await pc.evaluate(() => [document.getElementById('search-input').value, waterMl(new Date())]); await pc.keyboard.press('Escape'); await pc.waitForTimeout(300);
+    check('v248 computer: keys (W, arrows, T, 1-6, N, Esc), and never while typing', y[0] === at + 250 && y[1] && k3 === 'train' && add === 'search-input' && typed[0] === '3w' && typed[1] === at + 250 && await pc.evaluate(() => !document.querySelector('.sheet-backdrop.open')), JSON.stringify([y, k3, add, typed]));
+    const find = async q => { await pc.keyboard.press('Control+k'); await pc.fill('#pal-q', q); await pc.waitForTimeout(250); const l = await pc.evaluate(() => palR.map(r => r.g + ':' + r.t)); await pc.keyboard.press('Escape'); return l; };
+    const f = {food: await find('chicken'), ex: await find('bench'), nut: await find('magnes'), date: await find('yesterday'), list: await find('2 eggs and toast'), go: await find('sync')};
+    check('v248 find: foods, exercises, nutrients, days, a typed meal and settings', f.food[0].startsWith('Food:') && /^Exercise:.*Bench/.test(f.ex[0]) && f.nut[0] === 'Nutrient:Magnesium' && f.date.some(x => /^Day:/.test(x)) && f.list[0].startsWith('Log:') && f.go.some(x => /Go:Link a device/.test(x)), JSON.stringify(f).slice(0, 300));
+    const lb = await pc.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {}; pcGo('log'); const c = s => document.querySelector(s).click();
+      const day = lbDates().slice(-9)[0], v = dayScoreParts(day), x = lbDay(day); o.same = x.score === v.score && Math.round(x.kcal) === Math.round(v.verdict.kcal);
+      Object.keys(LB_M).forEach(m => { LB.m = m; lbDraw(); }); LB.m = 'score'; lbDraw(); o.cells = document.querySelectorAll('.lb-g .v').length;
+      c('[data-lbt=days]'); o.rows = document.querySelectorAll('.lb-t tbody tr').length; c('[data-lbs=kcal]'); const ks = lbRows().r.map(r => r.kcal).filter(Boolean); o.sorted = ks.every((k, i) => !i || ks[i - 1] >= k); LB.q = 'phone offline'; lbDraw(); o.q = document.querySelectorAll('.lb-t tbody tr').length; LB.q = '';
+      c('[data-lbt=sess]'); o.sess = document.querySelectorAll('.lb-t tbody tr').length; c('[data-lbt=foods]'); o.foods = document.querySelectorAll('.lb-t tbody tr').length;
+      c('[data-lbt=days]'); c('[data-lbs=d]'); document.querySelector('tr[data-lbgo="' + day + '"]').click(); await W(300); o.went = ymd(currentDate) === day && c2Cur() === 'today' && !document.documentElement.classList.contains('pc-log'); currentDate = new Date(); renderDay(); return o; });
+    check('v248 logbook: same figures as the day, coloured squares, tables that sort, search and open', lb.same && lb.cells > 60 && lb.rows > 30 && lb.sorted && lb.q === 1 && lb.sess === 1 && lb.foods > 3 && lb.went, JSON.stringify(lb));
+    // narrow again: the phone's order comes back
+    const order = p => p.evaluate(() => { switchView('day'); renderDay(); return Array.from(document.getElementById('view-day').children).map(x => x.id || x.className).filter(x => !/nx-line|sk-card/.test(x)).join('|'); });
+    await pc.setViewportSize({width: 390, height: 844}); await pc.waitForTimeout(500); const a1 = await order(pc), a2 = await order(ph);
+    check('v248 computer: a narrow window is the phone layout again, in the phone\'s order', a1 === a2 && await pc.evaluate(() => !isPC() && document.documentElement.scrollWidth <= innerWidth), a1 === a2 ? '' : a1.slice(0, 200) + ' vs ' + a2.slice(0, 200));
+    const pg = await ph.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); switchView('data'); await W(300); document.getElementById('open-lb').click(); await W(500); const el = document.getElementById('lb-backdrop'), r = {open: el.classList.contains('open'), t: Array.from(el.querySelectorAll('.lb-tabs .tab')).map(x => x.textContent).join(), v: el.querySelectorAll('.lb-g .v').length, wide: el.querySelector('.sheet').scrollWidth <= innerWidth}; closeSheet('lb-backdrop'); return r; });
+    check('v248 logbook: a page on the phone, from Insights', pg.open && pg.t === 'Year,Foods' && pg.v > 60 && pg.wide, JSON.stringify(pg));
+    // USDA answering with a web page is not a fault
+    const us = await ph.evaluate(async () => { const f0 = window.fetch; window.fetch = async () => new Response('<html>busy</html>', {status: 503}); CS.setItem('coachfdckey', 'x'); let m = ''; faultLoad(); const n = faultLog.size; try{ await fdcRequest('/food/1'); }catch(e){ m = e.message; } window.fetch = f0; CS.removeItem('coachfdckey'); return [m, faultLog.size === n]; });
+    check('v248 USDA: a web page back instead of data is handled, not logged as a fault', us[0] === 'HTTP 503' && us[1], us[0]);
+    check('v248: no errors', !ph.errs.length && !pc.errs.length, ph.errs.concat(pc.errs).join(' | '));
+    s.close(); await ph.context().close(); await pc.context().close();
+  },
   async v247(b){
     const s = serve(NEW), ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
     const p = await page(b, s.url, {ctx, time: '2026-12-22T13:00:00'});

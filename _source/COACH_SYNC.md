@@ -82,6 +82,21 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - Fuel reminders go out 3 h before each planned session in `coachplan:weeks` (via Jot's reminder helper; ids and times only).
   To change when they come, change the plan.
 
+## v248 (26 Dec 2026): two devices, one COACH
+- COACH now runs on Bailey's phone **and computer** at once, both through these same files. Nothing moved and no file changed shape.
+- New saved key **`coachdevices`** (in `store`) = `{"<id>": {"n": "iPhone", "at": ms}}`: each linked device and when it last sent something. Leave it alone.
+- `coach/index.json` `updatedBy` is now `phone` or `computer` (it was always `phone`); commit messages say the same.
+- **It looks for changes while open:** every 5 s with two devices linked (20 s if left alone, once a minute for one device), and sends about 3 s after
+  a change (30 s for one device). So what Muse adds shows up by itself; no need to close and reopen COACH.
+- **Changed in two places** is now joined, not picked: a `store` item is compared piece by piece with the last synced copy, so a routine renamed on the
+  phone and one added on the computer both stay. Only the same figure changed on both sides keeps the sending device's. Water adds up both sides'
+  changes (it used to keep the larger). Ticks follow the side that changed them.
+- A device with no food, weight or workouts takes the synced copy whole.
+- `insights.json` is worked out at most every 20 minutes (check its `at`).
+- This replaces older lines in this guide that say the phone doesn't poll, that COACH is one phone, that water keeps the larger amount, or that a store
+  item keeps the phone's copy.
+- Computer layout, Logbook (year, days, sessions, foods) and Find are display only: nothing new is saved.
+
 ### Muse's app changes
 - (none yet)
 
@@ -164,7 +179,7 @@ rather than guessing.
   that side, an entry added on either side is kept, an entry changed on
   both sides keeps the newer copy (`upd`, then `at`) and is listed in
   Settings ("kept the newer copy"). Water changed on both sides keeps the
-  larger amount. Training and complete ticks changed on both sides are
+  larger amount (until v248; now both sides' water adds up). Training and complete ticks changed on both sides are
   kept if either side ticked them. The weight log merges by date; a date
   weighed on both sides keeps the phone's reading and Settings says so.
   Nothing is ever deleted silently outside that rule.
