@@ -1,4 +1,4 @@
-const CACHE = 'coach-v248';
+const CACHE = 'coach-v249';
 // v132: the food tables and the UK packets sit in their own cache, which is
 // kept from one app version to the next. Their file names change only when
 // their contents do, so an app update no longer downloads ~7 MB again.
@@ -6,7 +6,7 @@ const DATA_CACHE = 'coach-data';
 const DATA_ASSETS = ["./foods.96a332b7c2.js", "./packets.e1c06d1f51.txt"];
 // The barcode library now ships with the app rather than loading from a CDN,
 // so it is a normal first-party asset and cannot fail independently.
-const ASSETS = ['./index.html', './manifest.json', './zxing.js', './icon-180.png', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./index.html', './manifest.json', './zxing.js', './icon-180.png', './icon-192.png', './icon-512.png', './favicon.svg', './favicon-32.png'];
 const EXTRA = [];
 
 self.addEventListener('install', e=>{

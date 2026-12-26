@@ -45,7 +45,7 @@ function serve(dir){
     if(f.endsWith('/')) f += 'index.html';
     fs.readFile(f, (e, d)=>{
       if(e){ r.writeHead(404); r.end(); return; }
-      r.writeHead(200, {'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'text/plain', 'Cache-Control': 'no-cache'});
+      r.writeHead(200, {'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : f.endsWith('.svg') ? 'image/svg+xml' : 'text/plain', 'Cache-Control': 'no-cache'});
       r.end(d);
     });
   }).listen(port);
@@ -635,7 +635,7 @@ const TESTS = {
     let root = dir;
     const srv = http.createServer((q, r)=>{ const u = decodeURIComponent(q.url.split('?')[0]); hits[u] = (hits[u] || 0) + 1;
       let f = path.join(root, u); if(f.endsWith('/')) f += 'index.html';
-      fs.readFile(f, (e, d)=>{ if(e){ r.writeHead(404); r.end(); return; } r.writeHead(200, {'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'text/plain', 'Cache-Control': 'no-cache'}); r.end(d); }); }).listen(port);
+      fs.readFile(f, (e, d)=>{ if(e){ r.writeHead(404); r.end(); return; } r.writeHead(200, {'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : f.endsWith('.svg') ? 'image/svg+xml' : 'text/plain', 'Cache-Control': 'no-cache'}); r.end(d); }); }).listen(port);
     const ctx = await b.newContext();
     const p = await page(b, 'http://localhost:' + port + '/', {ctx, sw: true, wait: 6000});
     const rows = await p.evaluate(()=>LOCAL_FOODS.length);
@@ -3158,6 +3158,8 @@ const TESTS = {
     check('v248 join: each side\'s changes kept, removals respected, one figure changed twice keeps this device\'s', jv.every(Boolean), jv.join());
     check('v248 link: no errors on either', !ph.errs.length && !pc.errs.length, ph.errs.concat(pc.errs).join(' | '));
 
+    const ic = await pc.evaluate(async () => Promise.all(Array.from(document.querySelectorAll('link[rel~=icon]')).map(async l => { const i = new Image(); i.src = l.href; await i.decode(); return i.width > 0; })));
+    check('v249 tab: the COACH logo is linked and loads', ic.length === 2 && ic.every(Boolean), ic.join());
     // the computer layout
     const L = await pc.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {over: []};
       document.querySelectorAll('#launch').forEach(x => { x.style.display = 'none'; }); window.COACH_LAUNCH_ON = false; document.documentElement.classList.remove('ln-lock');

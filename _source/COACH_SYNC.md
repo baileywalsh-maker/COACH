@@ -97,6 +97,9 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
   item keeps the phone's copy.
 - Computer layout, Logbook (year, days, sessions, foods) and Find are display only: nothing new is saved.
 
+## v249 (26 Dec 2026)
+- Look only: COACH's logo in the browser tab. Nothing saved or synced changed.
+
 ### Muse's app changes
 - (none yet)
 

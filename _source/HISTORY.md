@@ -6,6 +6,9 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v249 (26 Dec 2026): logo in the browser tab
+- `favicon.svg` + `favicon-32.png` (static/), linked in the head; the same mark in the computer rail. Test in suite `v248`.
+
 ## v248 (26 Dec 2026): on the computer, linked devices, Logbook
 - **Linked devices** (`43b-link.js`, `44-muse-sync.js`): Settings → Sync → Copy key for another device; link card on a new device (`linkCard`, from the welcome
   screen). A blank device takes everything (`blank` in `museSyncRun`) and reloads. Live: `linkPoll` (ref + ETag, 304s are free), `linkSoonMs`. One sync at a time

@@ -21,7 +21,7 @@ const PC_NAV = [['today', 'Today', C2_I.today], ['week', 'Week', C2_I.week], ['t
 function pcBuild(){
   if(document.getElementById('pc-side')) return;
   const s = document.createElement('aside'); s.id = 'pc-side'; s.setAttribute('aria-label', 'COACH');
-  s.innerHTML = '<div class="pc-brand"><svg viewBox="0 0 34 34" width="34" height="34" fill="none" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#14171d"/><circle cx="17" cy="17" r="8" stroke="rgba(127,224,176,.22)"/><path d="M17 9a8 8 0 1 1-7.6 5.5" stroke="#7fe0b0"/></svg><b>COACH</b></div>' +
+  s.innerHTML = '<div class="pc-brand"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14171d"/><path d="M16 7a9 9 0 1 1-9 9" fill="none" stroke="#7fe0b0" stroke-width="4.4" stroke-linecap="round"/></svg><b>COACH</b></div>' +
     '<button type="button" class="pc-new" id="pc-add">' + C2_I.add + '<span>Log food</span><kbd>N</kbd></button><button type="button" class="pc-find" id="pc-find">' + PC_IC.find + '<span>Find anything</span><kbd>' + PC_CMD + 'K</kbd></button>' +
     '<nav>' + PC_NAV.map((n, i) => '<button type="button" data-pcn="' + n[0] + '">' + n[2] + '<span>' + n[1] + '</span><kbd>' + (i + 1) + '</kbd></button>').join('') + '</nav>' +
     '<div class="pc-foot"><button type="button" id="pc-set">' + C2_I.cog + '<span>Settings</span></button><button type="button" id="pc-link" class="pc-link"></button></div>';

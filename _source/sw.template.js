@@ -6,7 +6,7 @@ const DATA_CACHE = 'coach-data';
 const DATA_ASSETS = __DATA_ASSETS__;
 // The barcode library now ships with the app rather than loading from a CDN,
 // so it is a normal first-party asset and cannot fail independently.
-const ASSETS = ['./index.html', './manifest.json', './zxing.js', './icon-180.png', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./index.html', './manifest.json', './zxing.js', './icon-180.png', './icon-192.png', './icon-512.png', './favicon.svg', './favicon-32.png'];
 const EXTRA = [];
 
 self.addEventListener('install', e=>{
