@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v249**.
+Current version: **v250**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. On my iPhone
@@ -71,7 +71,7 @@ My own calorie, nutrition, hydration and training tracker. Personal use only. On
 - **Fault log** (`00-faults.js`, v247): every silent catch reports itself to `coachfaults`. New code can keep using `catch(e){}`.
 - **Next weight:** `trNextLoad` is the only rule (v247); `trTarget` and `trTargetFrom` both use it.
 - **Build:** the built page has comments and unused fonts stripped (`lean` in build.py). Read the source, not `index.html`.
-- **Morning page:** weigh-in tape, yesterday, Eat or Train. Streak medals by month.
+- **Morning page** (once a day across linked devices, v250: `lnHold`, `lnSynced`): weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
 - **Plan week** (v234): each planned day picks one of the four program sessions (`rt` in `coachplan:weeks`); a week without the four once each shows "Needs fixing". **Copy for sheet** on Workout wrapped (`65-sheet-v234.js`) copies load/reps/RIR (paste at L32, L53... on the session tab) then notes (paste at AF); also in History. v236: per-set `rir` box on program exercises. His AD/AE columns are locked: never paste across them.
 

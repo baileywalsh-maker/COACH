@@ -4984,6 +4984,11 @@ html.focus-on #c2-tabs,html.focus-on #c2-nav,html.focus-on #tr-rest{display:none
 .lk .lk-say.bad{color:#ffb4a5}
 .lk-back{border:0;background:none;color:var(--t2);font:700 14.5px var(--ui);min-height:44px;padding:0 20px}
 html.c2 .ob-ghost.ob-link{background:rgba(255,255,255,.07);color:var(--t1);height:52px;border-radius:26px}
+.ln-hold{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;animation:lkIn .4s .2s forwards}
+.ln-hold h1{font:800 34px/1.08 var(--display);letter-spacing:-.035em;margin:0 0 8px;color:var(--t1)}
+.ln-hold p{font:500 15px var(--ui);color:var(--t2);margin:0}
+.ln-hold .lk-art i{animation:lkDot 1s infinite both}.ln-hold .lk-art i:nth-of-type(2){animation-delay:.16s}.ln-hold .lk-art i:nth-of-type(3){animation-delay:.32s}
+.ln-in.still .ln-rise{animation:none!important;opacity:1!important;transform:none!important}
 #view-log{display:none}
 #lb-backdrop .lb{padding:4px 16px 24px}
 .lb-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
@@ -5064,6 +5069,8 @@ html.c2 .lb-g button{transition:box-shadow .15s}
 #pc-side,#pc-days,#pc-pal{display:none}
 @media(min-width:1000px){
 html.pc{--rail:232px;scrollbar-color:#2b303a transparent;scrollbar-gutter:stable}
+html.pc body{overflow:visible}
+html.pc.pt-lock{overflow:hidden}
 html.pc #c2-tabs,html.pc #c2-nav,html.pc #ptr,html.pc #target-btn{display:none!important}
 html.pc .wrap:not(.ln-in){max-width:none!important;margin:0!important;padding:26px 36px 70px calc(var(--rail) + 36px)!important}
 html.pc .wrap:not(.ln-in)>*{max-width:1320px!important;margin-left:auto!important;margin-right:auto!important}
@@ -5190,7 +5197,8 @@ html.pc .pc-cols.two{grid-template-columns:minmax(0,1fr) 320px;gap:0 26px}
 html.pc #data-body{columns:1}
 html.pc .lb-tabs{flex-basis:340px}html.pc .lb-t td,html.pc .lb-t th button{padding-inline:6px}
 }
-@media(prefers-reduced-motion:reduce){.lk,.lk-art i,.pal,.pc-link.flash,.pc-link>i,html.pc .sheet{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.lk,.ln-hold,.lk-art i,.pal,.pc-link.flash,.pc-link>i,html.pc .sheet{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.ln-hold{opacity:1}.ln-hold .lk-art i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -6565,7 +6573,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "249";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "250";</script>
 <script src="foods.96a332b7c2.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -24526,6 +24534,11 @@ async function linkPoll(){
   }catch(e){ /* no signal: the next look will do */ }
   linkBusy = false; linkPaint();
 }
+async function linkCatchUp(ms){
+  var end = Date.now() + ms, wait = function(t){ return new Promise(function(z){ setTimeout(z, t); }); };
+  var run = (async function(){ while(Date.now() < end){ var s = null; try{ s = await museSyncNow({auto: true, quiet: true}); }catch(e){fault(e,'43b-link:70')} if(!s || s.reason !== 'busy') return; await wait(250); } })();
+  await Promise.race([run, wait(ms)]);
+}
 function linkLoop(){
   clearTimeout(linkTimer);
   linkTimer = setTimeout(function(){ Promise.resolve(linkPoll()).then(linkLoop, linkLoop); }, window.__LINK_MS || (!linkOthers().length ? 60000 : Date.now() - linkTouched > 180000 ? 20000 : 5000));
@@ -24569,7 +24582,7 @@ async function linkCopy(btn){
   var sp = btn.querySelector('span'); btn.classList.toggle('done', ok);
   if(sp) sp.textContent = ok ? 'Key copied' : 'Couldn\u2019t copy it here';
   if(say && ok) say.innerHTML = '<b>Now, on the other device:</b> open COACH, choose <b>Link this ' + (linkKind() === 'phone' ? 'computer' : 'phone') + '</b> (or Settings, Sync) and paste it. Then delete it from wherever you sent it.';
-  try{ buzz('tap'); }catch(e){fault(e,'43b-link:115')}
+  try{ buzz('tap'); }catch(e){fault(e,'43b-link:121')}
   setTimeout(function(){ if(btn.isConnected){ btn.classList.remove('done'); sp.textContent = 'Copy key for another device'; } }, 4000);
 }
 async function linkWith(key){
@@ -25465,7 +25478,7 @@ async function museSyncRun(opts){
     if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1048')} museSyncRestored = 0; }
     try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1049')}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1051')} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1051')} try{ lnSynced(); }catch(e){fault(e,'44-muse-sync:1051')} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1054')}
@@ -25494,7 +25507,7 @@ function museSyncSoon(){
   }catch(e){fault(e,'44-muse-sync:1078')}
 }
 try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1082')}
-setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1083')} }, 2000);
+setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1083')} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1086')} }
 });
@@ -28062,20 +28075,45 @@ function lnOpen(){
   const el = lnEl(); el.classList.remove('out'); el.style.display = '';
   document.documentElement.classList.add('ln-lock');
   el.classList.remove('night');
+  if(lnMorningDue() && linkReady() && linkOthers().length && navigator.onLine !== false){ lnHold(); return; }
+  lnShow();
+}
+function lnHold(){
+  lnState = Object.assign(lnState || {}, {page: 'hold'});
+  const o = linkOthers()[0].n, box = document.getElementById('ln-in');
+  box.className = 'ln-in';
+  box.innerHTML = '<div class="ln-hold"><div class="lk-art" aria-hidden="true">' + LINK_I[/computer|mac/i.test(o) ? 'computer' : 'phone'] + '<i></i><i></i><i></i>' + LINK_I[linkKind()] + '</div><h1>' + lnGreeting() + '</h1><p role="status">Catching up with your ' + esc(o) + '</p></div>';
+  linkCatchUp(6000).then(() => { if(lnState && lnState.page === 'hold') lnShow(); });
+}
+function lnSig(){
+  const t = todayYMD(), y = ymd(addDays(new Date(), -1));
+  return JSON.stringify([lnMorningDue(), (loadWeightLog().find(e => e.date === t) || {}).kg, ciGet(t), [t, y].map(d => [CS.getItem(dkey(parseYMD(d))), CS.getItem(COMPLETE_PREFIX + d)]), trIdx().length, CS.getItem(TR_RT), CS.getItem('coachplan:weeks'), snapFor(new Date()).kcal]);
+}
+function lnSynced(){
+  const el = document.getElementById('launch'); if(!lnState || !el || el.style.display === 'none' || el.classList.contains('out')) return;
+  const box = document.getElementById('ln-in'), pg = lnState.page;
+  if((pg !== 'morning' && pg !== 'choose') || box.classList.contains('leaving') || lnState.sig === lnSig()) return;
+  if(pg === 'choose') lnChoose(false);
+  else if(!lnMorningDue()) lnShow();                                    // checked in on the other device: nothing left to ask
+  else { const kg = lnState.weigh && lnState.kg !== lnState.base ? lnState.kg : null; if(kg != null && lnWeighDue()) return; lnMorning(); }   // never under your thumb mid weigh-in
+  document.getElementById('ln-in').classList.add('still');
+}
+function lnShow(){
+  document.getElementById('ln-in').classList.remove('still');
   if(lnMorningDue()) lnMorning(); else if(typeof deEndedToday === 'function' && deEndedToday()) deNight(false); else lnChoose(false);
 }
 function lnClose(mode){
   const el = document.getElementById('launch'); if(!el) return;
   el.classList.add('out'); el.dataset.mode = mode || '';
   document.documentElement.classList.remove('ln-lock');
-  try{ setMode(mode, true); }catch(e){fault(e,'45-launch:102')}
+  try{ setMode(mode, true); }catch(e){fault(e,'45-launch:129')}
   setTimeout(() => { el.style.display = 'none'; el.classList.remove('out'); }, 520);
   window.COACH_LAUNCH_ON = false;
-  if(!lnState || !lnState.after){ (lnState = lnState || {}).after = true; setTimeout(() => { try{ coachAfterLaunch(); }catch(e){fault(e,'45-launch:105')} skCelebrateDue(); }, 560); }
+  if(!lnState || !lnState.after){ (lnState = lnState || {}).after = true; setTimeout(() => { try{ coachAfterLaunch(); }catch(e){fault(e,'45-launch:132')} skCelebrateDue(); }, 560); }
   else setTimeout(skCelebrateDue, 560);
 }
 function lnMorning(){
-  lnState = Object.assign(lnState || {}, {page: 'morning'});
+  lnState = Object.assign(lnState || {}, {page: 'morning', sig: lnSig()});
   const box = document.getElementById('ln-in');
   const log = loadWeightLog(), today = todayYMD(), p = loadProfile();
   const due = lnWeighDue();
@@ -28124,7 +28162,7 @@ function lnMorning(){
     lnState.weigh = !off; skip.classList.toggle('on', off); skip.setAttribute('aria-checked', String(off));
     skip.closest('.ln-weigh').classList.toggle('skipped', off);
     const go = document.querySelector('#ln-go span'); if(go) go.textContent = off ? 'Start the day, no weigh-in' : 'Start the day';
-    try{ buzz('tap'); }catch(e){fault(e,'45-launch:168')}
+    try{ buzz('tap'); }catch(e){fault(e,'45-launch:195')}
   };
   lnYesterdayWire();
   document.getElementById('ln-go').onclick = lnStart;
@@ -28171,7 +28209,7 @@ function lnTapeWire(){
     if(v === lnState.kg) return;
     lnState.kg = v;
     if(document.activeElement !== inp) inp.value = lnKg(v);
-    if(lastTenth !== null && Math.floor(v) !== Math.floor(lastTenth)){ try{ buzz(); }catch(e){fault(e,'45-launch:218')} }
+    if(lastTenth !== null && Math.floor(v) !== Math.floor(lastTenth)){ try{ buzz(); }catch(e){fault(e,'45-launch:245')} }
     lastTenth = v; lnDelta();
   };
   const goTo = (v, smooth) => { syncing = true; tape.scrollTo({left: toPos(v), behavior: smooth ? 'smooth' : 'auto'}); setTimeout(() => syncing = false, smooth ? 350 : 30); };
@@ -28180,7 +28218,7 @@ function lnTapeWire(){
   inp.addEventListener('input', () => { const v = parseFloat(String(inp.value).replace(',', '.')); if(v > 20 && v < 400){ lnState.kg = Math.round(v * 10) / 10; goTo(lnState.kg, true); lnDelta(); } });
   inp.addEventListener('blur', () => { inp.value = lnKg(lnState.kg); });
   document.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => {
-    lnState.kg = Math.round((lnState.kg + Number(b.dataset.ls)) * 10) / 10; inp.value = lnKg(lnState.kg); goTo(lnState.kg, true); lnDelta(); try{ tick(); }catch(e){fault(e,'45-launch:227')}
+    lnState.kg = Math.round((lnState.kg + Number(b.dataset.ls)) * 10) / 10; inp.value = lnKg(lnState.kg); goTo(lnState.kg, true); lnDelta(); try{ tick(); }catch(e){fault(e,'45-launch:254')}
   });
 }
 function lnYesterday(){
@@ -28204,33 +28242,33 @@ function lnYesterdayWire(){
   const sk = document.getElementById('ln-yd-skip');
   if(sk) sk.onclick = () => {
     setDaySkipped(ymd(addDays(new Date(), -1)), true);
-    try{ sfx('dayDone'); }catch(e){fault(e,'45-launch:252')}
+    try{ sfx('dayDone'); }catch(e){fault(e,'45-launch:279')}
     sk.classList.add('on');
-    setTimeout(() => { const c = document.getElementById('ln-yday'); c.innerHTML = lnYesterday(); lnYesterdayWire(); try{ renderDay(); renderStreak(); }catch(e){fault(e,'45-launch:254')} }, 420);
+    setTimeout(() => { const c = document.getElementById('ln-yday'); c.innerHTML = lnYesterday(); lnYesterdayWire(); try{ renderDay(); renderStreak(); }catch(e){fault(e,'45-launch:281')} }, 420);
   };
   const b = document.getElementById('ln-yd-tick'); if(!b) return;
   b.onclick = () => {
     setDayComplete(ymd(addDays(new Date(), -1)), true);
-    try{ sfx('dayDone'); }catch(e){fault(e,'45-launch:259')}
+    try{ sfx('dayDone'); }catch(e){fault(e,'45-launch:286')}
     b.classList.add('on');
-    setTimeout(() => { const c = document.getElementById('ln-yday'); c.innerHTML = lnYesterday(); lnYesterdayWire(); try{ renderDay(); }catch(e){fault(e,'45-launch:261')} }, 420);
+    setTimeout(() => { const c = document.getElementById('ln-yday'); c.innerHTML = lnYesterday(); lnYesterdayWire(); try{ renderDay(); }catch(e){fault(e,'45-launch:288')} }, 420);
   };
 }
 function lnStart(){
-  if(lnState.weigh){
+  if(lnState.weigh && !loadWeightLog().some(e => e.date === todayYMD())){
     if(!commitWeighIn(lnState.kg, todayYMD(), false)) return;
   }
   lsSet(LASTPROMPT_KEY, todayYMD());
   lsSet(LAUNCH_DAY, todayYMD());
-  try{ runAutoAdapt(); renderDay(); renderStreak(); }catch(e){fault(e,'45-launch:271')}
-  try{ CS.flushNow(); }catch(e){fault(e,'45-launch:272')}     // v172: straight into the store, not a moment later
-  try{ sfx('dayDone'); buzz('big'); }catch(e){fault(e,'45-launch:273')}
+  try{ runAutoAdapt(); renderDay(); renderStreak(); }catch(e){fault(e,'45-launch:299')}
+  try{ CS.flushNow(); }catch(e){fault(e,'45-launch:300')}     // v172: straight into the store, not a moment later
+  try{ sfx('dayDone'); buzz('big'); }catch(e){fault(e,'45-launch:301')}
   const go = document.getElementById('ln-go'); if(go) go.classList.add('pressed');
   document.getElementById('ln-in').classList.add('leaving');
   setTimeout(() => lnChoose(true), 380);
 }
 function lnChoose(fromMorning){
-  lnState = Object.assign(lnState || {}, {page: 'choose'});
+  lnState = Object.assign(lnState || {}, {page: 'choose', sig: lnSig()});
   const box = document.getElementById('ln-in');
   const t = snapFor(new Date()), es = loadEntries(new Date());
   const eaten = es.reduce((a, e) => a + (Number(e.kcal) || 0), 0), prot = es.reduce((a, e) => a + (Number(e.protein) || 0), 0);
@@ -28251,9 +28289,9 @@ function lnChoose(fromMorning){
     }
     const today = new Date(), mon = addDays(today, -((today.getDay() + 6) % 7));
     for(let i = 0; i < 7; i++){ const ds = ymd(addDays(mon, i)); const on = idx.some(w => w.d === ds);
-      let pl = false; try{ pl = !on && typeof planTimeFor === 'function' && planTimeFor(ds) !== null; }catch(e){fault(e,'45-launch:303')}
+      let pl = false; try{ pl = !on && typeof planTimeFor === 'function' && planTimeFor(ds) !== null; }catch(e){fault(e,'45-launch:331')}
       dots += '<i class="' + (on ? 'on' : '') + (pl ? ' plan on' : '') + (ds === todayYMD() ? ' now' : '') + (ds > todayYMD() ? ' fut' : '') + '"><b>' + 'MTWTFSS'[i] + '</b></i>'; }
-  }catch(e){fault(e,'45-launch:305')}
+  }catch(e){fault(e,'45-launch:333')}
   box.className = 'ln-in choose v2' + (fromMorning ? ' after' : '');
   box.innerHTML = '<div class="ln-choose lc">' +
     '<div class="ln-top ln-rise" style="--d:0"><div class="ln-date">' + (fromMorning ? 'Day started' : lnGreeting()) + '</div><h1 class="ln-hi">What\'s first?</h1></div>' +
@@ -28263,7 +28301,7 @@ function lnChoose(fromMorning){
       '<span class="lc-t"><b>' + trMain + '</b><small>' + trSub + '</small></span><span class="lc-week">' + dots + '</span></button>' +
     '<div class="ln-hint ln-rise" style="--d:3">' + (typeof isPC === 'function' && isPC() ? 'Switch any time from the side' : 'Switch any time from the tabs at the bottom') + '</div></div>';
   box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
-    b.classList.add('chosen'); try{ tick(); }catch(e){fault(e,'45-launch:315')}
+    b.classList.add('chosen'); try{ tick(); }catch(e){fault(e,'45-launch:343')}
     setTimeout(() => lnClose(b.dataset.pick), 160);
   });
 }
@@ -28312,7 +28350,7 @@ function skCelebrate(x, days){
     '<div class="sk-cele-k">' + label + ' STREAK</div><div class="sk-cele-n">' + esc(x.n) + '</div>' +
     '<div class="sk-cele-l">' + esc(x.line) + '<br>' + days + ' days in a row.</div><button class="sk-cele-b">Keep it burning</button></div>';
   document.body.appendChild(el);
-  try{ sfx('streak'); buzz('big'); }catch(e){fault(e,'45-launch:367')}
+  try{ sfx('streak'); buzz('big'); }catch(e){fault(e,'45-launch:395')}
   requestAnimationFrame(() => el.classList.add('on'));
   const close = () => { el.classList.remove('on'); el.classList.add('off'); setTimeout(() => el.remove(), 450); };
   el.querySelector('.sk-cele-b').onclick = close;

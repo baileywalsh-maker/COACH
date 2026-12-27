@@ -1048,7 +1048,7 @@ async function museSyncRun(opts){
     if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){} museSyncRestored = 0; }
     try{ renderBackupNag(); }catch(e){}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){} try{ lnSynced(); }catch(e){} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
       try{ if(typeof buzz === 'function') buzz('big'); }catch(e){}
@@ -1080,7 +1080,7 @@ function museSyncSoon(){
 // Startup: paint the Settings row, sync quietly shortly after opening,
 // and once more when the app is put away — the same three moments Jot uses.
 try{ museSyncRenderRow(); }catch(e){}
-setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){} }, 2000);
+setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
 document.addEventListener('visibilitychange', function(){
   // v228: the food you just added goes to disk first; the sync waits its turn.
   if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){} }

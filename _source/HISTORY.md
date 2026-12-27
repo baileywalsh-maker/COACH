@@ -6,6 +6,12 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v250 (27 Dec 2026): mouse wheel, and one morning check-in for both devices
+- The computer asked for the check-in again: `lnOpen` drew the morning page from its own copy before any sync, and a sync never redrew it. Now `lnHold` asks the other
+  device first (`linkCatchUp`, up to 6 s; only when linked, due and online), `lnSynced` redraws or closes the morning and Eat or Train pages when news lands (`lnSig`), a
+  weigh-in that arrived is never overwritten by `lnStart`, and a linked device syncs 0.4 s after opening (was 2 s).
+- The wheel only scrolled over the rail: `html` and `body` both had `overflow-x:hidden`, which made `body` a second scroller with no room, and `overscroll-behavior:none` kept the wheel there. `html.pc body{overflow:visible}`. Wheel test in suite `v248` (every screen, a sheet, a page).
+
 ## v249 (26 Dec 2026): logo in the browser tab
 - `favicon.svg` + `favicon-32.png` (static/), linked in the head; the same mark in the computer rail. Test in suite `v248`.
 

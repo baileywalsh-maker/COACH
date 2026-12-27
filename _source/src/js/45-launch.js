@@ -93,6 +93,33 @@ function lnOpen(){
   const el = lnEl(); el.classList.remove('out'); el.style.display = '';
   document.documentElement.classList.add('ln-lock');
   el.classList.remove('night');
+  // v250: you may have checked in on your other device already, so ask it before asking you.
+  if(lnMorningDue() && linkReady() && linkOthers().length && navigator.onLine !== false){ lnHold(); return; }
+  lnShow();
+}
+function lnHold(){
+  lnState = Object.assign(lnState || {}, {page: 'hold'});
+  const o = linkOthers()[0].n, box = document.getElementById('ln-in');
+  box.className = 'ln-in';
+  box.innerHTML = '<div class="ln-hold"><div class="lk-art" aria-hidden="true">' + LINK_I[/computer|mac/i.test(o) ? 'computer' : 'phone'] + '<i></i><i></i><i></i>' + LINK_I[linkKind()] + '</div><h1>' + lnGreeting() + '</h1><p role="status">Catching up with your ' + esc(o) + '</p></div>';
+  linkCatchUp(6000).then(() => { if(lnState && lnState.page === 'hold') lnShow(); });
+}
+// What the open page was drawn from; when a sync changes that, it's drawn again.
+function lnSig(){
+  const t = todayYMD(), y = ymd(addDays(new Date(), -1));
+  return JSON.stringify([lnMorningDue(), (loadWeightLog().find(e => e.date === t) || {}).kg, ciGet(t), [t, y].map(d => [CS.getItem(dkey(parseYMD(d))), CS.getItem(COMPLETE_PREFIX + d)]), trIdx().length, CS.getItem(TR_RT), CS.getItem('coachplan:weeks'), snapFor(new Date()).kcal]);
+}
+function lnSynced(){
+  const el = document.getElementById('launch'); if(!lnState || !el || el.style.display === 'none' || el.classList.contains('out')) return;
+  const box = document.getElementById('ln-in'), pg = lnState.page;
+  if((pg !== 'morning' && pg !== 'choose') || box.classList.contains('leaving') || lnState.sig === lnSig()) return;
+  if(pg === 'choose') lnChoose(false);
+  else if(!lnMorningDue()) lnShow();                                    // checked in on the other device: nothing left to ask
+  else { const kg = lnState.weigh && lnState.kg !== lnState.base ? lnState.kg : null; if(kg != null && lnWeighDue()) return; lnMorning(); }   // never under your thumb mid weigh-in
+  document.getElementById('ln-in').classList.add('still');
+}
+function lnShow(){
+  document.getElementById('ln-in').classList.remove('still');
   if(lnMorningDue()) lnMorning(); else if(typeof deEndedToday === 'function' && deEndedToday()) deNight(false); else lnChoose(false);
 }
 function lnClose(mode){
@@ -107,7 +134,7 @@ function lnClose(mode){
 }
 
 function lnMorning(){
-  lnState = Object.assign(lnState || {}, {page: 'morning'});
+  lnState = Object.assign(lnState || {}, {page: 'morning', sig: lnSig()});
   const box = document.getElementById('ln-in');
   const log = loadWeightLog(), today = todayYMD(), p = loadProfile();
   const due = lnWeighDue();
@@ -263,7 +290,8 @@ function lnYesterdayWire(){
 }
 
 function lnStart(){
-  if(lnState.weigh){
+  // v250: a weigh-in that arrived from the other device stands.
+  if(lnState.weigh && !loadWeightLog().some(e => e.date === todayYMD())){
     if(!commitWeighIn(lnState.kg, todayYMD(), false)) return;
   }
   lsSet(LASTPROMPT_KEY, todayYMD());
@@ -278,7 +306,7 @@ function lnStart(){
 
 /* ---------- Eat or Train ---------- */
 function lnChoose(fromMorning){
-  lnState = Object.assign(lnState || {}, {page: 'choose'});
+  lnState = Object.assign(lnState || {}, {page: 'choose', sig: lnSig()});
   const box = document.getElementById('ln-in');
   // v189: two clean cards, each with the one thing worth knowing: food so far, and the next session.
   const t = snapFor(new Date()), es = loadEntries(new Date());

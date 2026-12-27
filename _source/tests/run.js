@@ -118,6 +118,7 @@ function fakeGitHub(ctx, opt){
     if(m === 'OPTIONS') return route.fulfill({status: 204, headers: HD});
     const J = (x, st, h) => route.fulfill({status: st || 200, contentType: 'application/json', headers: Object.assign({}, HD, h), body: JSON.stringify(x)});
     if(opt.off) return route.abort('internetdisconnected');
+    if(opt.slow) await new Promise(r => setTimeout(r, opt.slow));
     if(opt.key && req.headers().authorization !== 'Bearer ' + opt.key) return J({}, /wrong/.test(req.headers().authorization) ? 404 : 401);
     if(R.readOnly && m !== 'GET') return J({}, 403);
     const path = url.split('/repos/baileywalsh-maker/coach-sync')[1].split('?')[0];
@@ -3151,6 +3152,32 @@ const TESTS = {
     check('v248 live: two devices left alone write nothing (no ping-pong), and the looks are the free kind', repo.puts === p0 && repo.notModified > n0 + 4, (repo.puts - p0) + ' writes, ' + (repo.notModified - n0) + ' free looks');
     check('v248 link: the key and this device\'s id never reach the files', !Object.values(repo.commits[repo.head].files).join('').match(/test-key-not-real|coachmusesync/));
     check('v248 link: each says what it is linked with', await pc.evaluate(() => { linkPaint(); return /Linked with iPhone/.test(document.getElementById('pc-link').textContent); }) && await ph.evaluate(() => linkOthers()[0].n === 'Windows computer'));
+    // v250: check in on the phone; the computer, opened later with yesterday's copy, doesn't ask again
+    {
+      await ph.evaluate(() => lsSet(LAUNCH_DAY, '2026-01-01')); await settle();
+      const open = async () => { await pc.goto('about:blank'); await pc.waitForTimeout(200); };
+      const boot = async slow => { opts[1].slow = slow; const q = await pc.context().newPage(); q.errs = []; q.on('pageerror', e => q.errs.push(e.message)); await q.goto(s.url); return q; };
+      const checkIn = v => ph.evaluate(v => { commitWeighIn(v, todayYMD(), false); ciSave(todayYMD(), {bed: '23:30', wake: '07:30', energy: 4}); lsSet(LAUNCH_DAY, todayYMD()); return museSyncNow({quiet: true}); }, v);
+      const now = q => q.evaluate(() => ({page: lnState && lnState.page, kg: (loadWeightLog().find(e => e.date === todayYMD()) || {}).kg, ci: (ciGet(todayYMD()) || {}).energy, due: lnMorningDue()}));
+      await open(); await checkIn(81.4);
+      let q = await boot(150); await q.waitForFunction(() => typeof lnState !== 'undefined' && lnState && lnState.page, null, {timeout: 15000}); const held = await now(q);
+      const seen = await q.evaluate(() => new Promise(r => { const l = []; const t = setInterval(() => { const p = lnState.page; if(l[l.length - 1] !== p) l.push(p); if(p !== 'hold'){ clearInterval(t); r(l); } }, 20); }));
+      let n = await now(q); check('v250 morning: checked in on the phone, so the computer never asks (it looks first)', held.page === 'hold' && !seen.includes('morning') && n.page === 'choose' && n.kg === 81.4 && n.ci === 4 && !n.due, JSON.stringify([held, seen, n]));
+      // the page is already up on the computer when the check-in happens
+      await q.evaluate(() => { lsSet(LAUNCH_DAY, '2026-01-01'); return museSyncNow({quiet: true}); }); await soon(ph, () => lnMorningDue()); await q.evaluate(() => lnShow()); const up = await now(q);
+      await checkIn(81.6); const gone = await soon(q, () => lnState.page === 'choose'); n = await now(q);
+      check('v250 morning: already on the computer\'s screen when you check in on the phone: it closes itself', up.page === 'morning' && gone && n.kg === 81.6, JSON.stringify([up, n]));
+      // a page left behind can't write over the phone's weigh-in
+      const kept = await q.evaluate(() => { lnState.weigh = true; lnState.kg = 70; lnStart(); return loadWeightLog().find(e => e.date === todayYMD()).kg; }); check('v250 morning: starting the day on the computer never overwrites the phone\'s weigh-in', kept === 81.6, String(kept));
+      // eat or train keeps up too
+      await soon(q, () => lnState.page === 'choose'); await q.waitForTimeout(500); await ph.evaluate(e => { currentDate = new Date(); addEntry(e); }, mk('While choosing', 'Snack'));
+      check('v250 morning: Eat or Train shows food logged on the phone meanwhile', await soon(q, () => loadEntries(new Date()).some(e => e.name === 'While choosing') && lnState.sig === lnSig() && document.getElementById('ln-in').classList.contains('still')));
+      // no signal: it asks as normal, soon
+      await q.evaluate(() => { lsSet(LAUNCH_DAY, '2026-01-01'); return museSyncNow({quiet: true}).then(() => CS.whenSaved()); }); await q.close(); opts[1].off = true; q = await boot(0);
+      check('v250 morning: with no way to reach the phone\'s data it carries on as normal', await soon(q, () => typeof lnState !== 'undefined' && lnState && lnState.page === 'morning')); opts[1].off = false; opts[1].slow = 0;
+      check('v250 morning: no errors', !q.errs.length, q.errs.join(' | ')); await q.close();
+      await pc.goto(s.url); await pc.waitForTimeout(3500); await ph.evaluate(() => { lsSet(LAUNCH_DAY, todayYMD()); saveEntries(new Date(), loadEntries(new Date()).filter(e => e.name !== 'While choosing')); renderDay(); }); await settle();
+    }
     // joining values on their own
     const jv = await ph.evaluate(() => { const J = museSyncJoinVal, c = museSyncCanon; return [
       c(J({a: 1, b: 2}, {a: 1, c: 3}, {a: 1})) === c({a: 1, b: 2, c: 3}), c(J({a: 1}, {a: 1, b: 9}, {a: 1, b: 2})) === c({a: 1, b: 9}), c(J({a: 1}, {a: 1, b: 2, z: 1}, {a: 1, b: 2})) === c({a: 1, z: 1}),
@@ -3169,6 +3196,17 @@ const TESTS = {
       const n = document.querySelectorAll('#view-day .pc-b > *').length; renderDay(); renderDay(); o.steady = n === document.querySelectorAll('#view-day .pc-b > *').length;
       return o; });
     check('v248 computer: rail, three columns on Today, nothing wider than the window, redraws keep their place', !L.over.length && L.log === 'Logbook' && L.tabs === 'none' && L.three && L.body && L.steady, JSON.stringify(L));
+    // v250: a real mouse wheel, over every column of every screen, then inside a sheet and a side page (the page behind stays put)
+    const stuck = [];
+    for(const k of ['today', 'week', 'train', 'data', 'log']){ await pc.evaluate(k => pcGo(k), k); await pc.waitForTimeout(500);
+      const room = await pc.evaluate(() => document.documentElement.scrollHeight - innerHeight); if(room < 20) continue;
+      for(const x of [100, 450, 850, 1250]){ await pc.evaluate(() => scrollTo(0, 0)); await pc.waitForTimeout(80); await pc.mouse.move(x, 620); await pc.mouse.wheel(0, 300); await pc.waitForTimeout(300); if(await pc.evaluate(() => scrollY) < Math.min(room, 300) - 5) stuck.push(k + '@' + x); } }
+    check('v250 computer: the mouse wheel scrolls the page from anywhere', !stuck.length, stuck.join());
+    await pc.evaluate(() => { pcGo('today'); scrollTo(0, 0); }); const inn = [];
+    for(const [id, open] of [['target-backdrop', () => document.getElementById('target-btn').click()], ['lib-backdrop', () => openLibrary()]]){ await pc.evaluate(open); await pc.waitForTimeout(700);
+      const q = await pc.evaluate(() => { const s = document.querySelector('.sheet-backdrop.open .sheet'), r = s.getBoundingClientRect(); s.scrollTop = 0; return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await pc.mouse.move(q[0], q[1]); await pc.mouse.wheel(0, 300); await pc.waitForTimeout(350); inn.push(await pc.evaluate(() => [Math.round(document.querySelector('.sheet-backdrop.open .sheet').scrollTop), scrollY])); await pc.keyboard.press('Escape'); await pc.waitForTimeout(450); }
+    check('v250 computer: and inside a sheet or side page', inn.every(v => v[0] > 100 && v[1] === 0), JSON.stringify(inn));
     const at = await pc.evaluate(() => waterMl(new Date()));
     await pc.keyboard.press('w'); await pc.keyboard.press('ArrowLeft'); const y = await pc.evaluate(() => [waterMl(new Date()), ymd(currentDate) === ymd(addDays(new Date(), -1))]); await pc.keyboard.press('t'); await pc.keyboard.press('3'); const k3 = await pc.evaluate(() => c2Cur());
     await pc.keyboard.press('1'); await pc.keyboard.press('n'); await pc.waitForTimeout(400); const add = await pc.evaluate(() => document.activeElement.id); await pc.keyboard.type('3w'); const typed = await pc.evaluate(() => [document.getElementById('search-input').value, waterMl(new Date())]); await pc.keyboard.press('Escape'); await pc.waitForTimeout(300);

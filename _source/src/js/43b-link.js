@@ -64,6 +64,12 @@ async function linkPoll(){
   }catch(e){ /* no signal: the next look will do */ }
   linkBusy = false; linkPaint();
 }
+// Up to date with the other device, or out of time. Used before the morning page.
+async function linkCatchUp(ms){
+  var end = Date.now() + ms, wait = function(t){ return new Promise(function(z){ setTimeout(z, t); }); };
+  var run = (async function(){ while(Date.now() < end){ var s = null; try{ s = await museSyncNow({auto: true, quiet: true}); }catch(e){} if(!s || s.reason !== 'busy') return; await wait(250); } })();
+  await Promise.race([run, wait(ms)]);
+}
 function linkLoop(){
   clearTimeout(linkTimer);
   linkTimer = setTimeout(function(){ Promise.resolve(linkPoll()).then(linkLoop, linkLoop); }, window.__LINK_MS || (!linkOthers().length ? 60000 : Date.now() - linkTouched > 180000 ? 20000 : 5000));

@@ -38,6 +38,12 @@
 .lk-back{border:0;background:none;color:var(--t2);font:700 14.5px var(--ui);min-height:44px;padding:0 20px}
 html.c2 .ob-ghost.ob-link{background:rgba(255,255,255,.07);color:var(--t1);height:52px;border-radius:26px}
 
+.ln-hold{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;animation:lkIn .4s .2s forwards}
+.ln-hold h1{font:800 34px/1.08 var(--display);letter-spacing:-.035em;margin:0 0 8px;color:var(--t1)}
+.ln-hold p{font:500 15px var(--ui);color:var(--t2);margin:0}
+.ln-hold .lk-art i{animation:lkDot 1s infinite both}.ln-hold .lk-art i:nth-of-type(2){animation-delay:.16s}.ln-hold .lk-art i:nth-of-type(3){animation-delay:.32s}
+.ln-in.still .ln-rise{animation:none!important;opacity:1!important;transform:none!important}
+
 /* ---- Logbook ---- */
 #view-log{display:none}
 #lb-backdrop .lb{padding:4px 16px 24px}
@@ -121,6 +127,9 @@ html.c2 .lb-g button{transition:box-shadow .15s}
 #pc-side,#pc-days,#pc-pal{display:none}
 @media(min-width:1000px){
 html.pc{--rail:232px;scrollbar-color:#2b303a transparent;scrollbar-gutter:stable}
+/* v250: one scroller, the page. (body had its own, with nowhere to go, and it swallowed the mouse wheel.) */
+html.pc body{overflow:visible}
+html.pc.pt-lock{overflow:hidden}
 html.pc #c2-tabs,html.pc #c2-nav,html.pc #ptr,html.pc #target-btn{display:none!important}
 html.pc .wrap:not(.ln-in){max-width:none!important;margin:0!important;padding:26px 36px 70px calc(var(--rail) + 36px)!important}
 html.pc .wrap:not(.ln-in)>*{max-width:1320px!important;margin-left:auto!important;margin-right:auto!important}
@@ -260,4 +269,5 @@ html.pc .pc-cols.two{grid-template-columns:minmax(0,1fr) 320px;gap:0 26px}
 html.pc #data-body{columns:1}
 html.pc .lb-tabs{flex-basis:340px}html.pc .lb-t td,html.pc .lb-t th button{padding-inline:6px}
 }
-@media(prefers-reduced-motion:reduce){.lk,.lk-art i,.pal,.pc-link.flash,.pc-link>i,html.pc .sheet{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.lk,.ln-hold,.lk-art i,.pal,.pc-link.flash,.pc-link>i,html.pc .sheet{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.ln-hold{opacity:1}.ln-hold .lk-art i{animation:none!important}}

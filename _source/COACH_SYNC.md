@@ -100,6 +100,10 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 ## v249 (26 Dec 2026)
 - Look only: COACH's logo in the browser tab. Nothing saved or synced changed.
 
+## v250 (27 Dec 2026)
+- The mouse wheel scrolls anywhere on the computer layout.
+- The morning check-in is done once for all devices: a linked device reads `coachlaunch:day`, `coachcheckin` and `weight.json` before it asks. No file changed shape.
+
 ### Muse's app changes
 - (none yet)
 
