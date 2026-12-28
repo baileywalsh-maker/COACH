@@ -271,3 +271,39 @@ html.pc .lb-tabs{flex-basis:340px}html.pc .lb-t td,html.pc .lb-t th button{paddi
 }
 @media(prefers-reduced-motion:reduce){.lk,.ln-hold,.lk-art i,.pal,.pc-link.flash,.pc-link>i,html.pc .sheet{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.ln-hold{opacity:1}.ln-hold .lk-art i{animation:none!important}}
+
+/* ===== v251: continue a workout, and its parts (72-continue.js) ===== */
+.tr-hc{margin-bottom:12px}
+html.c2 .tr-hc>.tr-card.tr-hist{margin-bottom:0!important;border-radius:22px 22px 0 0!important}
+.tr-cont{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:9px 16px;border:0;border-radius:20px;background:linear-gradient(100deg,rgba(143,180,255,.24),rgba(127,224,176,.16));color:var(--t1);text-align:left}
+.tr-hc .tr-cont{border-radius:0 0 22px 22px}
+.tr-cont svg{width:34px;height:34px;padding:8px;box-sizing:border-box;flex:none;border-radius:50%;background:linear-gradient(135deg,#a9c6ff,#7fe0b0);color:#08130e}
+.tr-cont b{display:block;font:750 16px var(--ui);letter-spacing:-.01em}
+.tr-cont small{display:block;margin-top:1px;font:500 13px var(--ui);color:#c3cede}
+#tr-fin-body .tr-grid4+.tr-cont{margin-top:12px}
+html.pc .tr-cont:hover{filter:brightness(1.12)}
+.tr-part{margin-top:3px;font:600 12.5px var(--ui);color:#9ff0c8}
+.fp-s{display:flex;align-items:stretch;gap:6px;margin:2px 0 14px}
+.fp-s button{flex:1 1 0;min-width:84px;padding:10px 12px 11px;border:0;border-radius:16px;background:rgba(255,255,255,.045);text-align:left;color:var(--t2);transition:background .2s}
+.fp-s button[aria-selected=true]{background:rgba(255,255,255,.1)}
+.fp-s b{display:block;font:800 24px/1 var(--display);letter-spacing:-.03em;color:var(--c)}
+.fp-s i{display:block;height:4px;margin:8px 0 7px;border-radius:2px;background:var(--c);opacity:.4}
+.fp-s button[aria-selected=true] i{opacity:1}
+.fp-s small{font:600 12px var(--ui);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fp-s button[aria-selected=true] small{color:var(--t1)}
+.fp-gap{align-self:center;flex:none;max-width:52px;text-align:center;font:500 11.5px/1.25 var(--ui);color:var(--t3)}
+.fp-since{margin:0 0 12px;font:500 14px var(--ui);color:var(--t2)}
+.fp-since b{color:#9ff0c8}
+.fp-tabs{margin:14px 0 4px!important}
+.tr-ptimes{display:grid!important;gap:14px}
+.tr-pt{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.tr-pt b{grid-column:1/-1;display:flex;justify-content:space-between;font:700 15px var(--ui);color:var(--t1)}
+.tr-pt b small{font:500 13px var(--ui);color:var(--t2)}
+.tr-ptimes .tr-pt label{flex-direction:column;align-items:stretch;gap:5px;font-size:13px}
+.tr-ptimes .tr-pt input{width:100%;box-sizing:border-box}
+
+/* v251: tidy: the workout page's buttons sit under the title on a phone, long names never run into their target, set rings line up */
+html:not(.pc) .tr-wo-acts{position:static;margin:12px 0 2px;flex-wrap:wrap}
+.tr-row.nx>span:first-child{flex:1 1 45%;min-width:0}
+.tr-row.nx>span:last-child{flex:0 1 auto;max-width:58%;text-align:right}
+#view-train .tw-ex .tr-ex-n{flex:1 1 auto}

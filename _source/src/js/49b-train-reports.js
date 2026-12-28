@@ -155,8 +155,7 @@ function trxReportHTML(m){
   return '<div class="xr">' + pages.map((p, i) => '<section class="xr-pg' + (i === N - 1 ? ' flow' : '') + '">' + (i ? mini((i + 1) + ' / ' + N) : '') + p + '<div class="xr-ft"><span>COACH · ' + exEsc(title) + ' · ' + exEsc(r.label) + '</span><span>' + (i + 1) + ' / ' + N + '</span></div></section>').join('') + '</div>';
 }
 function trxSessionBlock(w){
-  const t = d => d ? trHM(d) : '';
-  return '<div class="xr-ses"><div class="xr-ses-h"><b>' + exEsc(w.name || 'Workout') + '</b><span>' + exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d))) + ' · ' + t(w.start) + '–' + t(w.end) + ' · ' + exMins(w._st.mins) + ' · ' + exTonne(w._st.vol) + (w.energy ? ' · energy ' + w.energy + '/5' : '') + '</span></div>' +
+  return '<div class="xr-ses"><div class="xr-ses-h"><b>' + exEsc(w.name || 'Workout') + '</b><span>' + exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d))) + ' · ' + (w.start ? trWhenTxt(w) : '') + ' · ' + exMins(w._st.mins) + ' · ' + exTonne(w._st.vol) + (w.energy ? ' · energy ' + w.energy + '/5' : '') + '</span></div>' +
     '<table class="xr-t xr-ses-t"><tbody>' + w.ex.map(e => '<tr><td class="l">' + exEsc(e.n) + '</td><td class="l xr-sets">' + exEsc(trxSetsTxt(e)) + '</td></tr>').join('') + '</tbody></table></div>';
 }
 function trxTimeOfDay(ws){
@@ -177,7 +176,7 @@ function trxOneHTML(m){
   let cmp = null; try{ cmp = trCompare(w).cmp; }catch(e){}
   let score = null; try{ score = trSessionScore(w, cmp); }catch(e){}
   let h = '<div class="xr-hd xr-hd-t"><div class="xr-hd-glow"></div><div class="xr-brand">COACH</div><div class="xr-h1">' + exEsc(w.name || 'Workout') + '</div><div class="xr-hsub">' +
-    exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d)) + ' ' + asDate(w.d).getFullYear()) + ' · ' + trHM(w.start) + '–' + trHM(w.end) + '</div><div class="xr-meta">Workout report<br>Made ' + made.getDate() + ' ' + EX_MON[made.getMonth()] + ' ' + made.getFullYear() + '</div></div><div class="xr-in">';
+    exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d)) + ' ' + asDate(w.d).getFullYear()) + ' · ' + trWhenTxt(w) + '</div><div class="xr-meta">Workout report<br>Made ' + made.getDate() + ' ' + EX_MON[made.getMonth()] + ' ' + made.getFullYear() + '</div></div><div class="xr-in">';
   h += '<div class="xr-kpis">' + (score && score.score != null ? '<div class="xr-kpi xr-kpi-ring">' + exRing(Math.round(score.score * 10), 72, '#5b8def').replace(/>\d+<\/text>/, '>' + score.score.toFixed(1) + '</text>') + '<div><div class="xr-kl">Session score</div><div class="xr-ks">out of 10</div></div></div>' : '') +
     '<div class="xr-kpi"><div class="xr-kl">Time</div><div class="xr-kv">' + exMins(t.mins) + '</div><div class="xr-ks">' + t.sets + ' sets</div></div>' +
     '<div class="xr-kpi"><div class="xr-kl">Lifted</div><div class="xr-kv">' + exTonne(t.vol) + '</div><div class="xr-ks">kg × reps</div></div>' +
@@ -220,7 +219,7 @@ async function trxCard(m, cv){
   const t = m.t;
   const title = m.one ? (m.w.name || 'Workout') : m.r.kind === 'month' ? EX_MONTH[m.r.from.getMonth()] : m.r.kind === 'week' ? 'Training week' : 'Training';
   g.fillStyle = '#f2f4f7'; g.font = F(800, 76); g.fillText(title.length > 18 ? title.slice(0, 17) + '…' : title, 80, 222);
-  g.fillStyle = '#9aa3af'; g.font = F(600, 34); g.fillText(m.one ? EX_DAY[asDate(m.w.d).getDay()] + ' ' + exShort(asDate(m.w.d)) + ' · ' + trHM(m.w.start) + '–' + trHM(m.w.end) : m.r.label, 80, 276);
+  g.fillStyle = '#9aa3af'; g.font = F(600, 34); g.fillText(m.one ? EX_DAY[asDate(m.w.d).getDay()] + ' ' + exShort(asDate(m.w.d)) + ' · ' + trWhenTxt(m.w) : m.r.label, 80, 276);
   // big numbers
   const big = m.one ? [[exTonne(t.vol), 'lifted'], [exMins(t.mins), 'in the gym'], [String(t.sets), 'sets']] : [[String(t.n), 'session' + (t.n === 1 ? '' : 's')], [exTonne(t.vol), 'lifted'], [exMins(t.mins), 'in the gym']];
   big.forEach((b, i) => { const x = 80 + i * 320; g.fillStyle = '#fff'; g.font = F(800, i ? 64 : 92); g.fillText(b[0], x, 430); g.fillStyle = '#8b939e'; g.font = F(700, 26); g.fillText(b[1].toUpperCase(), x, 474); });

@@ -71,7 +71,8 @@ function fuelFoods(T, wid){
   });
   // The pre-workout log, when it isn't already one of the day's foods.
   let w = null; try{ w = wid ? (trLoadW(wid) || ((trActive() || {}).id === wid ? trActive() : null)) : null; }catch(e){}
-  if(w && w.fuel && !w.fuel.auto && Array.isArray(w.fuel.items)){
+  // (v251: it belongs to the first part of a workout, not to a later one.)
+  if(w && w.fuel && !w.fuel.auto && Math.abs((Number(w.start) || T) - T) < 60000 && Array.isArray(w.fuel.items)){
     const have = new Set(out.filter(x => x.at >= T - 4 * FUEL_H).map(x => x.name.toLowerCase()));
     const ago = w.fuel.ago != null ? Number(w.fuel.ago) : 45;
     w.fuel.items.forEach(i => { if(have.has(String(i.name).toLowerCase())) return;
@@ -123,7 +124,7 @@ function fuelIdxByDay(){
   let raw = ''; try{ raw = CS.getItem(TR_IDX) || ''; }catch(e){}
   if(raw !== FUEL_MEMO.idxRaw){ FUEL_MEMO.idxRaw = raw; FUEL_MEMO.byDay = new Map(); FUEL_MEMO.days.clear();
     let list = []; try{ list = JSON.parse(raw || '[]') || []; }catch(e){}
-    list.forEach(x => { if(!x.s) return; const o = FUEL_MEMO.byDay.get(x.d); if(!o || x.s < o.s) FUEL_MEMO.byDay.set(x.d, x); }); }
+    list.forEach(x => { if(!x.s) return; trVisits(x).forEach(v => { const o = FUEL_MEMO.byDay.get(v.d); if(!o || v.s < o.s) FUEL_MEMO.byDay.set(v.d, v); }); }); }
   return FUEL_MEMO.byDay;
 }
 function fuelDayScore(ds){
@@ -131,7 +132,10 @@ function fuelDayScore(ds){
   let a = '', b = '', t = ''; try{ a = CS.getItem(dkey(asDate(ds))) || ''; b = CS.getItem(dkey(addDays(asDate(ds), -1))) || ''; t = CS.getItem(snapKey(asDate(ds))) || ''; }catch(e){}
   const hit = FUEL_MEMO.days.get(ds);
   if(hit && hit.a === a && hit.b === b && hit.t === t && hit.w === w.s) return hit.v;
-  const m = fuelModel(ds, {T: w.s, wid: w.id}), v = m ? {score: m.score, word: m.word} : null;
+  // v251: a workout done in parts counts each part, by the minutes trained in it.
+  const P = w.n > 1 ? trVisitsOn(ds).filter(x => x.id === w.id) : [w];
+  const M = P.map(p => ({m: fuelModel(ds, {T: p.s, wid: w.id}), min: p.m || 1})).filter(x => x.m), sc = M.length > 1 ? fuelAvg(M.map(x => ({score: x.m.score, min: x.min}))) : M.length ? M[0].m.score : null;
+  const v = sc == null ? null : {score: sc, word: fuelWord(sc)};
   FUEL_MEMO.days.set(ds, {a, b, t, w: w.s, v}); return v;
 }
 // The one thing to do next, in plain words.
@@ -198,15 +202,19 @@ function fuelRenderHome(){
   if(box && box.dataset.kind === 'tmr'){ box.remove(); box = null; }
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card';
     const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
-  const when = m.late ? 'Planned ' + fuelHM(m.planT) + ' · not started' : m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
-  const sig = m.score + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
+  // v251: trained in parts: the day's figure, and both starts.
+  const V = m.src === 'done' ? trVisitsOn(ds).filter(v => v.id === (trVisitsOn(ds)[0] || {}).id) : [], D = V.length > 1 ? fuelDayScore(ds) : null;
+  const vs = D ? V.map(v => fuelModel(ds, {T: v.s, wid: v.id}).score) : null;
+  if(D) m = Object.assign({}, m, {score: D.score, word: D.word});
+  const when = D ? 'Trained at ' + V.map(v => fuelHM(v.s)).join(' and ') : m.late ? 'Planned ' + fuelHM(m.planT) + ' · not started' : m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
+  const sig = m.score + (vs || '') + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
   /* v216: a slim row, not a hero. Score ring, when, the one thing to know; tap for the full page. */
   box.classList.add('fg-slim');
   box.innerHTML = fuelRingHTML(m.score / 100, fuelCol(m.score), m.score) +
     '<div class="fs2-t"><div class="fs2-k">' + TR_FUEL_I.bolt + 'Fuel Gauge<em>' + esc(when) + '</em></div>' +
-    '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + fuelShort(m) + '</span></div></div>' +
+    '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + (vs ? 'You started on ' + vs.join(', then ') : fuelShort(m)) + '</span></div></div>' +
     '<span class="fs2-go">›</span>';
   if(first) box.classList.add('fg-in');
   box.onclick = () => { try{ tick(); }catch(e){} fuelOpen(ds, 'fuel'); };
@@ -244,13 +252,16 @@ function fuelCarbIdeas(need){
 
 /* ---- the page: Lifts & Drags, Carbs & fat, swaps ---- */
 const FUEL_SHIFT = [[0, 'As logged'], [30, '30 min earlier'], [60, '1 h earlier'], [120, '2 h earlier'], [180, '3 h earlier']];
-function fuelOpen(ds, focus){
+function fuelOpen(ds, focus, part){
   ds = ds || todayYMD();
   const body = document.getElementById('tr-fin-body'); if(!body) return;
-  let m = null; try{ m = fuelModel(ds); }catch(e){}
+  // v251: trained in parts: one gauge each, and a switch between them.
+  const V = trActive() && trActive().d === ds ? [] : trVisitsOn(ds).filter((v, i, l) => v.id === l[0].id), vi = V.length > 1 ? Math.min(part == null ? V.length - 1 : part, V.length - 1) : null;
+  let m = null; try{ m = vi == null ? fuelModel(ds) : fuelModel(ds, {T: V[vi].s, wid: V[vi].id}); }catch(e){}
   const es = loadEntries(asDate(ds)), t = snapFor(asDate(ds)), md = macroDay(es, t);
   let h = '<div class="fg-page"><div class="fg-ph"><span class="fu-ic">' + TR_FUEL_I.bolt + '</span><div><div class="tr-fin-t">Fuel</div><div class="tr-mini">' +
     esc(asDate(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})) + '</div></div></div>';
+  if(vi != null) h += '<div class="tabs fp-tabs">' + V.map((v, i) => '<button type="button" class="tab' + (i === vi ? ' active' : '') + '" data-fov="' + i + '">Part ' + (v.i + 1) + ' · ' + fuelHM(v.s) + '</button>').join('') + '</div>';
   if(m){
     h += '<div class="fg-big"><div class="fg-dial big">' + fuelGaugeSVG(m.score, true) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' +
       '<p class="fg-adv">' + fuelAdvice(m) + '</p></div>' + fuelPartBars(m);
@@ -287,6 +298,7 @@ function fuelOpen(ds, focus){
     '<p class="fg-src">Sources: ACSM, Academy of Nutrition and Dietetics and Dietitians of Canada joint position, Nutrition and Athletic Performance (2016). King et al., Sports Medicine (2022): carbs before lifting add volume, mostly in sessions over 45 min.</p></details>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
   body.innerHTML = h;
+  body.querySelectorAll('[data-fov]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){} fuelOpen(ds, null, Number(b.dataset.fov)); });
   body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
   const pb = body.querySelector('#fg-plan'); if(pb) pb.onclick = () => { closeSheet('tr-fin-backdrop'); setTimeout(() => planOpen(planMon(new Date())), HANDOFF); };
   body.querySelectorAll('[data-fgt]').forEach(b => b.onclick = () => {
@@ -299,7 +311,7 @@ function fuelOpen(ds, focus){
       const mins = Number(c.dataset.fgs);
       if(!mins) delete e.eat; else { const base = Object.assign({}, e); delete base.eat; e.eat = fuelEatAt(base, d0) - mins * 60000; }
       saveEntries(asDate(d0), list); try{ tick(); dataEpoch++; scoreEpoch++; }catch(err){}
-      fuelOpen(ds, focus); try{ renderDay(); }catch(err){}
+      fuelOpen(ds, focus, vi); try{ renderDay(); }catch(err){}
     });
   });
   body.querySelectorAll('[data-fsw]').forEach(b => b.onclick = () => {
@@ -420,11 +432,14 @@ function fuelFormula(){
   const idx = trIdx().slice().sort((a, b) => (a.s || 0) - (b.s || 0));
   idx.forEach(x => {
     const rest = prevD ? Math.round((parseYMD(x.d) - parseYMD(prevD)) / 864e5) : null; prevD = x.d;
-    if(!x.en || !x.s) return;
-    let m = null; try{ m = fuelModel(x.d, {T: x.s, wid: x.id}); }catch(e){}
+    // v251: each part of a continued workout is its own session here: its own start, food and energy.
+    if(x.s) trVisits(x).forEach(p => {
+    if(!p.en) return;
+    let m = null; try{ m = fuelModel(p.d, {T: p.s, wid: x.id}); }catch(e){}
     if(!m) return;
-    const hr = new Date(x.s).getHours();
-    ss.push({en: x.en, g: m.score, cw: m.cWin, f2: m.f2, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest});
+    const hr = new Date(p.s).getHours();
+    ss.push({en: p.en, g: m.score, cw: m.cWin, f2: m.f2, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest: p.i ? null : rest});
+    });
   });
   const avg = a => a.length ? a.reduce((n, s) => n + s.en, 0) / a.length : null, base = avg(ss);
   const F = [
@@ -471,7 +486,9 @@ trFuelOpen = function(){
 trFuelTip = function(w){
   let s = '';
   try{ const a = w && w.start ? null : trActive(), m = w && w.start ? fuelModel(w.d, {T: w.start, wid: w.id}) : a ? fuelModel(a.d) : null;
-    if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){}
+    const G = w && trParts(w) ? fwPartGauges(w) : [];
+    if(G.length > 1) s += 'You started on ' + G.map(x => '<b>' + x.m.score + '</b> at ' + trHM(x.p.s)).join(', then ');
+    else if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){}
   try{ const R = fuelFormula(), b = R.factors.filter(f => f.best && f.lift >= 0.05).sort((x, y) => y.lift - x.lift)[0];
     if(b) s += (s ? '. ' : '') + 'Your best sessions: <b>' + esc(b.best.k) + '</b> ' + esc(b.name.toLowerCase()) + ' <span>(' + b.best.n + ' sessions, ' + trFuelConf(b.best.n) + ')</span>'; }catch(e){}
   return s;
@@ -545,7 +562,7 @@ function fuelReviewLines(shown){
   museSyncInsights = function(){ const o = mi.apply(this, arguments);
     try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){}
     // v216: the gauge for each recent workout, worked out live from the food log.
-    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2)} : null; }).filter(Boolean); }catch(e){}
+    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), ...(trParts(w) ? {gaugeWhole: fwWorkoutScore(w), parts: fwPartGauges(w).map(g => ({startedAt: new Date(g.p.s).toISOString(), finishedAt: new Date(g.p.e).toISOString(), gauge: g.m.score, energy: g.p.en || null, carbs4hBefore: Math.round(g.m.cWin), fat2hBefore: Math.round(g.m.f2)}))} : {})} : null; }).filter(Boolean); }catch(e){}
     try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){}
     return o; };
 })();

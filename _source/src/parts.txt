@@ -112,5 +112,6 @@ js/68-next.js
 js/69-focus.js
 js/70-year-log.js
 js/71-computer.js
+js/72-continue.js
 js/98-first-draw.js
 99-tail.html

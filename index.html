@@ -1252,7 +1252,7 @@
   .sheet-handle{width:48px; height:5px; background:var(--text3); opacity:.55; border-radius:3px;
     margin:2px auto 16px; position:relative; flex:none; touch-action:none;
     transition:opacity .15s, transform .15s;}
-  .sheet-handle::after{content:''; position:absolute; left:-200px; right:-200px; top:-18px; bottom:-21px;}
+  .sheet-handle::after{content:''; position:absolute; left:calc(24px - 50vw); right:calc(24px - 50vw); max-width:100vw; top:-18px; bottom:-21px;}
   .sheet.dragging .sheet-handle{opacity:1; transform:scaleX(1.15);}
   .sheet.dragging{animation:none !important; transition:none !important;}
   .sheet.snapback{transition:transform .22s cubic-bezier(.32,.72,.28,1);}
@@ -5199,6 +5199,38 @@ html.pc .lb-tabs{flex-basis:340px}html.pc .lb-t td,html.pc .lb-t th button{paddi
 }
 @media(prefers-reduced-motion:reduce){.lk,.ln-hold,.lk-art i,.pal,.pc-link.flash,.pc-link>i,html.pc .sheet{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.ln-hold{opacity:1}.ln-hold .lk-art i{animation:none!important}}
+.tr-hc{margin-bottom:12px}
+html.c2 .tr-hc>.tr-card.tr-hist{margin-bottom:0!important;border-radius:22px 22px 0 0!important}
+.tr-cont{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:9px 16px;border:0;border-radius:20px;background:linear-gradient(100deg,rgba(143,180,255,.24),rgba(127,224,176,.16));color:var(--t1);text-align:left}
+.tr-hc .tr-cont{border-radius:0 0 22px 22px}
+.tr-cont svg{width:34px;height:34px;padding:8px;box-sizing:border-box;flex:none;border-radius:50%;background:linear-gradient(135deg,#a9c6ff,#7fe0b0);color:#08130e}
+.tr-cont b{display:block;font:750 16px var(--ui);letter-spacing:-.01em}
+.tr-cont small{display:block;margin-top:1px;font:500 13px var(--ui);color:#c3cede}
+#tr-fin-body .tr-grid4+.tr-cont{margin-top:12px}
+html.pc .tr-cont:hover{filter:brightness(1.12)}
+.tr-part{margin-top:3px;font:600 12.5px var(--ui);color:#9ff0c8}
+.fp-s{display:flex;align-items:stretch;gap:6px;margin:2px 0 14px}
+.fp-s button{flex:1 1 0;min-width:84px;padding:10px 12px 11px;border:0;border-radius:16px;background:rgba(255,255,255,.045);text-align:left;color:var(--t2);transition:background .2s}
+.fp-s button[aria-selected=true]{background:rgba(255,255,255,.1)}
+.fp-s b{display:block;font:800 24px/1 var(--display);letter-spacing:-.03em;color:var(--c)}
+.fp-s i{display:block;height:4px;margin:8px 0 7px;border-radius:2px;background:var(--c);opacity:.4}
+.fp-s button[aria-selected=true] i{opacity:1}
+.fp-s small{font:600 12px var(--ui);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fp-s button[aria-selected=true] small{color:var(--t1)}
+.fp-gap{align-self:center;flex:none;max-width:52px;text-align:center;font:500 11.5px/1.25 var(--ui);color:var(--t3)}
+.fp-since{margin:0 0 12px;font:500 14px var(--ui);color:var(--t2)}
+.fp-since b{color:#9ff0c8}
+.fp-tabs{margin:14px 0 4px!important}
+.tr-ptimes{display:grid!important;gap:14px}
+.tr-pt{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.tr-pt b{grid-column:1/-1;display:flex;justify-content:space-between;font:700 15px var(--ui);color:var(--t1)}
+.tr-pt b small{font:500 13px var(--ui);color:var(--t2)}
+.tr-ptimes .tr-pt label{flex-direction:column;align-items:stretch;gap:5px;font-size:13px}
+.tr-ptimes .tr-pt input{width:100%;box-sizing:border-box}
+html:not(.pc) .tr-wo-acts{position:static;margin:12px 0 2px;flex-wrap:wrap}
+.tr-row.nx>span:first-child{flex:1 1 45%;min-width:0}
+.tr-row.nx>span:last-child{flex:0 1 auto;max-width:58%;text-align:right}
+#view-train .tw-ex .tr-ex-n{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -6573,7 +6605,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "250";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "251";</script>
 <script src="foods.96a332b7c2.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -6963,7 +6995,7 @@ function coachData(id){
 var FAULT_KEY = 'coachfaults';
 var faultLog = null, faultTimer = null, faultSavedAt = 0, faultBusy = false;
 function faultExpected(e, msg){
-  return /^(AbortError|NotAllowedError|NetworkError|TimeoutError)$/.test((e && e.name) || '') || /failed to fetch|load failed|network ?error|networkerror|the internet connection|timed? ?out|ResizeObserver loop|^Script error/i.test(msg);
+  return /^(AbortError|NotAllowedError|NetworkError|TimeoutError)$/.test((e && e.name) || '') || /failed to fetch|load failed|network ?error|networkerror|the internet connection|timed? ?out|ResizeObserver loop|^Script error|metamask|ethereum|wallet/i.test(msg);
 }
 function faultLoad(){
   let a = []; try{ a = JSON.parse(CS.getItem(FAULT_KEY)) || []; }catch(e){ a = []; }
@@ -25124,17 +25156,14 @@ function museSyncApply(pack){
         var w = ws[id]; if(!w || !w.id || !w.d || !Array.isArray(w.ex)) return;
         var raw = JSON.stringify(w);
         if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){fault(e,'44-muse-sync:643')} }
-        var st = (typeof trWorkoutStats === 'function') ? trWorkoutStats(w) : {vol: 0, sets: 0, mins: 0};
-        var ix = {id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(function(e){ return e.n; })};
-        if(w.energy) ix.en = w.energy;
-        idx.push(ix);
+        idx.push(trIdxRow(w));
       });
       idx.sort(function(a, b){ return a.s - b.s; });
       var idxRaw = JSON.stringify(idx);
-      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){fault(e,'44-muse-sync:651')} }
-      try{ trUsageCache = null; TR_LIB = null; }catch(e){fault(e,'44-muse-sync:652')}
+      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){fault(e,'44-muse-sync:648')} }
+      try{ trUsageCache = null; TR_LIB = null; }catch(e){fault(e,'44-muse-sync:649')}
     }
-    try{ loadTargets(); }catch(e){fault(e,'44-muse-sync:654')}   // v248: the target may have been changed on the other device
+    try{ loadTargets(); }catch(e){fault(e,'44-muse-sync:651')}   // v248: the target may have been changed on the other device
   }finally{ museSyncApplying = false; }
 }
 var MUSE_SYNC_BASE = 'https://api.github.com/repos/' + MUSE_SYNC_OWNER + '/' + MUSE_SYNC_REPO;
@@ -25208,7 +25237,7 @@ function museSyncJoin(files){
   return pack;
 }
 function museSyncCache(){ try{ return JSON.parse(CS.getItem(MUSE_SYNC_CACHE_KEY)) || {}; }catch(e){ return {}; } }
-function museSyncSaveCache(c){ try{ CS.setItem(MUSE_SYNC_CACHE_KEY, JSON.stringify(c)); }catch(e){fault(e,'44-muse-sync:752')} }
+function museSyncSaveCache(c){ try{ CS.setItem(MUSE_SYNC_CACHE_KEY, JSON.stringify(c)); }catch(e){fault(e,'44-muse-sync:749')} }
 async function museSyncRead(token, st){
   var branch = st.branch;
   if(!branch){
@@ -25316,7 +25345,7 @@ function museSyncSay(msg, tone){
     if(el){ el.className = 'sy-st ' + (tone || 'ok'); el.innerHTML = '<i></i>' + esc(msg); }
     var b = document.getElementById('musesync-now');
     if(b && tone === 'ok'){ b.classList.add('done'); b.textContent = 'Synced'; setTimeout(function(){ if(b.isConnected){ b.classList.remove('done'); b.textContent = 'Sync now'; } }, 1800); }
-  }catch(e){fault(e,'44-muse-sync:871')}
+  }catch(e){fault(e,'44-muse-sync:868')}
 }
 function museSyncRenderRow(){
   var box = document.getElementById('musesync-box');
@@ -25327,7 +25356,7 @@ function museSyncRenderRow(){
   var tone = !on ? 'off' : !tok ? 'warn' : st.lastError ? 'bad' : st.lastSync ? 'ok' : 'warn';
   var conflicts = (st.conflicts || []).map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('');
   var days = 0, wos = 0;
-  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:882')}
+  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:879')}
   var head =
     '<div class="sy-head"><div class="sy-ic ' + tone + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></div>' +
       '<div class="sy-tt"><b>Sync</b><span id="musesync-state" class="sy-st ' + tone + '"><i></i>' + esc(museSyncStatusText()) + '</span></div>' +
@@ -25348,11 +25377,11 @@ function museSyncRenderRow(){
   }
   if(document.activeElement && document.activeElement.id === 'musesync-token' && on && !tok) return;
   box.innerHTML = '<div class="sy">' + head + body + '</div>';
-  try{ linkPaint(); }catch(e){fault(e,'44-muse-sync:904')}
+  try{ linkPaint(); }catch(e){fault(e,'44-muse-sync:901')}
   var tog = document.getElementById('musesync-toggle');
   if(tog) tog.onchange = function(e){
     museSyncSetEnabled(e.target.checked);
-    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:908')}
+    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:905')}
     museSyncRenderRow();
     if(e.target.checked && museSyncToken()) museSyncNow({auto:true, quiet:true});
   };
@@ -25373,7 +25402,7 @@ function museSyncRenderRow(){
   };
 }
 async function museSyncNow(opts){
-  var locks = null; try{ locks = navigator.locks; }catch(e){fault(e,'44-muse-sync:932')}
+  var locks = null; try{ locks = navigator.locks; }catch(e){fault(e,'44-muse-sync:929')}
   if(!locks || !locks.request || !museSyncEnabled() || !museSyncToken()) return museSyncRun(opts);
   var ran = false;
   try{ return await locks.request('coach-sync', {ifAvailable: true}, function(l){ if(!l) return {ok:false, reason:'busy'}; ran = true; return museSyncRun(opts); }); }
@@ -25416,7 +25445,7 @@ async function museSyncRun(opts){
       if(!fetched.pack){
         var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), head:fetched.head, lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
         museSyncSaveLast(local.store); museSyncSaveState(ns0); museSyncRenderRow();
-        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:976')}
+        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:973')}
         if(!opts.quiet) museSyncSay('Synced · ' + Object.keys(local.days).length + ' days and ' + Object.keys(local.workouts || {}).length + ' workouts', 'ok');
         return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
       }
@@ -25437,7 +25466,7 @@ async function museSyncRun(opts){
     }
     museSyncRestored = 0;
     if(CS.getItem('coachtomb:seeded') === null && st.snapshot && st.snapshot.days){
-      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:1005')} var nowT = Date.now();
+      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:1002')} var nowT = Date.now();
       Object.keys(st.snapshot.days).forEach(function(ds){ var se = (st.snapshot.days[ds] || {}).entries || {}, ld = local.days[ds] || {}, have = {};
         (ld.entries || []).forEach(function(e){ if(e && e.id) have[e.id] = 1; });
         Object.keys(se).forEach(function(id){ if(!have[id]) seed[id] = nowT; }); });
@@ -25471,17 +25500,17 @@ async function museSyncRun(opts){
     if(changedHere) museSyncApply(toApply);
     else if(local.store.coachdevices) linkKeep(local.store.coachdevices);
     museSyncSaveLast(merged.pack.store);
-    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:1044')}
+    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:1041')}
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack), head:fetched.head,
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
-    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1048')} museSyncRestored = 0; }
-    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1049')}
+    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1045')} museSyncRestored = 0; }
+    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1046')}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1051')} try{ lnSynced(); }catch(e){fault(e,'44-muse-sync:1051')} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1048')} try{ lnSynced(); }catch(e){fault(e,'44-muse-sync:1048')} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
-      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1054')}
+      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1051')}
       museSyncSay(merged.conflicts.length ? 'Synced \u2014 kept the newer copy of ' + merged.conflicts.length + ' thing' + (merged.conflicts.length > 1 ? 's' : '') + ' changed in both places (see Settings)'
         : pulled > 0 ? 'Synced \u2014 ' + pulled + ' day' + (pulled > 1 ? 's' : '') + ' came in from elsewhere'
         : 'Synced', 'ok');
@@ -25504,12 +25533,12 @@ function museSyncSoon(){
     if(!museSyncEnabled() || !museSyncToken()) return;
     clearTimeout(museSyncSoonTimer);
     museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || linkSoonMs());
-  }catch(e){fault(e,'44-muse-sync:1078')}
+  }catch(e){fault(e,'44-muse-sync:1075')}
 }
-try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1082')}
-setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1083')} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
+try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1079')}
+setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1080')} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1086')} }
+  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1083')} }
 });
 
 function trJSON(k, dflt){ try{ const v = JSON.parse(CS.getItem(k)); return v == null ? dflt : v; }catch(e){ return dflt; } }
@@ -25605,7 +25634,7 @@ function trLoadW(id){ return trJSON(TR_W + id, null); }
 function trWorkoutsOn(ds){ return trIdx().filter(w => w.d === ds); }
 function trActive(){
   const a = trJSON(TR_ACTIVE, null);
-  if(a && a.id && CS.getItem(TR_W + a.id)){ try{ CS.removeItem(TR_ACTIVE); }catch(e){fault(e,'44-train:131')} try{ trRestStop(); }catch(e){fault(e,'44-train:131')} return null; }
+  if(a && a.id && CS.getItem(TR_W + a.id) && !(a.cont && !((trLoadW(a.id) || {}).parts || []).some(p => p.s === a.start))){ try{ CS.removeItem(TR_ACTIVE); }catch(e){fault(e,'44-train:132')} try{ trRestStop(); }catch(e){fault(e,'44-train:132')} return null; }
   return a;
 }
 function trSaveActive(a){ if(a) trSave(TR_ACTIVE, a); else CS.removeItem(TR_ACTIVE); }
@@ -25613,7 +25642,7 @@ function trHistoryOf(name){
   const out = [];
   const idx = trIdx();
   for(let i = idx.length - 1; i >= 0; i--){
-    if(idx[i].x && idx[i].x.indexOf(name) < 0) continue;
+    if(idx[i].x && idx[i].x.indexOf(name) < 0 || idx[i].id === trContId()) continue;
     const w = trLoadW(idx[i].id); if(!w) continue;
     (w.ex || []).forEach(e => { if(e.n === name){ const sets = e.sets.filter(s => s.done && s.t !== 'w'); if(sets.length) out.push({id: w.id, d: w.d, start: w.start, gym: w.gym, sets}); } });
   }
@@ -25622,7 +25651,7 @@ function trHistoryOf(name){
 function trPrevious(name, excludeId){
   const idx = trIdx();
   for(let i = idx.length - 1; i >= 0; i--){
-    if(idx[i].id === excludeId) continue;
+    if(idx[i].id === excludeId || idx[i].id === trContId()) continue;
     if(idx[i].x && idx[i].x.indexOf(name) < 0) continue;
     const w = trLoadW(idx[i].id); if(!w) continue;
     const e = (w.ex || []).find(e => e.n === name);
@@ -25655,7 +25684,7 @@ function trSetVol(s, x){ const kg = Number(s.kg) || 0, r = Number(s.reps) || 0; 
 function trWorkoutStats(w){
   let vol = 0, sets = 0, reps = 0;
   (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; if((trIsCheck(e) || x.t === 'k') && !(Number(s.kg) > 0 || Number(s.reps) > 0)) return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
-  const mins = Math.max(1, Math.round(((w.end || Date.now()) - w.start) / 60000));
+  const mins = Math.max(1, Math.round(trTrainedMs(w) / 60000));
   return {vol: Math.round(vol), sets, reps, mins};
 }
 function trBests(name, excludeId){
@@ -25673,7 +25702,7 @@ function fmtMins(m){ m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + 'h
 const TR_MET = {weights: 3.5, Running: 9.8, Treadmill: 8.0, Walking: 3.5, 'Incline Walk (Treadmill)': 6.0, Cycling: 7.5, 'Stationary Bike': 6.8,
   'Rowing Machine': 7.0, Elliptical: 5.0, 'Stair Climber': 9.0, 'Assault Bike': 8.0, 'Ski Erg': 7.0, Swimming: 6.0, 'Jump Rope': 11.8, cardio: 7.0};
 function trWeightKg(){
-  try{ const log = loadWeightLog(); if(log.length) return Number(log[log.length - 1].kg); }catch(e){fault(e,'44-train:217')}
+  try{ const log = loadWeightLog(); if(log.length) return Number(log[log.length - 1].kg); }catch(e){fault(e,'44-train:218')}
   const p = loadProfile(); return Number(p.weight) || 0;
 }
 function trBurn(w){
@@ -25686,9 +25715,9 @@ function trBurn(w){
   return Math.round(cardioKcal + TR_MET.weights * kg * liftMin / 60);
 }
 function trTopUpMl(d){
-  let train = false; try{ train = isTrainingDay(d); }catch(e){fault(e,'44-train:234')}
+  let train = false; try{ train = isTrainingDay(d); }catch(e){fault(e,'44-train:235')}
   if(!train) return 0;
-  let mins = 0; try{ trWorkoutsOn(ymd(asDate(d))).forEach(w => mins += w.m || 0); }catch(e){fault(e,'44-train:236')}
+  let mins = 0; try{ trVisitsOn(ymd(asDate(d))).forEach(w => mins += w.m || 0); }catch(e){fault(e,'44-train:237')}
   return Math.max(500, Math.round(mins * 500 / 60 / 50) * 50);
 }
 let TR_STD = null;
@@ -25751,7 +25780,7 @@ function setMode(m, quiet){
   if(train) trShow(trView);
   else switchView(typeof currentView === 'string' ? currentView : 'day');
   trRestRender();
-  if(!quiet){ try{ buzz(); }catch(e){fault(e,'44-train:319')} }
+  if(!quiet){ try{ buzz(); }catch(e){fault(e,'44-train:320')} }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('#mode-sw .mode-b').forEach(b => b.onclick = () => { if(b.dataset.mode !== trMode) setMode(b.dataset.mode); });
@@ -25764,7 +25793,7 @@ function trShow(v, same){   // same: a redraw in place (v246), so the entry anim
   else if(v === 'exercises') trRenderExercises(box);
   else trRenderWorkout(box);
   if(same) box.classList.remove('view-in');
-  else try{ box.classList.remove('view-in'); void box.offsetWidth; box.classList.add('view-in'); }catch(e){fault(e,'44-train:332')}
+  else try{ box.classList.remove('view-in'); void box.offsetWidth; box.classList.add('view-in'); }catch(e){fault(e,'44-train:333')}
 }
 function trRefresh(){ if(trMode === 'train') trShow(trView, true); }
 const TR_I = {
@@ -25849,7 +25878,7 @@ function trRenderWorkout(box){
     (legs !== null && legs >= 7 ? '<div class="tx-legs">Legs: ' + (legs >= 999 ? 'not trained yet' : 'last trained ' + legs + ' days ago') + '</div>' : '') +
     '<div class="tr-stats3"><div><b>' + n + '</b><span>session' + (n === 1 ? '' : 's') + '</span></div><div><b>' + fmtK(vol) + '</b><span>kg lifted</span></div><div><b>' + (mins ? fmtMins(mins) : '0 min') + '</b><span>in the gym</span></div></div></div>';
   h += trWeekCardHTML();
-  try{ h += trFuelCardHTML(); }catch(e){fault(e,'44-train:430')}
+  try{ h += trFuelCardHTML(); }catch(e){fault(e,'44-train:431')}
   const last = idx[idx.length - 1];
   if(last) h += '<div class="section-title">Last session</div>' + trHistCard(last);
   box.innerHTML = h;
@@ -25878,7 +25907,7 @@ function trStart(rtId){
         return o; }); }
   }
   trSaveActive(a);
-  try{ buzz('big'); }catch(e){fault(e,'44-train:460')}
+  try{ buzz('big'); }catch(e){fault(e,'44-train:461')}
   trView = 'workout'; trRefresh();
   setTimeout(() => trPreAsk(a.id), HANDOFF);
 }
@@ -25920,7 +25949,7 @@ function trRenderLive(box, a){
   if(FOCUS.on){ focusDraw(); return; }      // v246: Focus mode covers the list, so the list isn't rebuilt behind it
   const st = trWorkoutStats(a);
   let h = '<div class="tr-liveh tw-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
-    '<div class="tr-ls" id="tr-clock">' + fmtDur((Date.now() - a.start) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div></div>' +
+    '<div class="tr-ls" id="tr-clock">' + fmtDur(trTrainedMs(a) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div>' + (a.cont ? '<div class="tr-part">Part ' + (a.parts.length + 1) + ' · picked up at ' + trHM(a.start) + '</div>' : '') + '</div>' +
     '<button class="tr-pill" id="tr-focus">Focus</button><button class="tr-pill solid" id="tr-finish">Finish</button>' +
     '<div class="tx-prog"><i style="width:' + (function(){ let t = 0, d = 0; a.ex.forEach(e => e.sets.forEach(q => { t++; if(q.done) d++; })); return t ? Math.round(d / t * 100) : 0; })() + '%"></i></div></div>';
   { const last = trLastSetAt(a), idle = Date.now() - Math.max(last || a.start, a.wake || 0);
@@ -25947,17 +25976,17 @@ function trRenderLive(box, a){
     h += '<button class="tr-ghost sm" data-addset="' + ei + '">' + TR_I.plus + ' Add set</button></div></div>'; }
   });
   h += '<button class="tr-ghost" id="tr-addex">' + TR_I.plus + ' Add exercise</button>';
-  h += '<button class="tr-ghost tr-discard" id="tr-discard">Discard workout</button>';
+  h += '<button class="tr-ghost tr-discard" id="tr-discard">' + (a.cont ? 'Drop this part' : 'Discard workout') + '</button>';
   h += '<div style="height:90px;"></div>';
   box.innerHTML = h;
   box.querySelector('#tr-finish').onclick = trFinish;
   box.querySelector('#tr-focus').onclick = () => focusOpen();
   box.querySelector('#tr-addex').onclick = () => trOpenPicker('add');
-  try{ trFuelWire(box, a); }catch(e){fault(e,'44-train:546')}
-  box.querySelector('#tr-discard').onclick = () => { if(confirm('Discard this workout? Nothing from it is saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
+  try{ trFuelWire(box, a); }catch(e){fault(e,'44-train:547')}
+  box.querySelector('#tr-discard').onclick = () => { if(a.cont) return trDropCont(); if(confirm('Discard this workout? Nothing from it is saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
   box.querySelector('#tr-rename').onclick = () => { const n = prompt('Workout name', a.name); if(n && n.trim()){ const b = trActive(); b.name = n.trim().slice(0, 40); trSaveActive(b); trRefresh(); } };
   box.querySelectorAll('[data-in]').forEach(inp => {
-    inp.onfocus = () => { try{ inp.select(); }catch(e){fault(e,'44-train:550')} };
+    inp.onfocus = () => { try{ inp.select(); }catch(e){fault(e,'44-train:551')} };
     inp.oninput = () => trInput(inp);
   });
   box.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => trToggleSet(b.dataset.ck));
@@ -25978,7 +26007,7 @@ function trRenderLive(box, a){
   clearInterval(trTick);
   trTick = setInterval(() => { const c = document.getElementById('tr-clock'); const x = trActive();
     if(!c || !x || trMode !== 'train'){ clearInterval(trTick); trTick = null; return; }
-    const s = trWorkoutStats(x); c.textContent = fmtDur((Date.now() - x.start) / 1000) + ' · ' + s.sets + ' set' + (s.sets === 1 ? '' : 's') + ' · ' + fmtK(s.vol) + ' kg'; }, 1000);
+    const s = trWorkoutStats(x); c.textContent = fmtDur(trTrainedMs(x) / 1000) + ' · ' + s.sets + ' set' + (s.sets === 1 ? '' : 's') + ' · ' + fmtK(s.vol) + ' kg'; }, 1000);
 }
 function trInput(inp){
   const [ei, si, k] = inp.dataset.in.split(':'); const a = trActive(); if(!a) return;
@@ -25994,15 +26023,15 @@ function trToggleSet(key){
   const [ei, si] = key.split(':').map(Number); const a = trActive(); const e = a.ex[ei], s = e.sets[si]; const x = trEx(e.n);
   if(!s.done){
     const prev = trPreviousGym(e.n, a.id)[si];
-    if(trIsCheck(e)){ s.done = true; s.at = Date.now(); try{ sfx('set'); buzz(); }catch(_){fault(_,'44-train:589')} trSaveActive(a); trRefresh(); return; }
+    if(trIsCheck(e)){ s.done = true; s.at = Date.now(); try{ sfx('set'); buzz(); }catch(_){fault(_,'44-train:590')} trSaveActive(a); trRefresh(); return; }
     const fill = k => { if((s[k] === '' || s[k] == null) && prev && prev[k] != null && prev[k] !== '') s[k] = prev[k]; };
     if(x.t === 'c'){ fill('km'); fill('sec'); } else if(x.t === 't') fill('sec'); else { fill('kg'); fill('reps'); }
-    if(x.t !== 'c' && x.t !== 't' && !trTickOnly(e) && !(Number(s.reps) > 0)){ try{ buzz(); }catch(_){fault(_,'44-train:592')} const r = document.querySelector('[data-in="' + ei + ':' + si + ':reps"]'); if(r) r.focus(); return; }
+    if(x.t !== 'c' && x.t !== 't' && !trTickOnly(e) && !(Number(s.reps) > 0)){ try{ buzz(); }catch(_){fault(_,'44-train:593')} const r = document.querySelector('[data-in="' + ei + ':' + si + ':reps"]'); if(r) r.focus(); return; }
     if((x.t === 'c' || x.t === 't') && !(Number(s.sec) > 0) && !(Number(s.km) > 0)){ const r = document.querySelector('[data-in="' + ei + ':' + si + ':' + (x.t === 'c' ? 'km' : 'min') + '"]'); if(r) r.focus(); return; }
     s.done = true; s.at = Date.now();
     trPBMark(e, a.id);
     if(s.pr) trPBToast(e.n, s, x);
-    try{ sfx(s.pr ? 'pb' : 'set'); buzz(s.pr ? 'big' : undefined); }catch(_){fault(_,'44-train:598')}
+    try{ sfx(s.pr ? 'pb' : 'set'); buzz(s.pr ? 'big' : undefined); }catch(_){fault(_,'44-train:599')}
     const rest = trSsRest(a, ei);
     if(rest === -1){ trRestStop(); trSsNudge(a, ei); }   // v168: in a superset, go straight to the next exercise; rest comes after the round.
     else if(rest && s.t !== 'w') trRestStart(rest); else if(rest) trRestStart(Math.min(rest, 60));
@@ -26041,7 +26070,7 @@ function trDelSet(ei, si){
   const a = trActive(); if(!a || !a.ex[ei] || !a.ex[ei].sets[si]) return;
   const e = a.ex[ei]; e.sets.splice(si, 1);
   trPBMark(e, a.id);
-  trSaveActive(a); try{ buzz(); sfx('del'); }catch(_){fault(_,'44-train:645')}
+  trSaveActive(a); try{ buzz(); sfx('del'); }catch(_){fault(_,'44-train:646')}
   trRefresh();
 }
 function trSetType(ei, si, t){ const a = trActive(); a.ex[ei].sets[si].t = t; trPBMark(a.ex[ei], a.id); trSaveActive(a); trRefresh(); }
@@ -26076,7 +26105,7 @@ function trRestRender(){
   if(!r || trMode !== 'train' || !trActive()){ el.style.display = 'none'; return; }
   const draw = () => {
     const left = Math.round((r.end - Date.now()) / 1000);
-    if(left <= 0){ el.style.display = 'none'; clearInterval(trRestT); CS.removeItem('coachtrain:rest'); try{ sfx('rest'); buzz('big'); }catch(e){fault(e,'44-train:683')} return; }
+    if(left <= 0){ el.style.display = 'none'; clearInterval(trRestT); CS.removeItem('coachtrain:rest'); try{ sfx('rest'); buzz('big'); }catch(e){fault(e,'44-train:684')} return; }
     el.querySelector('.tr-rest-t').textContent = fmtDur(left);
     el.querySelector('.tr-rest-bar i').style.width = Math.max(0, Math.min(100, left / r.len * 100)) + '%';
   };
@@ -26140,7 +26169,7 @@ function trPickTap(name, btn){
   if(i >= 0) trPick.sel.splice(i, 1); else trPick.sel.push(name);
   btn.classList.toggle('sel', i < 0);
   btn.querySelector('.tr-exi').innerHTML = i < 0 ? TR_I.check : (TR_EQ_ICON[trEx(name).e] || '•');
-  try{ buzz(); }catch(e){fault(e,'44-train:751')}
+  try{ buzz(); }catch(e){fault(e,'44-train:752')}
   trPickFoot();
 }
 function trPickFoot(){
@@ -26176,6 +26205,7 @@ function trMake2(name, t){
 }
 function trFinish(opts){
   const a = trActive(); if(!a) return;
+  if(a.cont && !trNewSets(a)) return trDropCont();
   if(!a.ex.some(e => e.sets.some(s => s.done))){
     if(confirm('No sets are ticked yet. Discard this workout?')){ trSaveActive(null); trRestStop(); trRefresh(); }
     return;
@@ -26197,33 +26227,34 @@ function trFinishSave(review){
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
   if(review.energy) w.energy = review.energy;
   if(a.fuel && ((a.fuel.items || []).length || a.fuel.none || a.fuel.ago != null)) w.fuel = a.fuel;
+  if(a.cont) trJoinParts(w, a, review);
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
-  const before = {}; try{ w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; }); }catch(e){fault(e,'44-train:822')}
+  const before = {}; try{ w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; }); }catch(e){fault(e,'44-train:825')}
   trSave(TR_W + w.id, w);
   const idx = trIdx().filter(x => x.id !== w.id);
-  idx.push(Object.assign({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)}, w.energy ? {en: w.energy} : {}));
+  idx.push(trIdxRow(w, st));
   idx.sort((p, q) => p.s - q.s);
   trSave(TR_IDX, idx);
   trSaveActive(null); trRestStop(); trUsageCache = null;
-  try{ if(!isTrainingDay(w.d)) setTrainingDay(w.d, true); }catch(e){fault(e,'44-train:830')}
-  try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(e){fault(e,'44-train:831')}
-  const ups = []; try{ w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); }); }catch(e){fault(e,'44-train:832')}
-  try{ CS.flushNow(); }catch(e){fault(e,'44-train:833')}
-  try{ trRefresh(); }catch(e){fault(e,'44-train:834')}
-  try{ renderDay(); }catch(e){fault(e,'44-train:835')}
-  const show = () => { try{ trShowSummary(w, st, prs, ups, true); }catch(e){fault(e,'44-train:836')} try{ sfx('dayDone'); buzz('big'); }catch(e){fault(e,'44-train:836')} };
+  try{ [...new Set([w.d, a.d])].forEach(d => { if(!isTrainingDay(d)) setTrainingDay(d, true); }); }catch(e){fault(e,'44-train:833')}
+  try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(e){fault(e,'44-train:834')}
+  const ups = []; try{ w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); }); }catch(e){fault(e,'44-train:835')}
+  try{ CS.flushNow(); }catch(e){fault(e,'44-train:836')}
+  try{ trRefresh(); }catch(e){fault(e,'44-train:837')}
+  try{ renderDay(); }catch(e){fault(e,'44-train:838')}
+  const show = () => { try{ trShowSummary(w, st, prs, ups, true); }catch(e){fault(e,'44-train:839')} try{ sfx('dayDone'); buzz('big'); }catch(e){fault(e,'44-train:839')} };
   if(review.delay) setTimeout(show, review.delay); else show();
 }
 function trShowSummary(w, st, prs, ups, fresh){
-  if(fresh && !window.__COACH_OLD_FINISH){ try{ return trWrapOpen(w, st, prs, ups); }catch(e){fault(e,'44-train:841')} }
+  if(fresh && !window.__COACH_OLD_FINISH){ try{ return trWrapOpen(w, st, prs, ups); }catch(e){fault(e,'44-train:844')} }
   const burn = trBurn(w), top = trTopUpMl(w.d);
   let prot = null;
-  try{ if(w.d === todayYMD()){ const es = loadEntries(asDate(w.d)); const got = es.reduce((x, e) => x + (e.protein || 0), 0); prot = Math.max(0, Math.round(targetsFor(asDate(w.d)).protein - got)); } }catch(e){fault(e,'44-train:844')}
+  try{ if(w.d === todayYMD()){ const es = loadEntries(asDate(w.d)); const got = es.reduce((x, e) => x + (e.protein || 0), 0); prot = Math.max(0, Math.round(targetsFor(asDate(w.d)).protein - got)); } }catch(e){fault(e,'44-train:847')}
   const t = d => new Date(d).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
   let h = '<div class="tr-fin-t">' + esc(w.name) + (fresh ? ' done' : '') + '</div><div class="tr-mini" style="font-size:13px; margin-top:4px;">' +
-    asDate(w.d).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + t(w.start) + '–' + t(w.end) + '</div>';
+    asDate(w.d).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + trWhenTxt(w) + '</div>';
   h += '<div class="tr-grid4"><div class="tr-tile"><b>' + st.mins + '</b><span>minutes</span></div><div class="tr-tile"><b>' + fmtK(st.vol) + '</b><span>kg volume</span></div>' +
     '<div class="tr-tile"><b>' + st.sets + '</b><span>sets</span></div><div class="tr-tile' + (prs.length ? ' acc' : '') + '"><b>' + prs.length + '</b><span>new best' + (prs.length === 1 ? '' : 's') + '</span></div></div>';
   if(ups.length){
@@ -26232,11 +26263,11 @@ function trShowSummary(w, st, prs, ups, fresh){
   if(prs.length){
     h += '<div class="section-title">New PBs</div><div class="tr-card">' + prs.map(p => '<div class="tr-pbrow">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
   }
-  try{ h += trFeedbackHTML(w); }catch(e){fault(e,'44-train:856')}
-  try{ h += trReviewHTML(w); }catch(e){fault(e,'44-train:857')}
+  try{ h += trFeedbackHTML(w); }catch(e){fault(e,'44-train:859')}
+  try{ h += trReviewHTML(w); }catch(e){fault(e,'44-train:860')}
   h += '<div class="section-title">' + (fresh ? 'Added to today' : 'Linked to that day') + '</div><div class="tr-card">' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Marked as a training day</span></div>' +
-    '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trWorkoutsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +
+    '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trVisitsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +
     (burn ? '<div class="tr-lk"><span class="tr-dot"></span><span>Burned about <b>' + fmtK(burn) + ' kcal</b> <span class="tr-mini">— an estimate, not added to your target (your weight trend already counts it)</span></span></div>' : '') +
     (prot != null && prot > 0 ? '<div class="tr-lk"><span class="tr-dot"></span><span>Protein <b>' + prot + ' g</b> to go today</span></div>' : '') +
     '</div>';
@@ -26254,7 +26285,7 @@ function trHistCard(w){
   const d = asDate(w.d);
   return '<button class="tr-card tr-hist tx-hist tw-h" style="--ac:' + trAreaColOf(w.x || []) + '" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
     d.toLocaleDateString('en-GB', {month: 'short'}) + '</small></span><span class="tx-hist-b"><span class="tr-hist-h"><span>' + esc(w.n) + '</span></span>' +
-    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span>' +
+    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + (w.pt ? ' in ' + w.pt.length + ' parts' : '') + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span>' +
     (w.en ? '<span class="tw-en e' + w.en + '"><i></i>' + TR_ENERGY[w.en - 1] + '</span>' : '') + '</span>' +
     '<span class="tx-thumbs xs">' + (w.x || []).slice(0, 6).map(n => trThumb(n)).join('') + '</span></span></button>';
 }
@@ -26263,7 +26294,7 @@ function trRenderHistory(box){
   if(!idx.length){ box.innerHTML = hevyCardHTML() + '<div class="tr-empty">Finished workouts show here.</div>'; hevyBindCard(box); return; }
   let h = '', month = '';
   idx.forEach(w => { const m = asDate(w.d).toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
-    if(m !== month){ month = m; h += '<div class="section-title">' + m + '</div>'; } h += trHistCard(w); });
+    if(m !== month){ month = m; h += '<div class="section-title">' + m + '</div>'; } h += trCanContinue(w) && (w.d === todayYMD() || trLeft(trLoadW(w.id))) ? '<div class="tr-hc">' + trHistCard(w) + trContBtn(w) + '</div>' : trHistCard(w); });
   h += '<div class="tr-hevy-foot">' + hevyCardHTML() + '</div>';
   box.innerHTML = h;
   box.querySelectorAll('[data-wo]').forEach(b => b.onclick = () => trOpenWorkout(b.dataset.wo));
@@ -26281,22 +26312,24 @@ function trOpenWorkout(id){
     e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.rir != null && s.rir !== '' && s.t !== 'w' ? ' <small class="tr-rir-tag">' + s.rir + ' RIR</small>' : '') + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
   const editB = '<button class="tr-ghost tr-wo-editb" id="tr-wo-edit">Edit workout</button>';
-  const times = editB + '<div class="section-title">Times</div><div class="tr-card tr-times" id="tr-times"><label><span>Started</span><input type="time" id="tr-t-s" value="' + trHM(w.start) + '"></label>' +
-    '<label><span>Finished</span><input type="time" id="tr-t-e" value="' + trHM(w.end || w.start) + '"></label><button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>';
+  const row = trIdx().find(x => x.id === id); if(row && trCanContinue(row)){ const g4 = body.querySelector('.tr-grid4'); if(g4) g4.insertAdjacentHTML('afterend', trContBtn(row, w)); }
+  const P = trParts(w), times = editB + '<div class="section-title">Times</div>' + (P ? trPartTimesHTML(w) : '<div class="tr-card tr-times" id="tr-times"><label><span>Started</span><input type="time" id="tr-t-s" value="' + trHM(w.start) + '"></label>' +
+    '<label><span>Finished</span><input type="time" id="tr-t-e" value="' + trHM(w.end || w.start) + '"></label><button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>');
   body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + times + '<button class="tr-ghost tr-discard" id="tr-wo-del">Delete workout</button>');
   body.querySelector('#tr-wo-edit').onclick = () => trEditWorkout(id);
-  body.insertAdjacentHTML('afterbegin', '<div class="tr-wo-acts"><button class="tr-wo-edtop" id="tr-wo-exp">Export</button><button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button></div>');
+  (body.querySelector('.tr-fin-t + .tr-mini') || body.firstElementChild).insertAdjacentHTML('afterend', '<div class="tr-wo-acts"><button class="tr-wo-edtop" id="tr-wo-exp">Export</button><button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button></div>');
   body.querySelector('#tr-wo-edtop').onclick = () => trEditWorkout(id);
   body.querySelector('#tr-wo-exp').onclick = () => { closeSheet('tr-fin-backdrop'); setTimeout(() => exOpen({wid: id}), HANDOFF); };
   body.querySelector('#tr-t-save').onclick = () => {
-    const r = trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
+    const v = k => Array.from(body.querySelectorAll('[data-' + k + ']')).map(i => i.value);
+    const r = P ? trSetPartTimes(id, v('pts').map((s, i) => [s, v('pte')[i]])) : trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
     if(!r.ok){ body.querySelector('#tr-t-err').textContent = r.why; return; }
-    try{ showToast('Times saved · ' + r.mins + ' min'); }catch(e){fault(e,'44-train:922')} trRefresh(); trOpenWorkout(id);
+    try{ showToast('Times saved · ' + r.mins + ' min'); }catch(e){fault(e,'44-train:927')} trRefresh(); trOpenWorkout(id);
   };
   body.querySelector('#tr-wo-del').onclick = () => {
     if(!confirm('Delete this workout? This cannot be undone.')) return;
     CS.removeItem(TR_W + id); trSave(TR_IDX, trIdx().filter(x => x.id !== id)); trUsageCache = null;
-    closeSheet('tr-fin-backdrop'); trRefresh(); try{ renderDay(); }catch(e){fault(e,'44-train:927')}
+    closeSheet('tr-fin-backdrop'); trRefresh(); try{ renderDay(); }catch(e){fault(e,'44-train:932')}
   };
 }
 function trRenderExercises(box){
@@ -26447,7 +26480,7 @@ function trPeriodSummary(fromYmd, toYmd){
     try{
       const m = CS.getItem(TR_MODE);
       if(m === 'train' || trActive()) setMode('train', true);
-    }catch(e){fault(e,'44-train:1104')}
+    }catch(e){fault(e,'44-train:1109')}
   }, 0);
   document.addEventListener('visibilitychange', () => { if(!document.hidden){ trRestRender(); if(trMode === 'train' && trView === 'workout' && trActive()){ /* clock restarts itself */ trRefresh(); } } });
 })();
@@ -26546,7 +26579,7 @@ function trMuscleWire(root){
     if(!s || !s.lifts.length){ tip.innerHTML = '<b>' + reg + '</b> · not sure yet. Log a ranked lift that works it.'; return; }
     tip.innerHTML = '<div class="tr-row" style="padding:0 0 4px;"><b>' + reg + '</b><span class="tr-mini">' + (s.pct == null ? 'needs one main lift' : TR_MU_LOOK[s.k].n + ' · ~' + s.pct + '%') + '</span></div>' +
       s.lifts.slice(0, 5).map(l => '<div class="tr-row" style="padding:3px 0;"><span style="font-size:13px;">' + esc(l.n) + (l.main ? '' : ' <span class="tr-mini">(helps)</span>') + '</span><span>' + trRankTag(l.r) + '</span></div>').join('');
-    try{ buzz(); }catch(e){fault(e,'44-train:1219')}
+    try{ buzz(); }catch(e){fault(e,'44-train:1224')}
   });
 }
 function trStatLib(group){
@@ -26605,14 +26638,14 @@ window.addEventListener('coach-store-change', ev => {
     const ae = document.activeElement; if(ae && ae.matches && ae.matches('input, textarea')) return;
     if(/^coachtrain:/.test(k) && typeof trMode !== 'undefined' && trMode === 'train') trRefresh();
     else if(/^(calorielog|caloriewater|caloriecomplete):/.test(k)){ renderDay(); }
-  }catch(e){fault(e,'44-train:1285')} }, 150);
+  }catch(e){fault(e,'44-train:1290')} }, 150);
 });
 function trHM(t){ const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function trLastSetAt(a){ let m = 0; (a.ex || []).forEach(e => e.sets.forEach(q => { if(q.done && q.at > m) m = q.at; })); return m || null; }
 function trEndGuess(a){ const last = trLastSetAt(a), now = Date.now(); if(last && now - last > 20 * 60000) return Math.max((a.start || 0) + 60000, last + 2 * 60000); return now; }
 function trTimeOn(base, hm){ const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if(!m) return null; const d = new Date(base); d.setHours(+m[1], +m[2], 0, 0); return d.getTime(); }
 function trSetTimes(id, sHM, eHM){
-  const w = trLoadW(id); if(!w) return {ok: false, why: 'Workout not found.'};
+  const w = trLoadW(id); if(!w || trParts(w)) return {ok: false, why: 'Workout not found.'};
   const day = w.start || asDate(w.d).getTime();
   const st = trTimeOn(day, sHM); let en = trTimeOn(day, eHM);
   if(st == null || en == null) return {ok: false, why: 'Pick both times.'};
@@ -26622,8 +26655,8 @@ function trSetTimes(id, sHM, eHM){
   w.start = st; w.end = en; trSave(TR_W + id, w);
   const mins = trWorkoutStats(w).mins;
   trSave(TR_IDX, trIdx().map(x => x.id === id ? Object.assign({}, x, {s: st, m: mins}) : x).sort((p, q) => p.s - q.s));
-  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'44-train:1306')}
-  try{ renderDay(); }catch(e){fault(e,'44-train:1307')}
+  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'44-train:1311')}
+  try{ renderDay(); }catch(e){fault(e,'44-train:1312')}
   return {ok: true, mins};
 }
 function trEditWorkout(id){
@@ -26634,7 +26667,7 @@ function trEditWorkout(id){
   const val = (s, k) => s[k] == null || s[k] === '' ? '' : (k === 'sec' ? Math.round(s[k] / 6) / 10 : s[k]);
   const draw = () => {
     let h = '<div class="tr-ed-top"><div class="tr-rv-k">Edit workout</div><input class="tr-ed-name" id="tr-ed-name" value="' + esc(w.name || 'Workout') + '" maxlength="40"></div>';
-    h += '<div class="tr-card tr-times"><label><span>Started</span><input type="time" id="tr-ed-s" value="' + trHM(w.start) + '"></label><label><span>Finished</span><input type="time" id="tr-ed-e" value="' + trHM(w.end || w.start) + '"></label></div>';
+    h += trParts(w) ? '<div class="tr-card tr-mini" style="padding:12px 16px">' + trWhenTxt(w) + '. Change the times of each part on the workout\u2019s page.</div>' : '<div class="tr-card tr-times"><label><span>Started</span><input type="time" id="tr-ed-s" value="' + trHM(w.start) + '"></label><label><span>Finished</span><input type="time" id="tr-ed-e" value="' + trHM(w.end || w.start) + '"></label></div>';
     w.ex.forEach((e, ei) => { const x = trEx(e.n), c = cols(x).concat(trHasRir(e, x) ? [['rir', 'RIR']] : []);
       h += '<div class="tr-card tr-ed-ex' + (c.length === 3 ? ' r3' : '') + '"><div class="tr-ed-h"><b>' + esc(e.n) + '</b><button class="tr-ed-x" data-edx="' + ei + '" aria-label="Remove exercise">' + TR_I.bin + '</button></div>' +
         '<div class="tr-ed-r hd"><span>Set</span>' + c.map(q => '<span>' + q[1] + '</span>').join('') + '<span></span></div>' +
@@ -26659,20 +26692,21 @@ function trEditWorkout(id){
     const day = w0.start || asDate(w0.d).getTime(); let st = trTimeOn(day, w._s), en = trTimeOn(day, w._e);
     if(st == null || en == null){ er.textContent = 'Pick both times.'; return; }
     if(en <= st) en += 864e5;
-    if(en - st > 6 * 3600e3){ er.textContent = 'That makes it over 6 hours. Check the times.'; return; }
+    if(trParts(w0)){ st = w0.start; en = w0.end; }
+    else if(en - st > 6 * 3600e3){ er.textContent = 'That makes it over 6 hours. Check the times.'; return; }
     if(en > Date.now() + 60000){ er.textContent = 'The finish time is in the future.'; return; }
     const out = {id: w0.id, name: String(w.name || '').trim() || w0.name, d: w0.d, start: st, end: en};
     Object.keys(w0).forEach(k => { if(!(k in out) && k !== 'ex') out[k] = w0[k]; });
     out.ex = w.ex.map(e => { const ch = e._ch || e.sets.some(s => s._ch);
       const ne = Object.assign({}, e, {sets: e.sets.map(s => { const o = Object.assign({}, s); delete o._ch; o.done = true; return o; })}); delete ne._ch;
-      if(ch){ try{ trPBMark(ne, out.id); }catch(_){fault(_,'44-train:1351')} ne.sets.forEach(q => { if(q.pr) q.pr = 1; else delete q.pr; }); }
+      if(ch){ try{ trPBMark(ne, out.id); }catch(_){fault(_,'44-train:1357')} ne.sets.forEach(q => { if(q.pr) q.pr = 1; else delete q.pr; }); }
       return ne; });
     trSave(TR_W + out.id, out);
     const s2 = trWorkoutStats(out);
     trSave(TR_IDX, trIdx().map(x => x.id === out.id ? Object.assign({}, x, {n: out.name, s: st, v: s2.vol, k: s2.sets, m: s2.mins, x: out.ex.map(e => e.n)}) : x).sort((p, q) => p.s - q.s));
-    trUsageCache = null; try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(_){fault(_,'44-train:1356')}
-    try{ renderDay(); }catch(_){fault(_,'44-train:1357')} trRefresh();
-    try{ showToast('Workout updated'); }catch(_){fault(_,'44-train:1358')}
+    trUsageCache = null; try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(_){fault(_,'44-train:1362')}
+    try{ renderDay(); }catch(_){fault(_,'44-train:1363')} trRefresh();
+    try{ showToast('Workout updated'); }catch(_){fault(_,'44-train:1364')}
     trOpenWorkout(out.id);
   };
   w._s = trHM(w.start); w._e = trHM(w.end || w.start);
@@ -27206,7 +27240,7 @@ function trFeedbackHTML(w){
   const sc = trSessionScore(w, cmp);
   let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +
     '<div class="rx-sparts">' + sc.parts.map(p => '<div class="rx-sp"><i style="--w:' + Math.round(p.v * 100) + '%;--c:' + trScoreCol(p.v * 10) + '"></i><b>' + p.n + '</b><span>' + esc(p.s) + '</span></div>').join('') + '</div>';
-  h += '<div class="section-title">Next time</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
+  h += '<div class="section-title">Next time</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return !t.a ? '' : '<div class="tr-row nx"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
   h += '<div class="section-title">Compared with last time</div><div class="tr-card">' + cmp.map(c => {
     const lab = c.k === 'new' ? '<span class="tr-mini">first time</span>' : c.k === 'same' ? '<span class="tr-mini"><b>= same</b></span>' :
@@ -27239,7 +27273,7 @@ function trSessionScore(w, cmp){
   const cv = plan ? done / plan : 1;
   const rr = work.filter(o => o.t === 'w' || o.t === 'b' || o.t === 'a');
   const rv = rr.length ? rr.filter(o => { const r = Number(o.s.reps) || 0; return r >= 5 && r <= 30; }).length / rr.length : 1;
-  const mins = (w.end && w.start) ? (w.end - w.start) / 60000 : 0;
+  const mins = (w.end && w.start) ? trTrainedMs(w) / 60000 : 0;
   const tv = !mins || mins > 120 ? 1 : mins < 25 ? Math.max(0.3, mins / 25) : mins <= 50 ? 1 : Math.max(0.4, 1 - (mins - 50) / 50);
   const prs = (w.ex || []).reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
   const raw = pv * 4 + cv * 3 + rv * 1.5 + tv * 1.5 + Math.min(0.5, prs * 0.25);
@@ -27379,23 +27413,23 @@ function trRoutineApply(a, how){
 }
 function trReviewOpen(a){
   const box = document.getElementById('tr-rev-body'); if(!box) return;
-  const miss = trMissedOf(a), rv = {energy: 0, why: {}};
+  const miss = trMissedOf(a), rv = {energy: 0, why: Object.assign({}, a.why)};   // v251: reasons given before stand unless you change them
   const names = [...new Set(a.ex.filter(e => e.sets.some(s => s.done)).map(e => e.n))];
   let pbRows = [];
   try{ pbRows = names.filter(trGymNeeds).map(n => { const rec = trBestSetEver(n); return {n, rec, mach: trMachineLike(n), how: rec ? 'same' : 'today'}; }); }catch(e){ pbRows = []; }
   const ask = pbRows.filter(r => r.rec);
   const st = trWorkoutStats({ex: a.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done)}))});
-  const endG = trEndGuess(a), mins = Math.max(1, Math.round((endG - (a.start || Date.now())) / 60000)), lastAt = trLastSetAt(a);
+  const endG = trEndGuess(a), before = a.cont ? a.parts.reduce((n, p) => n + p.e - p.s, 0) : 0, mins = Math.max(1, Math.round((before + endG - (a.start || Date.now())) / 60000)), lastAt = trLastSetAt(a);
   let h = '<div class="tr-rv-top"><div class="tr-rv-k">Session done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
     '<div class="tr-rv-stats"><span><b>' + st.sets + '</b>sets</span><span><b>' + fmtK(st.vol) + '</b>kg</span><span><b>' + mins + '</b>min</span></div></div>';
   h += '<div class="section-title">Finished at</div><div class="tr-card tr-times"><label><span>Finished</span><input type="time" id="tr-rv-end" value="' + trHM(endG) + '"></label>' +
-    '<span class="tr-mini">Started ' + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
-  h += '<div class="section-title">How did it feel?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+    '<span class="tr-mini">' + (a.cont ? 'Picked up ' : 'Started ') + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
+  h += '<div class="section-title">' + (a.cont ? 'How did this part feel?' : 'How did it feel?') + '</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
   if(miss.list.length){
     h += '<div class="section-title">Anything missed? Why?</div>';
     h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
       (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's') + ' missed') + '</span></div><div class="tr-why">' +
-      TR_WHY.map(w => '<button class="tr-why-b">' + w + '</button>').join('') + '</div></div>').join('');
+      TR_WHY.map(w => '<button class="tr-why-b' + (rv.why[m.n] === w ? ' on' : '') + '">' + w + '</button>').join('') + '</div></div>').join('');
   }
   if(ask.length){
     const dd = d => d ? asDate(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';
@@ -27676,7 +27710,7 @@ function trWrapOpen(w, st, prs, ups){
     '<div class="tw-tiles">' + tile(st.mins, 'min') + tile(fmtK(st.vol), 'kg') + tile(st.sets, 'sets') + tile(prs.length, prs.length === 1 ? 'PB' : 'PBs', prs.length ? 'gold' : '') + '</div></div>';
   if(sc) h += '<div class="ln-card ln-rise" style="--d:2"><div class="ln-lab">The score</div><div class="de-stats">' +
     sc.parts.map(p => '<div class="de-stat"><div class="de-stat-t"><span>' + p.n + '</span><b>' + Math.round(p.v * 100) + '%</b></div><div class="de-bar' + (p.v >= .8 ? ' ok' : '') + '"><i style="--p:' + Math.round(p.v * 100) + '%"></i></div><small>' + esc(p.s) + '</small></div>').join('') + '</div></div>';
-  const f = trFuelOf(w), fs = trFuelSum(f.items);
+  const LP = trParts(w), f = trFuelOf(LP ? LP[LP.length - 1] : w), fs = trFuelSum(f.items);   // v251: in parts, the food before the one just done
   const en = w.energy ? '<div class="tw-en-big e' + w.energy + '"><b>' + w.energy + '</b><small>' + TR_ENERGY[w.energy - 1] + '</small></div>' : '<div class="tw-en-big"><b>–</b><small>not rated</small></div>';
   const fuel = f.none ? '<b>Empty stomach</b><small>trained fasted</small>' : f.items.length ? '<b>' + esc(f.items.map(i => i.name).slice(0, 3).join(', ')) + '</b><small>' + Math.round(fs.carbs) + ' g carbs' + (f.ago != null ? ' · ' + trFuelWhenTxt(f.ago) + ' before' : '') + '</small>' : '<b>No pre-workout log</b><small>add one next time at Start</small>';
   let tip = ''; try{ tip = trFuelTip(w); }catch(e){fault(e,'44g-train-fuel:254')}
@@ -28280,7 +28314,7 @@ function lnChoose(fromMorning){
   let trMain = 'Start a session', trSub = 'Nothing logged yet', trHot = false, dots = '';
   try{
     const a = trActive(), idx = trIdx();
-    if(a){ trHot = true; trMain = esc(a.name || 'Workout'); trSub = 'In progress · ' + Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000)) + ' min'; }
+    if(a){ trHot = true; trMain = esc(a.name || 'Workout'); trSub = 'In progress · ' + Math.max(1, Math.round(trTrainedMs(a) / 60000)) + ' min'; }
     else {
       const next = trNextRt(trJSON(TR_RT, []), idx);
       if(next){ const m = trRtMeta(next); trMain = 'Up next: ' + esc(next.name); trSub = next.ex.length + ' exercises · about ' + m.mins + ' min'; }
@@ -28890,14 +28924,14 @@ function ptSnapshot(){
     wos = trIdx().filter(x => !x.d || x.d >= from).map(x => {
       const w = trLoadW(x.id); if(!w) return null;
       let sc = null; try{ sc = trSessionScore(w, trCompare(w).cmp).score; }catch(e){fault(e,'48-pt:168')}
-      return {id: x.id, d: w.d, name: w.name, start: w.start || null, end: w.end || null, mins: Math.max(0, Math.round(((w.end || 0) - (w.start || 0)) / 60000)),
+      return {id: x.id, d: w.d, name: w.name, start: w.start || null, end: w.end || null, mins: Math.max(0, Math.round(trTrainedMs(w) / 60000)),
         energy: w.energy || null, score: sc, note: w.note ? String(w.note).slice(0, 400) : '', gym: w.gym || '',
         missed: w.missed || null,
         ex: (w.ex || []).map(e => ({n: e.n, note: e.note ? String(e.note).slice(0, 200) : '', ss: e.ss || '',
           sets: e.sets.filter(s => s.done).map(s => [s.kg == null ? null : s.kg, s.reps == null ? null : s.reps]),
           all: e.sets.map(s => ({kg: s.kg == null ? null : s.kg, r: s.reps == null ? null : s.reps, t: s.t || 'n', done: !!s.done, pr: s.pr ? (s.pk || 1) : 0, sec: s.sec || null, km: s.km || null}))})),
         fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null,
-        gauge: (function(){ try{ const m = fwWorkoutGauge(w); return m ? m.score : null; }catch(e){ return null; } })()};
+        gauge: (function(){ try{ return fwWorkoutScore(w); }catch(e){ return null; } })()};
     }).filter(Boolean).sort((a, b) => (a.start || 0) - (b.start || 0));
   }catch(e){fault(e,'48-pt:178')}
   let routines = []; try{ routines = trJSON(TR_RT, []).map(r => ({name: r.name, ex: (r.ex || []).map(e => ({n: e.n, sets: e.sets || 0, rest: e.rest || null, ss: e.ss || ''}))})); }catch(e){fault(e,'48-pt:179')}
@@ -29993,8 +30027,7 @@ function trxReportHTML(m){
   return '<div class="xr">' + pages.map((p, i) => '<section class="xr-pg' + (i === N - 1 ? ' flow' : '') + '">' + (i ? mini((i + 1) + ' / ' + N) : '') + p + '<div class="xr-ft"><span>COACH · ' + exEsc(title) + ' · ' + exEsc(r.label) + '</span><span>' + (i + 1) + ' / ' + N + '</span></div></section>').join('') + '</div>';
 }
 function trxSessionBlock(w){
-  const t = d => d ? trHM(d) : '';
-  return '<div class="xr-ses"><div class="xr-ses-h"><b>' + exEsc(w.name || 'Workout') + '</b><span>' + exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d))) + ' · ' + t(w.start) + '–' + t(w.end) + ' · ' + exMins(w._st.mins) + ' · ' + exTonne(w._st.vol) + (w.energy ? ' · energy ' + w.energy + '/5' : '') + '</span></div>' +
+  return '<div class="xr-ses"><div class="xr-ses-h"><b>' + exEsc(w.name || 'Workout') + '</b><span>' + exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d))) + ' · ' + (w.start ? trWhenTxt(w) : '') + ' · ' + exMins(w._st.mins) + ' · ' + exTonne(w._st.vol) + (w.energy ? ' · energy ' + w.energy + '/5' : '') + '</span></div>' +
     '<table class="xr-t xr-ses-t"><tbody>' + w.ex.map(e => '<tr><td class="l">' + exEsc(e.n) + '</td><td class="l xr-sets">' + exEsc(trxSetsTxt(e)) + '</td></tr>').join('') + '</tbody></table></div>';
 }
 function trxTimeOfDay(ws){
@@ -30011,10 +30044,10 @@ function trxOneModel(id){
 }
 function trxOneHTML(m){
   const w = m.w, t = m.t, made = new Date();
-  let cmp = null; try{ cmp = trCompare(w).cmp; }catch(e){fault(e,'49b-train-reports:177')}
-  let score = null; try{ score = trSessionScore(w, cmp); }catch(e){fault(e,'49b-train-reports:178')}
+  let cmp = null; try{ cmp = trCompare(w).cmp; }catch(e){fault(e,'49b-train-reports:176')}
+  let score = null; try{ score = trSessionScore(w, cmp); }catch(e){fault(e,'49b-train-reports:177')}
   let h = '<div class="xr-hd xr-hd-t"><div class="xr-hd-glow"></div><div class="xr-brand">COACH</div><div class="xr-h1">' + exEsc(w.name || 'Workout') + '</div><div class="xr-hsub">' +
-    exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d)) + ' ' + asDate(w.d).getFullYear()) + ' · ' + trHM(w.start) + '–' + trHM(w.end) + '</div><div class="xr-meta">Workout report<br>Made ' + made.getDate() + ' ' + EX_MON[made.getMonth()] + ' ' + made.getFullYear() + '</div></div><div class="xr-in">';
+    exEsc(EX_DAY[asDate(w.d).getDay()] + ' ' + exShort(asDate(w.d)) + ' ' + asDate(w.d).getFullYear()) + ' · ' + trWhenTxt(w) + '</div><div class="xr-meta">Workout report<br>Made ' + made.getDate() + ' ' + EX_MON[made.getMonth()] + ' ' + made.getFullYear() + '</div></div><div class="xr-in">';
   h += '<div class="xr-kpis">' + (score && score.score != null ? '<div class="xr-kpi xr-kpi-ring">' + exRing(Math.round(score.score * 10), 72, '#5b8def').replace(/>\d+<\/text>/, '>' + score.score.toFixed(1) + '</text>') + '<div><div class="xr-kl">Session score</div><div class="xr-ks">out of 10</div></div></div>' : '') +
     '<div class="xr-kpi"><div class="xr-kl">Time</div><div class="xr-kv">' + exMins(t.mins) + '</div><div class="xr-ks">' + t.sets + ' sets</div></div>' +
     '<div class="xr-kpi"><div class="xr-kl">Lifted</div><div class="xr-kv">' + exTonne(t.vol) + '</div><div class="xr-ks">kg × reps</div></div>' +
@@ -30043,7 +30076,7 @@ function trxCSS(){
 }
 async function trxCard(m, cv){
   cv = cv || document.createElement('canvas'); const W = 1080, H = 1350; cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  try{ if(document.fonts && document.fonts.load) await Promise.race([Promise.all(['800 60px Manrope', '700 30px Manrope'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1200))]); }catch(e){fault(e,'49b-train-reports:211')}
+  try{ if(document.fonts && document.fonts.load) await Promise.race([Promise.all(['800 60px Manrope', '700 30px Manrope'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1200))]); }catch(e){fault(e,'49b-train-reports:210')}
   const F = (w, s) => w + ' ' + s + 'px Manrope, -apple-system, "Segoe UI", sans-serif';
   const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   g.fillStyle = '#07080b'; g.fillRect(0, 0, W, H);
@@ -30055,7 +30088,7 @@ async function trxCard(m, cv){
   const t = m.t;
   const title = m.one ? (m.w.name || 'Workout') : m.r.kind === 'month' ? EX_MONTH[m.r.from.getMonth()] : m.r.kind === 'week' ? 'Training week' : 'Training';
   g.fillStyle = '#f2f4f7'; g.font = F(800, 76); g.fillText(title.length > 18 ? title.slice(0, 17) + '…' : title, 80, 222);
-  g.fillStyle = '#9aa3af'; g.font = F(600, 34); g.fillText(m.one ? EX_DAY[asDate(m.w.d).getDay()] + ' ' + exShort(asDate(m.w.d)) + ' · ' + trHM(m.w.start) + '–' + trHM(m.w.end) : m.r.label, 80, 276);
+  g.fillStyle = '#9aa3af'; g.font = F(600, 34); g.fillText(m.one ? EX_DAY[asDate(m.w.d).getDay()] + ' ' + exShort(asDate(m.w.d)) + ' · ' + trWhenTxt(m.w) : m.r.label, 80, 276);
   const big = m.one ? [[exTonne(t.vol), 'lifted'], [exMins(t.mins), 'in the gym'], [String(t.sets), 'sets']] : [[String(t.n), 'session' + (t.n === 1 ? '' : 's')], [exTonne(t.vol), 'lifted'], [exMins(t.mins), 'in the gym']];
   big.forEach((b, i) => { const x = 80 + i * 320; g.fillStyle = '#fff'; g.font = F(800, i ? 64 : 92); g.fillText(b[0], x, 430); g.fillStyle = '#8b939e'; g.font = F(700, 26); g.fillText(b[1].toUpperCase(), x, 474); });
   const px = 80, py = 540, pw = W - 160, ph = 560; rr(px, py, pw, ph, 36); g.fillStyle = 'rgba(255,255,255,.045)'; g.fill();
@@ -30105,7 +30138,7 @@ function insTrainHTML(){
     '<div><b>' + exTonne(t.vol) + '</b><span>lifted</span>' + d(t.vol, prev.vol, exTonne) + '</div>' +
     '<div><b>' + t.prs + '</b><span>PBs</span>' + d(t.prs, prev.prs, n => n) + '</div></div>';
   const wkB = []; for(let i = Math.ceil(wks) - 1; i >= 0; i--){ const s = exAdd(exMonday(to), -7 * i), e = exAdd(s, 6); wkB.push({s, n: m.ws.filter(w => w.d >= ymd(s) && w.d <= ymd(e)).length, vol: m.ws.filter(w => w.d >= ymd(s) && w.d <= ymd(e)).reduce((a, w) => a + w._st.vol, 0)}); }
-  wkB.forEach(w => { let p = 0; try{ p = planCount(ymd(w.s)); }catch(e){fault(e,'49b-train-reports:280')} w.aim = p || 3; w.pl = !!p; });
+  wkB.forEach(w => { let p = 0; try{ p = planCount(ymd(w.s)); }catch(e){fault(e,'49b-train-reports:279')} w.aim = p || 3; w.pl = !!p; });
   const shownW = wkB.slice(-26), inAim = shownW.filter(w => w.n >= w.aim).length, cmax = Math.max(5, ...shownW.map(w => Math.max(w.n, w.aim)));
   h += '<div class="c2-sh it-sh"><h2>Consistency</h2><span>' + inAim + ' of ' + shownW.length + ' weeks at 3+</span></div><div class="it-card"><div class="it-cons">' +
     '<i class="it-aim" style="bottom:calc(18px + ' + (3 / cmax) + ' * (100% - 18px))"><em>aim 3</em></i>' +
@@ -30125,7 +30158,7 @@ function insTrainHTML(){
   const tod = trxTimeOfDay(m.ws);
   h += '<div class="c2-sh it-sh"><h2>Energy</h2><span>' + (t.energy ? t.energy.toFixed(1) + ' of 5 on average' : 'rate sessions when you finish') + '</span></div><div class="it-card"><div class="it-tod">' +
     tod.map(q => '<div><b>' + (q.avg ? q.avg.toFixed(1) : '–') + '</b><span>' + q.k + '</span><small>' + q.n + ' session' + (q.n === 1 ? '' : 's') + '</small></div>').join('') + '</div>' +
-    (() => { let R = null; try{ R = fuelFormula(); }catch(e){fault(e,'49b-train-reports:305')} const b = R ? R.factors.filter(f => f.best && f.lift >= 0.05).sort((x, y) => y.lift - x.lift).slice(0, 2) : [];
+    (() => { let R = null; try{ R = fuelFormula(); }catch(e){fault(e,'49b-train-reports:304')} const b = R ? R.factors.filter(f => f.best && f.lift >= 0.05).sort((x, y) => y.lift - x.lift).slice(0, 2) : [];
       return b.length ? '<div class="it-fuel">Best sessions: ' + b.map(f => '<b>' + esc(f.best.k) + '</b> ' + esc(f.name.toLowerCase())).join(', ') + (R.ready ? '' : ' (early read)') + '.</div>' : ''; })() + '</div>';
   const prs = []; m.ws.slice().reverse().forEach(w => w._prs.forEach(p => prs.push({w, p})));
   h += '<div class="c2-sh it-sh"><h2>Recent PBs</h2><span>' + prs.length + ' in this time</span></div><div class="it-card it-list">' + (prs.length ? prs.slice(0, 6).map(q => '<div class="it-row"><span class="it-star">★</span><span><b>' + esc(q.p.n) + '</b><small>' + esc(EX_DAY[asDate(q.w.d).getDay()] + ' ' + exShort(asDate(q.w.d))) + ' · ' + (q.p.s.pk === 'kg' ? 'heaviest ever' : q.p.s.pk === 'reps' ? 'most reps' : 'most load in a set') + '</small></span><em class="pb">' + esc(trFmtSet(q.p.s, trEx(q.p.n))) + '</em></div>').join('')
@@ -30140,7 +30173,7 @@ function insWire(){
     seg.innerHTML = '<button class="tab active" data-ins="food">Food</button><button class="tab" data-ins="train">Training</button>';
     const cta = document.getElementById('ex-cta'); data.insertBefore(seg, cta ? cta.nextSibling : data.firstChild);
     const box = document.createElement('div'); box.id = 'ins-train'; data.insertBefore(box, seg.nextSibling);
-    seg.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'49b-train-reports:321')} insShow(b.dataset.ins); });
+    seg.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'49b-train-reports:320')} insShow(b.dataset.ins); });
   }
 }
 function insShow(which){
@@ -30153,12 +30186,12 @@ function insShow(which){
 function insTrainRender(){
   const box = document.getElementById('ins-train'); if(!box) return;
   try{ box.innerHTML = insTrainHTML(); }catch(e){ box.innerHTML = '<div class="it-empty"><b>Couldn’t work this out</b><span>' + esc(e.message) + '</span></div>'; return; }
-  box.querySelectorAll('[data-trr]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'49b-train-reports:334')} TRX.range = Number(b.dataset.trr); insTrainRender(); });
-  box.querySelectorAll('[data-exo]').forEach(b => b.onclick = () => { try{ trOpenExercise(b.dataset.exo); }catch(e){fault(e,'49b-train-reports:335')} });
+  box.querySelectorAll('[data-trr]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'49b-train-reports:333')} TRX.range = Number(b.dataset.trr); insTrainRender(); });
+  box.querySelectorAll('[data-exo]').forEach(b => b.onclick = () => { try{ trOpenExercise(b.dataset.exo); }catch(e){fault(e,'49b-train-reports:334')} });
   const ex = box.querySelector('#it-export'); if(ex) ex.onclick = () => exOpen({what: 'train', kind: TRX.range > 100 ? 'all' : TRX.range > 30 ? '90' : 'month'});
 }
-(function(){ try{ const _rd = renderData; renderData = function(){ const r = _rd.apply(this, arguments); try{ insWire(); if(document.getElementById('view-data').classList.contains('ins-tr')) insTrainRender(); }catch(e){fault(e,'49b-train-reports:339')} return r; }; }catch(e){fault(e,'49b-train-reports:339')} })();
-try{ insWire(); }catch(e){fault(e,'49b-train-reports:340')}
+(function(){ try{ const _rd = renderData; renderData = function(){ const r = _rd.apply(this, arguments); try{ insWire(); if(document.getElementById('view-data').classList.contains('ins-tr')) insTrainRender(); }catch(e){fault(e,'49b-train-reports:338')} return r; }; }catch(e){fault(e,'49b-train-reports:338')} })();
+try{ insWire(); }catch(e){fault(e,'49b-train-reports:339')}
 
 (function(){
   let t = null;
@@ -30217,7 +30250,7 @@ function fuelFoods(T, wid){
       out.push({name: String(e.name || 'Food'), ds, id: e.id, at, c: Number(e.carbs) || 0, f: Number(e.fat) || 0, kcal: Number(e.kcal) || 0, e, src: 'day'}); });
   });
   let w = null; try{ w = wid ? (trLoadW(wid) || ((trActive() || {}).id === wid ? trActive() : null)) : null; }catch(e){fault(e,'51-fuel-gauge:73')}
-  if(w && w.fuel && !w.fuel.auto && Array.isArray(w.fuel.items)){
+  if(w && w.fuel && !w.fuel.auto && Math.abs((Number(w.start) || T) - T) < 60000 && Array.isArray(w.fuel.items)){
     const have = new Set(out.filter(x => x.at >= T - 4 * FUEL_H).map(x => x.name.toLowerCase()));
     const ago = w.fuel.ago != null ? Number(w.fuel.ago) : 45;
     w.fuel.items.forEach(i => { if(have.has(String(i.name).toLowerCase())) return;
@@ -30231,7 +30264,7 @@ function fuelModel(ds, opts){
   const nowT = opts.now || Date.now();
   const late = S.src === 'plan' && !opts.T && ds === todayYMD() && nowT > S.t;
   const T = late ? nowT : S.t, kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75;
-  let tg = null; try{ tg = snapFor(asDate(ds)); }catch(e){fault(e,'51-fuel-gauge:94')}
+  let tg = null; try{ tg = snapFor(asDate(ds)); }catch(e){fault(e,'51-fuel-gauge:95')}
   const cT = (tg && tg.carbs) || (targets && targets.carbs) || 300;
   const now = nowT, upto = S.src === 'plan' && now < T ? now : T;
   const foods = fuelFoods(T, S.id).filter(x => x.at <= upto);
@@ -30254,18 +30287,20 @@ function fuelModel(ds, opts){
 }
 const FUEL_MEMO = {idxRaw: null, byDay: null, days: new Map()};
 function fuelIdxByDay(){
-  let raw = ''; try{ raw = CS.getItem(TR_IDX) || ''; }catch(e){fault(e,'51-fuel-gauge:123')}
+  let raw = ''; try{ raw = CS.getItem(TR_IDX) || ''; }catch(e){fault(e,'51-fuel-gauge:124')}
   if(raw !== FUEL_MEMO.idxRaw){ FUEL_MEMO.idxRaw = raw; FUEL_MEMO.byDay = new Map(); FUEL_MEMO.days.clear();
-    let list = []; try{ list = JSON.parse(raw || '[]') || []; }catch(e){fault(e,'51-fuel-gauge:125')}
-    list.forEach(x => { if(!x.s) return; const o = FUEL_MEMO.byDay.get(x.d); if(!o || x.s < o.s) FUEL_MEMO.byDay.set(x.d, x); }); }
+    let list = []; try{ list = JSON.parse(raw || '[]') || []; }catch(e){fault(e,'51-fuel-gauge:126')}
+    list.forEach(x => { if(!x.s) return; trVisits(x).forEach(v => { const o = FUEL_MEMO.byDay.get(v.d); if(!o || v.s < o.s) FUEL_MEMO.byDay.set(v.d, v); }); }); }
   return FUEL_MEMO.byDay;
 }
 function fuelDayScore(ds){
   const w = fuelIdxByDay().get(ds); if(!w) return null;
-  let a = '', b = '', t = ''; try{ a = CS.getItem(dkey(asDate(ds))) || ''; b = CS.getItem(dkey(addDays(asDate(ds), -1))) || ''; t = CS.getItem(snapKey(asDate(ds))) || ''; }catch(e){fault(e,'51-fuel-gauge:131')}
+  let a = '', b = '', t = ''; try{ a = CS.getItem(dkey(asDate(ds))) || ''; b = CS.getItem(dkey(addDays(asDate(ds), -1))) || ''; t = CS.getItem(snapKey(asDate(ds))) || ''; }catch(e){fault(e,'51-fuel-gauge:132')}
   const hit = FUEL_MEMO.days.get(ds);
   if(hit && hit.a === a && hit.b === b && hit.t === t && hit.w === w.s) return hit.v;
-  const m = fuelModel(ds, {T: w.s, wid: w.id}), v = m ? {score: m.score, word: m.word} : null;
+  const P = w.n > 1 ? trVisitsOn(ds).filter(x => x.id === w.id) : [w];
+  const M = P.map(p => ({m: fuelModel(ds, {T: p.s, wid: w.id}), min: p.m || 1})).filter(x => x.m), sc = M.length > 1 ? fuelAvg(M.map(x => ({score: x.m.score, min: x.min}))) : M.length ? M[0].m.score : null;
+  const v = sc == null ? null : {score: sc, word: fuelWord(sc)};
   FUEL_MEMO.days.set(ds, {a, b, t, w: w.s, v}); return v;
 }
 function fuelAdvice(m){
@@ -30277,7 +30312,7 @@ function fuelAdvice(m){
   if(!m.upcoming) return m.src === 'live' ? 'You started on ' + m.score + ' (' + m.word.toLowerCase() + ').' : 'You started this session on ' + m.score + ' (' + m.word.toLowerCase() + ').';
   const more = Math.max(0, m.need - Math.round(m.cWin)), from = m.T - 4 * FUEL_H, to = m.T - 30 * 60000;
   const a = [];
-  if(more > 5){ let ideas = []; try{ ideas = fuelCarbIdeas(more); }catch(e){fault(e,'51-fuel-gauge:147')}
+  if(more > 5){ let ideas = []; try{ ideas = fuelCarbIdeas(more); }catch(e){fault(e,'51-fuel-gauge:151')}
     a.push('Have about <b>' + more + ' g carbs</b> ' + (Date.now() >= from ? 'before ' + fuelHM(to) : 'between ' + fuelHM(from) + ' and ' + fuelHM(to)) + (ideas.length ? ' (' + esc(ideas.map(x => x.name).join(' + ')) + ' would do it)' : '')); }
   if(m.c24 < m.stoNeed * 0.7 && Date.now() < m.T - 4 * FUEL_H) a.push('a proper carb meal first');
   if(m.f2 > 15 || Date.now() > m.T - 2 * FUEL_H) a.push('keep fat light from ' + fuelHM(m.T - 2 * FUEL_H));
@@ -30319,26 +30354,29 @@ function fuelRenderHome(){
   const day = document.getElementById('view-day'); if(!day) return;
   let box = document.getElementById('fg-card');
   const ds = ymd(currentDate), isToday = ds === todayYMD();
-  let m = null; try{ m = isToday ? fuelModel(ds) : null; }catch(e){fault(e,'51-fuel-gauge:195')}
-  if(!m && isToday){ try{ if(fuelRenderTomorrow(day, box)) return; }catch(e){fault(e,'51-fuel-gauge:196')} }
+  let m = null; try{ m = isToday ? fuelModel(ds) : null; }catch(e){fault(e,'51-fuel-gauge:199')}
+  if(!m && isToday){ try{ if(fuelRenderTomorrow(day, box)) return; }catch(e){fault(e,'51-fuel-gauge:200')} }
   if(!m){ if(box) box.remove(); return; }
   if(box && box.dataset.kind === 'tmr'){ box.remove(); box = null; }
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card';
     const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
-  const when = m.late ? 'Planned ' + fuelHM(m.planT) + ' · not started' : m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
-  const sig = m.score + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
+  const V = m.src === 'done' ? trVisitsOn(ds).filter(v => v.id === (trVisitsOn(ds)[0] || {}).id) : [], D = V.length > 1 ? fuelDayScore(ds) : null;
+  const vs = D ? V.map(v => fuelModel(ds, {T: v.s, wid: v.id}).score) : null;
+  if(D) m = Object.assign({}, m, {score: D.score, word: D.word});
+  const when = D ? 'Trained at ' + V.map(v => fuelHM(v.s)).join(' and ') : m.late ? 'Planned ' + fuelHM(m.planT) + ' · not started' : m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
+  const sig = m.score + (vs || '') + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
   box.classList.add('fg-slim');
   box.innerHTML = fuelRingHTML(m.score / 100, fuelCol(m.score), m.score) +
     '<div class="fs2-t"><div class="fs2-k">' + TR_FUEL_I.bolt + 'Fuel Gauge<em>' + esc(when) + '</em></div>' +
-    '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + fuelShort(m) + '</span></div></div>' +
+    '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + (vs ? 'You started on ' + vs.join(', then ') : fuelShort(m)) + '</span></div></div>' +
     '<span class="fs2-go">›</span>';
   if(first) box.classList.add('fg-in');
-  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:212')} fuelOpen(ds, 'fuel'); };
+  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:220')} fuelOpen(ds, 'fuel'); };
 }
 function fuelRenderTomorrow(day, box){
-  const tds = ymd(addDays(new Date(), 1)); let pt = null; try{ pt = planTimeFor(tds); }catch(e){fault(e,'51-fuel-gauge:217')}
+  const tds = ymd(addDays(new Date(), 1)); let pt = null; try{ pt = planTimeFor(tds); }catch(e){fault(e,'51-fuel-gauge:225')}
   if(pt == null) return false;
   const t = snapFor(new Date()), cT = (t && t.carbs) || (targets && targets.carbs) || 300, need = Math.round(cT * 0.9);
   const c = loadEntriesRO(new Date()).reduce((a, e) => a + (e.supp ? 0 : Number(e.carbs) || 0), 0), p = Math.min(1, c / need), left = Math.max(0, need - Math.round(c));
@@ -30351,11 +30389,11 @@ function fuelRenderTomorrow(day, box){
     '<div class="fs2-t"><div class="fs2-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank<em>Gym tomorrow' + (pt ? ' at ' + pt : '') + '</em></div>' +
     '<div class="fs2-w"><b>' + (left > 20 ? 'Fill up today' : 'Stores on track') + '</b><span>' + (left > 20 ? 'About ' + left + ' g more carbs today' : Math.round(c) + ' of ' + need + ' g carbs in') + '</span></div></div>' +
     '<span class="fs2-go">›</span>';
-  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:230')} fuelOpen(tds, 'fuel'); };
+  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:238')} fuelOpen(tds, 'fuel'); };
   return true;
 }
 function fuelCarbIdeas(need){
-  let hist = []; try{ hist = eatenHistory(); }catch(e){fault(e,'51-fuel-gauge:235')}
+  let hist = []; try{ hist = eatenHistory(); }catch(e){fault(e,'51-fuel-gauge:243')}
   const pool = hist.slice().sort((a, b) => b.rank - a.rank).slice(0, 120).map(r => { const e = r.last || {}, k = Number(e.kcal) || 0, c = Number(e.carbs) || 0, f = Number(e.fat) || 0;
     return {name: r.name, c, f, k, e}; }).filter(x => x.k > 0 && x.c >= 15 && x.c * 4 >= 0.6 * x.k && x.f * 9 <= 0.2 * x.k && fuelKind(x.e) === 'food').slice(0, 12);
   if(!pool.length) return [];
@@ -30365,13 +30403,15 @@ function fuelCarbIdeas(need){
   return [pool[0]];
 }
 const FUEL_SHIFT = [[0, 'As logged'], [30, '30 min earlier'], [60, '1 h earlier'], [120, '2 h earlier'], [180, '3 h earlier']];
-function fuelOpen(ds, focus){
+function fuelOpen(ds, focus, part){
   ds = ds || todayYMD();
   const body = document.getElementById('tr-fin-body'); if(!body) return;
-  let m = null; try{ m = fuelModel(ds); }catch(e){fault(e,'51-fuel-gauge:250')}
+  const V = trActive() && trActive().d === ds ? [] : trVisitsOn(ds).filter((v, i, l) => v.id === l[0].id), vi = V.length > 1 ? Math.min(part == null ? V.length - 1 : part, V.length - 1) : null;
+  let m = null; try{ m = vi == null ? fuelModel(ds) : fuelModel(ds, {T: V[vi].s, wid: V[vi].id}); }catch(e){fault(e,'51-fuel-gauge:260')}
   const es = loadEntries(asDate(ds)), t = snapFor(asDate(ds)), md = macroDay(es, t);
   let h = '<div class="fg-page"><div class="fg-ph"><span class="fu-ic">' + TR_FUEL_I.bolt + '</span><div><div class="tr-fin-t">Fuel</div><div class="tr-mini">' +
     esc(asDate(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})) + '</div></div></div>';
+  if(vi != null) h += '<div class="tabs fp-tabs">' + V.map((v, i) => '<button type="button" class="tab' + (i === vi ? ' active' : '') + '" data-fov="' + i + '">Part ' + (v.i + 1) + ' · ' + fuelHM(v.s) + '</button>').join('') + '</div>';
   if(m){
     h += '<div class="fg-big"><div class="fg-dial big">' + fuelGaugeSVG(m.score, true) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' +
       '<p class="fg-adv">' + fuelAdvice(m) + '</p></div>' + fuelPartBars(m);
@@ -30379,7 +30419,7 @@ function fuelOpen(ds, focus){
     const rest = m.foods.filter(x => x.fx > -0.5 && x.fx < 0.5);
     const tlab = x => (ymd(new Date(x.at)) !== ds ? new Date(x.at).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + fuelHM(x.at);
     const row = (x, k) => {
-      let good = null; try{ if(x.e) good = mealScore([x.e]); }catch(e){fault(e,'51-fuel-gauge:261')}
+      let good = null; try{ if(x.e) good = mealScore([x.e]); }catch(e){fault(e,'51-fuel-gauge:272')}
       const why = x.fx < 0 ? (good != null && good >= 70 ? 'Good food, wrong time: ' : '') + Math.round(x.f) + ' g fat within 2 h' :
         (x.inWin ? Math.round(x.c) + ' g carbs · topped you up' : Math.round(x.c) + ' g carbs · filled your stores');
       const canMove = x.src === 'day' && x.id;
@@ -30407,6 +30447,7 @@ function fuelOpen(ds, focus){
     '<p class="fg-src">Sources: ACSM, Academy of Nutrition and Dietetics and Dietitians of Canada joint position, Nutrition and Athletic Performance (2016). King et al., Sports Medicine (2022): carbs before lifting add volume, mostly in sessions over 45 min.</p></details>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
   body.innerHTML = h;
+  body.querySelectorAll('[data-fov]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:301')} fuelOpen(ds, null, Number(b.dataset.fov)); });
   body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
   const pb = body.querySelector('#fg-plan'); if(pb) pb.onclick = () => { closeSheet('tr-fin-backdrop'); setTimeout(() => planOpen(planMon(new Date())), HANDOFF); };
   body.querySelectorAll('[data-fgt]').forEach(b => b.onclick = () => {
@@ -30418,8 +30459,8 @@ function fuelOpen(ds, focus){
       const list = loadEntries(asDate(d0)), e = list.find(x => x.id === id); if(!e) return;
       const mins = Number(c.dataset.fgs);
       if(!mins) delete e.eat; else { const base = Object.assign({}, e); delete base.eat; e.eat = fuelEatAt(base, d0) - mins * 60000; }
-      saveEntries(asDate(d0), list); try{ tick(); dataEpoch++; scoreEpoch++; }catch(err){fault(err,'51-fuel-gauge:301')}
-      fuelOpen(ds, focus); try{ renderDay(); }catch(err){fault(err,'51-fuel-gauge:302')}
+      saveEntries(asDate(d0), list); try{ tick(); dataEpoch++; scoreEpoch++; }catch(err){fault(err,'51-fuel-gauge:313')}
+      fuelOpen(ds, focus, vi); try{ renderDay(); }catch(err){fault(err,'51-fuel-gauge:314')}
     });
   });
   body.querySelectorAll('[data-fsw]').forEach(b => b.onclick = () => {
@@ -30437,7 +30478,7 @@ const FUEL_DRINK_UNITS = /^(drink|cup|mug|glass|bottle|can|carton|shot|pint|shak
 function fuelKind(f){
   if(!f) return 'food';
   const name = String(f.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  let d = false; try{ d = nsIsDrink(f); }catch(e){fault(e,'51-fuel-gauge:330')}
+  let d = false; try{ d = nsIsDrink(f); }catch(e){fault(e,'51-fuel-gauge:342')}
   return d || f.basis === 'ml' || FUEL_DRINK_UNITS.test(String(f.unit || '').trim()) || FUEL_DRINKY.test(name) ? 'drink' : 'food';
 }
 function fuelFatty(f){ return f && f.kcal100 > 0 && (Number(f.f100) || 0) * 9 >= FUEL_FAT_SHARE * f.kcal100 && (Number(f.f100) || 0) >= 8; }
@@ -30458,8 +30499,8 @@ function fuelMacroSwaps(food, limit){
     seen.add(low); seen.add(head); out.push({food: f, name: f.name, where, h});
   };
   if(fam){
-    try{ eatenHistory().forEach(r => consider(r.name, () => per100From(r.last), 'you eat this')); }catch(e){fault(e,'51-fuel-gauge:353')}
-    try{ loadMyFoods().forEach(x => consider(x.name, () => myFoodToFood(x), 'your food')); }catch(e){fault(e,'51-fuel-gauge:354')}
+    try{ eatenHistory().forEach(r => consider(r.name, () => per100From(r.last), 'you eat this')); }catch(e){fault(e,'51-fuel-gauge:365')}
+    try{ loadMyFoods().forEach(x => consider(x.name, () => myFoodToFood(x), 'your food')); }catch(e){fault(e,'51-fuel-gauge:366')}
   }
   if(out.length < 2 && FUEL_SNACKY.test(String(food.name))) FUEL_CARB_PICKS.forEach(n => { const row = LOCAL_FOODS.find(r => r[0] === n); if(row) consider(row[0], () => localToFood(row), 'more fuel', true); });
   out.sort((a, b) => (b.where === 'you eat this' ? 1 : 0) - (a.where === 'you eat this' ? 1 : 0) || (b.h || 0) - (a.h || 0));
@@ -30474,7 +30515,7 @@ function fuelSwapHTML(food){
     const m = fuelModel(todayYMD()), hs = fuelHealth(food);
     if(m && m.upcoming && fuelFatty(food) && hs != null && hs >= 60 && Date.now() > m.T - 2.5 * FUEL_H)
       h += '<div class="fg-when-tip">' + TR_FUEL_I.bolt + '<span><b>Good food, better after training.</b> It\'s ' + Math.round(fuelPer100k(food).f) + ' g fat per 100 kcal and you lift at ' + fuelHM(m.T) + '. Fat digests slowly, so have it after and something carby now.</span></div>';
-  }catch(e){fault(e,'51-fuel-gauge:371')}
+  }catch(e){fault(e,'51-fuel-gauge:383')}
   const list = fuelMacroSwaps(food, 2); FUEL_SW_FOR = list;
   if(list.length){
     const a = fuelPer100k(food);
@@ -30490,12 +30531,12 @@ function fuelSwapWire(food, boxId){
   const box = document.getElementById(boxId); if(!box) return;
   const list = FUEL_SW_FOR.slice();
   box.querySelectorAll('[data-mswap]').forEach(b => b.onclick = () => { const x = list[Number(b.dataset.mswap)]; if(!x) return;
-    try{ closeSheet('fooddet-backdrop'); }catch(e){fault(e,'51-fuel-gauge:387')} setTimeout(() => openPortion(Object.assign({}, x.food)), HANDOFF); });
+    try{ closeSheet('fooddet-backdrop'); }catch(e){fault(e,'51-fuel-gauge:399')} setTimeout(() => openPortion(Object.assign({}, x.food)), HANDOFF); });
 }
 (function(){
   const sp = swapPanelHTML, ws = wireSwaps;
-  swapPanelHTML = function(food){ let a = ''; try{ a = sp(food) || ''; }catch(e){fault(e,'51-fuel-gauge:391')} let b = ''; try{ b = fuelSwapHTML(food); }catch(e){fault(e,'51-fuel-gauge:391')} return a + b; };
-  wireSwaps = function(food, boxId){ try{ ws(food, boxId); }catch(e){fault(e,'51-fuel-gauge:392')} try{ fuelSwapWire(food, boxId); }catch(e){fault(e,'51-fuel-gauge:392')} };
+  swapPanelHTML = function(food){ let a = ''; try{ a = sp(food) || ''; }catch(e){fault(e,'51-fuel-gauge:403')} let b = ''; try{ b = fuelSwapHTML(food); }catch(e){fault(e,'51-fuel-gauge:403')} return a + b; };
+  wireSwaps = function(food, boxId){ try{ ws(food, boxId); }catch(e){fault(e,'51-fuel-gauge:404')} try{ fuelSwapWire(food, boxId); }catch(e){fault(e,'51-fuel-gauge:404')} };
 })();
 function fuelSources(){
   const by = new Map(); let days = 0;
@@ -30507,7 +30548,7 @@ function fuelSourcesHTML(){
   const S = fuelSources(); FUEL_SW_LIST = []; if(!S.list.length) return '';
   let h = '<div class="fg-sec"><span>Your biggest fat sources</span><small>last 14 days</small></div><div class="fg-src-l">';
   S.list.forEach(o => {
-    let f = null; try{ f = per100From(o.e); }catch(e){fault(e,'51-fuel-gauge:405')}
+    let f = null; try{ f = per100From(o.e); }catch(e){fault(e,'51-fuel-gauge:417')}
     const sw = f ? fuelMacroSwaps(f, 1)[0] : null;
     h += '<div class="fg-sr"><div><b>' + esc(o.name) + '</b><small>' + Math.round(o.f) + ' g fat over ' + o.n + ' time' + (o.n === 1 ? '' : 's') + ' · ' + Math.round(o.f / Math.max(1, S.days)) + ' g a day</small></div>';
     if(sw){ FUEL_SW_LIST.push(sw.food); h += '<button class="fg-sw" data-fsw="' + (FUEL_SW_LIST.length - 1) + '"><span>Try</span>' + esc(sw.name) + '</button>'; }
@@ -30520,11 +30561,13 @@ function fuelFormula(){
   const idx = trIdx().slice().sort((a, b) => (a.s || 0) - (b.s || 0));
   idx.forEach(x => {
     const rest = prevD ? Math.round((parseYMD(x.d) - parseYMD(prevD)) / 864e5) : null; prevD = x.d;
-    if(!x.en || !x.s) return;
-    let m = null; try{ m = fuelModel(x.d, {T: x.s, wid: x.id}); }catch(e){fault(e,'51-fuel-gauge:424')}
+    if(x.s) trVisits(x).forEach(p => {
+    if(!p.en) return;
+    let m = null; try{ m = fuelModel(p.d, {T: p.s, wid: x.id}); }catch(e){fault(e,'51-fuel-gauge:438')}
     if(!m) return;
-    const hr = new Date(x.s).getHours();
-    ss.push({en: x.en, g: m.score, cw: m.cWin, f2: m.f2, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest});
+    const hr = new Date(p.s).getHours();
+    ss.push({en: p.en, g: m.score, cw: m.cWin, f2: m.f2, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest: p.i ? null : rest});
+    });
   });
   const avg = a => a.length ? a.reduce((n, s) => n + s.en, 0) / a.length : null, base = avg(ss);
   const F = [
@@ -30560,7 +30603,7 @@ trFuelOpen = function(){
       return '<div class="fu-tr' + (g.n < 3 ? ' thin' : '') + (f.best && f.best.k === g.k ? ' best' : '') + '"><span>' + esc(g.k) + '</span><i><em style="width:' + Math.round(g.avg / 5 * 100) + '%"></em></i><b>' + g.avg.toFixed(1) + '</b><small>' + (d >= 0.05 ? '+' : '') + (Math.abs(d) < 0.05 ? '±0.0' : d.toFixed(1)) + '</small><s>n=' + g.n + '</s></div>'; }).join('')
       : '<div class="tr-mini">Nothing yet.</div>') + '</div>';
   });
-  try{ const S = trFuelStats(); if(S.foods.length) h += '<div class="section-title">FOODS BEFORE (3+ SESSIONS)</div><div class="tr-card fu-tab">' + S.foods.map(g => '<div class="fu-tr"><span>' + esc(g.k) + '</span><i><em style="width:' + Math.round(g.avg / 5 * 100) + '%"></em></i><b>' + g.avg.toFixed(1) + '</b><small></small><s>n=' + g.n + '</s></div>').join('') + '</div>'; }catch(e){fault(e,'51-fuel-gauge:463')}
+  try{ const S = trFuelStats(); if(S.foods.length) h += '<div class="section-title">FOODS BEFORE (3+ SESSIONS)</div><div class="tr-card fu-tab">' + S.foods.map(g => '<div class="fu-tr"><span>' + esc(g.k) + '</span><i><em style="width:' + Math.round(g.avg / 5 * 100) + '%"></em></i><b>' + g.avg.toFixed(1) + '</b><small></small><s>n=' + g.n + '</s></div>').join('') + '</div>'; }catch(e){fault(e,'51-fuel-gauge:478')}
   h += '<div class="tr-card fu-how"><b>How to read this</b><span>Each number is your average energy (1–5) in sessions like that. The small figure is how far it is from your overall average. Faded rows have under 3 sessions and mean little. Energy also depends on sleep and stress, which COACH can\'t see.</span></div>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button>';
   body.innerHTML = h;
@@ -30570,9 +30613,11 @@ trFuelOpen = function(){
 trFuelTip = function(w){
   let s = '';
   try{ const a = w && w.start ? null : trActive(), m = w && w.start ? fuelModel(w.d, {T: w.start, wid: w.id}) : a ? fuelModel(a.d) : null;
-    if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){fault(e,'51-fuel-gauge:474')}
+    const G = w && trParts(w) ? fwPartGauges(w) : [];
+    if(G.length > 1) s += 'You started on ' + G.map(x => '<b>' + x.m.score + '</b> at ' + trHM(x.p.s)).join(', then ');
+    else if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){fault(e,'51-fuel-gauge:491')}
   try{ const R = fuelFormula(), b = R.factors.filter(f => f.best && f.lift >= 0.05).sort((x, y) => y.lift - x.lift)[0];
-    if(b) s += (s ? '. ' : '') + 'Your best sessions: <b>' + esc(b.best.k) + '</b> ' + esc(b.name.toLowerCase()) + ' <span>(' + b.best.n + ' sessions, ' + trFuelConf(b.best.n) + ')</span>'; }catch(e){fault(e,'51-fuel-gauge:476')}
+    if(b) s += (s ? '. ' : '') + 'Your best sessions: <b>' + esc(b.best.k) + '</b> ' + esc(b.name.toLowerCase()) + ' <span>(' + b.best.n + ' sessions, ' + trFuelConf(b.best.n) + ')</span>'; }catch(e){fault(e,'51-fuel-gauge:493')}
   return s;
 };
 const SCORE_COL = {cal: '#7fe0b0', protein: '#c49bff', macro: '#f3a65a', quality: '#f3c969', systems: '#8fb4ff', hyd: '#5aa8e0', fuel: '#ffd36b'};
@@ -30591,7 +30636,7 @@ function scoreOpen(ds){
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
   body.innerHTML = h;
   body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
-  body.querySelectorAll('[data-scp]').forEach(b => b.onclick = () => { const k = b.dataset.scp; try{ tick(); }catch(e){fault(e,'51-fuel-gauge:497')}
+  body.querySelectorAll('[data-scp]').forEach(b => b.onclick = () => { const k = b.dataset.scp; try{ tick(); }catch(e){fault(e,'51-fuel-gauge:514')}
     if(k === 'macro' || k === 'fuel') return fuelOpen(ds, k);
     closeSheet('tr-fin-backdrop');
     setTimeout(() => { try{
@@ -30599,13 +30644,13 @@ function scoreOpen(ds){
       else if(k === 'quality') renderDayReview(asDate(ds));
       else if(k === 'protein' || k === 'cal'){ const c = document.querySelector('[data-bdmacro="' + (k === 'cal' ? 'kcal' : 'protein') + '"]'); if(c) c.click(); }
       else if(k === 'systems'){ setNutrientView('body'); const el = document.getElementById('body-panel'); if(el && el.scrollIntoView) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
-    }catch(e){fault(e,'51-fuel-gauge:505')} }, HANDOFF); });
+    }catch(e){fault(e,'51-fuel-gauge:522')} }, HANDOFF); });
   if(!document.getElementById('tr-fin-backdrop').classList.contains('open')) openSheet('tr-fin-backdrop');
 }
 function scoreWire(){
   const el = document.querySelector('#view-day .bc-score'); if(!el || el.dataset.scw) return;
   el.dataset.scw = '1'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Day score breakdown'); el.style.cursor = 'pointer';
-  el.addEventListener('click', ev => { ev.stopPropagation(); try{ tick(); }catch(e){fault(e,'51-fuel-gauge:511')} scoreOpen(ymd(currentDate)); });
+  el.addEventListener('click', ev => { ev.stopPropagation(); try{ tick(); }catch(e){fault(e,'51-fuel-gauge:528')} scoreOpen(ymd(currentDate)); });
 }
 function fuelReviewLines(shown){
   const s = reviewStats(shown) || shown.stats || {}, good = [], focus = [];
@@ -30624,20 +30669,20 @@ function fuelReviewLines(shown){
       if(n){ const done = trIdx().filter(x => x.d >= mon && x.d <= end).length;
         if(done >= n) good.push('Trained ' + done + ' of ' + n + ' planned sessions.');
         else focus.push('Trained ' + done + ' of ' + n + ' planned sessions. Plan days you can keep, and move one as soon as plans change.'); } }
-  }catch(e){fault(e,'51-fuel-gauge:532')}
+  }catch(e){fault(e,'51-fuel-gauge:549')}
   return {good, focus};
 }
 (function(){
   const rd = renderDay;
-  renderDay = function(){ const r = rd.apply(this, arguments); try{ fuelRenderHome(); }catch(e){fault(e,'51-fuel-gauge:539')} try{ scoreWire(); }catch(e){fault(e,'51-fuel-gauge:539')} return r; };
+  renderDay = function(){ const r = rd.apply(this, arguments); try{ fuelRenderHome(); }catch(e){fault(e,'51-fuel-gauge:556')} try{ scoreWire(); }catch(e){fault(e,'51-fuel-gauge:556')} return r; };
   const cl = rvClosingLists;
-  rvClosingLists = function(shown){ const r = cl.apply(this, arguments); try{ const x = fuelReviewLines(shown); r.good = r.good.concat(x.good); r.focus = x.focus.concat(r.focus); }catch(e){fault(e,'51-fuel-gauge:541')} return r; };
-  setInterval(() => { if(!document.hidden){ try{ const c = document.getElementById('fg-card'); if(c) c.dataset.sig = ''; fuelRenderHome(); }catch(e){fault(e,'51-fuel-gauge:542')} } }, 300000);
+  rvClosingLists = function(shown){ const r = cl.apply(this, arguments); try{ const x = fuelReviewLines(shown); r.good = r.good.concat(x.good); r.focus = x.focus.concat(r.focus); }catch(e){fault(e,'51-fuel-gauge:558')} return r; };
+  setInterval(() => { if(!document.hidden){ try{ const c = document.getElementById('fg-card'); if(c) c.dataset.sig = ''; fuelRenderHome(); }catch(e){fault(e,'51-fuel-gauge:559')} } }, 300000);
   const mi = museSyncInsights;
   museSyncInsights = function(){ const o = mi.apply(this, arguments);
-    try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){fault(e,'51-fuel-gauge:546')}
-    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2)} : null; }).filter(Boolean); }catch(e){fault(e,'51-fuel-gauge:548')}
-    try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){fault(e,'51-fuel-gauge:549')}
+    try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){fault(e,'51-fuel-gauge:563')}
+    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), ...(trParts(w) ? {gaugeWhole: fwWorkoutScore(w), parts: fwPartGauges(w).map(g => ({startedAt: new Date(g.p.s).toISOString(), finishedAt: new Date(g.p.e).toISOString(), gauge: g.m.score, energy: g.p.en || null, carbs4hBefore: Math.round(g.m.cWin), fat2hBefore: Math.round(g.m.f2)}))} : {})} : null; }).filter(Boolean); }catch(e){fault(e,'51-fuel-gauge:565')}
+    try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){fault(e,'51-fuel-gauge:566')}
     return o; };
 })();
 
@@ -30897,7 +30942,7 @@ trPreAsk = function(id){
   h += '<button class="fu-search" id="fc-add">' + TR_FUEL_I.plus + '<span>Ate something not logged? Add it to today</span></button>';
   let tip = ''; try{ tip = trFuelTip(); }catch(e){fault(e,'53-fuel-auto-remind:36')}
   if(tip && m){ const t2 = tip.replace(/^Fuel Gauge <b>\d+<\/b> \([^)]*\)\.?\s*/, ''); if(t2) h += '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + t2 + '</span></div>'; }
-  h += '<button class="save-btn" id="tr-pre-go">Start lifting</button>';
+  h += '<button class="save-btn" id="tr-pre-go">' + (a.cont ? 'Carry on' : 'Start lifting') + '</button>';
   box.innerHTML = h;
   box.querySelector('#fc-add').onclick = () => { closeSheet('tr-rev-backdrop'); setTimeout(() => { try{ selectMeal('Snack'); }catch(e){fault(e,'53-fuel-auto-remind:40')} openSheet('add-backdrop'); }, HANDOFF); };
   box.querySelector('#tr-pre-go').onclick = () => { closeSheet('tr-rev-backdrop'); trRefresh(); };
@@ -31070,7 +31115,7 @@ function fwHM(ms){ const d = new Date(ms); return String(d.getHours()).padStart(
 function fwSessionOn(ds){
   try{ const a = trActive(); if(a && a.d === ds && a.start) return {start: a.start, end: null, live: true}; }catch(e){fault(e,'54-eaten-when:14')}
   try{ const x = trIdx().filter(w => w.d === ds && w.s).sort((p, q) => p.s - q.s)[0];
-    if(x){ const w = trLoadW(x.id) || {}; return {start: x.s, end: Number(w.end) || (x.m ? x.s + x.m * 60000 : null), done: true}; } }catch(e){fault(e,'54-eaten-when:16')}
+    if(x){ const w = trLoadW(x.id) || {}; return {start: x.s, end: Number(w.end) || (x.m ? x.s + x.m * 60000 : null), done: true, parts: trParts(w)}; } }catch(e){fault(e,'54-eaten-when:16')}
   try{ const S = fuelSession(ds); if(S && S.src === 'plan') return {start: S.t, end: null, plan: true}; }catch(e){fault(e,'54-eaten-when:17')}
   return null;
 }
@@ -31112,6 +31157,7 @@ function fwHTML(e, ds){
     note = when < S.start
       ? (when >= S.start - 4 * FUEL_H ? 'Counts as fuel for your ' + (S.plan ? 'planned ' : '') + 'workout' : 'Counts towards your stores for the workout')
       : 'After your workout: counts for recovery, not the Fuel Gauge';
+    const nx = (S.parts || []).findIndex((p, i) => i && when <= p.s); if(when >= S.start && nx > 0) note = 'Counts as fuel for part ' + (nx + 1) + ' of your workout';
   }
   if(e.mealWas && e.mealWas !== (e.meal || 'Snack')) note = (note ? note + '. ' : '') + 'Moved from ' + e.mealWas + ' to ' + (e.meal || 'Snack') + ' to match the time';
   return '<div class="fw-card"><div class="fw-top"><span class="fw-l">Eaten</span><b class="fw-t">' + fwHM(when) + '</b></div>' +
@@ -31140,7 +31186,7 @@ function fwHTML(e, ds){
       const t = box.querySelector('#fw-time');
       if(t) t.onchange = () => { const hm = String(t.value || '').split(':').map(Number); if(hm.length < 2 || isNaN(hm[0])) return;
         const d = parseYMD(ds); d.setHours(hm[0], hm[1] || 0, 0, 0); fwSet(i, d.getTime()); };
-    }catch(x){fault(x,'54-eaten-when:91')}
+    }catch(x){fault(x,'54-eaten-when:93')}
     return r;
   };
 })();
@@ -31148,15 +31194,17 @@ function fwToast(msg, label, fn){
   let x = document.getElementById('fw-toast');
   if(!x){ x = document.createElement('div'); x.id = 'fw-toast'; document.body.appendChild(x); }
   x.innerHTML = '<span>' + esc(msg) + '</span>' + (label ? '<button>' + esc(label) + '</button>' : '');
-  const b = x.querySelector('button'); if(b) b.onclick = () => { x.className = ''; try{ fn(); }catch(e){fault(e,'54-eaten-when:101')} };
+  const b = x.querySelector('button'); if(b) b.onclick = () => { x.className = ''; try{ fn(); }catch(e){fault(e,'54-eaten-when:103')} };
   x.className = 'on'; clearTimeout(fwToast.t); fwToast.t = setTimeout(() => { x.className = ''; }, label ? 5200 : 2400);
 }
 function fwRecalWorkouts(dsList){
   let changed = 0;
   try{
-    const ids = trIdx().filter(x => dsList.indexOf(x.d) >= 0 && x.s);
+    const ids = trIdx().filter(x => x.s && trVisits(x).some(v => dsList.indexOf(v.d) >= 0));
     ids.forEach(x => {
       const w = trLoadW(x.id); if(!w) return;
+      if(trParts(w)){ let ch = false; w.parts.forEach((p, i) => { if(!i || (p.fuel && !p.fuel.auto)) return; const nf = fuelAutoFor({start: p.s, id: x.id});
+        if(nf && (p.fuel || (nf.items || []).length) && JSON.stringify(nf) !== JSON.stringify(p.fuel || null)){ p.fuel = nf; ch = true; } }); if(ch){ trSave(TR_W + x.id, w); changed++; } }
       if(w.fuel && !w.fuel.auto && ((w.fuel.items || []).length || w.fuel.none)) return;
       const nf = fuelAutoFor({start: Number(w.start) || x.s, id: x.id});
       if(!nf) return;
@@ -31164,16 +31212,16 @@ function fwRecalWorkouts(dsList){
       if(JSON.stringify(nf) === JSON.stringify(w.fuel || null)) return;
       w.fuel = nf; trSave(TR_W + x.id, w); changed++;
     });
-  }catch(e){fault(e,'54-eaten-when:121')}
+  }catch(e){fault(e,'54-eaten-when:126')}
   return changed;
 }
 (function(){
   const base = saveEntries;
   saveEntries = function(d, entries){
-    let prev = []; try{ prev = JSON.parse(CS.getItem(dkey(d)) || '[]') || []; }catch(e){fault(e,'54-eaten-when:127')}
+    let prev = []; try{ prev = JSON.parse(CS.getItem(dkey(d)) || '[]') || []; }catch(e){fault(e,'54-eaten-when:132')}
     const r = base.apply(this, arguments);
     const ds = ymd(asDate(d));
-    try{ fwRecalWorkouts([ds, ymd(addDays(asDate(d), 1))]); }catch(e){fault(e,'54-eaten-when:131')}
+    try{ fwRecalWorkouts([ds, ymd(addDays(asDate(d), 1))]); }catch(e){fault(e,'54-eaten-when:136')}
     try{
       if(typeof museSyncApplying !== 'undefined' && museSyncApplying) return r;
       const was = {}; prev.forEach(e => { if(e && e.id) was[e.id] = e.meal || 'Snack'; });
@@ -31182,41 +31230,42 @@ function fwRecalWorkouts(dsList){
         const id = moved.id;
         setTimeout(() => fwToast('Moved to ' + (moved.meal || 'Snack') + '. Had it at a different time?', 'Set time', () => {
           const i = loadEntries(currentDate).findIndex(e => e.id === id); if(i < 0) return;
-          try{ closeSheet('edit-backdrop'); }catch(e){fault(e,'54-eaten-when:141')}
+          try{ closeSheet('edit-backdrop'); }catch(e){fault(e,'54-eaten-when:146')}
           detailIdx = i; detailId = id; openSheet('fooddet-backdrop'); openFoodDetail(i, true);
           setTimeout(() => { const w = document.getElementById('fd-when'); if(w) w.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 350);
         }), 250);
       }
-    }catch(e){fault(e,'54-eaten-when:146')}
+    }catch(e){fault(e,'54-eaten-when:151')}
     return r;
   };
 })();
-function fwWorkoutGauge(w){
-  if(!w || !w.start) return null;
-  const ds = ymd(new Date(Number(w.start)));
-  let any = false; try{ any = loadEntries(asDate(ds)).length > 0 || loadEntries(addDays(asDate(ds), -1)).length > 0; }catch(e){fault(e,'54-eaten-when:159')}
+function fwWorkoutGauge(w){ return w && w.start ? fwGaugeAt(Number(w.start), w.id) : null; }
+function fwGaugeAt(T, wid){
+  const ds = ymd(new Date(T));
+  let any = false; try{ any = loadEntries(asDate(ds)).length > 0 || loadEntries(addDays(asDate(ds), -1)).length > 0; }catch(e){fault(e,'54-eaten-when:164')}
   if(!any) return null;
-  try{ return fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){ return null; }
+  try{ return fuelModel(ds, {T, wid}); }catch(e){ return null; }
 }
 function fwGaugeCard(w, wrap){
-  if(!w || !w.start) return '';
-  const ds = ymd(new Date(Number(w.start)));
-  if(!fwWorkoutGauge(w)) return '';
-  let m = null; try{ m = fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){fault(e,'54-eaten-when:167')}
-  if(!m) return '';
+  const G = fwPartGauges(w); if(!G.length) return '';
+  if(G.length < 2) return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge</div>' : '') + fwGaugeBody(G[0].m, null) + '</div>';
+  return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge<span>each part on its own</span></div>' : '') + fwPartsHTML(w, G, (x, i) => fwGaugeBody(x.m, i ? G[i - 1].p : null)) + '</div>';
+}
+function fwGaugeBody(m, before){
+  const ds = m.ds, since = before ? m.foods.filter(x => x.at > before.e) : null;
   const win = m.foods.filter(x => x.inWin), early = m.foods.filter(x => !x.inWin);
   const tl = x => (ymd(new Date(x.at)) !== ds ? new Date(x.at).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + fwHM(x.at);
   const row = x => '<button class="fw-food" ' + (x.src === 'day' && x.id ? 'data-fwd="' + x.ds + '" data-fwi="' + esc(x.id) + '"' : 'disabled') + '>' +
     '<span class="fw-ft">' + tl(x) + '</span><span class="fw-fn">' + esc(shownName(x.name, x.e)) + '</span>' +
     '<span class="fw-fc">' + Math.round(x.c) + ' g carbs' + (x.near && x.f >= 5 ? ' · ' + Math.round(x.f) + ' g fat' : '') + '</span>' +
     '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span></button>';
-  return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge</div>' : '') +
-    '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
+  return '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
     '<div class="fw-gside"><b>' + esc(m.word) + '</b><span>Started ' + fwHM(m.T) + '. ' + (m.score >= 60 ? 'Carbs were in the tank.' : m.cWin < m.need / 2 ? 'Light on carbs in the 4 h before.' : m.f2 > 15 ? 'Fat close to the session slowed it.' : 'Stores were low.') + '</span></div></div>' +
+    (since ? '<div class="fp-since">' + (since.length ? 'Since you stopped: <b>' + Math.round(since.reduce((n, x) => n + x.c, 0)) + ' g carbs</b> from ' + since.length + ' food' + (since.length === 1 ? '' : 's') : 'Nothing logged since you stopped') + '</div>' : '') +
     fuelPartBars(m) +
     '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
     (early.length ? '<div class="fw-fh">Earlier (your stores)</div>' + early.slice(-6).map(row).join('') + (early.length > 6 ? '<div class="tr-mini">+' + (early.length - 6) + ' earlier</div>' : '') : '') +
-    '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div></div>';
+    '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div>';
 }
 trFuelReviewHTML = function(w){
   const g = fwGaugeCard(w, false);
@@ -31226,11 +31275,11 @@ trFuelReviewHTML = function(w){
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-fwi]'); if(!b) return;
   const ds = b.dataset.fwd, id = b.dataset.fwi;
-  try{ ['tr-fin-backdrop', 'tw-wrap-backdrop'].forEach(x => { try{ closeSheet(x); }catch(e){fault(e,'54-eaten-when:192')} }); }catch(e){fault(e,'54-eaten-when:192')}
-  try{ const li = document.getElementById('ln-in'); if(li && li.offsetParent && typeof lnClose === 'function') lnClose('eat'); }catch(e){fault(e,'54-eaten-when:193')}
+  try{ ['tr-fin-backdrop', 'tw-wrap-backdrop'].forEach(x => { try{ closeSheet(x); }catch(e){fault(e,'54-eaten-when:199')} }); }catch(e){fault(e,'54-eaten-when:199')}
+  try{ const li = document.getElementById('ln-in'); if(li && li.offsetParent && typeof lnClose === 'function') lnClose('eat'); }catch(e){fault(e,'54-eaten-when:200')}
   setTimeout(() => {
-    try{ setMode('eat', true); }catch(e){fault(e,'54-eaten-when:195')}
-    currentDate = asDate(ds); try{ switchView('day'); renderDay(); }catch(e){fault(e,'54-eaten-when:196')}
+    try{ setMode('eat', true); }catch(e){fault(e,'54-eaten-when:202')}
+    currentDate = asDate(ds); try{ switchView('day'); renderDay(); }catch(e){fault(e,'54-eaten-when:203')}
     const i = loadEntries(currentDate).findIndex(e => e.id === id); if(i < 0) return;
     detailIdx = i; detailId = id; openFoodDetail(i, true);
     setTimeout(() => { const w = document.getElementById('fd-when'); if(w) w.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 350);
@@ -31254,14 +31303,14 @@ function fwFlush(){
       try{
         if(String(k).indexOf(STORE_KEY_PREFIX) === 0) fwQueueDay(String(k).slice(STORE_KEY_PREFIX.length));
         else if(String(k).indexOf(TR_W) === 0){ const w = JSON.parse(v || 'null'); if(w && w.start) fwQueueDay(ymd(new Date(Number(w.start)))); }
-      }catch(e){fault(e,'54-eaten-when:227')}
+      }catch(e){fault(e,'54-eaten-when:234')}
     }
     return r;
   };
 })();
 (function(){ const base = fwRecalWorkouts; fwRecalWorkouts = function(days){ const was = fwBusy; fwBusy = true; try{ return base(days); }finally{ fwBusy = was; } }; })();
 function fwRecalAll(){ try{ const days = [...new Set(trIdx().map(x => x.d))]; return fwRecalWorkouts(days); }catch(e){ return 0; } }
-setTimeout(() => { try{ fwRecalAll(); }catch(e){fault(e,'54-eaten-when:235')} }, 2500);
+setTimeout(() => { try{ fwRecalAll(); }catch(e){fault(e,'54-eaten-when:242')} }, 2500);
 
 const DB_MEAL_COL = {Breakfast: '#8fb4ff', Lunch: '#f3c969', Snack: '#b7a6ff', Dinner: '#7fe0b0'};
 const DB_MEASURES = {
@@ -31569,10 +31618,11 @@ function csSessions(){
     let k3 = 0, t3 = 0; for(let i = 1; i <= 3; i++){ const dd = addDays(d, -i), es = loadEntriesRO(dd).filter(e => !e.supp), t = dayTargets(dd) || {}; if(es.length && t.kcal){ k3 += sum(es, 'kcal'); t3 += t.kcal; } }
     const ty = dayTargets(addDays(d, -1)) || {};
     let hy = null; try{ const h = hydDay(addDays(d, -1)); if(h.any) hy = h.total / h.target * 100; }catch(e){fault(e,'56-coach-suggests:173')}
+    const G = m && w.parts ? fwPartGauges(w) : [], by = k => G.length ? fuelAvg(G.map(g => ({score: g.m[k], min: trPartMin(g.p)}))) : m[k];
     const before = m ? m.foods.filter(f => f.inWin && f.e).map(f => f.e) : [];
     const hr = new Date(x.s).getHours();
     out.push({id: x.id, d: x.d, str, en: Number(x.en) || null,
-      f: {gauge: m ? m.score : null, c4: m ? m.cWin : null, f2: m ? m.f2 : null,
+      f: {gauge: m ? by('score') : null, c4: m ? by('cWin') : null, f2: m ? by('f2') : null,
           cY: y1.length ? sum(y1, 'carbs') / kg : null, cY2: y2.length ? sum(y2, 'carbs') / kg : null,
           k3: t3 ? k3 / t3 * 100 : null, pY: y1.length && ty.protein ? sum(y1, 'protein') / ty.protein * 100 : null, hY: hy, rest,
           tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'},
@@ -31641,7 +31691,7 @@ function csDiffText(R, f){ // "6% stronger" / "+0.7 energy"
   return (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + ' energy rating';
 }
 let csMemo = {t: 0, n: 0};
-function csCount(fresh){ if(!fresh && Date.now() - csMemo.t < 4000) return csMemo.n; let n = 0; try{ n = csTargets().length + csHabits().length; }catch(e){fault(e,'56-coach-suggests:257')} csMemo = {t: Date.now(), n}; return n; }
+function csCount(fresh){ if(!fresh && Date.now() - csMemo.t < 4000) return csMemo.n; let n = 0; try{ n = csTargets().length + csHabits().length; }catch(e){fault(e,'56-coach-suggests:259')} csMemo = {t: Date.now(), n}; return n; }
 function csOpen(focus){
   const tg = csTargets(), hb = csHabits(), R = csFindings();
   const done = csJ(CS_LOG, []);
@@ -31686,13 +31736,13 @@ function csOpen(focus){
   const bd = document.getElementById('db-bd');
   bd.querySelectorAll('[data-cs-yes]').forEach(b => b.onclick = () => {
     const x = csTargets().find(t => t.key === b.dataset.csYes); if(!x) return csOpen();
-    try{ x.apply(); }catch(e){fault(e,'56-coach-suggests:305')}
+    try{ x.apply(); }catch(e){fault(e,'56-coach-suggests:307')}
     csLogPush({key: x.key, t: x.t, from: String(x.from) + (x.unit ? ' ' + x.unit : ''), to: String(x.to) + (x.unit ? ' ' + x.unit : '')}); csSnooze(x.key);
-    try{ buzz('big'); }catch(e){fault(e,'56-coach-suggests:307')} try{ renderDay(); }catch(e){fault(e,'56-coach-suggests:307')} csCount(true); const rr = document.getElementById('cs-row'); if(rr) rr.dataset.n = ''; csRenderHome(); csOpen(); fwToast(x.t + ' updated');
+    try{ buzz('big'); }catch(e){fault(e,'56-coach-suggests:309')} try{ renderDay(); }catch(e){fault(e,'56-coach-suggests:309')} csCount(true); const rr = document.getElementById('cs-row'); if(rr) rr.dataset.n = ''; csRenderHome(); csOpen(); fwToast(x.t + ' updated');
   });
   bd.querySelectorAll('[data-cs-no]').forEach(b => b.onclick = () => { csSnooze(b.dataset.csNo); csCount(true); const rr = document.getElementById('cs-row'); if(rr) rr.dataset.n = ''; csRenderHome(); csOpen(); });
   bd.querySelectorAll('[data-cs-see]').forEach(b => b.onclick = () => dbOpen(ymd(addDays(new Date(), -1)), b.dataset.csSee));
-  bd.querySelectorAll('[data-cs-plan]').forEach(b => b.onclick = () => { dbClose(); try{ planOpen(ymd(addDays(parseYMD(planMon(new Date())), 7))); }catch(e){fault(e,'56-coach-suggests:311')} });
+  bd.querySelectorAll('[data-cs-plan]').forEach(b => b.onclick = () => { dbClose(); try{ planOpen(ymd(addDays(parseYMD(planMon(new Date())), 7))); }catch(e){fault(e,'56-coach-suggests:313')} });
   if(focus === 'perf') setTimeout(() => { const p = bd.querySelector('#cs-perf'); if(p) p.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 420);
 }
 function csRenderHome(){
@@ -31707,11 +31757,11 @@ function csRenderHome(){
     const first = (csTargets()[0] || csHabits()[0] || {}).t || '';
     row.dataset.n = String(n); row.dataset.day = todayYMD();
     row.innerHTML = '<span class="cs-rmark">' + CS_I.coach + '<i>' + n + '</i></span><span class="cs-rt"><small>COACH suggests</small><b>' + esc(first) + (n > 1 ? ' <em>+' + (n - 1) + ' more</em>' : '') + '</b></span><span class="fs2-go">›</span>';
-  }catch(e){fault(e,'56-coach-suggests:329')}
+  }catch(e){fault(e,'56-coach-suggests:331')}
 }
-(function(){ const base = renderDay; renderDay = function(){ const r = base.apply(this, arguments); try{ csRenderHome(); }catch(e){fault(e,'56-coach-suggests:331')} return r; }; })();
+(function(){ const base = renderDay; renderDay = function(){ const r = base.apply(this, arguments); try{ csRenderHome(); }catch(e){fault(e,'56-coach-suggests:333')} return r; }; })();
 trFuelCardHTML = function(){
-  let R = null; try{ R = csFindings(); }catch(e){fault(e,'56-coach-suggests:335')}
+  let R = null; try{ R = csFindings(); }catch(e){fault(e,'56-coach-suggests:337')}
   if(!R) return '';
   const top = R.found.slice(0, 3);
   return '<div class="section-title">What fuels your best sessions<small class="tr-sh-r">' + (R.ready ? R.n + ' sessions' : R.n + ' of ' + CS_MIN_SESS) + '</small></div>' +
@@ -31723,31 +31773,33 @@ trFuelCardHTML = function(){
 trFuelOpen = function(){ csOpen('perf'); };
 (function(){ const base = trFuelTip; trFuelTip = function(w){
   let s = ''; try{ const a = w && w.start ? null : trActive(), m = w && w.start ? fuelModel(w.d, {T: w.start, wid: w.id}) : a ? fuelModel(a.d) : null;
-    if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){fault(e,'56-coach-suggests:348')}
-  try{ const R = csFindings(), f = R.found.find(x => x.d > 0); if(f) s += (s ? '. ' : '') + 'Your pattern: <b>' + esc(csSay(f).replace(/^Better/, 'better')) + '</b> <span>(' + f.conf + ')</span>'; }catch(e){fault(e,'56-coach-suggests:349')}
+    const G = w && trParts(w) ? fwPartGauges(w) : [];
+    if(G.length > 1) s += 'You started on ' + G.map(x => '<b>' + x.m.score + '</b> at ' + trHM(x.p.s)).join(', then ');
+    else if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){fault(e,'56-coach-suggests:352')}
+  try{ const R = csFindings(), f = R.found.find(x => x.d > 0); if(f) s += (s ? '. ' : '') + 'Your pattern: <b>' + esc(csSay(f).replace(/^Better/, 'better')) + '</b> <span>(' + f.conf + ')</span>'; }catch(e){fault(e,'56-coach-suggests:353')}
   return s || base.apply(this, arguments);
 }; })();
 (function(){ const dp = dePeriod; dePeriod = function(monthly){ const r = dp.apply(this, arguments);
   try{ const box = document.getElementById('ln-in'), at = box && box.querySelector('#de-export, #de-old'); if(!at) return r;
-    const items = csTargets().concat(csHabits()); let R = null; try{ R = csFindings(); }catch(e){fault(e,'56-coach-suggests:356')}
+    const items = csTargets().concat(csHabits()); let R = null; try{ R = csFindings(); }catch(e){fault(e,'56-coach-suggests:360')}
     const f = R && R.found[0];
     if(!items.length && !f) return r;
     at.insertAdjacentHTML('beforebegin', '<div class="ln-card ln-rise cs-wrap" style="--d:10"><div class="ln-lab">COACH suggests<span>' + (items.length ? items.length + ' to look at' : '1 pattern') + '</span></div>' +
       items.slice(0, 3).map(x => '<div class="cs-wl"><span class="cs-ic" style="--c:' + x.col + '">' + CS_I[x.icon] + '</span><span>' + esc(x.t) + (x.to ? ' <em>→ ' + esc(String(x.to)) + (x.unit ? ' ' + x.unit : '') + '</em>' : '') + '</span></div>').join('') +
       (f ? '<div class="cs-wl"><span class="cs-ic" style="--c:#8fb4ff">' + CS_I.lab + '</span><span>' + esc(csSay(f)) + '</span></div>' : '') +
       '<button class="pl-btn" id="cs-wrapgo">' + CS_I.coach + 'Open COACH suggests</button></div>');
-    document.getElementById('cs-wrapgo').onclick = () => { try{ tick(); }catch(e){fault(e,'56-coach-suggests:363')} csOpen(); };
-  }catch(e){fault(e,'56-coach-suggests:364')}
+    document.getElementById('cs-wrapgo').onclick = () => { try{ tick(); }catch(e){fault(e,'56-coach-suggests:367')} csOpen(); };
+  }catch(e){fault(e,'56-coach-suggests:368')}
   return r; }; })();
 (function(){
   const sn = ptSnapshot; ptSnapshot = function(){ const s = sn.apply(this, arguments);
     try{ s.coachSuggests = {targets: csTargets().map(x => ({t: x.t, from: String(x.from), to: String(x.to), unit: x.unit})), habits: csHabits().map(x => ({t: x.t, stat: x.stat})),
-      links: (function(){ const R = csFindings(); return R.found.slice(0, 6).map(f => ({better: f.d > 0, after: f.label, conf: f.conf, diff: csDiffText(R, f)})); })()}; }catch(e){fault(e,'56-coach-suggests:371')}
+      links: (function(){ const R = csFindings(); return R.found.slice(0, 6).map(f => ({better: f.d > 0, after: f.label, conf: f.conf, diff: csDiffText(R, f)})); })()}; }catch(e){fault(e,'56-coach-suggests:375')}
     return s; };
   const mi = museSyncInsights; museSyncInsights = function(){ const o = mi.apply(this, arguments);
     try{ const R = csFindings(); o.coachSuggests = {targets: csTargets().map(x => ({key: x.key, title: x.t, from: String(x.from), to: String(x.to), unit: x.unit, why: x.why})),
       habits: csHabits().map(x => ({key: x.key, title: x.t, stat: x.stat, why: x.why})),
-      sessions: R.n, metric: R.metric, ready: R.ready, links: R.found.map(f => ({better: f.d > 0, after: f.label, says: csSay(f), lag: f.lag, confidence: f.conf, effect: Math.round(f.d * 100) / 100, with: Math.round(f.a.m * 10) / 10, without: Math.round(f.b.m * 10) / 10, sessionsWith: f.a.n, sessionsWithout: f.b.n}))}; }catch(e){fault(e,'56-coach-suggests:376')}
+      sessions: R.n, metric: R.metric, ready: R.ready, links: R.found.map(f => ({better: f.d > 0, after: f.label, says: csSay(f), lag: f.lag, confidence: f.conf, effect: Math.round(f.d * 100) / 100, with: Math.round(f.a.m * 10) / 10, without: Math.round(f.b.m * 10) / 10, sessionsWith: f.a.n, sessionsWithout: f.b.n}))}; }catch(e){fault(e,'56-coach-suggests:380')}
     return o; };
 })();
 
@@ -34531,6 +34583,121 @@ document.addEventListener('keydown', ev => {
   if(f){ ev.preventDefault(); f(); }
 });
 (function(){ const o = openSheet; openSheet = function(id){ const r = o.apply(this, arguments); if(isPC() && id === 'add-backdrop') setTimeout(() => { const i = document.getElementById('search-input'); if(i && i.offsetParent) i.focus(); }, 60); return r; }; })();
+
+function trParts(w){ return w && Array.isArray(w.parts) && w.parts.length > 1 ? w.parts : null; }
+const trPartMin = p => Math.max(1, Math.round((p.e - p.s) / 60000));
+function trTrainedMs(w){
+  const done = w && Array.isArray(w.parts) ? w.parts.reduce((n, p) => n + Math.max(0, p.e - p.s), 0) : 0;
+  if(w && w.cont) return done + Math.max(0, Date.now() - w.start);
+  return done || Math.max(0, (w.end || Date.now()) - w.start);
+}
+function trIdxRow(w, st){
+  st = st || trWorkoutStats(w); const P = trParts(w);
+  return Object.assign({id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)},
+    w.energy ? {en: w.energy} : {}, P ? {pt: P.map(p => [p.s, trPartMin(p), p.en || 0])} : {});
+}
+function trVisits(x){
+  const P = x.pt || (trParts(x) || []).map(p => [p.s, trPartMin(p), p.en || 0]);
+  if(!P.length) return [{s: x.s || x.start, m: x.m || 0, en: x.en || x.energy || 0, i: 0, n: 1, id: x.id, d: x.d}];
+  return P.map((p, i) => ({s: p[0], m: p[1], en: p[2] || 0, i, n: P.length, id: x.id, d: i ? ymd(new Date(p[0])) : x.d}));
+}
+function trVisitsOn(ds){ const out = []; trIdx().forEach(x => { if(x.d === ds || x.pt) trVisits(x).forEach(v => { if(v.d === ds) out.push(v); }); }); return out.sort((a, b) => a.s - b.s); }
+function trWhenTxt(w){ const P = trParts(w); return P ? P.map(p => trHM(p.s) + '\u2013' + trHM(p.e)).join(', ') : trHM(w.start) + '\u2013' + trHM(w.end || w.start); }
+let trContMemo = {raw: null, id: null};
+function trContId(){
+  const raw = CS.getItem(TR_ACTIVE) || ''; if(raw === trContMemo.raw) return trContMemo.id;
+  let id = null; if(raw.indexOf('"cont"') >= 0){ try{ const a = JSON.parse(raw); id = a && a.cont ? a.id : null; }catch(e){fault(e,'72-continue:40')} }
+  trContMemo = {raw, id}; return id;
+}
+function trCanContinue(x){ return !!x && (x.d === todayYMD() || x.d === ymd(addDays(new Date(), -1))) && !trActive(); }
+function trLeft(w){ return (w && w.missed || []).reduce((n, m) => n + (Number(m.sets) || 0), 0); }
+function trContinueEx(w){
+  const r = trJSON(TR_RT, []).find(q => q.id === w.rt), plan = (r && r.ex) || [];
+  const meta = (o, p) => { if(p) ['rest', 'reps', 'tempo', 'ss', 'mode', 'rir', 'wu'].forEach(k => { if(o[k] == null && p[k] != null) o[k] = p[k]; }); return o; };
+  const ex = w.ex.map(e => { const o = meta(Object.assign({}, e, {sets: e.sets.map(s => Object.assign({}, s, {done: true, p: 1}))}), plan.find(p => p.n === e.n)); if(!o.note) delete o.note; return o; });
+  (w.missed || []).forEach(m => {
+    let e = ex.find(q => q.n === m.n);
+    if(!e){ e = meta({n: m.n, sets: []}, plan.find(p => p.n === m.n)); ex.push(e); }
+    for(let i = 0; i < (Number(m.sets) || 0); i++) e.sets.push({t: 'n', done: false});
+  });
+  let last = -1; const at = new Map();
+  ex.forEach(e => { const i = plan.findIndex(p => p.n === e.n); last = i >= 0 ? i : last + .001; at.set(e, last); });
+  ex.sort((a, b) => at.get(a) - at.get(b));
+  ex.forEach(e => { if(e.sets.length && e.sets.every(s => s.done)) e.fold = true; });     // done ones are folded, so what's left is in front of you
+  return ex;
+}
+function trContinue(id){
+  const w = trLoadW(id); if(!w) return;
+  if(trActive()){ try{ showToast('Finish the workout you\u2019re in first'); }catch(e){fault(e,'72-continue:66')} return; }
+  const now = Date.now(), why = {}; (w.missed || []).forEach(m => { if(m.why) why[m.n] = m.why; });
+  const parts = (trParts(w) || [Object.assign({s: w.start, e: w.end || w.start}, w.energy ? {en: w.energy} : {})]).map(p => Object.assign({}, p));
+  trSaveActive({id: w.id, cont: 1, parts, name: w.name, start: now, d: ymd(new Date(now)), d0: w.d, rt: w.rt || undefined, gym: w.gym || trGymCur(), why, ex: trContinueEx(w)});
+  FOCUS.ei = null; FOCUS.si = null;
+  try{ buzz('big'); }catch(e){fault(e,'72-continue:71')}
+  try{ closeSheet('tr-fin-backdrop'); }catch(e){fault(e,'72-continue:72')}
+  if(trMode !== 'train') setMode('train');
+  trShow('workout'); window.scrollTo(0, 0);
+  setTimeout(() => trPreAsk(id), HANDOFF);
+}
+function trNewSets(a){ return a.ex.some(e => e.sets.some(s => s.done && !s.p)); }
+function trDropCont(){ if(!confirm('Drop this part? What you did before stays saved in History.')) return; trSaveActive(null); trRestStop(); trRefresh(); try{ renderDay(); }catch(e){fault(e,'72-continue:79')} }
+function trJoinParts(w, a, review){
+  const w0 = trLoadW(a.id) || {}, first = a.parts[0];
+  const part = Object.assign({s: a.start, e: w.end}, review.energy ? {en: review.energy} : {}, w.fuel ? {fuel: w.fuel} : {});
+  w.parts = a.parts.concat([part]); w.start = first.s; w.end = part.e; w.d = a.d0 || w0.d || ymd(new Date(first.s));
+  if(w0.fuel) w.fuel = w0.fuel; else delete w.fuel;
+  const en = w.parts.map(p => p.en).filter(Boolean); if(en.length) w.energy = Math.round(en.reduce((x, y) => x + y, 0) / en.length);
+  ['note', 'src'].forEach(k => { if(w0[k] != null) w[k] = w0[k]; });
+  return w;
+}
+function trContBtn(x, w){
+  const n = trLeft(w || trLoadW(x.id));
+  return '<button type="button" class="tr-cont" data-cont="' + x.id + '">' + TR_PLAY + '<span><b>Continue</b><small>' + (n ? n + ' set' + (n === 1 ? '' : 's') + ' left' : 'Add more to it') + ' \u00b7 picks up at ' + fmtMins(x.m) + '</small></span></button>';
+}
+const TR_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.3-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg>';
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-cont]'); if(b) trContinue(b.dataset.cont); });
+function fwPartGauges(w){
+  if(!w || !w.start) return [];
+  return (trParts(w) || [{s: Number(w.start), e: Number(w.end) || Number(w.start), en: w.energy}]).map(p => ({p, m: fwGaugeAt(p.s, w.id)})).filter(x => x.m);
+}
+function fuelAvg(list){ const t = list.reduce((n, x) => n + x.min, 0); return t ? Math.round(list.reduce((n, x) => n + x.score * x.min, 0) / t) : null; }
+function fwWorkoutScore(w){ return fuelAvg(fwPartGauges(w).map(x => ({score: x.m.score, min: trPartMin(x.p)}))); }
+function fwPartsHTML(w, G, card){
+  let h = '<div class="fp"><div class="fp-s" role="tablist" aria-label="Parts of this workout">';
+  G.forEach((x, i) => {
+    if(i){ const gap = Math.max(0, x.p.s - G[i - 1].p.e); h += '<span class="fp-gap">' + (gap >= 72e6 ? 'next day' : fmtMins(gap / 60000)) + '</span>'; }
+    h += '<button type="button" role="tab" data-fp="' + i + '" aria-selected="' + (i === G.length - 1) + '" style="--c:' + fuelCol(x.m.score) + ';flex-grow:' + trPartMin(x.p) + '"><b>' + x.m.score + '</b><i></i><small>' + trHM(x.p.s) + '\u2013' + trHM(x.p.e) + '</small></button>';
+  });
+  return h + '</div>' + G.map((x, i) => '<div class="fp-b" role="tabpanel"' + (i === G.length - 1 ? '' : ' hidden') + '>' + card(x, i) + '</div>').join('') + '</div>';
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-fp]'); if(!b) return;
+  const box = b.closest('.fp'), n = Number(b.dataset.fp);
+  box.querySelectorAll('[data-fp]').forEach((x, i) => x.setAttribute('aria-selected', String(i === n)));
+  box.querySelectorAll('.fp-b').forEach((x, i) => { x.hidden = i !== n; }); try{ tick(); }catch(e){fault(e,'72-continue:119')}
+});
+function trSetPartTimes(id, list){
+  const w = trLoadW(id), P = trParts(w); if(!P) return {ok: false, why: 'Workout not found.'};
+  const out = []; let prev = 0;
+  for(let i = 0; i < P.length; i++){
+    const s = trTimeOn(P[i].s, list[i][0]); let e = trTimeOn(P[i].s, list[i][1]);
+    if(s == null || e == null) return {ok: false, why: 'Pick every time.'};
+    if(e <= s) e += 864e5;
+    if(e - s > 6 * 3600e3) return {ok: false, why: 'Part ' + (i + 1) + ' would be over 6 hours. Check the times.'};
+    if(e > Date.now() + 60000) return {ok: false, why: 'A finish time is in the future.'};
+    if(s < prev) return {ok: false, why: 'Part ' + (i + 1) + ' starts before part ' + i + ' finished.'};
+    out.push(Object.assign({}, P[i], {s, e})); prev = e;
+  }
+  w.parts = out; w.start = out[0].s; w.end = out[out.length - 1].e; trSave(TR_W + id, w);
+  const row = trIdxRow(w); trSave(TR_IDX, trIdx().map(x => x.id === id ? row : x).sort((p, q) => p.s - q.s));
+  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'72-continue:137')}
+  try{ renderDay(); }catch(e){fault(e,'72-continue:138')}
+  return {ok: true, mins: row.m};
+}
+function trPartTimesHTML(w){
+  return '<div class="tr-card tr-times tr-ptimes" id="tr-times">' + trParts(w).map((p, i) => '<div class="tr-pt"><b>Part ' + (i + 1) + (p.en ? '<small>' + TR_ENERGY[p.en - 1] + '</small>' : '') + '</b><label><span>Started</span><input type="time" data-pts="' + i + '" value="' + trHM(p.s) + '"></label><label><span>Finished</span><input type="time" data-pte="' + i + '" value="' + trHM(p.e) + '"></label></div>').join('') +
+    '<button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>';
+}
 
 STARTING = false;
 try{ if(currentView === 'day') renderDay(); csMemo.t = 0; }catch(e){fault(e,'98-first-draw:4')}   // csMemo: the start-up count isn't reused

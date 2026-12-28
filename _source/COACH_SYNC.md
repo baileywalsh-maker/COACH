@@ -104,6 +104,16 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - The mouse wheel scrolls anywhere on the computer layout.
 - The morning check-in is done once for all devices: a linked device reads `coachlaunch:day`, `coachcheckin` and `weight.json` before it asks. No file changed shape.
 
+## v251 (28 Dec 2026): continue a workout
+- A workout can be picked up again from History. It stays **one file with the same id**, and gains `parts`: `[{s, e, en?, fuel?}, ...]` (start and end in ms,
+  energy 1-5, food before that part). Workouts done in one go have no `parts` and are unchanged.
+- With `parts`: `start` = the first part's start, `end` = the last part's end, `energy` = the parts' average, `fuel` = part 1's. **Never work out minutes as `end - start`**:
+  add up `e - s` over the parts. The gap in between is not training.
+- Its row in `coachtrain:index` gains `pt`: `[[start, minutes, energy], ...]`; `m` is the minutes trained.
+- **Fuel is per part.** Insights `workoutFuel` rows gain `parts` (`startedAt`, `finishedAt`, `gauge`, `energy`, `carbs4hBefore`, `fat2hBefore`) and `gaugeWhole` (average by minutes).
+  The older `gauge` field is still the first start. A part done the next day counts toward that day's Fuelled score and water.
+- If you edit such a workout, keep `parts` as it is.
+
 ### Muse's app changes
 - (none yet)
 
@@ -115,7 +125,7 @@ Start at `coach/index.json` (lists every file). Each file is small and holds one
 |---|---|
 | `coach/days/YYYY-MM/YYYY-MM-DD.json` | one day: `{"2026-11-24": {"entries": [...], "waterMl": 1500, "complete": true, "training": true}}` |
 | `coach/weight.json` | the weight log `[{"date": "2026-11-24", "kg": 75.2}]` |
-| `coach/workouts/YYYY-MM/<id>.json` | one workout: `{"<id>": {id, name, d, start, end, ex: [...]}}` |
+| `coach/workouts/YYYY-MM/<id>.json` | one workout: `{"<id>": {id, name, d, start, end, ex: [...], parts?}}` (`parts` only if it was continued, see v251) |
 | `coach/store/<name>.json` | one saved setting: `{"calorieprofile": {...}}` (name = the key with `:` and other odd characters as `_`, e.g. `coachtrain_routines.json` holds `coachtrain:routines`) |
 | `coach/store/<name>/YYYY-MM.json` | per-day settings by month, e.g. `coach/store/calorietargetsnap/2026-11.json` holds every `calorietargetsnap:2026-11-DD` |
 | `coach/insights.json` | read-only summary (ranks, muscle map, bests, today's targets) |

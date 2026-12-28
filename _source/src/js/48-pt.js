@@ -166,14 +166,14 @@ function ptSnapshot(){
     wos = trIdx().filter(x => !x.d || x.d >= from).map(x => {
       const w = trLoadW(x.id); if(!w) return null;
       let sc = null; try{ sc = trSessionScore(w, trCompare(w).cmp).score; }catch(e){}
-      return {id: x.id, d: w.d, name: w.name, start: w.start || null, end: w.end || null, mins: Math.max(0, Math.round(((w.end || 0) - (w.start || 0)) / 60000)),
+      return {id: x.id, d: w.d, name: w.name, start: w.start || null, end: w.end || null, mins: Math.max(0, Math.round(trTrainedMs(w) / 60000)),
         energy: w.energy || null, score: sc, note: w.note ? String(w.note).slice(0, 400) : '', gym: w.gym || '',
         missed: w.missed || null,
         ex: (w.ex || []).map(e => ({n: e.n, note: e.note ? String(e.note).slice(0, 200) : '', ss: e.ss || '',
           sets: e.sets.filter(s => s.done).map(s => [s.kg == null ? null : s.kg, s.reps == null ? null : s.reps]),
           all: e.sets.map(s => ({kg: s.kg == null ? null : s.kg, r: s.reps == null ? null : s.reps, t: s.t || 'n', done: !!s.done, pr: s.pr ? (s.pk || 1) : 0, sec: s.sec || null, km: s.km || null}))})),
         fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null,
-        gauge: (function(){ try{ const m = fwWorkoutGauge(w); return m ? m.score : null; }catch(e){ return null; } })()};
+        gauge: (function(){ try{ return fwWorkoutScore(w); }catch(e){ return null; } })()};
     }).filter(Boolean).sort((a, b) => (a.start || 0) - (b.start || 0));
   }catch(e){}
   let routines = []; try{ routines = trJSON(TR_RT, []).map(r => ({name: r.name, ex: (r.ex || []).map(e => ({n: e.n, sets: e.sets || 0, rest: e.rest || null, ss: e.ss || ''}))})); }catch(e){}

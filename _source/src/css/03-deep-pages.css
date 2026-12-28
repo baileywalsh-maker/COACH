@@ -641,7 +641,7 @@
     transition:opacity .15s, transform .15s;}
   /* A 5px bar is not a target. The grab area is the full width of the sheet and
      44px tall, which is the smallest thing a thumb reliably hits. */
-  .sheet-handle::after{content:''; position:absolute; left:-200px; right:-200px; top:-18px; bottom:-21px;}
+  .sheet-handle::after{content:''; position:absolute; left:calc(24px - 50vw); right:calc(24px - 50vw); max-width:100vw; top:-18px; bottom:-21px;}
   .sheet.dragging .sheet-handle{opacity:1; transform:scaleX(1.15);}
   .sheet.dragging{animation:none !important; transition:none !important;}
   .sheet.snapback{transition:transform .22s cubic-bezier(.32,.72,.28,1);}

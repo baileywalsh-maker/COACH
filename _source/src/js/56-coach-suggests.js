@@ -171,10 +171,12 @@ function csSessions(){
     let k3 = 0, t3 = 0; for(let i = 1; i <= 3; i++){ const dd = addDays(d, -i), es = loadEntriesRO(dd).filter(e => !e.supp), t = dayTargets(dd) || {}; if(es.length && t.kcal){ k3 += sum(es, 'kcal'); t3 += t.kcal; } }
     const ty = dayTargets(addDays(d, -1)) || {};
     let hy = null; try{ const h = hydDay(addDays(d, -1)); if(h.any) hy = h.total / h.target * 100; }catch(e){}
+    // v251: a workout done in parts: its fuel figures are the parts' own, averaged by minutes trained.
+    const G = m && w.parts ? fwPartGauges(w) : [], by = k => G.length ? fuelAvg(G.map(g => ({score: g.m[k], min: trPartMin(g.p)}))) : m[k];
     const before = m ? m.foods.filter(f => f.inWin && f.e).map(f => f.e) : [];
     const hr = new Date(x.s).getHours();
     out.push({id: x.id, d: x.d, str, en: Number(x.en) || null,
-      f: {gauge: m ? m.score : null, c4: m ? m.cWin : null, f2: m ? m.f2 : null,
+      f: {gauge: m ? by('score') : null, c4: m ? by('cWin') : null, f2: m ? by('f2') : null,
           cY: y1.length ? sum(y1, 'carbs') / kg : null, cY2: y2.length ? sum(y2, 'carbs') / kg : null,
           k3: t3 ? k3 / t3 * 100 : null, pY: y1.length && ty.protein ? sum(y1, 'protein') / ty.protein * 100 : null, hY: hy, rest,
           tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'},
@@ -345,7 +347,9 @@ trFuelOpen = function(){ csOpen('perf'); };
 // The tip before a lift names the strongest link.
 (function(){ const base = trFuelTip; trFuelTip = function(w){
   let s = ''; try{ const a = w && w.start ? null : trActive(), m = w && w.start ? fuelModel(w.d, {T: w.start, wid: w.id}) : a ? fuelModel(a.d) : null;
-    if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){}
+    const G = w && trParts(w) ? fwPartGauges(w) : [];
+    if(G.length > 1) s += 'You started on ' + G.map(x => '<b>' + x.m.score + '</b> at ' + trHM(x.p.s)).join(', then ');
+    else if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){}
   try{ const R = csFindings(), f = R.found.find(x => x.d > 0); if(f) s += (s ? '. ' : '') + 'Your pattern: <b>' + esc(csSay(f).replace(/^Better/, 'better')) + '</b> <span>(' + f.conf + ')</span>'; }catch(e){}
   return s || base.apply(this, arguments);
 }; })();

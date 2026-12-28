@@ -35,7 +35,7 @@ trPreAsk = function(id){
   h += '<button class="fu-search" id="fc-add">' + TR_FUEL_I.plus + '<span>Ate something not logged? Add it to today</span></button>';
   let tip = ''; try{ tip = trFuelTip(); }catch(e){}
   if(tip && m){ const t2 = tip.replace(/^Fuel Gauge <b>\d+<\/b> \([^)]*\)\.?\s*/, ''); if(t2) h += '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + t2 + '</span></div>'; }
-  h += '<button class="save-btn" id="tr-pre-go">Start lifting</button>';
+  h += '<button class="save-btn" id="tr-pre-go">' + (a.cont ? 'Carry on' : 'Start lifting') + '</button>';
   box.innerHTML = h;
   box.querySelector('#fc-add').onclick = () => { closeSheet('tr-rev-backdrop'); setTimeout(() => { try{ selectMeal('Snack'); }catch(e){} openSheet('add-backdrop'); }, HANDOFF); };
   box.querySelector('#tr-pre-go').onclick = () => { closeSheet('tr-rev-backdrop'); trRefresh(); };

@@ -13,7 +13,7 @@ function fwSessionOn(ds){
   // The day's workout: one in progress, else the first finished, else the planned time.
   try{ const a = trActive(); if(a && a.d === ds && a.start) return {start: a.start, end: null, live: true}; }catch(e){}
   try{ const x = trIdx().filter(w => w.d === ds && w.s).sort((p, q) => p.s - q.s)[0];
-    if(x){ const w = trLoadW(x.id) || {}; return {start: x.s, end: Number(w.end) || (x.m ? x.s + x.m * 60000 : null), done: true}; } }catch(e){}
+    if(x){ const w = trLoadW(x.id) || {}; return {start: x.s, end: Number(w.end) || (x.m ? x.s + x.m * 60000 : null), done: true, parts: trParts(w)}; } }catch(e){}
   try{ const S = fuelSession(ds); if(S && S.src === 'plan') return {start: S.t, end: null, plan: true}; }catch(e){}
   return null;
 }
@@ -60,6 +60,8 @@ function fwHTML(e, ds){
     note = when < S.start
       ? (when >= S.start - 4 * FUEL_H ? 'Counts as fuel for your ' + (S.plan ? 'planned ' : '') + 'workout' : 'Counts towards your stores for the workout')
       : 'After your workout: counts for recovery, not the Fuel Gauge';
+    // v251: eaten between two parts, it fuels the next one.
+    const nx = (S.parts || []).findIndex((p, i) => i && when <= p.s); if(when >= S.start && nx > 0) note = 'Counts as fuel for part ' + (nx + 1) + ' of your workout';
   }
   if(e.mealWas && e.mealWas !== (e.meal || 'Snack')) note = (note ? note + '. ' : '') + 'Moved from ' + e.mealWas + ' to ' + (e.meal || 'Snack') + ' to match the time';
   return '<div class="fw-card"><div class="fw-top"><span class="fw-l">Eaten</span><b class="fw-t">' + fwHM(when) + '</b></div>' +
@@ -107,9 +109,12 @@ function fwToast(msg, label, fn){
 function fwRecalWorkouts(dsList){
   let changed = 0;
   try{
-    const ids = trIdx().filter(x => dsList.indexOf(x.d) >= 0 && x.s);
+    const ids = trIdx().filter(x => x.s && trVisits(x).some(v => dsList.indexOf(v.d) >= 0));
     ids.forEach(x => {
       const w = trLoadW(x.id); if(!w) return;
+      // v251: later parts have their own pre-gym food, worked out from their own start.
+      if(trParts(w)){ let ch = false; w.parts.forEach((p, i) => { if(!i || (p.fuel && !p.fuel.auto)) return; const nf = fuelAutoFor({start: p.s, id: x.id});
+        if(nf && (p.fuel || (nf.items || []).length) && JSON.stringify(nf) !== JSON.stringify(p.fuel || null)){ p.fuel = nf; ch = true; } }); if(ch){ trSave(TR_W + x.id, w); changed++; } }
       if(w.fuel && !w.fuel.auto && ((w.fuel.items || []).length || w.fuel.none)) return;
       const nf = fuelAutoFor({start: Number(w.start) || x.s, id: x.id});
       if(!nf) return;
@@ -153,32 +158,34 @@ function fwRecalWorkouts(dsList){
    Worked out live (fuelModel at the workout's start), so it is always what the food
    log says now. Each food is tappable: it opens that food so its time can be fixed. */
 // Live gauge for a finished workout, or null when that day and the day before have no food logged.
-function fwWorkoutGauge(w){
-  if(!w || !w.start) return null;
-  const ds = ymd(new Date(Number(w.start)));
+function fwWorkoutGauge(w){ return w && w.start ? fwGaugeAt(Number(w.start), w.id) : null; }
+function fwGaugeAt(T, wid){
+  const ds = ymd(new Date(T));
   let any = false; try{ any = loadEntries(asDate(ds)).length > 0 || loadEntries(addDays(asDate(ds), -1)).length > 0; }catch(e){}
   if(!any) return null;
-  try{ return fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){ return null; }
+  try{ return fuelModel(ds, {T, wid}); }catch(e){ return null; }
 }
 function fwGaugeCard(w, wrap){
-  if(!w || !w.start) return '';
-  const ds = ymd(new Date(Number(w.start)));
-  if(!fwWorkoutGauge(w)) return '';
-  let m = null; try{ m = fuelModel(ds, {T: Number(w.start), wid: w.id}); }catch(e){}
-  if(!m) return '';
+  const G = fwPartGauges(w); if(!G.length) return '';
+  if(G.length < 2) return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge</div>' : '') + fwGaugeBody(G[0].m, null) + '</div>';
+  return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge<span>each part on its own</span></div>' : '') + fwPartsHTML(w, G, (x, i) => fwGaugeBody(x.m, i ? G[i - 1].p : null)) + '</div>';
+}
+// One gauge and its food. `before`: the part before this one, to show what you had since.
+function fwGaugeBody(m, before){
+  const ds = m.ds, since = before ? m.foods.filter(x => x.at > before.e) : null;
   const win = m.foods.filter(x => x.inWin), early = m.foods.filter(x => !x.inWin);
   const tl = x => (ymd(new Date(x.at)) !== ds ? new Date(x.at).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + fwHM(x.at);
   const row = x => '<button class="fw-food" ' + (x.src === 'day' && x.id ? 'data-fwd="' + x.ds + '" data-fwi="' + esc(x.id) + '"' : 'disabled') + '>' +
     '<span class="fw-ft">' + tl(x) + '</span><span class="fw-fn">' + esc(shownName(x.name, x.e)) + '</span>' +
     '<span class="fw-fc">' + Math.round(x.c) + ' g carbs' + (x.near && x.f >= 5 ? ' · ' + Math.round(x.f) + ' g fat' : '') + '</span>' +
     '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span></button>';
-  return '<div class="fw-g">' + (wrap ? '<div class="ln-lab">Fuel Gauge</div>' : '') +
-    '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
+  return '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
     '<div class="fw-gside"><b>' + esc(m.word) + '</b><span>Started ' + fwHM(m.T) + '. ' + (m.score >= 60 ? 'Carbs were in the tank.' : m.cWin < m.need / 2 ? 'Light on carbs in the 4 h before.' : m.f2 > 15 ? 'Fat close to the session slowed it.' : 'Stores were low.') + '</span></div></div>' +
+    (since ? '<div class="fp-since">' + (since.length ? 'Since you stopped: <b>' + Math.round(since.reduce((n, x) => n + x.c, 0)) + ' g carbs</b> from ' + since.length + ' food' + (since.length === 1 ? '' : 's') : 'Nothing logged since you stopped') + '</div>' : '') +
     fuelPartBars(m) +
     '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
     (early.length ? '<div class="fw-fh">Earlier (your stores)</div>' + early.slice(-6).map(row).join('') + (early.length > 6 ? '<div class="tr-mini">+' + (early.length - 6) + ' earlier</div>' : '') : '') +
-    '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div></div>';
+    '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div>';
 }
 trFuelReviewHTML = function(w){
   const g = fwGaugeCard(w, false);

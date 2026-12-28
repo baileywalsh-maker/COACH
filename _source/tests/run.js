@@ -3096,6 +3096,71 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  // v251: continue a workout from History: what's left comes back, the clock skips the gap, each part has its own fuel.
+  async v251(b){
+    const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-28T13:20:00', wait: 3000}), M = 60000;
+    await p.evaluate(SEED);
+    const go = async mins => { await p.clock.fastForward(mins * 60000); await p.waitForTimeout(150); };
+    const food = (name, carbs, fat, hm) => p.evaluate(([name, carbs, fat, hm]) => { const t = new Date(), [h, m] = hm.split(':').map(Number); t.setHours(h, m, 0, 0); const es = loadEntries(new Date()); es.push({id: 'f' + name, name, grams: 100, kcal: carbs * 4 + fat * 9, protein: 5, carbs, fat, meal: 'Snack', at: t.getTime(), micros: {}}); saveEntries(new Date(), es); renderDay(); }, [name, carbs, fat, hm]);
+    await p.evaluate(() => { saveEntries(new Date(), []); setMode('train'); trSave(TR_RT, trProgramRoutines()); trSave(TR_IDX, trIdx().filter(x => x.d < ymd(addDays(new Date(), -3)))); });
+    await food('Banana', 30, 0, '12:50');
+    const finish = (en, why) => p.evaluate(async ([en, why]) => { trFinish(); const b = document.getElementById('tr-rev-body'); if(en) b.querySelector('[data-en="' + en + '"]').click(); if(why) b.querySelectorAll('.tr-miss').forEach(c => { const w = c.querySelector('.tr-why-b'); if(!w.classList.contains('on')) w.click(); }); const n = b.querySelectorAll('.tr-why-b.on').length; b.querySelector('#tr-rev-save').click(); await new Promise(r => setTimeout(r, 900)); document.getElementById('launch').style.display = 'none'; window.COACH_LAUNCH_ON = false; document.documentElement.classList.remove('ln-lock'); return n; }, [en, why]);
+    const tick = (n, kg, reps) => p.evaluate(([n, kg, reps]) => { const a = trActive(), ei = a.ex.findIndex(e => e.n === n); a.ex[ei].sets.forEach(s => { if(!s.done){ s.kg = kg; s.reps = reps; s.done = true; s.at = Date.now(); } }); trPBMark(a.ex[ei], a.id); trSaveActive(a); trRefresh(); }, [n, kg, reps]);
+    const names = await p.evaluate(() => { trStart('p1-upper2'); closeSheet('tr-rev-backdrop'); return trActive().ex.filter(e => !e.wu).map(e => e.n); });
+    await go(5); await p.evaluate(() => { const a = trActive(); a.ex.forEach(e => { if(e.wu) e.sets.forEach(s => { s.done = true; }); }); trSaveActive(a); }); await go(40); await tick(names[0], 22, 11);
+    await finish(5, true);
+    const one = await p.evaluate(() => { const x = trIdx().slice(-1)[0], w = trLoadW(x.id); return {x, w, score: fuelDayScore(x.d).score, water: trTopUpMl(new Date())}; });
+    check('v251 a workout done in one go is stored exactly as before', !one.w.parts && !one.x.pt && one.x.m === 45 && one.w.missed.length === names.length - 1 && one.w.missed.every(m => m.why), JSON.stringify(one.x));
+    // the gap: food in it, then continue from History
+    await go(180); await food('Rice', 90, 2, '16:30');
+    const h = await p.evaluate(() => { trShow('history'); const bs = document.querySelectorAll('#view-train [data-cont]'); const r = {n: bs.length, t: bs[0] && bs[0].textContent}; trOpenWorkout(trIdx().slice(-1)[0].id); r.sheet = document.querySelectorAll('#tr-fin-body [data-cont]').length; closeSheet('tr-fin-backdrop'); return r; });
+    check('v251 Continue is on today\'s workout in History and on its page, not on old ones', h.n === 1 && h.sheet === 1 && h.t.includes((names.length - 1) * 3 + ' sets left') && /45 min/.test(h.t), JSON.stringify(h));
+    await p.evaluate(() => document.querySelector('#view-train [data-cont]').click()); await p.waitForTimeout(700);
+    const c = await p.evaluate(() => { const a = trActive(); closeSheet('tr-rev-backdrop'); const plan = trProgramRoutines().find(r => r.id === 'p1-upper2').ex.map(e => e.n), left = a.ex.filter(e => e.sets.some(s => !s.done));
+      return {clock: document.getElementById('tr-clock').textContent, part: document.querySelector('.tr-part').textContent, left: left.map(e => e.n), sets: left.reduce((n, e) => n + e.sets.length, 0), order: a.ex.map(e => e.n).join() === plan.join(), reps: left.every(e => e.reps && e.rest != null || !trProgramRoutines().find(r => r.id === 'p1-upper2').ex.find(x => x.n === e.n).reps), fold: a.ex.filter(e => e.sets.every(s => s.done)).every(e => e.fold), hist: trIdx().filter(x => x.id === a.id).length, prev: trHistoryOf(a.ex.find(e => !e.wu).n).some(x => x.id === a.id), live: fuelModel(todayYMD()).src}; });
+    check('v251 continue: what\'s left is back in the routine\'s order with its targets, done ones folded, the first part still in History', c.left.join() === names.slice(1).join() && c.sets === (names.length - 1) * 3 && c.order && c.reps && c.fold && c.hist === 1 && !c.prev && c.live === 'live', JSON.stringify(c));
+    check('v251 continue: the clock carries on from the time already done', /^4[45]:\d\d/.test(c.clock) && /^Part 2/.test(c.part), c.clock);
+    // a reload in the middle keeps it
+    await p.evaluate(() => CS.whenSaved()); await p.reload(); await p.waitForTimeout(3000);
+    await p.evaluate(() => { setMode('train'); trShow('workout'); });
+    check('v251 continue: closing and opening COACH keeps it running', await p.evaluate(() => !!trActive() && trActive().cont === 1 && trIdx().filter(x => x.id === trActive().id).length === 1));
+    // dropped: nothing lost
+    const drop = await p.evaluate(() => { const id = trActive().id, was = CS.getItem(TR_W + id), live = CS.getItem(TR_ACTIVE); trFinish(); const r = {gone: !trActive(), same: CS.getItem(TR_W + id) === was}; CS.setItem(TR_ACTIVE, live); trRefresh(); return r; });
+    check('v251 continue: finishing with nothing new ticked drops the part, and the first one is untouched', drop.gone && drop.same, JSON.stringify(drop));
+    await go(20); for(const n of names.slice(1, 3)) await tick(n, 30, 10); await go(10); await tick(names[3], 20, 10);
+    const why = await finish(3, false);
+    const two = await p.evaluate(() => { const l = trIdx().filter(x => x.d === todayYMD()), x = l[0], w = trLoadW(x.id), G = fwPartGauges(w); return {n: l.length, x, w, st: trWorkoutStats(w), G: G.map(g => ({s: g.m.score, c: Math.round(g.m.cWin), T: g.m.T, foods: g.m.foods.map(f => f.name)})), day: fuelDayScore(todayYMD()).score, whole: fwWorkoutScore(w), water: trTopUpMl(new Date()), live: !!trActive(), tr: isTrainingDay(todayYMD())}; });
+    const P = two.w.parts || [];
+    check('v251 finish: one workout with two parts; only the time trained counts', two.n === 1 && !two.live && P.length === 2 && two.w.start === P[0].s && two.w.end === P[1].e && two.x.m === Math.round((P[0].e - P[0].s + P[1].e - P[1].s) / M) && two.x.m >= 74 && two.x.m <= 78 && two.x.pt.length === 2 && P[1].s - P[0].e > 170 * M, JSON.stringify(two.x));
+    check('v251 finish: sets from both parts', two.w.ex.filter(e => !e.wu).map(e => e.n).join() === names.slice(0, 4).join() && two.w.ex.filter(e => !e.wu).every(e => e.sets.length === 3), JSON.stringify(two.st));
+    check('v251 finish: energy is kept per part, reasons still stand', P[0].en === 5 && P[1].en === 3 && two.w.energy === 4 && why === names.length - 4 && two.w.missed.length === names.length - 4 && two.w.missed.every(m => m.why), JSON.stringify([why, two.w.missed]));
+    check('v251 fuel: each part by its own start; food in the gap only counts for the second', two.G.length === 2 && two.G[0].T === P[0].s && two.G[1].T === P[1].s && two.G[0].c === 30 && !two.G[0].foods.includes('Rice') && two.G[1].foods.includes('Rice') && two.G[1].c >= 90 && two.G[1].s > two.G[0].s, JSON.stringify(two.G));
+    check('v251 fuel: saved with each part too', (two.w.fuel.items || []).map(i => i.name).join() === 'Banana' && P[1].fuel.items.some(i => i.name === 'Rice') && !P[0].fuel, JSON.stringify(P[1].fuel));
+    const m0 = Math.round((P[0].e - P[0].s) / M), m1 = Math.round((P[1].e - P[1].s) / M), exp = Math.round((two.G[0].s * m0 + two.G[1].s * m1) / (m0 + m1));
+    check('v251 fuel: the day\'s Fuelled score is the two starts by minutes trained, not one start', two.day === exp && two.whole === exp && two.day !== one.score, two.day + ' vs ' + exp);
+    // food changed later: both parts follow; a hand-typed first log never leaks into the second
+    await food('Toast', 40, 1, '16:45'); await p.waitForTimeout(700);
+    const re = await p.evaluate(() => { const w = trLoadW(trIdx().slice(-1)[0].id); const w2 = JSON.parse(JSON.stringify(w)); w2.fuel = {items: [{name: 'Gel', carbs: 25, fat: 0, kcal: 100}], ago: 15}; trSave(TR_W + w.id, w2); const g = fwPartGauges(w2).map(x => x.m.foods.map(f => f.name)); trSave(TR_W + w.id, w); return {p2: w.parts[1].fuel.items.map(i => i.name), g}; });
+    check('v251 fuel: food added later updates the right part; a typed pre-workout log stays with part 1', re.p2.includes('Toast') && re.g[0].includes('Gel') && !re.g[1].includes('Gel'), JSON.stringify(re));
+    const ui = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), id = trIdx().slice(-1)[0].id, o = {}; trOpenWorkout(id); const b = document.getElementById('tr-fin-body');
+      o.dials = b.querySelectorAll('[data-fp]').length; const vis = () => Array.from(b.querySelectorAll('.fp-b')).filter(x => !x.hidden).map(x => /Rice/.test(x.textContent)); o.v1 = vis(); b.querySelector('[data-fp="0"]').click(); o.v0 = vis(); o.since = /Since you stopped/.test(b.querySelectorAll('.fp-b')[1].textContent); o.when = trWhenTxt(trLoadW(id));
+      const i = b.querySelectorAll('[data-pte]')[0]; i.value = '17:20'; b.querySelector('#tr-t-save').click(); o.err = b.querySelector('#tr-t-err').textContent; i.value = '13:50'; b.querySelector('#tr-t-save').click(); await W(100); o.m = trIdx().slice(-1)[0].m;
+      trEditWorkout(id); b.querySelector('#tr-ed-save').click(); await W(100); const w = trLoadW(id); o.kept = w.parts.length === 2 && w.end === w.parts[1].e && trIdx().slice(-1)[0].pt.length === 2; closeSheet('tr-fin-backdrop');
+      setMode('eat'); renderDay(); o.home = document.getElementById('fg-card').textContent; fuelOpen(todayYMD(), 'fuel'); o.tabs = document.querySelectorAll('[data-fov]').length; const t2 = document.getElementById('tr-fin-body').textContent.includes('Rice'); document.querySelector('[data-fov="0"]').click(); o.sw = t2 && !document.querySelector('#tr-fin-body .fg-big').parentNode.textContent.includes('Rice'); closeSheet('tr-fin-backdrop');
+      const pk = museSyncPackLocal(); o.sync = JSON.stringify(pk.workouts[id].parts) === JSON.stringify(w.parts); const was = CS.getItem(TR_IDX); museSyncApply(JSON.parse(JSON.stringify(pk))); o.idx = JSON.stringify(trIdx().slice(-1)[0]) === JSON.stringify(JSON.parse(was).slice(-1)[0]); o.muse = (museSyncInsights().workoutFuel.slice(-1)[0].parts || []).length; o.form = fuelFormula().n; o.csv = trxSessionBlock(Object.assign({_st: trWorkoutStats(w)}, w)).includes(', '); return o; });
+    check('v251 workout page: a gauge per part to switch between, times per part, edits keep the parts', ui.dials === 2 && ui.v1.join() === 'true' && ui.v0.join() === 'false' && ui.since && /before|starts/.test(ui.err) && ui.m >= 59 && ui.m <= 64 && ui.kept, JSON.stringify(ui));
+    check('v251 Home, Fuel page, sync, Muse and reports all know about the parts', /Trained at 13:20 and 1\d:\d\d/.test(ui.home) && /then/.test(ui.home) && ui.tabs === 2 && ui.sw && ui.sync && ui.idx && ui.muse === 2 && ui.csv, JSON.stringify(ui));
+    // next day: still offered; minutes, water and Fuelled go to the day they were done. The day after: not offered.
+    await go(20 * 60); await p.evaluate(() => { trShow('history'); trContinue(trIdx().slice(-1)[0].id); closeSheet('tr-rev-backdrop'); }); await go(30); await p.evaluate(() => { const a = trActive(), e = a.ex.find(q => q.sets.some(z => !z.done)); e.sets.forEach(z => { if(!z.done){ z.kg = 10; z.reps = 10; z.done = true; z.at = Date.now(); } }); trSaveActive(a); }); await finish(4, false);
+    const nd = await p.evaluate(() => { const x = trIdx().slice(-1)[0], y = ymd(addDays(new Date(), -1)), t = todayYMD(); return {d: x.d === y, parts: x.pt.length, vy: trVisitsOn(y).length, vt: trVisitsOn(t).map(v => v.m), tr: isTrainingDay(t), f: !!fuelDayScore(t), one: trIdx().filter(q => q.id === x.id).length}; });
+    check('v251 continued the next day: still that workout, but the time and fuel count on the day you did it', nd.d && nd.parts === 3 && nd.vy === 2 && nd.vt.length === 1 && nd.vt[0] >= 30 && nd.vt[0] <= 32 && nd.tr && nd.f && nd.one === 1, JSON.stringify(nd));
+    await go(24 * 60); check('v251 two days on it\'s a new session, so Continue is gone', await p.evaluate(() => { trShow('history'); return !document.querySelector('#view-train [data-cont]'); }));
+    // sheets can't slide sideways (the drag handle's touch area was wider than the phone)
+    check('v251 sheets don\'t slide sideways', await p.evaluate(() => { document.getElementById('target-btn').click(); const q = document.querySelector('.sheet-backdrop.open .sheet'), ok = q.scrollWidth <= q.clientWidth; return ok; }));
+    check('v251 a wallet extension\'s errors aren\'t COACH faults', await p.evaluate(() => faultExpected(new Error('x'), 'Failed to connect to MetaMask')));
+    check('v251: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v248: a phone and a computer on one COACH (linking, live both ways, nothing lost), the computer layout, the Logbook, Find.
   async v248(b){
     const KEY = 'test-key-not-real', s = serve(NEW), repo = {commits: {}, head: null, n: 0, blobs: {}, puts: 0, polls: 0, notModified: 0};

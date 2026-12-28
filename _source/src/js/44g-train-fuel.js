@@ -248,7 +248,7 @@ function trWrapOpen(w, st, prs, ups){
   if(sc) h += '<div class="ln-card ln-rise" style="--d:2"><div class="ln-lab">The score</div><div class="de-stats">' +
     sc.parts.map(p => '<div class="de-stat"><div class="de-stat-t"><span>' + p.n + '</span><b>' + Math.round(p.v * 100) + '%</b></div><div class="de-bar' + (p.v >= .8 ? ' ok' : '') + '"><i style="--p:' + Math.round(p.v * 100) + '%"></i></div><small>' + esc(p.s) + '</small></div>').join('') + '</div></div>';
   // energy + fuel, side by side with what COACH has learned
-  const f = trFuelOf(w), fs = trFuelSum(f.items);
+  const LP = trParts(w), f = trFuelOf(LP ? LP[LP.length - 1] : w), fs = trFuelSum(f.items);   // v251: in parts, the food before the one just done
   const en = w.energy ? '<div class="tw-en-big e' + w.energy + '"><b>' + w.energy + '</b><small>' + TR_ENERGY[w.energy - 1] + '</small></div>' : '<div class="tw-en-big"><b>–</b><small>not rated</small></div>';
   const fuel = f.none ? '<b>Empty stomach</b><small>trained fasted</small>' : f.items.length ? '<b>' + esc(f.items.map(i => i.name).slice(0, 3).join(', ')) + '</b><small>' + Math.round(fs.carbs) + ' g carbs' + (f.ago != null ? ' · ' + trFuelWhenTxt(f.ago) + ' before' : '') + '</small>' : '<b>No pre-workout log</b><small>add one next time at Start</small>';
   let tip = ''; try{ tip = trFuelTip(w); }catch(e){}

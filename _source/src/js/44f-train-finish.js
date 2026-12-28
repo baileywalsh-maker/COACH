@@ -50,7 +50,7 @@ function trRoutineApply(a, how){
 }
 function trReviewOpen(a){
   const box = document.getElementById('tr-rev-body'); if(!box) return;
-  const miss = trMissedOf(a), rv = {energy: 0, why: {}};
+  const miss = trMissedOf(a), rv = {energy: 0, why: Object.assign({}, a.why)};   // v251: reasons given before stand unless you change them
   // v175: the first-time PB question is part of this one sheet (it used to be a
   // second sheet; closing that one left the workout running).
   const names = [...new Set(a.ex.filter(e => e.sets.some(s => s.done)).map(e => e.n))];
@@ -58,18 +58,18 @@ function trReviewOpen(a){
   try{ pbRows = names.filter(trGymNeeds).map(n => { const rec = trBestSetEver(n); return {n, rec, mach: trMachineLike(n), how: rec ? 'same' : 'today'}; }); }catch(e){ pbRows = []; }
   const ask = pbRows.filter(r => r.rec);
   const st = trWorkoutStats({ex: a.ex.map(e => ({n: e.n, sets: e.sets.filter(s => s.done)}))});
-  const endG = trEndGuess(a), mins = Math.max(1, Math.round((endG - (a.start || Date.now())) / 60000)), lastAt = trLastSetAt(a);
+  const endG = trEndGuess(a), before = a.cont ? a.parts.reduce((n, p) => n + p.e - p.s, 0) : 0, mins = Math.max(1, Math.round((before + endG - (a.start || Date.now())) / 60000)), lastAt = trLastSetAt(a);
   let h = '<div class="tr-rv-top"><div class="tr-rv-k">Session done</div><div class="tr-rv-t">' + esc(a.name || 'Workout') + '</div>' +
     '<div class="tr-rv-stats"><span><b>' + st.sets + '</b>sets</span><span><b>' + fmtK(st.vol) + '</b>kg</span><span><b>' + mins + '</b>min</span></div></div>';
   // v191: when it finished (suggested from your last set if it was left running).
   h += '<div class="section-title">Finished at</div><div class="tr-card tr-times"><label><span>Finished</span><input type="time" id="tr-rv-end" value="' + trHM(endG) + '"></label>' +
-    '<span class="tr-mini">Started ' + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
-  h += '<div class="section-title">How did it feel?</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+    '<span class="tr-mini">' + (a.cont ? 'Picked up ' : 'Started ') + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
+  h += '<div class="section-title">' + (a.cont ? 'How did this part feel?' : 'How did it feel?') + '</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
   if(miss.list.length){
     h += '<div class="section-title">Anything missed? Why?</div>';
     h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
       (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's') + ' missed') + '</span></div><div class="tr-why">' +
-      TR_WHY.map(w => '<button class="tr-why-b">' + w + '</button>').join('') + '</div></div>').join('');
+      TR_WHY.map(w => '<button class="tr-why-b' + (rv.why[m.n] === w ? ' on' : '') + '">' + w + '</button>').join('') + '</div></div>').join('');
   }
   if(ask.length){
     const dd = d => d ? asDate(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';

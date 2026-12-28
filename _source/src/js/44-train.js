@@ -128,7 +128,8 @@ function trWorkoutsOn(ds){ return trIdx().filter(w => w.d === ds); }
 // (on 11 Dec iOS froze COACH right after Finish; the live copy came back on the next open).
 function trActive(){
   const a = trJSON(TR_ACTIVE, null);
-  if(a && a.id && CS.getItem(TR_W + a.id)){ try{ CS.removeItem(TR_ACTIVE); }catch(e){} try{ trRestStop(); }catch(e){} return null; }
+  // v251: a workout being continued is saved already; it's only over once this part is in the saved copy.
+  if(a && a.id && CS.getItem(TR_W + a.id) && !(a.cont && !((trLoadW(a.id) || {}).parts || []).some(p => p.s === a.start))){ try{ CS.removeItem(TR_ACTIVE); }catch(e){} try{ trRestStop(); }catch(e){} return null; }
   return a;
 }
 function trSaveActive(a){ if(a) trSave(TR_ACTIVE, a); else CS.removeItem(TR_ACTIVE); }
@@ -138,7 +139,7 @@ function trHistoryOf(name){
   const out = [];
   const idx = trIdx();
   for(let i = idx.length - 1; i >= 0; i--){
-    if(idx[i].x && idx[i].x.indexOf(name) < 0) continue;
+    if(idx[i].x && idx[i].x.indexOf(name) < 0 || idx[i].id === trContId()) continue;
     const w = trLoadW(idx[i].id); if(!w) continue;
     (w.ex || []).forEach(e => { if(e.n === name){ const sets = e.sets.filter(s => s.done && s.t !== 'w'); if(sets.length) out.push({id: w.id, d: w.d, start: w.start, gym: w.gym, sets}); } });
   }
@@ -148,7 +149,7 @@ function trHistoryOf(name){
 function trPrevious(name, excludeId){
   const idx = trIdx();
   for(let i = idx.length - 1; i >= 0; i--){
-    if(idx[i].id === excludeId) continue;
+    if(idx[i].id === excludeId || idx[i].id === trContId()) continue;
     if(idx[i].x && idx[i].x.indexOf(name) < 0) continue;
     const w = trLoadW(idx[i].id); if(!w) continue;
     const e = (w.ex || []).find(e => e.n === name);
@@ -191,7 +192,7 @@ function trSetVol(s, x){ const kg = Number(s.kg) || 0, r = Number(s.reps) || 0; 
 function trWorkoutStats(w){
   let vol = 0, sets = 0, reps = 0;
   (w.ex || []).forEach(e => { const x = trEx(e.n); e.sets.forEach(s => { if(!s.done) return; if((trIsCheck(e) || x.t === 'k') && !(Number(s.kg) > 0 || Number(s.reps) > 0)) return; sets++; reps += Number(s.reps) || 0; vol += trSetVol(s, x); }); });
-  const mins = Math.max(1, Math.round(((w.end || Date.now()) - w.start) / 60000));
+  const mins = Math.max(1, Math.round(trTrainedMs(w) / 60000));
   return {vol: Math.round(vol), sets, reps, mins};
 }
 function trBests(name, excludeId){
@@ -233,7 +234,7 @@ function trBurn(w){
 function trTopUpMl(d){
   let train = false; try{ train = isTrainingDay(d); }catch(e){}
   if(!train) return 0;
-  let mins = 0; try{ trWorkoutsOn(ymd(asDate(d))).forEach(w => mins += w.m || 0); }catch(e){}
+  let mins = 0; try{ trVisitsOn(ymd(asDate(d))).forEach(w => mins += w.m || 0); }catch(e){}
   return Math.max(500, Math.round(mins * 500 / 60 / 50) * 50);
 }
 
@@ -507,7 +508,7 @@ function trRenderLive(box, a){
   if(FOCUS.on){ focusDraw(); return; }      // v246: Focus mode covers the list, so the list isn't rebuilt behind it
   const st = trWorkoutStats(a);
   let h = '<div class="tr-liveh tw-liveh"><div style="min-width:0; flex:1;"><button class="tr-lt" id="tr-rename">' + esc(a.name) + '</button>' +
-    '<div class="tr-ls" id="tr-clock">' + fmtDur((Date.now() - a.start) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div></div>' +
+    '<div class="tr-ls" id="tr-clock">' + fmtDur(trTrainedMs(a) / 1000) + ' · ' + st.sets + ' set' + (st.sets === 1 ? '' : 's') + ' · ' + fmtK(st.vol) + ' kg</div>' + (a.cont ? '<div class="tr-part">Part ' + (a.parts.length + 1) + ' · picked up at ' + trHM(a.start) + '</div>' : '') + '</div>' +
     '<button class="tr-pill" id="tr-focus">Focus</button><button class="tr-pill solid" id="tr-finish">Finish</button>' +
     // v161: how much of the session is ticked off.
     '<div class="tx-prog"><i style="width:' + (function(){ let t = 0, d = 0; a.ex.forEach(e => e.sets.forEach(q => { t++; if(q.done) d++; })); return t ? Math.round(d / t * 100) : 0; })() + '%"></i></div></div>';
@@ -536,7 +537,7 @@ function trRenderLive(box, a){
     h += '<button class="tr-ghost sm" data-addset="' + ei + '">' + TR_I.plus + ' Add set</button></div></div>'; }
   });
   h += '<button class="tr-ghost" id="tr-addex">' + TR_I.plus + ' Add exercise</button>';
-  h += '<button class="tr-ghost tr-discard" id="tr-discard">Discard workout</button>';
+  h += '<button class="tr-ghost tr-discard" id="tr-discard">' + (a.cont ? 'Drop this part' : 'Discard workout') + '</button>';
   h += '<div style="height:90px;"></div>';
   box.innerHTML = h;
   // Wiring.
@@ -544,7 +545,7 @@ function trRenderLive(box, a){
   box.querySelector('#tr-focus').onclick = () => focusOpen();
   box.querySelector('#tr-addex').onclick = () => trOpenPicker('add');
   try{ trFuelWire(box, a); }catch(e){}
-  box.querySelector('#tr-discard').onclick = () => { if(confirm('Discard this workout? Nothing from it is saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
+  box.querySelector('#tr-discard').onclick = () => { if(a.cont) return trDropCont(); if(confirm('Discard this workout? Nothing from it is saved.')){ trSaveActive(null); trRestStop(); trRefresh(); } };
   box.querySelector('#tr-rename').onclick = () => { const n = prompt('Workout name', a.name); if(n && n.trim()){ const b = trActive(); b.name = n.trim().slice(0, 40); trSaveActive(b); trRefresh(); } };
   box.querySelectorAll('[data-in]').forEach(inp => {
     inp.onfocus = () => { try{ inp.select(); }catch(e){} };
@@ -568,7 +569,7 @@ function trRenderLive(box, a){
   clearInterval(trTick);
   trTick = setInterval(() => { const c = document.getElementById('tr-clock'); const x = trActive();
     if(!c || !x || trMode !== 'train'){ clearInterval(trTick); trTick = null; return; }
-    const s = trWorkoutStats(x); c.textContent = fmtDur((Date.now() - x.start) / 1000) + ' · ' + s.sets + ' set' + (s.sets === 1 ? '' : 's') + ' · ' + fmtK(s.vol) + ' kg'; }, 1000);
+    const s = trWorkoutStats(x); c.textContent = fmtDur(trTrainedMs(x) / 1000) + ' · ' + s.sets + ' set' + (s.sets === 1 ? '' : 's') + ' · ' + fmtK(s.vol) + ' kg'; }, 1000);
 }
 // Typing saves straight away, without redrawing (so the keyboard stays up).
 function trInput(inp){
@@ -790,6 +791,7 @@ function trMake2(name, t){
 // for first-timers, then saves. trFinish({quick: true}) saves straight away (tests).
 function trFinish(opts){
   const a = trActive(); if(!a) return;
+  if(a.cont && !trNewSets(a)) return trDropCont();
   if(!a.ex.some(e => e.sets.some(s => s.done))){
     if(confirm('No sets are ticked yet. Discard this workout?')){ trSaveActive(null); trRestStop(); trRefresh(); }
     return;
@@ -815,6 +817,7 @@ function trFinishSave(review){
   if(review.energy) w.energy = review.energy;
   // v180: the pre-workout log (fuel) goes with the workout. It never touches the day's food.
   if(a.fuel && ((a.fuel.items || []).length || a.fuel.none || a.fuel.ago != null)) w.fuel = a.fuel;
+  if(a.cont) trJoinParts(w, a, review);
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
@@ -822,12 +825,12 @@ function trFinishSave(review){
   const before = {}; try{ w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; }); }catch(e){}
   trSave(TR_W + w.id, w);
   const idx = trIdx().filter(x => x.id !== w.id);
-  idx.push(Object.assign({id: w.id, d: w.d, s: w.start, n: w.name, v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)}, w.energy ? {en: w.energy} : {}));
+  idx.push(trIdxRow(w, st));
   idx.sort((p, q) => p.s - q.s);
   trSave(TR_IDX, idx);
   trSaveActive(null); trRestStop(); trUsageCache = null;
   // Linked: the day becomes a training day.
-  try{ if(!isTrainingDay(w.d)) setTrainingDay(w.d, true); }catch(e){}
+  try{ [...new Set([w.d, a.d])].forEach(d => { if(!isTrainingDay(d)) setTrainingDay(d, true); }); }catch(e){}
   try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(e){}
   const ups = []; try{ w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); }); }catch(e){}
   try{ CS.flushNow(); }catch(e){}
@@ -844,7 +847,7 @@ function trShowSummary(w, st, prs, ups, fresh){
   try{ if(w.d === todayYMD()){ const es = loadEntries(asDate(w.d)); const got = es.reduce((x, e) => x + (e.protein || 0), 0); prot = Math.max(0, Math.round(targetsFor(asDate(w.d)).protein - got)); } }catch(e){}
   const t = d => new Date(d).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
   let h = '<div class="tr-fin-t">' + esc(w.name) + (fresh ? ' done' : '') + '</div><div class="tr-mini" style="font-size:13px; margin-top:4px;">' +
-    asDate(w.d).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + t(w.start) + '–' + t(w.end) + '</div>';
+    asDate(w.d).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + trWhenTxt(w) + '</div>';
   h += '<div class="tr-grid4"><div class="tr-tile"><b>' + st.mins + '</b><span>minutes</span></div><div class="tr-tile"><b>' + fmtK(st.vol) + '</b><span>kg volume</span></div>' +
     '<div class="tr-tile"><b>' + st.sets + '</b><span>sets</span></div><div class="tr-tile' + (prs.length ? ' acc' : '') + '"><b>' + prs.length + '</b><span>new best' + (prs.length === 1 ? '' : 's') + '</span></div></div>';
   if(ups.length){
@@ -857,7 +860,7 @@ function trShowSummary(w, st, prs, ups, fresh){
   try{ h += trReviewHTML(w); }catch(e){}
   h += '<div class="section-title">' + (fresh ? 'Added to today' : 'Linked to that day') + '</div><div class="tr-card">' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Marked as a training day</span></div>' +
-    '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trWorkoutsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +
+    '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trVisitsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +
     (burn ? '<div class="tr-lk"><span class="tr-dot"></span><span>Burned about <b>' + fmtK(burn) + ' kcal</b> <span class="tr-mini">— an estimate, not added to your target (your weight trend already counts it)</span></span></div>' : '') +
     (prot != null && prot > 0 ? '<div class="tr-lk"><span class="tr-dot"></span><span>Protein <b>' + prot + ' g</b> to go today</span></div>' : '') +
     '</div>';
@@ -880,7 +883,7 @@ function trHistCard(w){
   const d = asDate(w.d);
   return '<button class="tr-card tr-hist tx-hist tw-h" style="--ac:' + trAreaColOf(w.x || []) + '" data-wo="' + w.id + '"><span class="tx-date"><small>' + d.toLocaleDateString('en-GB', {weekday: 'short'}) + '</small><b>' + d.getDate() + '</b><small>' +
     d.toLocaleDateString('en-GB', {month: 'short'}) + '</small></span><span class="tx-hist-b"><span class="tr-hist-h"><span>' + esc(w.n) + '</span></span>' +
-    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span>' +
+    '<span class="tx-chips"><span>' + fmtMins(w.m || 0) + (w.pt ? ' in ' + w.pt.length + ' parts' : '') + '</span><span>' + fmtK(w.v || 0) + ' kg</span><span>' + (w.k || 0) + ' sets</span>' +
     (w.en ? '<span class="tw-en e' + w.en + '"><i></i>' + TR_ENERGY[w.en - 1] + '</span>' : '') + '</span>' +
     '<span class="tx-thumbs xs">' + (w.x || []).slice(0, 6).map(n => trThumb(n)).join('') + '</span></span></button>';
 }
@@ -890,7 +893,7 @@ function trRenderHistory(box){
   if(!idx.length){ box.innerHTML = hevyCardHTML() + '<div class="tr-empty">Finished workouts show here.</div>'; hevyBindCard(box); return; }
   let h = '', month = '';
   idx.forEach(w => { const m = asDate(w.d).toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
-    if(m !== month){ month = m; h += '<div class="section-title">' + m + '</div>'; } h += trHistCard(w); });
+    if(m !== month){ month = m; h += '<div class="section-title">' + m + '</div>'; } h += trCanContinue(w) && (w.d === todayYMD() || trLeft(trLoadW(w.id))) ? '<div class="tr-hc">' + trHistCard(w) + trContBtn(w) + '</div>' : trHistCard(w); });
   h += '<div class="tr-hevy-foot">' + hevyCardHTML() + '</div>';
   box.innerHTML = h;
   box.querySelectorAll('[data-wo]').forEach(b => b.onclick = () => trOpenWorkout(b.dataset.wo));
@@ -909,15 +912,17 @@ function trOpenWorkout(id){
     e.sets.map((s, i) => '<div class="tr-row"><span class="tr-mini">' + (s.t === 'w' ? 'Warm-up' : 'Set ' + (i + 1)) + '</span><span>' + esc(trFmtSet(s, x)) + (s.rir != null && s.rir !== '' && s.t !== 'w' ? ' <small class="tr-rir-tag">' + s.rir + ' RIR</small>' : '') + (s.pr ? ' ' + trPBBadge() : '') + '</span></div>').join('') +
     (e.note ? '<div class="tr-mini" style="margin-top:6px;">' + esc(e.note) + '</div>' : '') + '</div>'; });
   const editB = '<button class="tr-ghost tr-wo-editb" id="tr-wo-edit">Edit workout</button>';
-  const times = editB + '<div class="section-title">Times</div><div class="tr-card tr-times" id="tr-times"><label><span>Started</span><input type="time" id="tr-t-s" value="' + trHM(w.start) + '"></label>' +
-    '<label><span>Finished</span><input type="time" id="tr-t-e" value="' + trHM(w.end || w.start) + '"></label><button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>';
+  const row = trIdx().find(x => x.id === id); if(row && trCanContinue(row)){ const g4 = body.querySelector('.tr-grid4'); if(g4) g4.insertAdjacentHTML('afterend', trContBtn(row, w)); }
+  const P = trParts(w), times = editB + '<div class="section-title">Times</div>' + (P ? trPartTimesHTML(w) : '<div class="tr-card tr-times" id="tr-times"><label><span>Started</span><input type="time" id="tr-t-s" value="' + trHM(w.start) + '"></label>' +
+    '<label><span>Finished</span><input type="time" id="tr-t-e" value="' + trHM(w.end || w.start) + '"></label><button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>');
   body.querySelector('#tr-fin-ok').insertAdjacentHTML('beforebegin', sets + times + '<button class="tr-ghost tr-discard" id="tr-wo-del">Delete workout</button>');
   body.querySelector('#tr-wo-edit').onclick = () => trEditWorkout(id);
-  body.insertAdjacentHTML('afterbegin', '<div class="tr-wo-acts"><button class="tr-wo-edtop" id="tr-wo-exp">Export</button><button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button></div>');
+  (body.querySelector('.tr-fin-t + .tr-mini') || body.firstElementChild).insertAdjacentHTML('afterend', '<div class="tr-wo-acts"><button class="tr-wo-edtop" id="tr-wo-exp">Export</button><button class="tr-wo-edtop" id="tr-wo-edtop">Edit</button></div>');
   body.querySelector('#tr-wo-edtop').onclick = () => trEditWorkout(id);
   body.querySelector('#tr-wo-exp').onclick = () => { closeSheet('tr-fin-backdrop'); setTimeout(() => exOpen({wid: id}), HANDOFF); };
   body.querySelector('#tr-t-save').onclick = () => {
-    const r = trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
+    const v = k => Array.from(body.querySelectorAll('[data-' + k + ']')).map(i => i.value);
+    const r = P ? trSetPartTimes(id, v('pts').map((s, i) => [s, v('pte')[i]])) : trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
     if(!r.ok){ body.querySelector('#tr-t-err').textContent = r.why; return; }
     try{ showToast('Times saved · ' + r.mins + ' min'); }catch(e){} trRefresh(); trOpenWorkout(id);
   };
@@ -1293,7 +1298,7 @@ function trEndGuess(a){ const last = trLastSetAt(a), now = Date.now(); if(last &
 // "HH:MM" on the session's day (a finish before the start means after midnight).
 function trTimeOn(base, hm){ const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if(!m) return null; const d = new Date(base); d.setHours(+m[1], +m[2], 0, 0); return d.getTime(); }
 function trSetTimes(id, sHM, eHM){
-  const w = trLoadW(id); if(!w) return {ok: false, why: 'Workout not found.'};
+  const w = trLoadW(id); if(!w || trParts(w)) return {ok: false, why: 'Workout not found.'};
   const day = w.start || asDate(w.d).getTime();
   const st = trTimeOn(day, sHM); let en = trTimeOn(day, eHM);
   if(st == null || en == null) return {ok: false, why: 'Pick both times.'};
@@ -1317,7 +1322,7 @@ function trEditWorkout(id){
   const val = (s, k) => s[k] == null || s[k] === '' ? '' : (k === 'sec' ? Math.round(s[k] / 6) / 10 : s[k]);
   const draw = () => {
     let h = '<div class="tr-ed-top"><div class="tr-rv-k">Edit workout</div><input class="tr-ed-name" id="tr-ed-name" value="' + esc(w.name || 'Workout') + '" maxlength="40"></div>';
-    h += '<div class="tr-card tr-times"><label><span>Started</span><input type="time" id="tr-ed-s" value="' + trHM(w.start) + '"></label><label><span>Finished</span><input type="time" id="tr-ed-e" value="' + trHM(w.end || w.start) + '"></label></div>';
+    h += trParts(w) ? '<div class="tr-card tr-mini" style="padding:12px 16px">' + trWhenTxt(w) + '. Change the times of each part on the workout\u2019s page.</div>' : '<div class="tr-card tr-times"><label><span>Started</span><input type="time" id="tr-ed-s" value="' + trHM(w.start) + '"></label><label><span>Finished</span><input type="time" id="tr-ed-e" value="' + trHM(w.end || w.start) + '"></label></div>';
     w.ex.forEach((e, ei) => { const x = trEx(e.n), c = cols(x).concat(trHasRir(e, x) ? [['rir', 'RIR']] : []);
       h += '<div class="tr-card tr-ed-ex' + (c.length === 3 ? ' r3' : '') + '"><div class="tr-ed-h"><b>' + esc(e.n) + '</b><button class="tr-ed-x" data-edx="' + ei + '" aria-label="Remove exercise">' + TR_I.bin + '</button></div>' +
         '<div class="tr-ed-r hd"><span>Set</span>' + c.map(q => '<span>' + q[1] + '</span>').join('') + '<span></span></div>' +
@@ -1342,7 +1347,8 @@ function trEditWorkout(id){
     const day = w0.start || asDate(w0.d).getTime(); let st = trTimeOn(day, w._s), en = trTimeOn(day, w._e);
     if(st == null || en == null){ er.textContent = 'Pick both times.'; return; }
     if(en <= st) en += 864e5;
-    if(en - st > 6 * 3600e3){ er.textContent = 'That makes it over 6 hours. Check the times.'; return; }
+    if(trParts(w0)){ st = w0.start; en = w0.end; }
+    else if(en - st > 6 * 3600e3){ er.textContent = 'That makes it over 6 hours. Check the times.'; return; }
     if(en > Date.now() + 60000){ er.textContent = 'The finish time is in the future.'; return; }
     const out = {id: w0.id, name: String(w.name || '').trim() || w0.name, d: w0.d, start: st, end: en};
     Object.keys(w0).forEach(k => { if(!(k in out) && k !== 'ex') out[k] = w0[k]; });

@@ -319,7 +319,7 @@ function lnChoose(fromMorning){
   let trMain = 'Start a session', trSub = 'Nothing logged yet', trHot = false, dots = '';
   try{
     const a = trActive(), idx = trIdx();
-    if(a){ trHot = true; trMain = esc(a.name || 'Workout'); trSub = 'In progress · ' + Math.max(1, Math.round((Date.now() - (a.start || Date.now())) / 60000)) + ' min'; }
+    if(a){ trHot = true; trMain = esc(a.name || 'Workout'); trSub = 'In progress · ' + Math.max(1, Math.round(trTrainedMs(a) / 60000)) + ' min'; }
     else {
       const next = trNextRt(trJSON(TR_RT, []), idx);
       if(next){ const m = trRtMeta(next); trMain = 'Up next: ' + esc(next.name); trSub = next.ex.length + ' exercises · about ' + m.mins + ' min'; }

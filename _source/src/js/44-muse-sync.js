@@ -641,10 +641,7 @@ function museSyncApply(pack){
         var w = ws[id]; if(!w || !w.id || !w.d || !Array.isArray(w.ex)) return;
         var raw = JSON.stringify(w);
         if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){} }
-        var st = (typeof trWorkoutStats === 'function') ? trWorkoutStats(w) : {vol: 0, sets: 0, mins: 0};
-        var ix = {id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(function(e){ return e.n; })};
-        if(w.energy) ix.en = w.energy;
-        idx.push(ix);
+        idx.push(trIdxRow(w));
       });
       idx.sort(function(a, b){ return a.s - b.s; });
       var idxRaw = JSON.stringify(idx);

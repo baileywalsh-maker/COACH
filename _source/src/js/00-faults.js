@@ -9,7 +9,7 @@ var FAULT_KEY = 'coachfaults';
 var faultLog = null, faultTimer = null, faultSavedAt = 0, faultBusy = false;
 // Ordinary life, not faults: no signal, a cancelled request, a permission said no to, sound before the first tap.
 function faultExpected(e, msg){
-  return /^(AbortError|NotAllowedError|NetworkError|TimeoutError)$/.test((e && e.name) || '') || /failed to fetch|load failed|network ?error|networkerror|the internet connection|timed? ?out|ResizeObserver loop|^Script error/i.test(msg);
+  return /^(AbortError|NotAllowedError|NetworkError|TimeoutError)$/.test((e && e.name) || '') || /failed to fetch|load failed|network ?error|networkerror|the internet connection|timed? ?out|ResizeObserver loop|^Script error|metamask|ethereum|wallet/i.test(msg);
 }
 function faultLoad(){
   let a = []; try{ a = JSON.parse(CS.getItem(FAULT_KEY)) || []; }catch(e){ a = []; }

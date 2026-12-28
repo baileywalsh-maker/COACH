@@ -460,7 +460,7 @@ function trFeedbackHTML(w){
   const sc = trSessionScore(w, cmp);
   let h = '<div class="rx-sess"><span>Session score</span><b style="color:' + trScoreCol(sc.score) + '">' + sc.score.toFixed(1) + '<small>/10</small></b></div>' +
     '<div class="rx-sparts">' + sc.parts.map(p => '<div class="rx-sp"><i style="--w:' + Math.round(p.v * 100) + '%;--c:' + trScoreCol(p.v * 10) + '"></i><b>' + p.n + '</b><span>' + esc(p.s) + '</span></div>').join('') + '</div>';
-  h += '<div class="section-title">Next time</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return '<div class="tr-row"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
+  h += '<div class="section-title">Next time</div><div class="tr-card">' + lifts.map(e => { const t = trTargetFrom(e, w); return !t.a ? '' : '<div class="tr-row nx"><span>' + esc(e.n) + '</span><span><b>' + esc(t.a) + '</b> <span class="tr-mini">' + esc(t.b) + '</span></span></div>'; }).join('') + '</div>';
   const up = cmp.filter(c => c.k === 'up').length, dn = cmp.filter(c => c.k === 'down').length, same = cmp.filter(c => c.k === 'same').length;
   h += '<div class="section-title">Compared with last time</div><div class="tr-card">' + cmp.map(c => {
     const lab = c.k === 'new' ? '<span class="tr-mini">first time</span>' : c.k === 'same' ? '<span class="tr-mini"><b>= same</b></span>' :
@@ -497,7 +497,7 @@ function trSessionScore(w, cmp){
   const cv = plan ? done / plan : 1;
   const rr = work.filter(o => o.t === 'w' || o.t === 'b' || o.t === 'a');
   const rv = rr.length ? rr.filter(o => { const r = Number(o.s.reps) || 0; return r >= 5 && r <= 30; }).length / rr.length : 1;
-  const mins = (w.end && w.start) ? (w.end - w.start) / 60000 : 0;
+  const mins = (w.end && w.start) ? trTrainedMs(w) / 60000 : 0;
   const tv = !mins || mins > 120 ? 1 : mins < 25 ? Math.max(0.3, mins / 25) : mins <= 50 ? 1 : Math.max(0.4, 1 - (mins - 50) / 50);
   const prs = (w.ex || []).reduce((n, e) => n + e.sets.filter(s => s.pr).length, 0);
   const raw = pv * 4 + cv * 3 + rv * 1.5 + tv * 1.5 + Math.min(0.5, prs * 0.25);

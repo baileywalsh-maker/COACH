@@ -6,6 +6,18 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v251 (28 Dec 2026): continue a workout
+- He left a packed gym part-way through and wanted to pick the session up later. **Continue** sits on the workout in History (today's, and yesterday's if sets were
+  missed) and on its page, until the end of the next day (`trCanContinue`). `72-continue.js`.
+- Same id throughout. The running copy has `cont: 1`, `parts` (done ones), `d0`, `why`; sets from before are marked `p: 1`; missed sets are rebuilt from `missed` in the
+  routine's order. The saved copy is untouched until Finish, so dropping the part loses nothing (`trDropCont`, or Finish with nothing new ticked).
+- Saved as `parts: [{s, e, en?, fuel?}]`; list row `pt`. Time is `trTrainedMs`, never `end - start`.
+- **Fuel Gauge per part** (`fwPartGauges`): each start reads its own 4 hours, food eaten in the gap counts for the later part only, a typed pre-workout log stays with part 1.
+  The day's Fuelled score and the workout's one figure are the parts' average by minutes (`fuelAvg`). Your formula counts each part; COACH suggests uses the average.
+- A part done the next day counts toward that day (training day, water, Fuelled) (`trVisitsOn`).
+- Tidied: workout page buttons under the title on a phone; "Next time" lines no longer collide and skip exercises with no target; set rings line up; sheets can't
+  slide sideways; browser wallet errors kept out of the fault log. Suite `v251`.
+
 ## v250 (27 Dec 2026): mouse wheel, and one morning check-in for both devices
 - The computer asked for the check-in again: `lnOpen` drew the morning page from its own copy before any sync, and a sync never redrew it. Now `lnHold` asks the other
   device first (`linkCatchUp`, up to 6 s; only when linked, due and online), `lnSynced` redraws or closes the morning and Eat or Train pages when news lands (`lnSig`), a
