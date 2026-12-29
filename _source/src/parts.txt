@@ -24,6 +24,7 @@ css/20-program.css
 css/21-next.css
 css/22-devices.css
 css/23-readiness.css
+css/24-week-plan.css
 50-page.html
 51-store-loader.html
 js/00-faults.js
@@ -116,5 +117,6 @@ js/71-computer.js
 js/72-continue.js
 js/73-readiness.js
 js/74-readiness-ui.js
+js/75-week-plan.js
 js/98-first-draw.js
 99-tail.html

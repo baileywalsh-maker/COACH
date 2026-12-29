@@ -554,7 +554,7 @@ function fuelReviewLines(shown){
   }
   try{
     const mon = shown.week; if(mon && (s.nDays || 7) === 7){ const n = planCount(planMon(parseYMD(mon))), end = ymd(addDays(parseYMD(mon), 6));
-      if(n){ const done = trIdx().filter(x => x.d >= mon && x.d <= end).length;
+      if(n){ const done = wkRead(planMon(parseYMD(mon))).done;   // v253: planned sessions done, whichever day
         if(done >= n) good.push('Trained ' + done + ' of ' + n + ' planned sessions.');
         else focus.push('Trained ' + done + ' of ' + n + ' planned sessions. Plan days you can keep, and move one as soon as plans change.'); } }
   }catch(e){}

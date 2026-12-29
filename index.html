@@ -5322,6 +5322,67 @@ html:not(.pc) .tr-wo-acts{position:static;margin:12px 0 2px;flex-wrap:wrap}
 .rd-pair .rd-st small{display:none}.rd-pair .rd-st>b{font-size:17px}
 @media (prefers-reduced-motion:reduce){.rd-arc,.rd-line{animation:none}}
 .rd-m b s{margin-left:8px;text-decoration:none;font-weight:500;font-size:13.5px;color:var(--t2)}
+
+.wk-when{position:relative;z-index:1;max-width:52%;margin:2px 0 8px}
+.wk-when b{font:700 19px/1.15 var(--display,var(--ui));letter-spacing:-.02em;color:var(--t1);font-variant-numeric:tabular-nums}
+.wk-when span{display:block;margin-top:3px;font:500 13.5px/1.2 var(--ui);color:var(--t2)}
+.wk-card{margin-top:12px;padding:16px!important}
+.wk-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;font:500 13.5px/1.2 var(--ui);color:var(--t2)}
+.wk-h b{font:700 16px/1.2 var(--ui);color:var(--t1)}
+.wk-st{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.wk-s{position:relative;text-align:center}
+.wk-s::before{content:"";position:absolute;top:14px;left:calc(-50% + 18px);right:calc(50% + 18px);height:2px;border-radius:9px;background:rgba(255,255,255,.1)}
+.wk-s:first-child::before{display:none}
+.wk-s.done::before{background:rgba(127,224,176,.5)}
+.wk-s i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 9px;border-radius:50%;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);font:750 14px/1 var(--ui);color:var(--t2)}
+.wk-s i svg{width:14px;height:14px}
+.wk-s.done i{background:#7fe0b0;box-shadow:none;color:#0b0d11}
+.wk-s.cur i{box-shadow:inset 0 0 0 2px #8fb4ff,0 0 0 5px rgba(143,180,255,.15)}
+.wk-s.cur i::after{content:"";width:9px;height:9px;border-radius:50%;background:#8fb4ff}
+.wk-s.late i{box-shadow:inset 0 0 0 1.5px rgba(243,201,105,.7);color:#f3c969}
+.wk-s b{display:block;font:650 13px/1.25 var(--ui);color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-s small{display:block;margin-top:2px;font:500 12px/1.3 var(--ui);color:var(--t2)}
+.wk-s.late small{color:#f3c969}
+.wk-s.skip b{color:var(--t3)}
+.wk-late{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:.5px solid rgba(255,255,255,.09);font:500 13.5px/1.4 var(--ui);color:var(--t2)}
+.wk-late b{color:var(--t1)}
+.wk-late button,.wk-nx button{flex:none;min-height:42px;padding:0 16px;border:0;border-radius:99px;background:rgba(143,180,255,.16);color:#bcd0ff;font:650 13.5px/1 var(--ui)}
+.wk-done .wk-glow{position:absolute;inset:0;background:radial-gradient(120% 90% at 12% 0,rgba(127,224,176,.24),transparent 62%),radial-gradient(90% 80% at 100% 100%,rgba(143,180,255,.16),transparent 65%);pointer-events:none}
+.wk-dt{position:relative;display:flex;align-items:center;gap:15px;margin-bottom:22px}
+.wk-orb{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:linear-gradient(140deg,#7fe0b0,#a9d8ff);color:#0b0d11;box-shadow:0 8px 30px -6px rgba(127,224,176,.6);animation:wkPop .7s .15s var(--sp,ease) backwards}
+.wk-orb svg{width:25px;height:25px}
+@keyframes wkPop{from{transform:scale(.4);opacity:0}}
+html.c2 #view-train .wk-done .tx-hero-n{font-size:25px;line-height:1.14;text-wrap:balance}
+.wk-tiles{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}
+.wk-tiles div{padding:13px 4px;border-radius:16px;background:rgba(255,255,255,.055);text-align:center}
+.wk-tiles b{display:block;font:750 18px/1.1 var(--display,var(--ui));letter-spacing:-.02em;color:var(--t1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-tiles b s{text-decoration:none;font-size:12px;color:var(--t2)}
+.wk-tiles span{display:block;margin-top:5px;font:500 12px/1.2 var(--ui);color:var(--t2)}
+.wk-p{position:relative;margin:15px 2px 0;font:500 14px/1.45 var(--ui);color:var(--t2)}
+.wk-nx{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:.5px solid rgba(255,255,255,.12)}
+.wk-nx small,.wk-nx b,.wk-nx em{display:block;font-style:normal}
+.wk-nx small{font:500 12.5px/1.3 var(--ui);color:var(--t2)}
+.wk-nx b{margin:2px 0;font:700 19px/1.2 var(--display,var(--ui));letter-spacing:-.02em;color:var(--t1)}
+.wk-nx em{font:600 13.5px/1.3 var(--ui);color:#9ff0c8}
+.wk-gym{position:relative;margin-top:14px}
+.wk-rep{margin-top:16px}
+.wk-rep p{margin:10px 2px 0;font:500 13px/1.45 var(--ui);color:var(--t2)}
+.wk-vs svg{display:block;width:100%;height:auto;margin-top:4px}
+.wk-vs text{font:600 11.5px var(--ui);fill:var(--t2)}
+.wk-vs .r{stroke:rgba(255,255,255,.08);stroke-width:1.5}
+.wk-vs .wk-l{stroke-width:2.4;opacity:.75;stroke-dasharray:1;animation:rdLine .9s .5s var(--ez,ease) backwards}
+.wk-vk{display:flex;justify-content:space-between;margin:2px 4px 8px;font:500 12px/1.3 var(--ui);color:var(--t3)}
+.wk-vr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:.5px solid rgba(255,255,255,.08)}
+.wk-vr>i{flex:none;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}
+.wk-vr>div{flex:1;min-width:0}
+.wk-vr b{display:block;font:650 14.5px/1.3 var(--ui);color:var(--t1)}
+.wk-vr small{display:block;margin-top:2px;font:500 13px/1.35 var(--ui);color:var(--t2);font-variant-numeric:tabular-nums}
+.wk-vr em{flex:none;font:600 13px/1.2 var(--ui);font-style:normal;color:var(--t2)}
+.wk-vr em.on{color:#7fe0b0}.wk-vr em.mv{color:#f3c969}.wk-vr em.miss{color:#ff9a8a}
+.wk-wr p{margin:16px 0 0;font:500 14.5px/1.4 var(--ui);color:var(--t2)}
+.wk-wr p b{color:var(--t1)}
+.wk-wr.all{background:linear-gradient(160deg,rgba(127,224,176,.16),rgba(255,255,255,.035))!important}
+@media (prefers-reduced-motion:reduce){.wk-orb,.wk-vs .wk-l{animation:none}}
 </style>
 </head>
 <body>
@@ -6696,7 +6757,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "252";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "253";</script>
 <script src="foods.96a332b7c2.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -30770,7 +30831,7 @@ function fuelReviewLines(shown){
   }
   try{
     const mon = shown.week; if(mon && (s.nDays || 7) === 7){ const n = planCount(planMon(parseYMD(mon))), end = ymd(addDays(parseYMD(mon), 6));
-      if(n){ const done = trIdx().filter(x => x.d >= mon && x.d <= end).length;
+      if(n){ const done = wkRead(planMon(parseYMD(mon))).done;   // v253: planned sessions done, whichever day
         if(done >= n) good.push('Trained ' + done + ' of ' + n + ' planned sessions.');
         else focus.push('Trained ' + done + ' of ' + n + ' planned sessions. Plan days you can keep, and move one as soon as plans change.'); } }
   }catch(e){fault(e,'51-fuel-gauge:560')}
@@ -30835,8 +30896,10 @@ async function planPushHQ(){
   if(!token || PLAN_HQ.busy) return;
   const all = planAll(), weeks = {}, cut = planMon(addDays(new Date(), -35));
   Object.keys(all).forEach(k => { if(k >= cut && all[k].days) weeks[k] = {days: all[k].days, skip: all[k].skip || []}; if(all[k].rt){ const ss = {}; Object.keys(all[k].rt).forEach(d => { const nm = planRtName(all[k].rt[d]); if(nm) ss[d] = nm; }); if(Object.keys(ss).length) weeks[k].sessions = ss; } });
+  try{ const m0 = planMon(new Date()); [m0, ymd(addDays(parseYMD(m0), 7))].forEach(k => { if(weeks[k]) return; const w = planWeek(k); if(w && Object.keys(w.days).length) weeks[k] = {days: w.days, skip: []}; });
+    if(weeks[m0]){ const fr = wkRead(m0).freed; if(fr.length){ weeks[m0].days = Object.assign({}, weeks[m0].days); fr.forEach(d => { delete weeks[m0].days[d]; }); } } }catch(e){fault(e,'52-week-plan:72')}
   const from = ymd(addDays(new Date(), -35)), done = [];
-  try{ trIdx().forEach(x => { if(x.d >= from && done.indexOf(x.d) < 0) done.push(x.d); }); }catch(e){fault(e,'52-week-plan:72')}
+  try{ trIdx().forEach(x => { if(x.d >= from && done.indexOf(x.d) < 0) done.push(x.d); }); }catch(e){fault(e,'52-week-plan:74')}
   const body = {note: 'Written by COACH. Gym days Bailey planned, and days he trained. HQ reads this; edits here are replaced.', habit: 'Gym', weeks, done: done.sort()};
   const sig = JSON.stringify(body);
   if(CS.getItem(PLAN_HQ.key) === sig) return;
@@ -30880,20 +30943,20 @@ function planDraw(){
   h += '</div><div class="pl-sum"><b>' + n + '</b> session' + (n === 1 ? '' : 's') + (n ? '. Your Fuel Gauge works to these times.' : '. Tap a day to plan it.') + '</div>';
   const bad = planProblems(E.days, E.rt);
   if(bad.length) h += '<div class="pl-fix"><b>Needs fixing</b><span>' + bad.map(esc).join('. ') + '.</span></div>';
-  let tk = null; try{ tk = museSyncToken(); }catch(e){fault(e,'52-week-plan:118')}
+  let tk = null; try{ tk = museSyncToken(); }catch(e){fault(e,'52-week-plan:120')}
   h += '<div class="pl-hq ' + (PLAN_HQ.msg ? 'err' : tk ? 'ok' : '') + '">' + PLAN_I.link + '<span>' + (PLAN_HQ.msg ? 'HQ: ' + esc(PLAN_HQ.msg) : tk ? 'HQ\'s Gym habit follows this plan' : 'Add your GitHub key in Settings → Sync to link HQ') + '</span></div>';
   h += '<button class="save-btn" id="pl-save">Save plan</button></div>';
   body.innerHTML = h;
-  body.querySelectorAll('[data-plw]').forEach(b => b.onclick = () => { const w = planWeek(b.dataset.plw); PLAN_ED = {mon: b.dataset.plw, days: Object.assign({}, w ? w.days : {}), rt: Object.assign({}, w && w.rt || {})}; try{ tick(); }catch(e){fault(e,'52-week-plan:122')} planDraw(); });
-  body.querySelectorAll('[data-pld]').forEach(b => b.onclick = () => { const ds = b.dataset.pld; try{ tick(); }catch(e){fault(e,'52-week-plan:123')}
+  body.querySelectorAll('[data-plw]').forEach(b => b.onclick = () => { const w = planWeek(b.dataset.plw); PLAN_ED = {mon: b.dataset.plw, days: Object.assign({}, w ? w.days : {}), rt: Object.assign({}, w && w.rt || {})}; try{ tick(); }catch(e){fault(e,'52-week-plan:124')} planDraw(); });
+  body.querySelectorAll('[data-pld]').forEach(b => b.onclick = () => { const ds = b.dataset.pld; try{ tick(); }catch(e){fault(e,'52-week-plan:125')}
     if(Object.prototype.hasOwnProperty.call(E.days, ds)){ delete E.days[ds]; delete E.rt[ds]; } else { const prev = Object.keys(E.days).map(k => E.days[k]).filter(Boolean).pop(); E.days[ds] = prev || ''; const free = RTS.find(r => Object.keys(E.rt).every(k => E.rt[k] !== r.id)); if(free) E.rt[ds] = free.id; }
     planDraw(); });
   body.querySelectorAll('[data-plt]').forEach(i => i.onchange = () => { E.days[i.dataset.plt] = i.value || ''; });
   body.querySelectorAll('[data-plr]').forEach(i => i.onchange = () => { if(i.value) E.rt[i.dataset.plr] = i.value; else delete E.rt[i.dataset.plr]; planDraw(); });
   body.querySelector('#pl-save').onclick = () => {
-    planSave(E.mon, E.days, {rt: E.rt}); try{ sfx('food'); buzz(); }catch(e){fault(e,'52-week-plan:129')}
+    planSave(E.mon, E.days, {rt: E.rt}); try{ sfx('food'); buzz(); }catch(e){fault(e,'52-week-plan:131')}
     closeSheet('tr-fin-backdrop'); PLAN_ED = null;
-    try{ trRefresh(); }catch(e){fault(e,'52-week-plan:131')} try{ renderDay(); }catch(e){fault(e,'52-week-plan:131')}
+    try{ trRefresh(); }catch(e){fault(e,'52-week-plan:133')} try{ renderDay(); }catch(e){fault(e,'52-week-plan:133')}
   };
 }
 const PLAN_I = {
@@ -30914,7 +30977,7 @@ function planDecorateTrain(box){
   if(!card.querySelector('.pl-row')){
     card.insertAdjacentHTML('beforeend', '<button class="pl-row" id="pl-open"><span class="pl-ic">' + PLAN_I.cal + '</span><span><b>' + (n ? 'Your plan' : 'Plan your week') + '</b><small>' + esc(n ? planSummary(mon) : 'Pick your gym days and times') + '</small></span><em>' + (n ? 'Edit' : 'Plan') + '</em></button>');
     if(n && planCheck(mon).length){ const sm = card.querySelector('#pl-open small'); if(sm){ sm.insertAdjacentHTML('beforeend', ' <i class="pl-badfix">Needs fixing</i>'); } }
-    card.querySelector('#pl-open').onclick = () => { try{ tick(); }catch(e){fault(e,'52-week-plan:154')} planOpen(mon); };
+    card.querySelector('#pl-open').onclick = () => { try{ tick(); }catch(e){fault(e,'52-week-plan:156')} planOpen(mon); };
   }
 }
 function planRenderHome(){
@@ -30939,10 +31002,10 @@ function planRenderHome(){
   if(box.innerHTML === html) return;
   box.innerHTML = html;
   box.querySelectorAll('[data-plmv]').forEach(b => b.onclick = () => { const [from, to] = b.dataset.plmv.split('|'), mon = planMon(from), w = planWeek(mon), days = Object.assign({}, w.days);
-    days[to] = days[from] || ''; delete days[from]; const rt = Object.assign({}, w.rt || {}); if(rt[from]){ rt[to] = rt[from]; delete rt[from]; } try{ tick(); sfx('food'); }catch(e){fault(e,'52-week-plan:181')} planSave(mon, days, {rt}); try{ renderDay(); trRefresh(); }catch(e){fault(e,'52-week-plan:181')} });
+    days[to] = days[from] || ''; delete days[from]; const rt = Object.assign({}, w.rt || {}); if(rt[from]){ rt[to] = rt[from]; delete rt[from]; } try{ tick(); sfx('food'); }catch(e){fault(e,'52-week-plan:183')} planSave(mon, days, {rt}); try{ renderDay(); trRefresh(); }catch(e){fault(e,'52-week-plan:183')} });
   box.querySelectorAll('[data-plsk]').forEach(b => b.onclick = () => { const ds = b.dataset.plsk, mon = planMon(ds), w = planWeek(mon);
-    planSave(mon, w.days, {skip: (w.skip || []).concat([ds])}); try{ tick(); renderDay(); }catch(e){fault(e,'52-week-plan:183')} });
-  box.querySelectorAll('[data-plgo]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'52-week-plan:184')} planOpen(b.dataset.plgo); });
+    planSave(mon, w.days, {skip: (w.skip || []).concat([ds])}); try{ tick(); renderDay(); }catch(e){fault(e,'52-week-plan:185')} });
+  box.querySelectorAll('[data-plgo]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'52-week-plan:186')} planOpen(b.dataset.plgo); });
   box.querySelectorAll('[data-plhush]').forEach(b => b.onclick = () => { const all = planAll(), k = b.dataset.plhush; all[k] = Object.assign({days: {}, skip: []}, all[k] || {}, {hush: 1}); lsSet(PLAN_KEY, JSON.stringify(all)); box.remove(); });
 }
 function planForTrainer(){
@@ -30983,24 +31046,24 @@ function ptPlanWire(el, t){
 }
 (function(){
   const rw = trRenderWorkout;
-  trRenderWorkout = function(box){ const r = rw.apply(this, arguments); try{ if(!trActive()) planDecorateTrain(box); }catch(e){fault(e,'52-week-plan:229')} return r; };
+  trRenderWorkout = function(box){ const r = rw.apply(this, arguments); try{ if(!trActive()) planDecorateTrain(box); }catch(e){fault(e,'52-week-plan:231')} return r; };
   const rd = renderDay;
-  renderDay = function(){ const r = rd.apply(this, arguments); try{ planRenderHome(); }catch(e){fault(e,'52-week-plan:231')} return r; };
+  renderDay = function(){ const r = rd.apply(this, arguments); try{ planRenderHome(); }catch(e){fault(e,'52-week-plan:233')} return r; };
   const fs = trFinishSave;
-  trFinishSave = function(){ const r = fs.apply(this, arguments); try{ setTimeout(planPushHQ, 1500); }catch(e){fault(e,'52-week-plan:233')} return r; };
+  trFinishSave = function(){ const r = fs.apply(this, arguments); try{ setTimeout(planPushHQ, 1500); }catch(e){fault(e,'52-week-plan:235')} return r; };
   const dp = dePeriod;
   dePeriod = function(monthly){ const r = dp.apply(this, arguments); if(monthly) return r;
     try{ const box = document.getElementById('ln-in'), at = box && box.querySelector('#de-export, #de-old'); if(!at) return r;
       const next = ymd(addDays(parseYMD(planMon(new Date())), 7)), n = planCount(next);
       at.insertAdjacentHTML('beforebegin', '<div class="ln-card ln-rise pl-wrap" style="--d:9"><div class="ln-lab">Next week\'s training<span>' + (n ? n + ' planned' : 'not planned yet') + '</span></div>' +
         '<p class="de-p">' + esc(n ? planSummary(next) : 'Plan your gym days around what\'s on. You can move them any time.') + '</p><button class="pl-btn" id="pl-wrapgo">' + PLAN_I.cal + (n ? 'Change the plan' : 'Plan next week') + '</button></div>');
-      document.getElementById('pl-wrapgo').onclick = () => { try{ tick(); lnClose('train'); }catch(e){fault(e,'52-week-plan:241')} setTimeout(() => planOpen(next), 300); };
-    }catch(e){fault(e,'52-week-plan:242')}
+      document.getElementById('pl-wrapgo').onclick = () => { try{ tick(); lnClose('train'); }catch(e){fault(e,'52-week-plan:243')} setTimeout(() => planOpen(next), 300); };
+    }catch(e){fault(e,'52-week-plan:244')}
     return r; };
   const sn = ptSnapshot;
   ptSnapshot = function(){ const s = sn.apply(this, arguments);
-    try{ s.plan = planForTrainer(); }catch(e){fault(e,'52-week-plan:247')}
-    try{ const m = fuelModel(todayYMD()); if(m) s.fuelToday = {score: m.score, word: m.word}; }catch(e){fault(e,'52-week-plan:248')}
+    try{ s.plan = planForTrainer(); }catch(e){fault(e,'52-week-plan:249')}
+    try{ const m = fuelModel(todayYMD()); if(m) s.fuelToday = {score: m.score, word: m.word}; }catch(e){fault(e,'52-week-plan:250')}
     return s; };
   const ap = ptApply;
   ptApply = function(queue){
@@ -31015,16 +31078,16 @@ function ptPlanWire(el, t){
           const T = Object.assign({}, targets), carbs = Math.max(0, Math.round((T.kcal - T.protein * 4 - fat * 9) / 4));
           setTargets(Object.assign(T, {fat, carbs}), 'manual', 'Fat and carbs set by ' + who + ' (your trainer)');
           log.push({t: 'macros', fat, carbs, d: c.d, by: who, at: c.at}); } }
-      }catch(e){fault(e,'52-week-plan:263')}
+      }catch(e){fault(e,'52-week-plan:265')}
       done.push(c.id); });
-    if(mine.length){ lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ renderDay(); }catch(e){fault(e,'52-week-plan:265')} }
+    if(mine.length){ lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ renderDay(); }catch(e){fault(e,'52-week-plan:267')} }
     return done;
   };
   const po = ptOver;
   ptOver = function(s, V){ return po.apply(this, arguments) + ptPlanHTML(s, V); };
   const pd = ptDash;
-  ptDash = function(el, t){ const r = pd.apply(this, arguments); try{ if(PTV.tab === 'over') ptPlanWire(el, t); }catch(e){fault(e,'52-week-plan:271')} return r; };
-  setTimeout(() => { try{ planPushHQ(); }catch(e){fault(e,'52-week-plan:272')} }, 6000);
+  ptDash = function(el, t){ const r = pd.apply(this, arguments); try{ if(PTV.tab === 'over') ptPlanWire(el, t); }catch(e){fault(e,'52-week-plan:273')} return r; };
+  setTimeout(() => { try{ planPushHQ(); }catch(e){fault(e,'52-week-plan:274')} }, 6000);
 })();
 
 const PUSH_URL = 'https://jot-push.bailey-walsh.workers.dev/';
@@ -35203,6 +35266,152 @@ function rdAlert(r){
     const s = rdSnack(at, r.T, L), lim = rdLimit(R, z); let i = []; if(s) try{ i = fuelCarbIdeas(s.g); }catch(e){fault(e,'74-readiness-ui:165')}
     return {body: 'On track for ' + Math.round(z.all) + '. ' + (s ? 'About ' + s.g + ' g easy carbs now' + (i.length ? ' (' + i.map(x => x.name).join(' + ') + ')' : '') + ' would add around ' + Math.round(s.up) + '.' : lim.k === 'load' ? 'You\u2019ve got plenty in your stomach, so nothing more to eat before you train.' : 'You\u2019re fuelled, so nothing big to eat before you train.')}; }catch(e){ return null; }
 }
+
+const WK_BASE = 'coachplan:base', WK_DAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const wkDow = ds => (asDate(ds).getDay() + 6) % 7, wkIs = w => !!(w && w.days && (Object.keys(w.days).length || (w.set && !w.hush)));
+const WK_M = {raw: null, base: null, read: new Map()};
+function wkBase(){
+  const raw = (CS.getItem(PLAN_KEY) || '') + '\n' + (CS.getItem(WK_BASE) || ''); if(WK_M.raw === raw) return WK_M.base;
+  let b = null; try{ b = JSON.parse(CS.getItem(WK_BASE) || 'null'); }catch(e){fault(e,'75-week-plan:23')}
+  if(!b || !b.days){ b = null; const all = planAll(), k = Object.keys(all).filter(m => wkIs(all[m]) && !all[m].auto && !all[m].mv && !all[m].one).sort().pop(); if(k && Object.keys(all[k].days).length) b = wkToBase(all[k].days, all[k].rt); }
+  WK_M.raw = raw; WK_M.base = b; WK_M.read.clear(); return b;
+}
+function wkToBase(days, rt){ const o = {days: {}, set: Date.now()}; Object.keys(days).sort().forEach(ds => { o.days[wkDow(ds)] = Object.assign({t: days[ds] || ''}, rt && rt[ds] ? {rt: rt[ds]} : {}); }); return o; }
+function wkFromBase(mon){ const b = wkBase(); if(!b || !Object.keys(b.days).length) return null; const w = {days: {}, rt: {}, skip: [], auto: 1}; Object.keys(b.days).sort().forEach(i => { const ds = ymd(addDays(parseYMD(mon), Number(i))); w.days[ds] = b.days[i].t || ''; if(b.days[i].rt) w.rt[ds] = b.days[i].rt; }); if(!Object.keys(w.rt).length) delete w.rt; return w; }
+(function(){
+  planWeek = function(mon){ const w = planAll()[mon]; if(wkIs(w)) return w; return mon >= planMon(new Date()) ? wkFromBase(mon) || (w && w.days ? w : null) : (w && w.days ? w : null); };
+})();
+function wkKeep(){ const mon = planMon(new Date()), w = planAll()[mon]; if(wkIs(w)) return false; const f = wkFromBase(mon); if(!f) return false; planSave(mon, f.days, {rt: f.rt || {}, auto: 1}); return true; }
+function wkRead(mon, now){
+  now = now || Date.now(); const today = ymd(new Date(now)), raw = CS.getItem(TR_IDX) || ''; wkBase();
+  const key = mon + today + (trActive() ? trActive().id : ''), hit = WK_M.read.get(key); if(hit && hit.raw === raw) return hit.v;
+  const w = planWeek(mon), end = ymd(addDays(parseYMD(mon), 6)), rts = trJSON(TR_RT, []), nm = id => (rts.find(r => r && r.id === id) || {}).name || '';
+  const S = w ? Object.keys(w.days).sort().map(ds => ({ds, t: w.days[ds] || '', rt: (w.rt || {})[ds] || null, name: nm((w.rt || {})[ds]), skip: (w.skip || []).indexOf(ds) >= 0})) : [];
+  const D = trIdx().filter(x => x.s && x.d >= mon && x.d <= end).sort((a, b) => a.s - b.s).map(x => { const f = trLoadW(x.id) || {}; return {x, id: x.id, d: x.d, s: x.s, m: x.m, name: x.n, rt: f.rt || (rts.find(r => r.name === x.n) || {}).id || null, left: x.d >= ymd(addDays(new Date(now), -1)) ? trLeft(f) : 0}; });
+  const free = D.slice(), take = (s, f) => { const i = free.findIndex(f); if(i < 0) return; s.done = free.splice(i, 1)[0]; };
+  S.forEach(s => { if(s.rt) take(s, d => d.rt === s.rt && d.d === s.ds); }); S.forEach(s => { if(s.rt && !s.done) take(s, d => d.rt === s.rt); });          // the same routine, on its day first
+  const known = new Set(S.map(s => s.rt).filter(Boolean)); S.forEach(s => { if(!s.done) take(s, d => d.d === s.ds && (!s.rt || !known.has(d.rt))); });       // something else on the planned day
+  S.forEach(s => { if(!s.done && !s.rt) take(s, d => !known.has(d.rt) && d.d > s.ds); });   // plans with days but no routines: a later workout makes up a missed day, an earlier one never cancels a day to come
+  const used = new Set(D.map(d => d.d));
+  const open = S.filter(s => s.done && s.ds >= today && !used.has(s.ds)), lost = S.filter(s => !s.done && !s.skip && used.has(s.ds) && s.rt);
+  lost.forEach(s => { const o = open.shift(); if(o){ s.to = o.ds; s.t2 = o.t; o.given = 1; } });
+  S.forEach(s => { s.day = s.to || s.ds; s.time = s.to ? s.t2 : s.t; s.state = s.done ? 'done' : s.skip ? 'skip' : s.day < today || (used.has(s.day) && s.day === today) ? 'late' : s.day === today ? 'today' : 'next'; });
+  const todo = S.filter(s => s.state === 'today' || s.state === 'next').sort((a, b) => a.day < b.day ? -1 : 1), late = S.filter(s => s.state === 'late');
+  const v = {mon, end, w, S, D, extra: free, todo, late, n: S.length, done: S.filter(s => s.done).length, next: todo[0] || null, freed: open.map(o => o.ds), complete: S.length > 0 && !todo.length && !late.length && S.some(s => s.done)};
+  WK_M.read.set(key, {raw, v}); return v;
+}
+function wkAfter(mon){ for(let i = 1; i <= 3; i++){ const m = ymd(addDays(parseYMD(mon), 7 * i)), r = wkRead(m); if(r.next) return r.next; } return null; }
+function wkUp(){ // what's next, for everyone who asks
+  const R = wkRead(planMon(new Date())); if(!R.n) return null;
+  if(R.next) return {R, s: R.next, kind: R.next.state}; if(R.late.length) return {R, s: R.late[0], kind: 'late'};
+  const a = wkAfter(R.mon); return {R, s: a, kind: R.done ? 'done' : 'over'};
+}
+function wkRt(s){ return s && s.rt ? trJSON(TR_RT, []).find(r => r && r.id === s.rt && r.ex.length) || null : null; }
+function wkWhen(ds, t){ const n = Math.round((parseYMD(ds) - parseYMD(todayYMD())) / 864e5); return (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : WK_DAY[wkDow(ds)] + (n > 6 ? ' ' + asDate(ds).getDate() + ' ' + asDate(ds).toLocaleDateString('en-GB', {month: 'short'}) : '')) + (t ? ' ' + t : ''); }
+const wkNm = s => s.name || (s.done && s.done.name) || 'Session';
+(function(){
+  const nr = trNextRt; trNextRt = function(rts, idx){ try{ const u = wkUp(), r = u && wkRt(u.s); if(r) return rts.find(x => x.id === r.id) || r; }catch(e){fault(e,'75-week-plan:69')} return nr.apply(this, arguments); };
+  const pt = planTimeFor; planTimeFor = function(ds){ const t = pt.apply(this, arguments); if(t === null || ds < todayYMD()) return t; try{ if(wkRead(planMon(ds)).freed.indexOf(ds) >= 0) return null; }catch(e){fault(e,'75-week-plan:71')} return t; };
+})();
+const wkAt = s => s.done ? s.done.s : parseYMD(s.day).getTime() + 864e5 - 1;
+function wkStrip(R){
+  return '<div class="wk-st" style="--n:' + R.n + '">' + R.S.slice().sort((a, b) => wkAt(a) - wkAt(b)).map(s => '<div class="wk-s ' + s.state + (R.next === s ? ' cur' : '') + '"><i>' + (s.done ? TR_I.check : s.state === 'late' ? '!' : s.skip ? '\u2013' : '') + '</i><b>' + esc(wkNm(s)) + '</b><small>' +
+    (s.done ? PLAN_DN[wkDow(s.done.d)] + (s.done.left ? ' \u00b7 part' : '') : s.skip ? 'skipped' : s.state === 'late' ? 'was ' + PLAN_DN[wkDow(s.ds)] : s.state === 'today' ? 'today' : PLAN_DN[wkDow(s.day)]) + '</small></div>').join('') + '</div>';
+}
+function wkReview(R){ // the week in a few numbers
+  const T = trPeriodSummary(R.mon, R.end) || {n: 0, vol: 0, mins: 0, prs: 0}, en = R.D.map(d => d.x.en).filter(Boolean), on = R.S.filter(s => s.done && s.done.d === s.ds).length; let fg = null;
+  try{ const g = R.D.map(d => fwWorkoutScore(trLoadW(d.id))).filter(x => x != null); if(g.length) fg = Math.round(g.reduce((a, b) => a + b, 0) / g.length); }catch(e){fault(e,'75-week-plan:83')}
+  return {T, en: en.length ? en.reduce((a, b) => a + b, 0) / en.length : null, on, fg};
+}
+function wkDoneHTML(u){
+  const R = u.R, V = wkReview(R), s = u.s, all = R.done === R.n, r = wkRt(s), tile = (v, l) => '<div><b>' + v + '</b><span>' + l + '</span></div>';
+  const best = R.S.filter(x => x.done && x.done.x.en).sort((a, b) => b.done.x.en - a.done.x.en)[0];
+  return '<div class="tx-hero wk-done tx-rise" style="--d:0"><div class="wk-glow"></div><div class="wk-dt"><span class="wk-orb">' + TR_I.check + '</span><div><div class="tx-hero-n">' + (all ? 'Great, you\u2019re done for the week' : 'Week closed') + '</div><div class="tx-hero-m">' + (all ? 'All ' + R.n + ' sessions in.' : R.done + ' of ' + R.n + ' sessions, the rest skipped.') + '</div></div></div>' + wkStrip(R) +
+    '<div class="wk-tiles">' + tile(fmtK(V.T.vol), 'kg lifted') + tile(fmtMins(V.T.mins), 'trained') + (V.T.prs ? tile(V.T.prs, V.T.prs === 1 ? 'new best' : 'new bests') : tile(V.on + ' of ' + R.n, 'on the day')) + tile(V.en ? V.en.toFixed(1) + '<s>/5</s>' : '\u2013', 'energy') + '</div>' +
+    (best && best.done.x.en >= 4 ? '<p class="wk-p">' + esc(wkNm(best)) + ' felt best' + (V.fg != null ? '. You started your sessions on ' + V.fg + ' readiness on average.' : '.') + '</p>' : '') +
+    (s ? '<div class="wk-nx"><span><small>Next session</small><b>' + esc(wkNm(s)) + '</b><em>' + esc(wkWhen(s.day, s.time)) + '</em></span>' + (r ? '<button type="button" data-rtstart="' + r.id + '">Do it early</button>' : '') + '</div>' : '') + '</div>';
+}
+function wkHero(box){
+  const u = wkUp(), hero = box.querySelector('.tx-hero'); if(!u || !hero) return;
+  if(u.kind === 'done' || u.kind === 'over'){
+    if(u.kind === 'done'){ const t = hero.querySelector('#tr-gym'), k = document.createElement('div'); k.innerHTML = wkDoneHTML(u); const n = k.firstChild; hero.replaceWith(n); if(t){ const g = document.createElement('div'); g.className = 'wk-gym'; g.appendChild(t); n.appendChild(g); }
+      n.querySelectorAll('[data-rtstart]').forEach(b => b.onclick = () => trStart(b.dataset.rtstart)); }
+    return; }
+  const s = u.s, k = hero.querySelector('.tx-k'), go = hero.querySelector('.tx-go span'), nm = wkNm(s), early = u.kind === 'next', r = wkRt(s);
+  k.innerHTML = u.kind === 'late' ? 'Still to do' : 'Next'; const l = hero.querySelector('.tx-hero-l');
+  const pos = '<div class="wk-when"><b>' + (u.kind === 'late' ? 'Was ' + WK_DAY[wkDow(s.ds)] : esc(wkWhen(s.day, s.time))) + '</b><span>' + (s.to ? 'moved from ' + PLAN_DN[wkDow(s.ds)] : 'session ' + Math.min(u.R.n, u.R.done + 1) + ' of ' + u.R.n) + '</span></div>';
+  const top = hero.querySelector('.tx-hero-top'); if(top) top.insertAdjacentHTML('afterend', pos);
+  if(go && r) go.textContent = early ? 'Do ' + nm + ' early' : u.kind === 'late' ? 'Do ' + nm + ' today' : 'Start ' + nm;
+  if(l && early) l.textContent = 'Not due until ' + (wkWhen(s.day, s.time) || '').toLowerCase().replace(/^(mon|tue|wednes|thurs|fri|satur|sun)day/, m => m.charAt(0).toUpperCase() + m.slice(1)) + '. Ready now? Go for it.';
+  const late = u.kind !== 'late' ? u.R.late : u.R.late.slice(1); let h = '<div class="tr-card wk-card tx-rise" style="--d:1"><div class="wk-h"><b>This week</b><span>' + u.R.done + ' of ' + u.R.n + ' done</span></div>' + wkStrip(u.R);
+  late.forEach(x => { const q = wkRt(x); h += '<div class="wk-late"><span><b>' + esc(wkNm(x)) + '</b> from ' + WK_DAY[wkDow(x.ds)] + ' is still to do</span>' + (q ? '<button type="button" data-rtstart="' + q.id + '">Do it now</button>' : '') + '</div>'; });
+  hero.insertAdjacentHTML('afterend', h + '</div>'); hero.nextElementSibling.querySelectorAll('[data-rtstart]').forEach(b => b.onclick = () => trStart(b.dataset.rtstart));
+}
+(function(){
+  const rw = trRenderWorkout;
+  trRenderWorkout = function(box){ if(!trActive()) try{ wkKeep(); }catch(e){fault(e,'75-week-plan:112')} const r = rw.apply(this, arguments); if(trActive()) return r;
+    try{ wkHero(box); const u = wkUp(), sm = box.querySelector('#pl-open small'), b = box.querySelector('#pl-open b'); if(u && sm){ const bad = sm.querySelector('.pl-badfix'), w = u.R.w; sm.textContent = w.one || w.mv ? 'Changed for this week. Your usual plan is back on Monday' : 'The same every week'; if(b) b.textContent = 'Your plan'; if(bad) sm.insertAdjacentElement('afterend', bad); } }catch(e){fault(e,'75-week-plan:113')}
+    return r; };
+})();
+(function(){
+  const op = planOpen; planOpen = function(mon){ mon = mon || planMon(new Date()); const w = planAll()[mon]; op.call(this, mon); PLAN_ED.one = !!(w && (w.one || w.mv)); planDraw(); };
+  const pd = planDraw;
+  planDraw = function(){ const r = pd.apply(this, arguments), E = PLAN_ED, b = document.getElementById('tr-fin-body'), sum = b && b.querySelector('.pl-sum'); if(!E || !sum) return r;
+    const sub = b.querySelector('.fg-ph .tr-mini'); if(sub) sub.textContent = 'Set it once. Every week starts from it.';
+    sum.insertAdjacentHTML('afterend', '<div class="wk-rep"><div class="pl-seg"><button type="button" data-wkr="0" class="' + (E.one ? '' : 'on') + '">Every week</button><button type="button" data-wkr="1" class="' + (E.one ? 'on' : '') + '">Just this week</button></div><p>' + (E.one ? 'Only this week changes. The next one goes back to your usual plan.' : 'This becomes your usual plan. Each Monday starts fresh from it, whatever happened the week before.') + '</p></div>');
+    b.querySelectorAll('[data-wkr]').forEach(x => x.onclick = () => { E.one = x.dataset.wkr === '1'; try{ tick(); }catch(e){fault(e,'75-week-plan:124')} planDraw(); });
+    const sv = b.querySelector('#pl-save'), go = sv.onclick;
+    sv.onclick = () => { const e = {mon: E.mon, days: Object.assign({}, E.days), rt: Object.assign({}, E.rt), one: E.one}; go(); wkSet(e); try{ trRefresh(); renderDay(); }catch(x){fault(x,'75-week-plan:126')} };
+    return r; };
+})();
+function wkSet(e){ const all = planAll(), w = all[e.mon]; if(!w) return; ['auto', 'mv', 'one', 'hush'].forEach(k => { delete w[k]; }); if(e.one) w.one = 1; lsSet(PLAN_KEY, JSON.stringify(all)); if(!e.one) lsSet(WK_BASE, JSON.stringify(wkToBase(e.days, e.rt))); WK_M.raw = null; try{ planPushHQ(); }catch(x){fault(x,'75-week-plan:129')} }
+(function(){
+  const ph = planRenderHome;
+  planRenderHome = function(){ try{ wkKeep(); }catch(e){fault(e,'75-week-plan:134')} ph.apply(this, arguments); const box = document.getElementById('pl-card'); if(!box) return;
+    const b = box.querySelector('[data-plsk]'); if(!b) return; const R = wkRead(planMon(new Date())), s = R.S.find(x => x.ds === b.dataset.plsk);
+    if(!s) return; if(s.done || s.to){ const l = R.late[0]; if(!l) return box.remove(); }
+    const x = s.done || s.to ? R.late[0] : s; if(x.name && !box.dataset.wk){ const t = box.querySelector('.pl-h b'); if(t && x === s) t.innerHTML = WK_DAY[wkDow(x.ds)] + '\u2019s ' + esc(x.name) + ' didn\'t happen<small>Move it, or it stays open until Sunday.</small>'; }
+    box.querySelectorAll('[data-plmv]').forEach(q => { const f = q.onclick; q.onclick = () => { const mon = planMon(q.dataset.plmv.split('|')[0]); f(); const all = planAll(); if(all[mon]){ all[mon].mv = 1; delete all[mon].auto; lsSet(PLAN_KEY, JSON.stringify(all)); try{ trRefresh(); renderDay(); }catch(e){fault(e,'75-week-plan:139')} } }; }); };
+})();
+function wkLate(s){ // how it went against the plan, in words
+  if(!s.done) return s.skip ? ['skip', 'Skipped'] : ['miss', 'Missed']; const n = Math.round((parseYMD(s.done.d) - parseYMD(s.ds)) / 864e5);
+  if(n) return ['mv', Math.abs(n) + ' day' + (Math.abs(n) === 1 ? '' : 's') + (n < 0 ? ' early' : ' late')]; if(!s.t) return ['on', 'On the day'];
+  const p = s.t.split(':').map(Number), d = new Date(s.done.s), m = d.getHours() * 60 + d.getMinutes() - p[0] * 60 - p[1]; return Math.abs(m) <= 15 ? ['on', 'On time'] : [Math.abs(m) <= 60 ? 'on' : 'mv', fmtMins(Math.abs(m)) + (m < 0 ? ' early' : ' late')];
+}
+function wkVsHTML(mon){
+  const R = wkRead(mon), now = todayYMD(), over = R.end < now; if(!R.n) return ''; const W = 336, X = i => 24 + i * 48, y1 = 36, y2 = 98, ac = s => { const r = wkRt(s); return r ? trAreaColOf(r.ex.map(e => e.n)) : '#8fb4ff'; };
+  let g = ''; R.S.forEach(s => { const a = X(wkDow(s.ds)), c = ac(s); if(s.done){ const b = X(wkDow(s.done.d)); g += '<path class="wk-l" pathLength="1" d="M' + a + ' ' + (y1 + 12) + 'C' + a + ' ' + (y1 + 38) + ' ' + b + ' ' + (y2 - 38) + ' ' + b + ' ' + (y2 - 12) + '" stroke="' + c + '"/><circle cx="' + b + '" cy="' + y2 + '" r="11" fill="' + c + '"/><path d="m' + (b - 4.5) + ' ' + (y2 + .5) + ' 3 3 6-6.5" stroke="#0b0d11" stroke-width="2.2"/>'; }
+    g += '<circle cx="' + a + '" cy="' + y1 + '" r="10.5" stroke="' + (s.done || (!over && s.state !== 'late') ? c : s.skip ? 'rgba(255,255,255,.3)' : '#ff8a7a') + '" stroke-width="2"' + (s.done ? '' : ' stroke-dasharray="3 3.4"') + '/>'; });
+  R.extra.forEach(d => { g += '<circle cx="' + X(wkDow(d.d)) + '" cy="' + y2 + '" r="7" fill="rgba(255,255,255,.35)"/>'; });
+  const on = R.S.filter(s => s.done && wkLate(s)[0] === 'on').length, hd = R.done === R.n ? (on === R.n ? 'All ' + R.n + ', right on plan' : 'All ' + R.n + ' done') : R.done + ' of ' + R.n + ' done';
+  return '<div class="ln-card ln-rise wk-vs" style="--d:4"><div class="ln-lab">Planned and actual<span>' + hd + '</span></div><svg viewBox="0 0 ' + W + ' 116" role="img" aria-label="' + hd + '"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => '<text x="' + X(i) + '" y="12" text-anchor="middle">' + d + '</text>').join('') +
+    '<line x1="8" x2="' + (W - 8) + '" y1="' + y1 + '" y2="' + y1 + '" class="r"/><line x1="8" x2="' + (W - 8) + '" y1="' + y2 + '" y2="' + y2 + '" class="r"/>' + g + '</g></svg><div class="wk-vk"><span>Top: planned</span><span>Bottom: trained</span></div>' +
+    R.S.map(s => { const L = !s.done && !over && s.state !== 'late' && !s.skip ? ['', 'To come'] : wkLate(s); return '<div class="wk-vr"><i style="background:' + ac(s) + '"></i><div><b>' + esc(wkNm(s)) + '</b><small>' + PLAN_DN[wkDow(s.ds)] + (s.t ? ' ' + s.t : ', any time') + (s.done ? ' \u2192 ' + PLAN_DN[wkDow(s.done.d)] + ' ' + trHM(s.done.s) + ' \u00b7 ' + fmtMins(s.done.m).replace(/ /g, '\u00a0') : '') + '</small></div><em class="' + L[0] + '">' + L[1] + '</em></div>'; }).join('') +
+    (R.extra.length ? '<div class="wk-vr"><i></i><div><b>' + esc(R.extra.map(d => d.name).join(', ')) + '</b><small>' + R.extra.map(d => PLAN_DN[wkDow(d.d)] + ' ' + trHM(d.s)).join(', ') + '</small></div><em>Extra</em></div>' : '') + '</div>';
+}
+(function(){
+  const dp = dePeriod;
+  dePeriod = function(monthly){ const r = dp.apply(this, arguments); if(monthly) return r;
+    try{ const box = document.getElementById('ln-in'), shown = DE.week || currentWeekReview(), h = shown ? wkVsHTML(planMon(parseYMD(shown.week))) : ''; if(!h) return r;
+      const wo = box.querySelector('.de-wo'), at = wo && wo.closest('.ln-card'); if(at) at.insertAdjacentHTML('afterend', h); else { const e = box.querySelector('.pl-wrap'); if(e) e.insertAdjacentHTML('beforebegin', h); } }catch(e){fault(e,'75-week-plan:163')}
+    return r; };
+  const tw = trWrapOpen;
+  trWrapOpen = function(w){ const r = tw.apply(this, arguments);
+    try{ const u = wkUp(), at = document.querySelector('#ln-in .de-hero'); if(!u || !at || planMon(w.d) !== u.R.mon) return r; const s = u.s, dn = u.kind === 'done';
+      at.insertAdjacentHTML('afterend', '<div class="ln-card ln-rise wk-wr' + (dn ? ' all' : '') + '" style="--d:2"><div class="ln-lab">' + (dn ? 'That\u2019s your week done' : 'Your week') + '<span>' + u.R.done + ' of ' + u.R.n + '</span></div>' + wkStrip(u.R) + (s ? '<p>' + (u.kind === 'late' ? '<b>' + esc(wkNm(s)) + '</b> is still to do this week.' : 'Next: <b>' + esc(wkNm(s)) + '</b>, ' + esc(wkWhen(s.day, s.time).replace(/^(Today|Tomorrow)/, m => m.toLowerCase())) + '.') + '</p>' : '') + '</div>'); }catch(e){fault(e,'75-week-plan:169')}
+    return r; };
+  const lc = lnChoose;
+  lnChoose = function(){ const r = lc.apply(this, arguments);
+    try{ const u = !trActive() && wkUp(), t = u && document.querySelector('#ln-in .lc-card.train .lc-t'); if(!t) return r; const s = u.s, b = t.querySelector('b'), m = t.querySelector('small');
+      if(u.kind === 'done'){ b.textContent = 'Done for the week'; m.textContent = s ? 'Next: ' + wkNm(s) + ', ' + wkWhen(s.day, s.time) : 'Every session on the plan'; }
+      else if(s && u.kind !== 'over'){ b.textContent = wkNm(s); m.textContent = (u.kind === 'late' ? 'Still to do this week' : wkWhen(s.day, s.time)) + ' \u00b7 ' + u.R.done + ' of ' + u.R.n + ' done'; } }catch(e){fault(e,'75-week-plan:176')}
+    return r; };
+  const mi = museSyncInsights;
+  museSyncInsights = function(){ const o = mi.apply(this, arguments);
+    try{ const R = wkRead(planMon(new Date())), u = wkUp(); if(R.n) o.weekPlan = {week: R.mon, done: R.done, of: R.n, sessions: R.S.map(s => ({session: wkNm(s), planned: s.ds, time: s.t || null, status: s.state === 'late' ? 'still to do' : s.state === 'skip' ? 'skipped' : s.state === 'done' ? 'done' : 'to come', movedTo: s.to || null, trainedAt: s.done ? new Date(s.done.s).toISOString() : null})), next: u && u.s ? {session: wkNm(u.s), date: u.kind === 'late' ? null : u.s.day, time: u.s.time || null} : null, weekDone: !!u && u.kind === 'done'}; }catch(e){fault(e,'75-week-plan:180')}
+    return o; };
+  setTimeout(() => { try{ if(wkKeep()) renderDay(); }catch(e){fault(e,'75-week-plan:182')} }, 1500);
+})();
 
 STARTING = false;
 try{ if(currentView === 'day') renderDay(); csMemo.t = 0; }catch(e){fault(e,'98-first-draw:4')}   // csMemo: the start-up count isn't reused

@@ -3096,6 +3096,56 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  // v253: every week runs off the plan: what's next, early, swapped, missed, done for the week, planned against actual.
+  async v253(b){
+    const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-29T12:00:00', wait: 3000});
+    await p.evaluate(SEED);
+    const at = t => p.clock.setFixedTime(new Date(t));
+    await p.evaluate(() => { trSave(TR_RT, trProgramRoutines()); trSave(TR_IDX, []); CS.removeItem('coachplan:base'); lsSet(PLAN_KEY, JSON.stringify({'2026-12-28': {skip: [], set: 5, days: {'2026-12-28': '17:00', '2026-12-29': '', '2026-12-31': '17:00', '2027-01-01': ''}, rt: {'2026-12-28': 'p1-upper1', '2026-12-29': 'p1-lower1', '2026-12-31': 'p1-upper2', '2027-01-01': 'p1-lower2'}}}));
+      window.T_ADD = (id, rt, when, en) => { const r = trProgramRoutines().find(q => q.id === rt), s = new Date(when).getTime(), w = {id, name: r ? r.name : 'Something else', d: when.slice(0, 10), start: s, end: s + 50 * 6e4, energy: en, ex: r ? r.ex.map(e => ({n: e.n, sets: [{t: 'n', kg: 30, reps: 10, done: true}]})) : []}; if(rt) w.rt = rt; trSave(TR_W + id, w); trSave(TR_IDX, trIdx().concat([trIdxRow(w)]).sort((x, y) => x.s - y.s)); };
+      window.T_UP = () => { const u = wkUp(); return u && [u.kind, u.s && u.s.name, u.s && u.s.day, u.R.done, u.R.late.map(x => x.name).join(), u.R.freed.join()].join('|'); };
+      window.T_TR = () => { setMode('train', true); trShow('workout'); return document.getElementById('view-train').textContent; }; });
+    const go = async (add, t) => { if(add) await p.evaluate(a => T_ADD(...a), add); await at(t); return p.evaluate(() => [T_UP(), trNextRt(trJSON(TR_RT, []), trIdx()).name, T_TR(), (document.querySelector('.tx-go') || {}).textContent, planTimeFor('2026-12-31'), planTimeFor(todayYMD())]); };
+    const a = await go(null, '2026-12-28T10:00:00');
+    check('v253 Monday: the plan decides what\'s next, not the routine done longest ago', a[0] === 'today|Upper 1|2026-12-28|0||' && a[1] === 'Upper 1' && /Start Upper 1/.test(a[3]) && /Today 17:00/.test(a[2]), JSON.stringify(a[0]));
+    const m = await go(null, '2026-12-29T09:00:00');
+    check('v253 a missed session: the week carries on to today\'s, the missed one stays to do', m[0] === 'today|Lower 1|2026-12-29|0|Upper 1|' && /Upper 1 from Monday is still to do/.test(m[2]) && /Do it now/.test(m[2]), JSON.stringify(m[0]));
+    const c = await go(['w1', 'p1-upper2', '2026-12-28T13:20:00', 5], '2026-12-29T09:00:00');
+    check('v253 a different session on the day is a swap: it counts, and the one it replaced takes the free day', c[0] === 'today|Lower 1|2026-12-29|1||' && await p.evaluate(() => { const x = wkRead('2026-12-28').S; return x[0].to === '2026-12-31' && x[0].time === '17:00' && x[2].done.id === 'w1'; }), JSON.stringify(c[0]));
+    const d = await go(['w2', 'p1-lower1', '2026-12-29T12:30:00', 3], '2026-12-30T09:00:00');
+    check('v253 rest day: the next one is shown with its day and a Do it early button', d[0] === 'next|Upper 1|2026-12-31|2||' && /Do Upper 1 early/.test(d[3]) && /Tomorrow 17:00/.test(d[2]) && /moved from Mon/.test(d[2]), JSON.stringify(d[0]));
+    const f = await go(['w3', 'p1-upper1', '2026-12-30T10:00:00', 4], '2026-12-30T12:00:00');
+    check('v253 done early: that day is free now, for the Fuel Gauge and alerts too', f[0] === 'next|Lower 2|2027-01-01|3||2026-12-31' && f[4] === null && await p.evaluate(() => !fuelRemList().some(x => x.ds === '2026-12-31')), JSON.stringify([f[0], f[4]]));
+    const g = await go(null, '2027-01-02T09:00:00');
+    check('v253 the last one late: still to do until Sunday', g[0] === 'late|Lower 2|2027-01-01|3|Lower 2|' && /Do Lower 2 today/.test(g[3]) && /Was Friday/.test(g[2]), JSON.stringify(g[0]));
+    const h = await go(['w4', 'p1-lower2', '2027-01-02T10:00:00', 4], '2027-01-02T12:00:00');
+    check('v253 done for the week: the message, a short review, and when the next session is', h[0] === 'done|Upper 1|2027-01-04|4||' && /Great, you\u2019re done for the week/.test(h[2]) && /All 4 sessions/.test(h[2]) && /3h 20/.test(h[2]) && /4\.0\/5/.test(h[2]) && /Next session\s*Upper 1\s*Monday 17:00/.test(h[2]) && /Do it early/.test(h[2]) && await p.evaluate(() => !!document.querySelector('#view-train #tr-gym') && !!document.querySelector('#view-train #tr-start')), h[2].slice(0, 400));
+    const v = await p.evaluate(async () => { const o = {}; rvOpenFull('week', {week: '2026-12-28', stats: summariseWeek(parseYMD('2026-12-28')), live: true}); await new Promise(r => setTimeout(r, 300)); const x = document.querySelector('.wk-vs'); o.t = x ? [...x.querySelectorAll('.wk-vr')].map(q => q.textContent) : null; o.l = x && x.querySelectorAll('.wk-l').length; o.hd = x && x.querySelector('.ln-lab span').textContent; o.nx = document.querySelector('.pl-wrap').textContent; lnClose('train'); await new Promise(r => setTimeout(r, 700)); lnChoose(); o.ch = document.querySelector('.lc-card.train').textContent; lnClose('train'); await new Promise(r => setTimeout(r, 700)); return o; });
+    check('v253 Week wrapped: planned day and time against actual for each session', v.t && v.t.length === 4 && /Upper 1Mon 17:00 \u2192 Wed 10:00/.test(v.t[0]) && /2 days late/.test(v.t[0]) && /On the day/.test(v.t[1]) && /3 days early/.test(v.t[2]) && /1 day late/.test(v.t[3]) && v.l === 4 && v.hd === 'All 4 done' && /4 planned/.test(v.nx), JSON.stringify(v));
+    check('v253 Eat or Train page says the week is done and what\'s next', /Done for the week/.test(v.ch) && /Next: Upper 1, Monday 17:00/.test(v.ch), v.ch);
+    // Monday: starts again from the plan, whatever happened, and is written down
+    const n = await go(null, '2027-01-04T08:00:00');
+    const nn = await p.evaluate(() => { const w = planAll()['2027-01-04']; return {auto: w && w.auto, d: w && Object.keys(w.days).length, later: planCount('2027-01-18'), stored: !planAll()['2027-01-18'], past: planCount('2026-11-30'), rem: fuelRemList().length, muse: museSyncInsights().weekPlan, syn: museSyncStoreKey('coachplan:base')}; });
+    check('v253 the next Monday starts fresh from the plan; later weeks repeat it, past weeks are never made up', n[0] === 'today|Upper 1|2027-01-04|0||' && nn.auto === 1 && nn.d === 4 && nn.later === 4 && nn.stored && nn.past === 0 && nn.rem > 4 && nn.syn && nn.muse.of === 4 && nn.muse.next.session === 'Upper 1', JSON.stringify(nn));
+    // moving a day changes this week only; "Every week" changes them all
+    const e = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {}, mon = '2027-01-04'; setMode('eat', true); const q = () => document.querySelector('#tr-fin-body');
+      planOpen(mon); await W(100); o.seg = q().querySelector('[data-wkr="0"].on') != null; q().querySelector('[data-wkr="1"]').click(); const t = q().querySelector('[data-plt="2027-01-04"]'); t.value = '09:00'; t.onchange(); q().querySelector('#pl-save').click(); await W(400); o.one = planTimeFor(mon) + ',' + planWeek('2027-01-11').days['2027-01-11'];
+      planOpen('2027-01-11'); await W(100); const t2 = q().querySelector('[data-plt="2027-01-11"]'); t2.value = '18:30'; t2.onchange(); q().querySelector('[data-pld="2027-01-15"]').click(); q().querySelector('[data-pld="2027-01-16"]').click(); q().querySelector('#pl-save').click(); await W(400); o.all = planSummary('2027-01-18'); o.this = planTimeFor(mon); return o; });
+    check('v253 planner: "Just this week" leaves the usual plan alone, "Every week" becomes it', e.seg && e.one === '09:00,17:00' && e.all === 'Mon Upper 1 18:30 \u00b7 Tue Lower 1 \u00b7 Thu Upper 2 17:00 \u00b7 Sat Lower 2 17:00' && e.this === '09:00', JSON.stringify(e));
+    // Home's missed card; an off-plan workout; skipping
+    await at('2027-01-05T09:00:00');
+    const k = await p.evaluate(() => { const o = {}; currentDate = new Date(); renderDay(); const c = document.getElementById('pl-card'); o.t = c && c.textContent; const mv = c.querySelector('[data-plmv]'); o.to = mv.dataset.plmv.split('|')[1]; mv.click(); const w = planAll()['2027-01-04']; o.mv = w.mv; o.rt = w.rt[o.to]; o.base = planWeek('2027-01-18').days['2027-01-18']; o.gone = !document.getElementById('pl-card');
+      T_ADD('w9', null, '2027-01-05T08:00:00', 3); const R = wkRead('2027-01-04'); o.off = R.S.find(x => x.ds === '2027-01-05').done.id; o.extra = (T_ADD('w10', null, '2027-01-10T08:00:00', 3), wkRead('2027-01-04').extra.length); return o; });
+    check('v253 Home: names the session that didn\'t happen; moving it is for this week only', /Monday\u2019s Upper 1 didn't happen/.test(k.t) && k.mv === 1 && k.rt === 'p1-upper1' && k.base === '18:30' && k.gone, JSON.stringify(k));
+    check('v253 something else done on a planned day counts for it; on a rest day it\'s an extra', k.off === 'w9' && k.extra === 1, JSON.stringify(k));
+    const q = await p.evaluate(() => { trSave(TR_IDX, []); CS.removeItem('coachplan:base'); lsSet(PLAN_KEY, JSON.stringify({'2027-01-04': {skip: [], set: 1, days: {'2027-01-04': '', '2027-01-06': '17:30'}}})); T_ADD('q1', null, '2027-01-05T08:00:00', 3); const R = wkRead('2027-01-04'); return [R.S.map(x => x.state).join(), planTimeFor('2027-01-06'), /Session/.test(T_TR())]; });
+    check('v253 a plan with days but no named sessions: a later workout makes up a missed day, and never cancels one to come', q[0] === 'done,next' && q[1] === '17:30', JSON.stringify(q));
+    // no plan at all: as before
+    const z = await p.evaluate(() => { CS.removeItem('coachplan:base'); lsSet(PLAN_KEY, '{}'); return [wkUp(), planWeek(planMon(new Date())), wkKeep(), /Up next/.test(T_TR()), planCount(planMon(new Date()))]; });
+    check('v253 without a plan nothing changes', z[0] === null && z[1] === null && z[2] === false && z[3] && z[4] === 0, JSON.stringify(z));
+    check('v253: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v252: readiness. Digestion over time, fuel and comfort apart, best window, learning from ratings without looking ahead.
   async v252(b){
     const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-29T11:00:00', wait: 3000});

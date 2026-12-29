@@ -68,6 +68,8 @@ async function planPushHQ(){
   if(!token || PLAN_HQ.busy) return;
   const all = planAll(), weeks = {}, cut = planMon(addDays(new Date(), -35));
   Object.keys(all).forEach(k => { if(k >= cut && all[k].days) weeks[k] = {days: all[k].days, skip: all[k].skip || []}; if(all[k].rt){ const ss = {}; Object.keys(all[k].rt).forEach(d => { const nm = planRtName(all[k].rt[d]); if(nm) ss[d] = nm; }); if(Object.keys(ss).length) weeks[k].sessions = ss; } });
+  try{ const m0 = planMon(new Date()); [m0, ymd(addDays(parseYMD(m0), 7))].forEach(k => { if(weeks[k]) return; const w = planWeek(k); if(w && Object.keys(w.days).length) weeks[k] = {days: w.days, skip: []}; });
+    if(weeks[m0]){ const fr = wkRead(m0).freed; if(fr.length){ weeks[m0].days = Object.assign({}, weeks[m0].days); fr.forEach(d => { delete weeks[m0].days[d]; }); } } }catch(e){}
   const from = ymd(addDays(new Date(), -35)), done = [];
   try{ trIdx().forEach(x => { if(x.d >= from && done.indexOf(x.d) < 0) done.push(x.d); }); }catch(e){}
   const body = {note: 'Written by COACH. Gym days Bailey planned, and days he trained. HQ reads this; edits here are replaced.', habit: 'Gym', weeks, done: done.sort()};

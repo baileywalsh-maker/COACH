@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v252**.
+Current version: **v253**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. On my iPhone
@@ -75,6 +75,7 @@ My own calorie, nutrition, hydration and training tracker. Personal use only. On
 - **Continue a workout** (`72-continue.js`, v251): from History, today's or yesterday's. One workout, `parts: [{s, e, en, fuel}]`; use `trTrainedMs`/`trParts`, never `end - start`; fuel is per part (`fwPartGauges`).
 - **Morning page** (once a day across linked devices, v250: `lnHold`, `lnSynced`): weigh-in tape, yesterday, Eat or Train. Streak medals by month.
 
+- **Week plan** (`75-week-plan.js`, v253): the plan repeats every week from `coachplan:base`; `wkRead` = planned against done, `wkUp` = what's next (use it, not the oldest routine). Monday starts clean, past weeks are never filled in.
 - **Plan week** (v234): each planned day picks one of the four program sessions (`rt` in `coachplan:weeks`); a week without the four once each shows "Needs fixing". **Copy for sheet** on Workout wrapped (`65-sheet-v234.js`) copies load/reps/RIR (paste at L32, L53... on the session tab) then notes (paste at AF); also in History. v236: per-set `rir` box on program exercises. His AD/AE columns are locked: never paste across them.
 
 ## Next build

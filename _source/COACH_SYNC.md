@@ -123,6 +123,13 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - What it learns is worked out from the workouts each time, so correcting an `energy` or `gut` on a workout corrects the learning too.
 - **Times matter more now**: when adding food for him, set `at` (or `eat`) to when it was eaten, and keep `sugar` and `micros.fiber` if known.
 
+## v253 (29 Dec 2026): every week runs off the plan
+- New store file `coachplan_base` (`coachplan:base`): the usual week, `{days: {"0": {t: "17:00", rt: "p1-upper1"}, ...}, set}` (0 = Monday, `t` "" = any time). To change his plan for good, change this **and** the current week.
+- A week in `coachplan:weeks` can carry `auto: 1` (copied from the usual week when it began), `one: 1` (just that week) or `mv: 1` (a day was moved). Weeks that haven't begun aren't written until they do.
+- Insights gain `weekPlan`: `{week, done, of, sessions: [{session, planned, time, status, movedTo, trainedAt}], next: {session, date, time}, weekDone}`. Status: done, to come, still to do, skipped. Use this for "what's next". Read-only.
+- When adding a workout for him, set `rt` to the routine's id so it ticks off the right session. It counts whichever day it was done.
+- HQ's `coach-plan.json` now also has next week, and leaves out a day whose session was done early.
+
 ### Muse's app changes
 - (none yet)
 

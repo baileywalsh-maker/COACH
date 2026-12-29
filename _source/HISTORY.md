@@ -6,6 +6,15 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v253 (29 Dec 2026): every week runs off the plan
+- He asked for each week to follow the plan, reset on Monday even after a missed session, a "do early" button, a done-for-the-week message with a short review and the next
+  session, and planned against actual days and times in Week wrapped. Before, Up next was the routine done longest ago and each week was planned by hand.
+- `75-week-plan.js`. `wkRead(mon)` matches the week's plan to the workouts, live: by routine on its day, by routine on any day, then by day. Trained something else on a planned day = a swap (the session whose
+  day was used takes the freed day). Missed = still to do until Sunday. `wkUp()` is the one answer to "what's next" (`trNextRt`, launch page, Train, workout wrapped, Muse).
+- The usual week: `coachplan:base`, or until he saves one, the last week he planned himself without moved days. `planWeek` falls back to it for this week and later, never for the past. `wkKeep` writes the week down when it begins.
+- `planTimeFor` returns null for a day whose session was done early, so the Fuel Gauge, alerts and HQ leave it alone.
+- Train: when it's due, Do it early, this week's sessions, the done card. Week wrapped: planned above, trained below, joined by lines. Planner: Every week / Just this week. Suite `v253`.
+
 ## v252 (29 Dec 2026): training readiness
 - His brief: a gauge that follows digestion over time, keeps fuel and stomach comfort apart, says when to train, and learns from his training reviews.
   On his rated sessions the old gauge sat at 74-91 whatever the energy rating was.
