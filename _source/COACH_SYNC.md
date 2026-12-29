@@ -29,7 +29,7 @@ weight log. The code is `src/js/44-muse-sync.js`.
 Muse may change COACH's code, not just the data. When it does:
 
 1. Say what changed and why in the commit message (start it with `Muse:`).
-2. Add a dated line under "Muse's app changes" below, naming the files touched.
+2. Add a dated line to `_source/MUSE_CHANGES.md`, naming the files touched.
 3. Change the source under `_source/` too (e.g. `_source/src/js/`), not only the
    built files in the root, or the next Claude build will wipe the change.
    `bash _source/ship.sh` builds, tests and copies the build into the root.
