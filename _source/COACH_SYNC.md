@@ -131,7 +131,7 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - HQ's `coach-plan.json` now also has next week, and leaves out a day whose session was done early.
 
 ### Muse's app changes
-- (none yet)
+Listed in `_source/MUSE_CHANGES.md` (short file, so it can be checked before every change). Add new lines there.
 
 ## The files (v170)
 
