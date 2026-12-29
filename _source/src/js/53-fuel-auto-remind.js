@@ -26,9 +26,11 @@ trPreAsk = function(id){
   let m = null; try{ m = fuelModel(a.d); }catch(e){}
   let h = '<div class="fu-top"><span class="fu-ic">' + TR_FUEL_I.bolt + '</span><div><div class="sheet-title">Fuel check</div>' +
     '<div class="fu-sub">Read from your food log. Nothing to log here.</div></div></div>';
+  if(m && m.v === 2){ let up = ''; try{ const n = rdRead(m.at, {to: m.at + 30 * RD_MIN, range: false, L: m.rd.L}).rows, z = n[n.length - 1].all; if(z >= m.score + 8) up = ' Half an hour of warm-up or waiting would take you to about <b>' + Math.round(z) + '</b>.'; }catch(e){}
+    h += '<div class="rd-top">' + rdDial(m) + '</div>' + rdStats(m) + '<p class="rd-adv">' + (rdWhy(m.rd, m.rd.x) && m.rd.lim.k !== 'none' ? 'Biggest limit: ' + rdWhy(m.rd, m.rd.x) + '.' : 'Nothing holding you back.') + up + '</p>'; }
+  else if(m) h += '<div class="fc-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' + fuelPartBars(m) + '</div>';
   if(m){
-    h += '<div class="fc-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' + fuelPartBars(m) + '</div>';
-    const top = m.foods.filter(x => Math.abs(x.fx) >= 0.5).sort((p, q) => Math.abs(q.fx) - Math.abs(p.fx)).slice(0, 4);
+    const top = m.foods.filter(x => Math.abs(x.fx) >= 0.5 && (m.v !== 2 || x.at > m.at - 10 * FUEL_H)).sort((p, q) => Math.abs(q.fx) - Math.abs(p.fx)).slice(0, 4);
     if(top.length) h += '<div class="fc-l">' + top.map(x => '<div class="fc-f ' + (x.fx > 0 ? 'up' : 'dn') + '"><b>' + (x.fx > 0 ? '+' : '') + Math.round(x.fx) + '</b><span>' + esc(x.name) + '</span><small>' + fuelHM(x.at) + '</small></div>').join('') + '</div>';
     else h += '<div class="fg-none">Nothing logged in the last day. Ate something? Add it below.</div>';
   }
@@ -46,7 +48,7 @@ trPreCard = function(a){
   let m = null; try{ m = fuelModel(a.d); }catch(e){}
   if(!m) return '';
   return '<button class="tr-card fu-card" id="tr-addpre"><span class="fu-ic sm">' + TR_FUEL_I.bolt + '</span><span class="fu-card-b"><small>Fuel Gauge</small><b>' + m.score + ' · ' + esc(m.word) + '</b>' +
-    '<em>' + Math.round(m.cWin) + ' g carbs in the 4 h before · ' + Math.round(m.f2) + ' g fat in the 2 h before</em></span><span class="fu-edit">See</span></button>';
+    '<em>' + (m.v === 2 ? 'Fuel ' + m.fuel + ' · comfort ' + m.com : Math.round(m.cWin) + ' g carbs in the 4 h before · ' + Math.round(m.f2) + ' g fat in the 2 h before') + '</em></span><span class="fu-edit">See</span></button>';
 };
 trFuelWire = function(box, a){ const b = box.querySelector('#tr-addpre'); if(b) b.onclick = () => fuelOpen(a.d, 'fuel'); };
 // At Finish: the food from the 4 h before goes with the workout (for history, the trainer and Muse).
@@ -85,6 +87,7 @@ function fuelRemList(){
 // The words for one alert (kept on the phone, read by sw.js when the alert arrives).
 function fuelRemText(r){
   if(r.kind === 'ready') return fuelReadyText(r);
+  const v = rdAlert(r); if(v) return {title: '⚡ Fuel check · gym at ' + fuelHM(r.T), body: v.body + ' Keep fat light from ' + fuelHM(r.T - 2 * FUEL_H) + '.', ds: r.ds};
   const hm = fuelHM(r.T), fatFrom = fuelHM(r.T - 2 * FUEL_H), kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75;
   let need = Math.round(kg), tank = null;
   if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ need = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){} }
@@ -96,6 +99,7 @@ function fuelRemText(r){
 }
 // 30 min out: only a small, quick snack if the top-up is short (a big meal now would sit heavy), then water and go.
 function fuelReadyText(r){
+  const v2 = rdAlert(r); if(v2) return {title: '🏋️ Gym in 30 min · ' + fuelHM(r.T), body: v2.body + ' Grab some water and get going.', ds: r.ds};
   const hm = fuelHM(r.T); let more = 25, tank = null;
   if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ more = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){} }
   const snack = Math.min(35, more);
@@ -194,13 +198,13 @@ function fuelSnapOpen(ds){
   if(!m) return fuelOpen(ds, 'fuel');
   let el = document.getElementById('fg-snap'); if(el) el.remove();
   el = document.createElement('div'); el.id = 'fg-snap';
-  const mins = Math.max(0, Math.round((m.T - Date.now()) / 60000)), more = Math.max(0, m.need - Math.round(m.cWin));
+  const mins = Math.max(0, Math.round((m.T - Date.now()) / 60000)), more = m.v === 2 ? (fuelAdvice(m), m.rd.snack ? m.rd.snack.g : 0) : Math.max(0, m.need - Math.round(m.cWin));
   const ideas = more > 10 ? fuelCarbIdeas(more) : [];
   const ring = (() => { const span = 4 * 60, p = Math.max(0, Math.min(1, 1 - mins / span)), C = 2 * Math.PI * 44; return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - p)).toFixed(1) + '"/></svg>'; })();
   el.innerHTML = '<div class="fs-back"></div><div class="fs-card" style="--c:' + fuelCol(m.score) + '"><div class="fs-glow"></div>' +
     '<div class="fs-top"><span>' + TR_FUEL_I.bolt + 'Fuel check</span><button class="fs-x" aria-label="Close">' + TR_FUEL_I.x + '</button></div>' +
     '<div class="fs-row"><div class="fs-count">' + ring + '<div><b>' + (m.late ? 'Now' : m.upcoming ? (mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + 'm') : 'Now') + '</b><small>' + (m.late ? 'planned for ' + fuelHM(m.planT) : m.upcoming ? 'to gym at ' + fuelHM(m.T) : 'gym at ' + fuelHM(m.T)) + '</small></div></div>' +
-    '<div class="fs-tank"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div></div></div>' +
+    '<div class="fs-tank">' + (m.v === 2 ? rdDial(m, 'sm') : '<div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>') + '</div></div>' +
     '<p class="fs-adv">' + fuelAdvice(m) + '</p>' +
     (ideas.length ? '<div class="fs-lab">Log it in one tap</div><div class="fs-ideas">' + ideas.map((x, i) => '<button data-fsi="' + i + '"><b>' + esc(x.name) + '</b><small>' + Math.round(x.c) + ' g carbs</small></button>').join('') + '</div>' : '') +
     '<div class="fs-btns"><button class="fs-more" id="fs-more">Lifts &amp; drags</button><button class="fs-ok" id="fs-ok">Got it</button></div></div>';

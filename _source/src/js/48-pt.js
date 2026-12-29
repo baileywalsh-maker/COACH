@@ -167,7 +167,7 @@ function ptSnapshot(){
       const w = trLoadW(x.id); if(!w) return null;
       let sc = null; try{ sc = trSessionScore(w, trCompare(w).cmp).score; }catch(e){}
       return {id: x.id, d: w.d, name: w.name, start: w.start || null, end: w.end || null, mins: Math.max(0, Math.round(trTrainedMs(w) / 60000)),
-        energy: w.energy || null, score: sc, note: w.note ? String(w.note).slice(0, 400) : '', gym: w.gym || '',
+        energy: w.energy || null, gut: trParts(w) ? w.parts.map(p => p.gut || null) : w.gut || null, score: sc, note: w.note ? String(w.note).slice(0, 400) : '', gym: w.gym || '',
         missed: w.missed || null,
         ex: (w.ex || []).map(e => ({n: e.n, note: e.note ? String(e.note).slice(0, 200) : '', ss: e.ss || '',
           sets: e.sets.filter(s => s.done).map(s => [s.kg == null ? null : s.kg, s.reps == null ? null : s.reps]),

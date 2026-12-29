@@ -65,6 +65,8 @@ function trReviewOpen(a){
   h += '<div class="section-title">Finished at</div><div class="tr-card tr-times"><label><span>Finished</span><input type="time" id="tr-rv-end" value="' + trHM(endG) + '"></label>' +
     '<span class="tr-mini">' + (a.cont ? 'Picked up ' : 'Started ') + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
   h += '<div class="section-title">' + (a.cont ? 'How did this part feel?' : 'How did it feel?') + '</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+  // v252: teaches the Fuel Gauge what sits well. Optional, like the energy rating.
+  h += '<div class="section-title">How was your stomach?</div>' + rdGutChips(null, 'data-gut');
   if(miss.list.length){
     h += '<div class="section-title">Anything missed? Why?</div>';
     h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
@@ -92,6 +94,7 @@ function trReviewOpen(a){
   box.querySelectorAll('.tr-en-b').forEach(b => b.onclick = () => {
     rv.energy = Number(b.dataset.en); box.querySelectorAll('.tr-en-b').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){}
   });
+  box.querySelectorAll('[data-gut]').forEach(b => b.onclick = () => { rv.gut = rdGutPick(rv.gut, b.dataset.gut); box.querySelectorAll('[data-gut]').forEach(x => x.classList.toggle('on', rv.gut.indexOf(x.dataset.gut) >= 0)); try{ tick(); }catch(e){} });
   box.querySelectorAll('.tr-miss').forEach(c => { const m = miss.list[Number(c.dataset.mi)];
     c.querySelectorAll('.tr-why-b').forEach(b => b.onclick = () => {
       const on = !b.classList.contains('on'); c.querySelectorAll('.tr-why-b').forEach(x => x.classList.remove('on'));
@@ -110,7 +113,7 @@ function trReviewOpen(a){
     rv.delay = HANDOFF;
     try{ trFinishSave(rv); }catch(e){}
     // Whatever happened above, the workout must not stay running: save it plainly.
-    if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, end: rv.end, delay: HANDOFF, plain: true}); }catch(e){} }
+    if(trActive()){ try{ trFinishSave({energy: rv.energy, gut: rv.gut, why: rv.why, end: rv.end, delay: HANDOFF, plain: true}); }catch(e){} }
     closeSheet('tr-rev-backdrop');
   };
   openSheet('tr-rev-backdrop');
@@ -122,6 +125,7 @@ function trReviewHTML(w){
   if(w.energy) h += '<div class="section-title">How it felt</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
   if(w.missed && w.missed.length) h += '<div class="section-title">Missed</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
     '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
+  if(w.start && w.id) try{ h += rdGutHTML(w); }catch(e){}
   // v216: every finished workout shows its Fuel Gauge, worked out live from the food log.
   if(w.fuel || (w.start && !(w.pre && w.pre.length))){ try{ h += trFuelReviewHTML(w); }catch(e){} }
   else if(w.pre && w.pre.length){

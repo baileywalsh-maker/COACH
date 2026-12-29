@@ -86,7 +86,7 @@ function fuelFoods(T, wid){
    come is read on what's been eaten so far. */
 function fuelModel(ds, opts){
   opts = opts || {};
-  const S = opts.T ? {t: opts.T, src: 'done', id: opts.wid} : fuelSession(ds); if(!S) return null;
+  const S = opts.T ? {t: opts.T, src: 'done', id: opts.wid} : fuelSession(ds) || (opts.free && ds === todayYMD() ? {t: opts.now || Date.now(), src: 'free', timed: false} : null); if(!S) return null;   // v252: free = no session today, how ready are you anyway
   // v208: a planned time that has gone by with no workout started keeps counting until you press Start
   // (today only): the session hasn't happened yet, so "now" is the start.
   const nowT = opts.now || Date.now();
@@ -114,7 +114,8 @@ function fuelModel(ds, opts){
     if(x.at >= T - 2 * FUEL_H && f2 > 0) v -= (20 - pts.light) * x.f / f2;
     x.fx = v; x.inWin = x.at >= T - 4 * FUEL_H; x.near = x.at >= T - 2 * FUEL_H;
   });
-  return {ds, T, src: S.src, timed: S.timed !== false, kg, cT, need, stoNeed, c24, cWin, f2, pts, score, word: fuelWord(score), foods, upcoming: S.src === 'plan' && (now < T || late), late, planT: S.t};
+  // v252: the score itself now comes from the digestion model (73-readiness.js); workouts from before it keep the old one.
+  return rdUpgrade({ds, T, src: S.src, timed: S.timed !== false, kg, cT, need, stoNeed, c24, cWin, f2, pts, score, word: fuelWord(score), foods, upcoming: S.src === 'free' || (S.src === 'plan' && (now < T || late)), late, planT: S.t}, opts);
 }
 // The Fuelled part of the day score: only on a day you trained.
 // Remembered per day until that day's food, the day before's, or the workout list changes
@@ -129,18 +130,19 @@ function fuelIdxByDay(){
 }
 function fuelDayScore(ds){
   const w = fuelIdxByDay().get(ds); if(!w) return null;
-  let a = '', b = '', t = ''; try{ a = CS.getItem(dkey(asDate(ds))) || ''; b = CS.getItem(dkey(addDays(asDate(ds), -1))) || ''; t = CS.getItem(snapKey(asDate(ds))) || ''; }catch(e){}
+  let a = '', b = '', t = ''; const D = asDate(ds), K = i => CS.getItem(dkey(addDays(D, -i))) || ''; try{ a = K(0); b = K(1); t = (CS.getItem(snapKey(D)) || '') + (rdOn(ds) ? rdHash(K(2)) + '|' + rdHash(K(3)) + '|' + rdDairy() : ''); }catch(e){}
   const hit = FUEL_MEMO.days.get(ds);
   if(hit && hit.a === a && hit.b === b && hit.t === t && hit.w === w.s) return hit.v;
   // v251: a workout done in parts counts each part, by the minutes trained in it.
   const P = w.n > 1 ? trVisitsOn(ds).filter(x => x.id === w.id) : [w];
-  const M = P.map(p => ({m: fuelModel(ds, {T: p.s, wid: w.id}), min: p.m || 1})).filter(x => x.m), sc = M.length > 1 ? fuelAvg(M.map(x => ({score: x.m.score, min: x.min}))) : M.length ? M[0].m.score : null;
+  const M = P.map(p => ({m: fuelModel(ds, {T: p.s, wid: w.id, lite: 1}), min: p.m || 1})).filter(x => x.m), sc = M.length > 1 ? fuelAvg(M.map(x => ({score: x.m.score, min: x.min}))) : M.length ? M[0].m.score : null;
   const v = sc == null ? null : {score: sc, word: fuelWord(sc)};
   FUEL_MEMO.days.set(ds, {a, b, t, w: w.s, v}); return v;
 }
 // The one thing to do next, in plain words.
 function fuelAdvice(m){
   if(!m) return '';
+  if(m.v === 2) return rdAdvice(m);
   if(m.late){ const more = Math.max(0, m.need - Math.round(m.cWin)), snack = Math.min(35, more);
     return 'Planned for ' + fuelHM(m.planT) + ', not started yet, so this keeps counting until you press Start. ' +
       (snack >= 15 ? 'Short on top-up: about <b>' + snack + ' g easy carbs</b> before you go.' : 'You\'re fuelled. Go when you\'re ready.'); }
@@ -162,6 +164,7 @@ function fuelRingHTML(p, col, label){
     '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * v).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 23 23)"/></svg><b>' + label + '</b></span>';
 }
 function fuelShort(m){
+  if(m.v === 2) return rdShort(m);
   if(m.late) return 'Not started yet · still counting';
   if(!m.upcoming) return m.src === 'live' ? 'Training now' : 'You started on ' + m.score;
   const more = Math.max(0, m.need - Math.round(m.cWin));
@@ -205,14 +208,14 @@ function fuelRenderHome(){
   // v251: trained in parts: the day's figure, and both starts.
   const V = m.src === 'done' ? trVisitsOn(ds).filter(v => v.id === (trVisitsOn(ds)[0] || {}).id) : [], D = V.length > 1 ? fuelDayScore(ds) : null;
   const vs = D ? V.map(v => fuelModel(ds, {T: v.s, wid: v.id}).score) : null;
-  if(D) m = Object.assign({}, m, {score: D.score, word: D.word});
+  if(D) m = Object.assign({}, m, {score: D.score, word: D.word}, m.v === 2 ? (() => { const G = V.map(v => ({m: fuelModel(ds, {T: v.s, wid: v.id, lite: 1}), min: v.m || 1})), av = k => fuelAvg(G.map(g => ({score: g.m[k], min: g.min}))); return {fuel: av('fuel'), com: av('com')}; })() : {});
   const when = D ? 'Trained at ' + V.map(v => fuelHM(v.s)).join(' and ') : m.late ? 'Planned ' + fuelHM(m.planT) + ' · not started' : m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
-  const sig = m.score + (vs || '') + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
+  const sig = m.score + (vs || '') + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2) + (m.v === 2 ? '|' + m.fuel + '|' + m.com + '|' + rdShort(m) : '');
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
   /* v216: a slim row, not a hero. Score ring, when, the one thing to know; tap for the full page. */
   box.classList.add('fg-slim');
-  box.innerHTML = fuelRingHTML(m.score / 100, fuelCol(m.score), m.score) +
+  box.innerHTML = (m.v === 2 ? rdRing(m) : fuelRingHTML(m.score / 100, fuelCol(m.score), m.score)) +
     '<div class="fs2-t"><div class="fs2-k">' + TR_FUEL_I.bolt + 'Fuel Gauge<em>' + esc(when) + '</em></div>' +
     '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + (vs ? 'You started on ' + vs.join(', then ') : fuelShort(m)) + '</span></div></div>' +
     '<span class="fs2-go">›</span>';
@@ -257,28 +260,34 @@ function fuelOpen(ds, focus, part){
   const body = document.getElementById('tr-fin-body'); if(!body) return;
   // v251: trained in parts: one gauge each, and a switch between them.
   const V = trActive() && trActive().d === ds ? [] : trVisitsOn(ds).filter((v, i, l) => v.id === l[0].id), vi = V.length > 1 ? Math.min(part == null ? V.length - 1 : part, V.length - 1) : null;
-  let m = null; try{ m = vi == null ? fuelModel(ds) : fuelModel(ds, {T: V[vi].s, wid: V[vi].id}); }catch(e){}
+  let m = null; try{ m = vi == null ? fuelModel(ds, {free: 1}) : fuelModel(ds, {T: V[vi].s, wid: V[vi].id}); }catch(e){}
   const es = loadEntries(asDate(ds)), t = snapFor(asDate(ds)), md = macroDay(es, t);
   let h = '<div class="fg-page"><div class="fg-ph"><span class="fu-ic">' + TR_FUEL_I.bolt + '</span><div><div class="tr-fin-t">Fuel</div><div class="tr-mini">' +
     esc(asDate(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})) + '</div></div></div>';
   if(vi != null) h += '<div class="tabs fp-tabs">' + V.map((v, i) => '<button type="button" class="tab' + (i === vi ? ' active' : '') + '" data-fov="' + i + '">Part ' + (v.i + 1) + ' · ' + fuelHM(v.s) + '</button>').join('') + '</div>';
+  RD_LIVE.part = part;
   if(m){
-    h += '<div class="fg-big"><div class="fg-dial big">' + fuelGaugeSVG(m.score, true) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' +
+    // v252: the live readiness page. A question once, about dairy, because only you know.
+    if(m.v === 2){ if(m.src === 'free') h += '<p class="fg-tip">No session planned today. This is how ready you\u2019d be if you trained anyway.</p>';
+      h += '<div id="rd-live">' + rdTopHTML(m) + '</div>' + (rdDairy() == null ? '<div class="rd-ask"><b>Does dairy bother your stomach?<small>Your Fuel Gauge will allow for how much you had and what kind.</small></b><div class="rx-seg">' + ['No', 'A bit', 'A lot'].map((t, i) => '<button type="button" data-rdd="' + i + '">' + t + '</button>').join('') + '</div></div>' : ''); }
+    else h += '<div class="fg-big"><div class="fg-dial big">' + fuelGaugeSVG(m.score, true) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' +
       '<p class="fg-adv">' + fuelAdvice(m) + '</p></div>' + fuelPartBars(m);
-    const lifts = m.foods.filter(x => x.fx >= 0.5).sort((a, b) => b.fx - a.fx), drags = m.foods.filter(x => x.fx <= -0.5).sort((a, b) => a.fx - b.fx);
-    const rest = m.foods.filter(x => x.fx > -0.5 && x.fx < 0.5);
+    const old = m.v === 2 ? x => x.at < m.at - 10 * FUEL_H : () => false;
+    const lifts = m.foods.filter(x => x.fx >= 0.5 && !old(x)).sort((a, b) => b.fx - a.fx), drags = m.foods.filter(x => x.fx <= -0.5).sort((a, b) => a.fx - b.fx);
+    const rest = m.foods.filter(x => x.fx > -0.5 && x.fx < 0.5 && !old(x)), older = m.foods.filter(old).sort((a, b) => b.c - a.c);
     const tlab = x => (ymd(new Date(x.at)) !== ds ? new Date(x.at).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + fuelHM(x.at);
     const row = (x, k) => {
       let good = null; try{ if(x.e) good = mealScore([x.e]); }catch(e){}
-      const why = x.fx < 0 ? (good != null && good >= 70 ? 'Good food, wrong time: ' : '') + Math.round(x.f) + ' g fat within 2 h' :
+      const why = m.v === 2 ? [x.up >= 0.5 ? '+' + Math.round(x.up) + ' fuel' : '', x.dn >= 0.5 ? '\u2212' + Math.round(x.dn) + ' comfort' : ''].filter(Boolean).join(' \u00b7 ') || Math.round(x.c) + ' g carbs, used by now' : x.fx < 0 ? (good != null && good >= 70 ? 'Good food, wrong time: ' : '') + Math.round(x.f) + ' g fat within 2 h' :
         (x.inWin ? Math.round(x.c) + ' g carbs · topped you up' : Math.round(x.c) + ' g carbs · filled your stores');
       const canMove = x.src === 'day' && x.id;
       return '<div class="fg-f ' + k + '"><span class="fg-fx">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span><div class="fg-fb"><b>' + esc(x.name) + '</b><small>' + esc(why) + (x.src === 'fuel' ? ' · pre-workout log' : '') + '</small></div>' +
         (canMove ? '<button class="fg-t" data-fgt="' + esc(x.ds + '|' + x.id) + '">' + tlab(x) + '</button>' : '<span class="fg-t ro">' + tlab(x) + '</span>') + '</div>';
     };
-    h += '<div class="fg-sec"><span class="up">Lifting it</span><small>' + lifts.length + '</small></div>' + (lifts.length ? lifts.map(x => row(x, 'up')).join('') : '<div class="fg-none">No carbs in yet. Every carb you eat before the gym lifts this.</div>');
+    h += '<div class="fg-sec"><span class="up">Lifting it</span><small>' + lifts.length + '</small></div>' + (lifts.length ? lifts.map(x => row(x, 'up')).join('') : '<div class="fg-none">' + (m.v === 2 ? 'Nothing is adding more than it costs right now.' : 'No carbs in yet. Every carb you eat before the gym lifts this.') + '</div>');
     if(drags.length) h += '<div class="fg-sec"><span class="dn">Dragging it</span><small>' + drags.length + '</small></div>' + drags.map(x => row(x, 'dn')).join('');
     if(rest.length) h += '<details class="fg-rest"><summary>No effect · ' + rest.length + '</summary>' + rest.map(x => row(x, 'no')).join('') + '</details>';
+    if(older.length) h += '<details class="fg-rest"><summary>Earlier food, now in your stores · ' + older.length + '</summary>' + older.map(x => row(x, x.fx >= 0.5 ? 'up' : 'no')).join('') + '</details>';
     h += '<p class="fg-tip">Times are when you logged it. Ate it earlier? Tap the time.</p>';
   } else {
     h += ds === todayYMD() ? '<div class="fg-empty"><b>No session today</b><span>Plan one and the gauge shows what your food is doing for it.</span><button class="fg-btn" id="fg-plan">Plan this week</button></div>'
@@ -292,12 +301,13 @@ function fuelOpen(ds, focus, part){
       bar('Fat', md.f, t.fat, 'f' + (md.f > t.fat * 1.1 ? ' over' : ''), md.f > t.fat * 1.1 ? Math.round(md.f - t.fat * 1.1) + ' g over full marks' : 'On target') + '</div>';
   }
   h += fuelSourcesHTML();
-  h += '<details class="fg-how"><summary>How this works</summary><p><b>Stores</b>: carbs yesterday and today before the session, against 90% of your carb target for that time. Muscles store carbs as fuel over the day before, not just the hour before.</p>' +
+  if(!m || m.v === 2) h += rdLearnHTML() + rdHowHTML();
+  else h += '<details class="fg-how"><summary>How this works</summary><p><b>Stores</b>: carbs yesterday and today before the session, against 90% of your carb target for that time. Muscles store carbs as fuel over the day before, not just the hour before.</p>' +
     '<p><b>Top-up</b>: carbs in the 4 hours before, against 1 g per kg of you (' + Math.round((typeof trWeightKg === 'function' && trWeightKg()) || 75) + ' g). Guidelines say 1–4 g per kg in the 1–4 hours before training.</p>' +
     '<p><b>Light</b>: fat in the 2 hours before. Up to 15 g is fine. Fat digests slowly and can sit heavy while you lift.</p>' +
     '<p class="fg-src">Sources: ACSM, Academy of Nutrition and Dietetics and Dietitians of Canada joint position, Nutrition and Athletic Performance (2016). King et al., Sports Medicine (2022): carbs before lifting add volume, mostly in sessions over 45 min.</p></details>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
-  body.innerHTML = h;
+  body.innerHTML = h; rdLiveWire(body, m && m.v === 2 ? m : null, ds);
   body.querySelectorAll('[data-fov]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){} fuelOpen(ds, null, Number(b.dataset.fov)); });
   body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
   const pb = body.querySelector('#fg-plan'); if(pb) pb.onclick = () => { closeSheet('tr-fin-backdrop'); setTimeout(() => planOpen(planMon(new Date())), HANDOFF); };
@@ -435,17 +445,18 @@ function fuelFormula(){
     // v251: each part of a continued workout is its own session here: its own start, food and energy.
     if(x.s) trVisits(x).forEach(p => {
     if(!p.en) return;
-    let m = null; try{ m = fuelModel(p.d, {T: p.s, wid: x.id}); }catch(e){}
-    if(!m) return;
+    let m = null; try{ m = fuelModel(p.d, {T: p.s, wid: x.id, v2: 1, lite: 1, L: RD_BASE}); }catch(e){}
+    if(!m || !m.rd) return;   // v252: every session on the same scale, new model, before any personal settings
     const hr = new Date(p.s).getHours();
-    ss.push({en: p.en, g: m.score, cw: m.cWin, f2: m.f2, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest: p.i ? null : rest});
+    ss.push({en: p.en, g: m.score, cw: m.cWin, ld: m.rd.x.raw.load, last: m.foods.length ? (p.s - Math.max(...m.foods.filter(f => f.kcal >= 80).map(f => f.at))) / 3600000 : null, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest: p.i ? null : rest});
     });
   });
   const avg = a => a.length ? a.reduce((n, s) => n + s.en, 0) / a.length : null, base = avg(ss);
   const F = [
     ['Fuel Gauge', s => s.g >= 75 ? 'Full (75+)' : s.g >= 50 ? 'Good (50–74)' : 'Low (under 50)', ['Full (75+)', 'Good (50–74)', 'Low (under 50)']],
     ['Carbs 4 h before', s => s.cw >= 80 ? '80 g+' : s.cw >= 40 ? '40–80 g' : 'Under 40 g', ['80 g+', '40–80 g', 'Under 40 g']],
-    ['Fat 2 h before', s => s.f2 < 15 ? 'Under 15 g' : '15 g+', ['Under 15 g', '15 g+']],
+    ['Stomach at the start', s => s.ld < 170 ? 'Light' : s.ld < 350 ? 'Moderate' : s.ld < 600 ? 'Full' : 'Heavy', ['Light', 'Moderate', 'Full', 'Heavy']],
+    ['Time since eating', s => s.last == null || !isFinite(s.last) ? null : s.last < 1 ? 'Under 1 h' : s.last < 2 ? '1–2 h' : '2 h+', ['Under 1 h', '1–2 h', '2 h+']],
     ['Time of day', s => s.tod, ['Morning', 'Afternoon', 'Evening']],
     ['Rest before', s => s.rest == null ? null : s.rest <= 1 ? '1 day' : s.rest === 2 ? '2 days' : '3+ days', ['1 day', '2 days', '3+ days']]
   ].map(([name, key, order]) => {
@@ -556,13 +567,13 @@ function fuelReviewLines(shown){
   renderDay = function(){ const r = rd.apply(this, arguments); try{ fuelRenderHome(); }catch(e){} try{ scoreWire(); }catch(e){} return r; };
   const cl = rvClosingLists;
   rvClosingLists = function(shown){ const r = cl.apply(this, arguments); try{ const x = fuelReviewLines(shown); r.good = r.good.concat(x.good); r.focus = x.focus.concat(r.focus); }catch(e){} return r; };
-  setInterval(() => { if(!document.hidden){ try{ const c = document.getElementById('fg-card'); if(c) c.dataset.sig = ''; fuelRenderHome(); }catch(e){} } }, 300000);
   // Read-only figures for Muse.
   const mi = museSyncInsights;
   museSyncInsights = function(){ const o = mi.apply(this, arguments);
-    try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){}
+    try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, ...rdMuse(m), sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){}
     // v216: the gauge for each recent workout, worked out live from the food log.
-    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), ...(trParts(w) ? {gaugeWhole: fwWorkoutScore(w), parts: fwPartGauges(w).map(g => ({startedAt: new Date(g.p.s).toISOString(), finishedAt: new Date(g.p.e).toISOString(), gauge: g.m.score, energy: g.p.en || null, carbs4hBefore: Math.round(g.m.cWin), fat2hBefore: Math.round(g.m.f2)}))} : {})} : null; }).filter(Boolean); }catch(e){}
+    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, ...(m.v === 2 ? {fuel: m.fuel, comfort: m.com, stomach: rdBurden(m.rd.x.raw.load)} : {}), ...(w.gut ? {stomachAnswer: w.gut} : {}), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), ...(trParts(w) ? {gaugeWhole: fwWorkoutScore(w), parts: fwPartGauges(w).map(g => ({startedAt: new Date(g.p.s).toISOString(), finishedAt: new Date(g.p.e).toISOString(), gauge: g.m.score, energy: g.p.en || null, carbs4hBefore: Math.round(g.m.cWin), fat2hBefore: Math.round(g.m.f2)}))} : {})} : null; }).filter(Boolean); }catch(e){}
+    try{ const L = rdLearn(); o.readinessLearning = {energyRatings: L.n, stomachAnswers: L.nGut, fuelShare: Math.round(L.w * 100) / 100, storesShare: Math.round(L.ws * 100) / 100, stomachTolerance: Math.round(L.tol * 100) / 100, dairy: rdDairy(), dairyTolerance: Math.round(L.lac * 100) / 100, energyWhenScoredHigher: L.fit ? Math.round(L.fit.hi * 10) / 10 : null, energyWhenScoredLower: L.fit ? Math.round(L.fit.lo * 10) / 10 : null}; }catch(e){}
     try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){}
     return o; };
 })();

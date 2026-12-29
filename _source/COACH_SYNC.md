@@ -114,6 +114,15 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
   The older `gauge` field is still the first start. A part done the next day counts toward that day's Fuelled score and water.
 - If you edit such a workout, keep `parts` as it is.
 
+## v252 (29 Dec 2026): readiness (the Fuel Gauge rebuilt)
+- The gauge now follows food through digestion. It has two sides, **Fuel** and **Comfort** (both 0-100), and Readiness, which combines them. Worked out live, never stored.
+- New on a workout (or on each of its `parts`): `gut`, the stomach answer: `["ok"]`, or any of `heavy`, `bloat`, `reflux`, `sick`. Optional. Its list row gains `g` (a check number, ignore it).
+- New store files: `coachgut` (`{dairy: 0 no | 1 a bit | 2 a lot, u}`) and `coachfuel2start` (first day of the new model; workouts before it keep the gauge and day score they had).
+- Insights `fuelGaugeToday` gains `fuel`, `comfort`, `likely` [low, high], `confidence`, `stomach`, `limitedBy`, `bestFrom`, `bestTo`, `ahead` (+30/60/90/120 min).
+  `workoutFuel` rows gain `fuel`, `comfort`, `stomach`, `stomachAnswer`. New `readinessLearning`: what the ratings have taught it. All read-only.
+- What it learns is worked out from the workouts each time, so correcting an `energy` or `gut` on a workout corrects the learning too.
+- **Times matter more now**: when adding food for him, set `at` (or `eat`) to when it was eaten, and keep `sugar` and `micros.fiber` if known.
+
 ### Muse's app changes
 - (none yet)
 

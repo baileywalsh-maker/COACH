@@ -5231,6 +5231,97 @@ html:not(.pc) .tr-wo-acts{position:static;margin:12px 0 2px;flex-wrap:wrap}
 .tr-row.nx>span:first-child{flex:1 1 45%;min-width:0}
 .tr-row.nx>span:last-child{flex:0 1 auto;max-width:58%;text-align:right}
 #view-train .tw-ex .tr-ex-n{flex:1 1 auto}
+
+.rd-dial{position:relative;width:min(100%,280px);margin:0 auto;line-height:0}
+.rd-dial svg{width:100%;height:auto;overflow:visible}
+.rd-dial.sm{width:156px;margin:0;flex:none}
+.rd-arc{stroke-dashoffset:var(--off);animation:rdArc 1.1s var(--ez,ease) backwards}
+@keyframes rdArc{from{stroke-dashoffset:var(--L)}}
+.still .rd-arc,.still .rd-line{animation:none}
+.rd-n{position:absolute;left:0;right:0;bottom:4%;text-align:center;line-height:1}
+.rd-n b{display:block;font:800 58px/1 var(--display,var(--ui));letter-spacing:-.045em;color:var(--t1);font-variant-numeric:tabular-nums}
+.rd-n small{display:block;margin-top:3px;font:650 14px/1.2 var(--ui)}
+.rd-dial.sm .rd-n b{font-size:34px}.rd-dial.sm .rd-n small{font-size:12px;margin-top:1px}
+.rd-top{padding:10px 0 2px}
+.rd-rg{margin-top:12px;text-align:center;font:500 13.5px/1.3 var(--ui);color:var(--t2);font-variant-numeric:tabular-nums}
+.rd-rg .c2{color:#7fe0b0}.rd-rg .c1{color:#f3c969}.rd-rg .c0{color:#ff8a7a}
+.rd-sts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0;width:100%}
+.rd-st{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:9px 8px;padding:14px;border-radius:20px;background:rgba(255,255,255,.04)}
+.rd-st>span{font:650 14px/1 var(--ui);color:var(--c)}
+.rd-st>b{font:750 22px/1 var(--display,var(--ui));letter-spacing:-.02em;color:var(--t1);font-variant-numeric:tabular-nums}
+.rd-st>i{grid-column:1/-1;height:5px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.rd-st em{display:block;height:100%;border-radius:9px;background:var(--c)}
+.rd-st small{grid-column:1/-1;font:500 12.5px/1.35 var(--ui);color:var(--t2)}
+.rd-adv{margin:16px 2px 0;font:500 15px/1.5 var(--ui);color:var(--t2)}
+.rd-adv b{color:var(--t1);font-weight:700}
+.rd-tl{margin-top:18px;padding:16px 16px 14px;border-radius:22px;background:rgba(255,255,255,.04)}
+.rd-tlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:34px;font:500 14px/1.2 var(--ui);color:var(--t2)}
+.rd-tlh b{font:700 19px/1.1 var(--display,var(--ui));letter-spacing:-.02em;color:#9ff0c8;font-variant-numeric:tabular-nums}
+.rd-plot{position:relative;height:132px;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.rd-plot svg{width:100%;height:100%;display:block;overflow:visible}
+.rd-line{stroke-dasharray:1;animation:rdLine 1s .25s var(--ez,ease) backwards}
+@keyframes rdLine{from{stroke-dashoffset:1}}
+.rd-cur{position:absolute;top:0;bottom:0;width:0;pointer-events:none;border-left:1px solid rgba(255,255,255,.28)}
+.rd-cur i{position:absolute;left:-7px;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(127,224,176,.35)}
+.rd-cur span{position:absolute;left:0;top:-29px;padding:5px 9px;border-radius:99px;white-space:nowrap;background:rgba(255,255,255,.1);font:600 12.5px/1.1 var(--ui);color:var(--t2);font-variant-numeric:tabular-nums}
+.rd-cur span b{color:var(--t1);font-weight:750}
+.rd-ax{position:relative;height:16px;margin-top:7px}
+.rd-ax span{position:absolute;transform:translateX(-50%);font:500 12px/1.2 var(--ui);color:var(--t3);font-variant-numeric:tabular-nums}
+.rd-key{display:flex;gap:16px;justify-content:center;margin:8px 0 12px}
+.rd-key span{display:flex;align-items:center;gap:6px;font:500 12.5px/1 var(--ui);color:var(--t2)}
+.rd-key span::before{content:"";width:12px;height:3px;border-radius:9px;background:var(--c)}
+.rd-chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.rd-chips button{min-width:0;min-height:52px;padding:8px 2px;border:0;border-radius:14px;background:rgba(255,255,255,.05);color:var(--t1);transition:background .2s}
+.rd-chips button.on{background:rgba(255,255,255,.13)}
+.rd-chips small{display:block;font:500 12px/1.1 var(--ui);color:var(--t2);white-space:nowrap}
+.rd-chips b{display:block;margin-top:5px;font:750 18px/1 var(--display,var(--ui));font-variant-numeric:tabular-nums}
+.rd-ms{display:grid;gap:14px;padding:15px;border-radius:20px;background:rgba(255,255,255,.035)}
+.rd-m{min-width:0}
+.rd-m>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rd-m b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 14.5px/1.3 var(--ui);color:var(--t1)}
+.rd-m small{font:500 12.5px/1.3 var(--ui);color:var(--t2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rd-m i{display:block;height:6px;margin:8px 0 6px;border-radius:9px;background:rgba(124,200,255,.24);overflow:hidden}
+.rd-m em{display:block;height:100%;border-radius:9px;background:rgba(255,255,255,.72)}
+.rd-cb,.rd-ln{padding:15px;border-radius:20px;background:rgba(255,255,255,.035)}
+.rd-cb>i{display:flex;gap:3px;height:10px;border-radius:9px;overflow:hidden}
+.rd-cb em{min-width:4px;border-radius:3px}
+.rd-cb>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rd-cb span{font:500 12.5px/1.35 var(--ui);color:var(--t2)}
+.rd-cb span b{display:block;font:700 15.5px/1.3 var(--ui);color:var(--c)}
+.rd-cb p,.rd-ln p{margin:13px 0 0;font:500 13.5px/1.45 var(--ui);color:var(--t2)}
+.rd-cb p b,.rd-ln p b{color:var(--t1)}
+.rd-sr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rd-sr>div{padding:13px 14px;border-radius:18px;background:rgba(255,255,255,.035)}
+.rd-sr span,.rd-sr small{display:block;font:500 12.5px/1.4 var(--ui);color:var(--t2)}
+.rd-sr b{display:block;margin:3px 0 2px;font:700 15.5px/1.3 var(--ui);color:var(--t1)}
+.rd-lnn{display:flex;gap:22px;margin-bottom:16px}
+.rd-lnn span{display:flex;align-items:baseline;gap:7px;font:500 13px/1 var(--ui);color:var(--t2)}
+.rd-lnn b{font:750 22px/1 var(--display,var(--ui));color:var(--t1)}
+.rd-tr{margin-top:14px}
+.rd-tr>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rd-tr span{font:650 14px/1.3 var(--ui);color:var(--t1)}
+.rd-tr small{font:500 12.5px/1.3 var(--ui);color:var(--t2);text-align:right}
+.rd-tr>i{position:relative;display:block;height:4px;margin:12px 0 9px;border-radius:9px;background:linear-gradient(90deg,rgba(255,211,107,.35),rgba(255,255,255,.12) 50%,rgba(124,200,255,.4))}
+.rd-tr u{position:absolute;left:50%;top:-3px;width:1px;height:10px;background:rgba(255,255,255,.35)}
+.rd-tr em{position:absolute;top:-5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:left .5s var(--sp,ease)}
+.rd-dq{display:grid;gap:10px;margin-top:18px;padding-top:15px;border-top:.5px solid rgba(255,255,255,.09)}
+.rd-dq>span{font:650 14px/1.3 var(--ui);color:var(--t1)}
+.rd-gut{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.rd-gut button{min-width:0;min-height:46px;padding:0 2px;border:0;border-radius:14px;background:rgba(255,255,255,.055);color:var(--t2);font:600 13px/1.1 var(--ui);transition:background .2s,color .2s}
+.rd-gut button.on{background:rgba(255,154,138,.2);color:#ffb3a6;box-shadow:inset 0 0 0 1px rgba(255,154,138,.45)}
+.rd-gut button.ok.on{background:rgba(127,224,176,.18);color:#9ff0c8;box-shadow:inset 0 0 0 1px rgba(127,224,176,.45)}
+.rd-gc .tr-mini{margin-bottom:10px}
+.rd-ring{width:48px;height:48px}
+.rd-ring b{font-size:14px!important}
+.rd-ask{display:grid;gap:11px;margin-top:16px;padding:15px;border-radius:20px;background:rgba(124,200,255,.08);box-shadow:inset 0 0 0 .5px rgba(124,200,255,.3)}
+.rd-ask b{font:650 14.5px/1.35 var(--ui);color:var(--t1)}
+.rd-ask small{display:block;font:500 13px/1.4 var(--ui);color:var(--t2);margin-top:2px}
+.rd-pair{display:flex;align-items:center;gap:16px}
+.rd-pair .rd-sts{grid-template-columns:1fr;gap:12px;margin:0}
+.rd-pair .rd-st{padding:0;background:none;gap:6px 8px}
+.rd-pair .rd-st small{display:none}.rd-pair .rd-st>b{font-size:17px}
+@media (prefers-reduced-motion:reduce){.rd-arc,.rd-line{animation:none}}
+.rd-m b s{margin-left:8px;text-decoration:none;font-weight:500;font-size:13.5px;color:var(--t2)}
 </style>
 </head>
 <body>
@@ -6605,7 +6696,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "251";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "252";</script>
 <script src="foods.96a332b7c2.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -26226,32 +26317,33 @@ function trFinishSave(review){
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
   if(review.energy) w.energy = review.energy;
+  if(review.gut && review.gut.length) w.gut = review.gut;   // v252: how your stomach was
   if(a.fuel && ((a.fuel.items || []).length || a.fuel.none || a.fuel.ago != null)) w.fuel = a.fuel;
   if(a.cont) trJoinParts(w, a, review);
   const st = trWorkoutStats(w);
   const prs = [];
   w.ex.forEach(e => e.sets.forEach(s => { if(s.pr) prs.push({n: e.n, s}); }));
-  const before = {}; try{ w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; }); }catch(e){fault(e,'44-train:825')}
+  const before = {}; try{ w.ex.forEach(e => { const r = trRankOf(e.n); before[e.n] = r ? r.tier : -1; }); }catch(e){fault(e,'44-train:826')}
   trSave(TR_W + w.id, w);
   const idx = trIdx().filter(x => x.id !== w.id);
   idx.push(trIdxRow(w, st));
   idx.sort((p, q) => p.s - q.s);
   trSave(TR_IDX, idx);
   trSaveActive(null); trRestStop(); trUsageCache = null;
-  try{ [...new Set([w.d, a.d])].forEach(d => { if(!isTrainingDay(d)) setTrainingDay(d, true); }); }catch(e){fault(e,'44-train:833')}
-  try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(e){fault(e,'44-train:834')}
-  const ups = []; try{ w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); }); }catch(e){fault(e,'44-train:835')}
-  try{ CS.flushNow(); }catch(e){fault(e,'44-train:836')}
-  try{ trRefresh(); }catch(e){fault(e,'44-train:837')}
-  try{ renderDay(); }catch(e){fault(e,'44-train:838')}
-  const show = () => { try{ trShowSummary(w, st, prs, ups, true); }catch(e){fault(e,'44-train:839')} try{ sfx('dayDone'); buzz('big'); }catch(e){fault(e,'44-train:839')} };
+  try{ [...new Set([w.d, a.d])].forEach(d => { if(!isTrainingDay(d)) setTrainingDay(d, true); }); }catch(e){fault(e,'44-train:834')}
+  try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(e){fault(e,'44-train:835')}
+  const ups = []; try{ w.ex.forEach(e => { const r = trRankOf(e.n); if(r && r.tier > before[e.n] && r.tier >= 0) ups.push({n: e.n, r, was: before[e.n]}); }); }catch(e){fault(e,'44-train:836')}
+  try{ CS.flushNow(); }catch(e){fault(e,'44-train:837')}
+  try{ trRefresh(); }catch(e){fault(e,'44-train:838')}
+  try{ renderDay(); }catch(e){fault(e,'44-train:839')}
+  const show = () => { try{ trShowSummary(w, st, prs, ups, true); }catch(e){fault(e,'44-train:840')} try{ sfx('dayDone'); buzz('big'); }catch(e){fault(e,'44-train:840')} };
   if(review.delay) setTimeout(show, review.delay); else show();
 }
 function trShowSummary(w, st, prs, ups, fresh){
-  if(fresh && !window.__COACH_OLD_FINISH){ try{ return trWrapOpen(w, st, prs, ups); }catch(e){fault(e,'44-train:844')} }
+  if(fresh && !window.__COACH_OLD_FINISH){ try{ return trWrapOpen(w, st, prs, ups); }catch(e){fault(e,'44-train:845')} }
   const burn = trBurn(w), top = trTopUpMl(w.d);
   let prot = null;
-  try{ if(w.d === todayYMD()){ const es = loadEntries(asDate(w.d)); const got = es.reduce((x, e) => x + (e.protein || 0), 0); prot = Math.max(0, Math.round(targetsFor(asDate(w.d)).protein - got)); } }catch(e){fault(e,'44-train:847')}
+  try{ if(w.d === todayYMD()){ const es = loadEntries(asDate(w.d)); const got = es.reduce((x, e) => x + (e.protein || 0), 0); prot = Math.max(0, Math.round(targetsFor(asDate(w.d)).protein - got)); } }catch(e){fault(e,'44-train:848')}
   const t = d => new Date(d).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
   let h = '<div class="tr-fin-t">' + esc(w.name) + (fresh ? ' done' : '') + '</div><div class="tr-mini" style="font-size:13px; margin-top:4px;">' +
     asDate(w.d).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + trWhenTxt(w) + '</div>';
@@ -26263,8 +26355,8 @@ function trShowSummary(w, st, prs, ups, fresh){
   if(prs.length){
     h += '<div class="section-title">New PBs</div><div class="tr-card">' + prs.map(p => '<div class="tr-pbrow">' + trPBBadge() + '<span>' + esc(p.n) + '</span><b>' + esc(trFmtSet(p.s, trEx(p.n))) + '</b></div>').join('') + '</div>';
   }
-  try{ h += trFeedbackHTML(w); }catch(e){fault(e,'44-train:859')}
-  try{ h += trReviewHTML(w); }catch(e){fault(e,'44-train:860')}
+  try{ h += trFeedbackHTML(w); }catch(e){fault(e,'44-train:860')}
+  try{ h += trReviewHTML(w); }catch(e){fault(e,'44-train:861')}
   h += '<div class="section-title">' + (fresh ? 'Added to today' : 'Linked to that day') + '</div><div class="tr-card">' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Marked as a training day</span></div>' +
     '<div class="tr-lk"><span class="tr-ok">✓</span><span>Water target <b>+' + (top / 1000).toFixed(1) + ' L</b> <span class="tr-mini">(' + fmtMins(trVisitsOn(w.d).reduce((x, y) => x + (y.m || 0), 0)) + ' training)</span></span></div>' +
@@ -26324,12 +26416,12 @@ function trOpenWorkout(id){
     const v = k => Array.from(body.querySelectorAll('[data-' + k + ']')).map(i => i.value);
     const r = P ? trSetPartTimes(id, v('pts').map((s, i) => [s, v('pte')[i]])) : trSetTimes(id, body.querySelector('#tr-t-s').value, body.querySelector('#tr-t-e').value);
     if(!r.ok){ body.querySelector('#tr-t-err').textContent = r.why; return; }
-    try{ showToast('Times saved · ' + r.mins + ' min'); }catch(e){fault(e,'44-train:927')} trRefresh(); trOpenWorkout(id);
+    try{ showToast('Times saved · ' + r.mins + ' min'); }catch(e){fault(e,'44-train:928')} trRefresh(); trOpenWorkout(id);
   };
   body.querySelector('#tr-wo-del').onclick = () => {
     if(!confirm('Delete this workout? This cannot be undone.')) return;
     CS.removeItem(TR_W + id); trSave(TR_IDX, trIdx().filter(x => x.id !== id)); trUsageCache = null;
-    closeSheet('tr-fin-backdrop'); trRefresh(); try{ renderDay(); }catch(e){fault(e,'44-train:932')}
+    closeSheet('tr-fin-backdrop'); trRefresh(); try{ renderDay(); }catch(e){fault(e,'44-train:933')}
   };
 }
 function trRenderExercises(box){
@@ -26480,7 +26572,7 @@ function trPeriodSummary(fromYmd, toYmd){
     try{
       const m = CS.getItem(TR_MODE);
       if(m === 'train' || trActive()) setMode('train', true);
-    }catch(e){fault(e,'44-train:1109')}
+    }catch(e){fault(e,'44-train:1110')}
   }, 0);
   document.addEventListener('visibilitychange', () => { if(!document.hidden){ trRestRender(); if(trMode === 'train' && trView === 'workout' && trActive()){ /* clock restarts itself */ trRefresh(); } } });
 })();
@@ -26579,7 +26671,7 @@ function trMuscleWire(root){
     if(!s || !s.lifts.length){ tip.innerHTML = '<b>' + reg + '</b> · not sure yet. Log a ranked lift that works it.'; return; }
     tip.innerHTML = '<div class="tr-row" style="padding:0 0 4px;"><b>' + reg + '</b><span class="tr-mini">' + (s.pct == null ? 'needs one main lift' : TR_MU_LOOK[s.k].n + ' · ~' + s.pct + '%') + '</span></div>' +
       s.lifts.slice(0, 5).map(l => '<div class="tr-row" style="padding:3px 0;"><span style="font-size:13px;">' + esc(l.n) + (l.main ? '' : ' <span class="tr-mini">(helps)</span>') + '</span><span>' + trRankTag(l.r) + '</span></div>').join('');
-    try{ buzz(); }catch(e){fault(e,'44-train:1224')}
+    try{ buzz(); }catch(e){fault(e,'44-train:1225')}
   });
 }
 function trStatLib(group){
@@ -26638,7 +26730,7 @@ window.addEventListener('coach-store-change', ev => {
     const ae = document.activeElement; if(ae && ae.matches && ae.matches('input, textarea')) return;
     if(/^coachtrain:/.test(k) && typeof trMode !== 'undefined' && trMode === 'train') trRefresh();
     else if(/^(calorielog|caloriewater|caloriecomplete):/.test(k)){ renderDay(); }
-  }catch(e){fault(e,'44-train:1290')} }, 150);
+  }catch(e){fault(e,'44-train:1291')} }, 150);
 });
 function trHM(t){ const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function trLastSetAt(a){ let m = 0; (a.ex || []).forEach(e => e.sets.forEach(q => { if(q.done && q.at > m) m = q.at; })); return m || null; }
@@ -26655,8 +26747,8 @@ function trSetTimes(id, sHM, eHM){
   w.start = st; w.end = en; trSave(TR_W + id, w);
   const mins = trWorkoutStats(w).mins;
   trSave(TR_IDX, trIdx().map(x => x.id === id ? Object.assign({}, x, {s: st, m: mins}) : x).sort((p, q) => p.s - q.s));
-  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'44-train:1311')}
-  try{ renderDay(); }catch(e){fault(e,'44-train:1312')}
+  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'44-train:1312')}
+  try{ renderDay(); }catch(e){fault(e,'44-train:1313')}
   return {ok: true, mins};
 }
 function trEditWorkout(id){
@@ -26699,14 +26791,14 @@ function trEditWorkout(id){
     Object.keys(w0).forEach(k => { if(!(k in out) && k !== 'ex') out[k] = w0[k]; });
     out.ex = w.ex.map(e => { const ch = e._ch || e.sets.some(s => s._ch);
       const ne = Object.assign({}, e, {sets: e.sets.map(s => { const o = Object.assign({}, s); delete o._ch; o.done = true; return o; })}); delete ne._ch;
-      if(ch){ try{ trPBMark(ne, out.id); }catch(_){fault(_,'44-train:1357')} ne.sets.forEach(q => { if(q.pr) q.pr = 1; else delete q.pr; }); }
+      if(ch){ try{ trPBMark(ne, out.id); }catch(_){fault(_,'44-train:1358')} ne.sets.forEach(q => { if(q.pr) q.pr = 1; else delete q.pr; }); }
       return ne; });
     trSave(TR_W + out.id, out);
     const s2 = trWorkoutStats(out);
     trSave(TR_IDX, trIdx().map(x => x.id === out.id ? Object.assign({}, x, {n: out.name, s: st, v: s2.vol, k: s2.sets, m: s2.mins, x: out.ex.map(e => e.n)}) : x).sort((p, q) => p.s - q.s));
-    trUsageCache = null; try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(_){fault(_,'44-train:1362')}
-    try{ renderDay(); }catch(_){fault(_,'44-train:1363')} trRefresh();
-    try{ showToast('Workout updated'); }catch(_){fault(_,'44-train:1364')}
+    trUsageCache = null; try{ dataEpoch++; scoreEpoch++; logEpoch++; }catch(_){fault(_,'44-train:1363')}
+    try{ renderDay(); }catch(_){fault(_,'44-train:1364')} trRefresh();
+    try{ showToast('Workout updated'); }catch(_){fault(_,'44-train:1365')}
     trOpenWorkout(out.id);
   };
   w._s = trHM(w.start); w._e = trHM(w.end || w.start);
@@ -27425,6 +27517,7 @@ function trReviewOpen(a){
   h += '<div class="section-title">Finished at</div><div class="tr-card tr-times"><label><span>Finished</span><input type="time" id="tr-rv-end" value="' + trHM(endG) + '"></label>' +
     '<span class="tr-mini">' + (a.cont ? 'Picked up ' : 'Started ') + trHM(a.start) + (lastAt ? ' · last set ' + trHM(lastAt) : '') + '</span></div>';
   h += '<div class="section-title">' + (a.cont ? 'How did this part feel?' : 'How did it feel?') + '</div><div class="tr-en">' + TR_ENERGY.map((t, i) => '<button class="tr-en-b e' + (i + 1) + '" data-en="' + (i + 1) + '"><b>' + (i + 1) + '</b><small>' + t + '</small></button>').join('') + '</div>';
+  h += '<div class="section-title">How was your stomach?</div>' + rdGutChips(null, 'data-gut');
   if(miss.list.length){
     h += '<div class="section-title">Anything missed? Why?</div>';
     h += miss.list.map((m, i) => '<div class="tr-card tr-miss" data-mi="' + i + '"><div class="tr-row"><span>' + esc(m.n) + '</span><span class="tr-mini">' +
@@ -27449,26 +27542,27 @@ function trReviewOpen(a){
   h += '<button class="save-btn tr-rv-save" id="tr-rev-save">Save workout</button><button class="tr-ghost" id="tr-rev-back">Keep going</button>';
   box.innerHTML = h;
   box.querySelectorAll('.tr-en-b').forEach(b => b.onclick = () => {
-    rv.energy = Number(b.dataset.en); box.querySelectorAll('.tr-en-b').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){fault(e,'44f-train-finish:93')}
+    rv.energy = Number(b.dataset.en); box.querySelectorAll('.tr-en-b').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){fault(e,'44f-train-finish:95')}
   });
+  box.querySelectorAll('[data-gut]').forEach(b => b.onclick = () => { rv.gut = rdGutPick(rv.gut, b.dataset.gut); box.querySelectorAll('[data-gut]').forEach(x => x.classList.toggle('on', rv.gut.indexOf(x.dataset.gut) >= 0)); try{ tick(); }catch(e){fault(e,'44f-train-finish:97')} });
   box.querySelectorAll('.tr-miss').forEach(c => { const m = miss.list[Number(c.dataset.mi)];
     c.querySelectorAll('.tr-why-b').forEach(b => b.onclick = () => {
       const on = !b.classList.contains('on'); c.querySelectorAll('.tr-why-b').forEach(x => x.classList.remove('on'));
       if(on){ b.classList.add('on'); rv.why[m.n] = b.textContent; } else delete rv.why[m.n];
-      try{ tick(); }catch(e){fault(e,'44f-train-finish:99')}
+      try{ tick(); }catch(e){fault(e,'44f-train-finish:102')}
     }); });
   box.querySelectorAll('.tr-pbq').forEach(c => { const r = ask[Number(c.dataset.pq)];
-    c.querySelectorAll('[data-pqh]').forEach(b => b.onclick = () => { r.how = b.dataset.pqh; c.querySelectorAll('[data-pqh]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){fault(e,'44f-train-finish:102')} }); });
-  box.querySelectorAll('[data-rtq]').forEach(b => b.onclick = () => { rv.rt = b.dataset.rtq; box.querySelectorAll('[data-rtq]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){fault(e,'44f-train-finish:103')} });
+    c.querySelectorAll('[data-pqh]').forEach(b => b.onclick = () => { r.how = b.dataset.pqh; c.querySelectorAll('[data-pqh]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){fault(e,'44f-train-finish:105')} }); });
+  box.querySelectorAll('[data-rtq]').forEach(b => b.onclick = () => { rv.rt = b.dataset.rtq; box.querySelectorAll('[data-rtq]').forEach(x => x.classList.toggle('on', x === b)); try{ tick(); }catch(e){fault(e,'44f-train-finish:106')} });
   box.querySelector('#tr-rev-back').onclick = () => closeSheet('tr-rev-backdrop');
   box.querySelector('#tr-rev-save').onclick = () => {
     const btn = box.querySelector('#tr-rev-save'); if(btn.disabled) return; btn.disabled = true;
-    try{ if(pbRows.length) trGymCommit(pbRows); }catch(e){fault(e,'44f-train-finish:107')}
-    try{ const cur = trActive(); if(cur && (rv.rt === 'update' || rv.rt === 'new')){ const got = trRoutineApply(cur, rv.rt); if(got) setTimeout(() => { try{ showToast(rv.rt === 'new' ? 'Saved as a routine' : 'Routine updated'); }catch(e){fault(e,'44f-train-finish:108')} }, HANDOFF * 3); } }catch(e){fault(e,'44f-train-finish:108')}
-    try{ const v = box.querySelector('#tr-rv-end').value; let e = trTimeOn(a.start, v); if(e != null){ if(e <= a.start) e += 864e5; if(e - a.start <= 6 * 3600e3) rv.end = e; } }catch(e){fault(e,'44f-train-finish:109')}
+    try{ if(pbRows.length) trGymCommit(pbRows); }catch(e){fault(e,'44f-train-finish:110')}
+    try{ const cur = trActive(); if(cur && (rv.rt === 'update' || rv.rt === 'new')){ const got = trRoutineApply(cur, rv.rt); if(got) setTimeout(() => { try{ showToast(rv.rt === 'new' ? 'Saved as a routine' : 'Routine updated'); }catch(e){fault(e,'44f-train-finish:111')} }, HANDOFF * 3); } }catch(e){fault(e,'44f-train-finish:111')}
+    try{ const v = box.querySelector('#tr-rv-end').value; let e = trTimeOn(a.start, v); if(e != null){ if(e <= a.start) e += 864e5; if(e - a.start <= 6 * 3600e3) rv.end = e; } }catch(e){fault(e,'44f-train-finish:112')}
     rv.delay = HANDOFF;
-    try{ trFinishSave(rv); }catch(e){fault(e,'44f-train-finish:111')}
-    if(trActive()){ try{ trFinishSave({energy: rv.energy, why: rv.why, end: rv.end, delay: HANDOFF, plain: true}); }catch(e){fault(e,'44f-train-finish:113')} }
+    try{ trFinishSave(rv); }catch(e){fault(e,'44f-train-finish:114')}
+    if(trActive()){ try{ trFinishSave({energy: rv.energy, gut: rv.gut, why: rv.why, end: rv.end, delay: HANDOFF, plain: true}); }catch(e){fault(e,'44f-train-finish:116')} }
     closeSheet('tr-rev-backdrop');
   };
   openSheet('tr-rev-backdrop');
@@ -27478,7 +27572,8 @@ function trReviewHTML(w){
   if(w.energy) h += '<div class="section-title">How it felt</div><div class="tr-card"><div class="tr-row"><span>How it felt</span><span><b>' + TR_ENERGY[w.energy - 1] + '</b> <span class="tr-mini">' + w.energy + '/5</span></span></div></div>';
   if(w.missed && w.missed.length) h += '<div class="section-title">Missed</div><div class="tr-card">' + w.missed.map(m => '<div class="tr-row"><span>' + esc(m.n) +
     '</span><span>' + (m.all ? 'skipped' : m.sets + ' set' + (m.sets === 1 ? '' : 's')) + (m.why ? ' <span class="tr-mini">· ' + esc(m.why) + '</span>' : '') + '</span></div>').join('') + '</div>';
-  if(w.fuel || (w.start && !(w.pre && w.pre.length))){ try{ h += trFuelReviewHTML(w); }catch(e){fault(e,'44f-train-finish:126')} }
+  if(w.start && w.id) try{ h += rdGutHTML(w); }catch(e){fault(e,'44f-train-finish:128')}
+  if(w.fuel || (w.start && !(w.pre && w.pre.length))){ try{ h += trFuelReviewHTML(w); }catch(e){fault(e,'44f-train-finish:130')} }
   else if(w.pre && w.pre.length){
     const k = w.pre.reduce((n, f) => n + (f.kcal || 0), 0), c = w.pre.reduce((n, f) => n + (f.carbs || 0), 0), p = w.pre.reduce((n, f) => n + (f.protein || 0), 0);
     h += '<div class="section-title">Before you lifted</div><div class="tr-card">' + w.pre.map(f => '<div class="tr-pre-f"><span>' + esc(f.name) + '</span><span>' +
@@ -27498,7 +27593,7 @@ function trPBToast(n, s, x){
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
     setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 400); }, 2600);
-  }catch(e){fault(e,'44f-train-finish:148')}
+  }catch(e){fault(e,'44f-train-finish:152')}
 }
 
 const TR_FUEL_WHEN = [[15, 'Under 30 min'], [45, '30–60 min'], [90, '1–2 h'], [150, '2–3 h'], [240, '3 h+']];
@@ -28925,7 +29020,7 @@ function ptSnapshot(){
       const w = trLoadW(x.id); if(!w) return null;
       let sc = null; try{ sc = trSessionScore(w, trCompare(w).cmp).score; }catch(e){fault(e,'48-pt:168')}
       return {id: x.id, d: w.d, name: w.name, start: w.start || null, end: w.end || null, mins: Math.max(0, Math.round(trTrainedMs(w) / 60000)),
-        energy: w.energy || null, score: sc, note: w.note ? String(w.note).slice(0, 400) : '', gym: w.gym || '',
+        energy: w.energy || null, gut: trParts(w) ? w.parts.map(p => p.gut || null) : w.gut || null, score: sc, note: w.note ? String(w.note).slice(0, 400) : '', gym: w.gym || '',
         missed: w.missed || null,
         ex: (w.ex || []).map(e => ({n: e.n, note: e.note ? String(e.note).slice(0, 200) : '', ss: e.ss || '',
           sets: e.sets.filter(s => s.done).map(s => [s.kg == null ? null : s.kg, s.reps == null ? null : s.reps]),
@@ -30260,7 +30355,7 @@ function fuelFoods(T, wid){
 }
 function fuelModel(ds, opts){
   opts = opts || {};
-  const S = opts.T ? {t: opts.T, src: 'done', id: opts.wid} : fuelSession(ds); if(!S) return null;
+  const S = opts.T ? {t: opts.T, src: 'done', id: opts.wid} : fuelSession(ds) || (opts.free && ds === todayYMD() ? {t: opts.now || Date.now(), src: 'free', timed: false} : null); if(!S) return null;   // v252: free = no session today, how ready are you anyway
   const nowT = opts.now || Date.now();
   const late = S.src === 'plan' && !opts.T && ds === todayYMD() && nowT > S.t;
   const T = late ? nowT : S.t, kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75;
@@ -30283,28 +30378,29 @@ function fuelModel(ds, opts){
     if(x.at >= T - 2 * FUEL_H && f2 > 0) v -= (20 - pts.light) * x.f / f2;
     x.fx = v; x.inWin = x.at >= T - 4 * FUEL_H; x.near = x.at >= T - 2 * FUEL_H;
   });
-  return {ds, T, src: S.src, timed: S.timed !== false, kg, cT, need, stoNeed, c24, cWin, f2, pts, score, word: fuelWord(score), foods, upcoming: S.src === 'plan' && (now < T || late), late, planT: S.t};
+  return rdUpgrade({ds, T, src: S.src, timed: S.timed !== false, kg, cT, need, stoNeed, c24, cWin, f2, pts, score, word: fuelWord(score), foods, upcoming: S.src === 'free' || (S.src === 'plan' && (now < T || late)), late, planT: S.t}, opts);
 }
 const FUEL_MEMO = {idxRaw: null, byDay: null, days: new Map()};
 function fuelIdxByDay(){
-  let raw = ''; try{ raw = CS.getItem(TR_IDX) || ''; }catch(e){fault(e,'51-fuel-gauge:124')}
+  let raw = ''; try{ raw = CS.getItem(TR_IDX) || ''; }catch(e){fault(e,'51-fuel-gauge:125')}
   if(raw !== FUEL_MEMO.idxRaw){ FUEL_MEMO.idxRaw = raw; FUEL_MEMO.byDay = new Map(); FUEL_MEMO.days.clear();
-    let list = []; try{ list = JSON.parse(raw || '[]') || []; }catch(e){fault(e,'51-fuel-gauge:126')}
+    let list = []; try{ list = JSON.parse(raw || '[]') || []; }catch(e){fault(e,'51-fuel-gauge:127')}
     list.forEach(x => { if(!x.s) return; trVisits(x).forEach(v => { const o = FUEL_MEMO.byDay.get(v.d); if(!o || v.s < o.s) FUEL_MEMO.byDay.set(v.d, v); }); }); }
   return FUEL_MEMO.byDay;
 }
 function fuelDayScore(ds){
   const w = fuelIdxByDay().get(ds); if(!w) return null;
-  let a = '', b = '', t = ''; try{ a = CS.getItem(dkey(asDate(ds))) || ''; b = CS.getItem(dkey(addDays(asDate(ds), -1))) || ''; t = CS.getItem(snapKey(asDate(ds))) || ''; }catch(e){fault(e,'51-fuel-gauge:132')}
+  let a = '', b = '', t = ''; const D = asDate(ds), K = i => CS.getItem(dkey(addDays(D, -i))) || ''; try{ a = K(0); b = K(1); t = (CS.getItem(snapKey(D)) || '') + (rdOn(ds) ? rdHash(K(2)) + '|' + rdHash(K(3)) + '|' + rdDairy() : ''); }catch(e){fault(e,'51-fuel-gauge:133')}
   const hit = FUEL_MEMO.days.get(ds);
   if(hit && hit.a === a && hit.b === b && hit.t === t && hit.w === w.s) return hit.v;
   const P = w.n > 1 ? trVisitsOn(ds).filter(x => x.id === w.id) : [w];
-  const M = P.map(p => ({m: fuelModel(ds, {T: p.s, wid: w.id}), min: p.m || 1})).filter(x => x.m), sc = M.length > 1 ? fuelAvg(M.map(x => ({score: x.m.score, min: x.min}))) : M.length ? M[0].m.score : null;
+  const M = P.map(p => ({m: fuelModel(ds, {T: p.s, wid: w.id, lite: 1}), min: p.m || 1})).filter(x => x.m), sc = M.length > 1 ? fuelAvg(M.map(x => ({score: x.m.score, min: x.min}))) : M.length ? M[0].m.score : null;
   const v = sc == null ? null : {score: sc, word: fuelWord(sc)};
   FUEL_MEMO.days.set(ds, {a, b, t, w: w.s, v}); return v;
 }
 function fuelAdvice(m){
   if(!m) return '';
+  if(m.v === 2) return rdAdvice(m);
   if(m.late){ const more = Math.max(0, m.need - Math.round(m.cWin)), snack = Math.min(35, more);
     return 'Planned for ' + fuelHM(m.planT) + ', not started yet, so this keeps counting until you press Start. ' +
       (snack >= 15 ? 'Short on top-up: about <b>' + snack + ' g easy carbs</b> before you go.' : 'You\'re fuelled. Go when you\'re ready.'); }
@@ -30312,7 +30408,7 @@ function fuelAdvice(m){
   if(!m.upcoming) return m.src === 'live' ? 'You started on ' + m.score + ' (' + m.word.toLowerCase() + ').' : 'You started this session on ' + m.score + ' (' + m.word.toLowerCase() + ').';
   const more = Math.max(0, m.need - Math.round(m.cWin)), from = m.T - 4 * FUEL_H, to = m.T - 30 * 60000;
   const a = [];
-  if(more > 5){ let ideas = []; try{ ideas = fuelCarbIdeas(more); }catch(e){fault(e,'51-fuel-gauge:151')}
+  if(more > 5){ let ideas = []; try{ ideas = fuelCarbIdeas(more); }catch(e){fault(e,'51-fuel-gauge:153')}
     a.push('Have about <b>' + more + ' g carbs</b> ' + (Date.now() >= from ? 'before ' + fuelHM(to) : 'between ' + fuelHM(from) + ' and ' + fuelHM(to)) + (ideas.length ? ' (' + esc(ideas.map(x => x.name).join(' + ')) + ' would do it)' : '')); }
   if(m.c24 < m.stoNeed * 0.7 && Date.now() < m.T - 4 * FUEL_H) a.push('a proper carb meal first');
   if(m.f2 > 15 || Date.now() > m.T - 2 * FUEL_H) a.push('keep fat light from ' + fuelHM(m.T - 2 * FUEL_H));
@@ -30324,6 +30420,7 @@ function fuelRingHTML(p, col, label){
     '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * v).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 23 23)"/></svg><b>' + label + '</b></span>';
 }
 function fuelShort(m){
+  if(m.v === 2) return rdShort(m);
   if(m.late) return 'Not started yet · still counting';
   if(!m.upcoming) return m.src === 'live' ? 'Training now' : 'You started on ' + m.score;
   const more = Math.max(0, m.need - Math.round(m.cWin));
@@ -30354,29 +30451,29 @@ function fuelRenderHome(){
   const day = document.getElementById('view-day'); if(!day) return;
   let box = document.getElementById('fg-card');
   const ds = ymd(currentDate), isToday = ds === todayYMD();
-  let m = null; try{ m = isToday ? fuelModel(ds) : null; }catch(e){fault(e,'51-fuel-gauge:199')}
-  if(!m && isToday){ try{ if(fuelRenderTomorrow(day, box)) return; }catch(e){fault(e,'51-fuel-gauge:200')} }
+  let m = null; try{ m = isToday ? fuelModel(ds) : null; }catch(e){fault(e,'51-fuel-gauge:202')}
+  if(!m && isToday){ try{ if(fuelRenderTomorrow(day, box)) return; }catch(e){fault(e,'51-fuel-gauge:203')} }
   if(!m){ if(box) box.remove(); return; }
   if(box && box.dataset.kind === 'tmr'){ box.remove(); box = null; }
   if(!box){ box = document.createElement('button'); box.id = 'fg-card'; box.className = 'fg-card';
     const wk = document.getElementById('c2-week'); day.insertBefore(box, wk ? wk.nextSibling : day.firstChild); }
   const V = m.src === 'done' ? trVisitsOn(ds).filter(v => v.id === (trVisitsOn(ds)[0] || {}).id) : [], D = V.length > 1 ? fuelDayScore(ds) : null;
   const vs = D ? V.map(v => fuelModel(ds, {T: v.s, wid: v.id}).score) : null;
-  if(D) m = Object.assign({}, m, {score: D.score, word: D.word});
+  if(D) m = Object.assign({}, m, {score: D.score, word: D.word}, m.v === 2 ? (() => { const G = V.map(v => ({m: fuelModel(ds, {T: v.s, wid: v.id, lite: 1}), min: v.m || 1})), av = k => fuelAvg(G.map(g => ({score: g.m[k], min: g.min}))); return {fuel: av('fuel'), com: av('com')}; })() : {});
   const when = D ? 'Trained at ' + V.map(v => fuelHM(v.s)).join(' and ') : m.late ? 'Planned ' + fuelHM(m.planT) + ' · not started' : m.src === 'plan' ? (m.timed ? 'Gym at ' + fuelHM(m.T) : 'Gym today') : m.src === 'live' ? 'Training now' : 'Trained at ' + fuelHM(m.T);
-  const sig = m.score + (vs || '') + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2);
+  const sig = m.score + (vs || '') + '|' + when + '|' + Math.round(m.cWin) + '|' + Math.round(m.f2) + (m.v === 2 ? '|' + m.fuel + '|' + m.com + '|' + rdShort(m) : '');
   if(box.dataset.sig === sig) return;
   const first = !box.dataset.sig; box.dataset.sig = sig;
   box.classList.add('fg-slim');
-  box.innerHTML = fuelRingHTML(m.score / 100, fuelCol(m.score), m.score) +
+  box.innerHTML = (m.v === 2 ? rdRing(m) : fuelRingHTML(m.score / 100, fuelCol(m.score), m.score)) +
     '<div class="fs2-t"><div class="fs2-k">' + TR_FUEL_I.bolt + 'Fuel Gauge<em>' + esc(when) + '</em></div>' +
     '<div class="fs2-w"><b style="color:' + fuelCol(m.score) + '">' + esc(m.word) + '</b><span>' + (vs ? 'You started on ' + vs.join(', then ') : fuelShort(m)) + '</span></div></div>' +
     '<span class="fs2-go">›</span>';
   if(first) box.classList.add('fg-in');
-  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:220')} fuelOpen(ds, 'fuel'); };
+  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:223')} fuelOpen(ds, 'fuel'); };
 }
 function fuelRenderTomorrow(day, box){
-  const tds = ymd(addDays(new Date(), 1)); let pt = null; try{ pt = planTimeFor(tds); }catch(e){fault(e,'51-fuel-gauge:225')}
+  const tds = ymd(addDays(new Date(), 1)); let pt = null; try{ pt = planTimeFor(tds); }catch(e){fault(e,'51-fuel-gauge:228')}
   if(pt == null) return false;
   const t = snapFor(new Date()), cT = (t && t.carbs) || (targets && targets.carbs) || 300, need = Math.round(cT * 0.9);
   const c = loadEntriesRO(new Date()).reduce((a, e) => a + (e.supp ? 0 : Number(e.carbs) || 0), 0), p = Math.min(1, c / need), left = Math.max(0, need - Math.round(c));
@@ -30389,11 +30486,11 @@ function fuelRenderTomorrow(day, box){
     '<div class="fs2-t"><div class="fs2-k tm">' + TR_FUEL_I.bolt + 'Tomorrow\'s tank<em>Gym tomorrow' + (pt ? ' at ' + pt : '') + '</em></div>' +
     '<div class="fs2-w"><b>' + (left > 20 ? 'Fill up today' : 'Stores on track') + '</b><span>' + (left > 20 ? 'About ' + left + ' g more carbs today' : Math.round(c) + ' of ' + need + ' g carbs in') + '</span></div></div>' +
     '<span class="fs2-go">›</span>';
-  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:238')} fuelOpen(tds, 'fuel'); };
+  box.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:241')} fuelOpen(tds, 'fuel'); };
   return true;
 }
 function fuelCarbIdeas(need){
-  let hist = []; try{ hist = eatenHistory(); }catch(e){fault(e,'51-fuel-gauge:243')}
+  let hist = []; try{ hist = eatenHistory(); }catch(e){fault(e,'51-fuel-gauge:246')}
   const pool = hist.slice().sort((a, b) => b.rank - a.rank).slice(0, 120).map(r => { const e = r.last || {}, k = Number(e.kcal) || 0, c = Number(e.carbs) || 0, f = Number(e.fat) || 0;
     return {name: r.name, c, f, k, e}; }).filter(x => x.k > 0 && x.c >= 15 && x.c * 4 >= 0.6 * x.k && x.f * 9 <= 0.2 * x.k && fuelKind(x.e) === 'food').slice(0, 12);
   if(!pool.length) return [];
@@ -30407,28 +30504,33 @@ function fuelOpen(ds, focus, part){
   ds = ds || todayYMD();
   const body = document.getElementById('tr-fin-body'); if(!body) return;
   const V = trActive() && trActive().d === ds ? [] : trVisitsOn(ds).filter((v, i, l) => v.id === l[0].id), vi = V.length > 1 ? Math.min(part == null ? V.length - 1 : part, V.length - 1) : null;
-  let m = null; try{ m = vi == null ? fuelModel(ds) : fuelModel(ds, {T: V[vi].s, wid: V[vi].id}); }catch(e){fault(e,'51-fuel-gauge:260')}
+  let m = null; try{ m = vi == null ? fuelModel(ds, {free: 1}) : fuelModel(ds, {T: V[vi].s, wid: V[vi].id}); }catch(e){fault(e,'51-fuel-gauge:263')}
   const es = loadEntries(asDate(ds)), t = snapFor(asDate(ds)), md = macroDay(es, t);
   let h = '<div class="fg-page"><div class="fg-ph"><span class="fu-ic">' + TR_FUEL_I.bolt + '</span><div><div class="tr-fin-t">Fuel</div><div class="tr-mini">' +
     esc(asDate(ds).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})) + '</div></div></div>';
   if(vi != null) h += '<div class="tabs fp-tabs">' + V.map((v, i) => '<button type="button" class="tab' + (i === vi ? ' active' : '') + '" data-fov="' + i + '">Part ' + (v.i + 1) + ' · ' + fuelHM(v.s) + '</button>').join('') + '</div>';
+  RD_LIVE.part = part;
   if(m){
-    h += '<div class="fg-big"><div class="fg-dial big">' + fuelGaugeSVG(m.score, true) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' +
+    if(m.v === 2){ if(m.src === 'free') h += '<p class="fg-tip">No session planned today. This is how ready you\u2019d be if you trained anyway.</p>';
+      h += '<div id="rd-live">' + rdTopHTML(m) + '</div>' + (rdDairy() == null ? '<div class="rd-ask"><b>Does dairy bother your stomach?<small>Your Fuel Gauge will allow for how much you had and what kind.</small></b><div class="rx-seg">' + ['No', 'A bit', 'A lot'].map((t, i) => '<button type="button" data-rdd="' + i + '">' + t + '</button>').join('') + '</div></div>' : ''); }
+    else h += '<div class="fg-big"><div class="fg-dial big">' + fuelGaugeSVG(m.score, true) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' +
       '<p class="fg-adv">' + fuelAdvice(m) + '</p></div>' + fuelPartBars(m);
-    const lifts = m.foods.filter(x => x.fx >= 0.5).sort((a, b) => b.fx - a.fx), drags = m.foods.filter(x => x.fx <= -0.5).sort((a, b) => a.fx - b.fx);
-    const rest = m.foods.filter(x => x.fx > -0.5 && x.fx < 0.5);
+    const old = m.v === 2 ? x => x.at < m.at - 10 * FUEL_H : () => false;
+    const lifts = m.foods.filter(x => x.fx >= 0.5 && !old(x)).sort((a, b) => b.fx - a.fx), drags = m.foods.filter(x => x.fx <= -0.5).sort((a, b) => a.fx - b.fx);
+    const rest = m.foods.filter(x => x.fx > -0.5 && x.fx < 0.5 && !old(x)), older = m.foods.filter(old).sort((a, b) => b.c - a.c);
     const tlab = x => (ymd(new Date(x.at)) !== ds ? new Date(x.at).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' : '') + fuelHM(x.at);
     const row = (x, k) => {
-      let good = null; try{ if(x.e) good = mealScore([x.e]); }catch(e){fault(e,'51-fuel-gauge:272')}
-      const why = x.fx < 0 ? (good != null && good >= 70 ? 'Good food, wrong time: ' : '') + Math.round(x.f) + ' g fat within 2 h' :
+      let good = null; try{ if(x.e) good = mealScore([x.e]); }catch(e){fault(e,'51-fuel-gauge:280')}
+      const why = m.v === 2 ? [x.up >= 0.5 ? '+' + Math.round(x.up) + ' fuel' : '', x.dn >= 0.5 ? '\u2212' + Math.round(x.dn) + ' comfort' : ''].filter(Boolean).join(' \u00b7 ') || Math.round(x.c) + ' g carbs, used by now' : x.fx < 0 ? (good != null && good >= 70 ? 'Good food, wrong time: ' : '') + Math.round(x.f) + ' g fat within 2 h' :
         (x.inWin ? Math.round(x.c) + ' g carbs · topped you up' : Math.round(x.c) + ' g carbs · filled your stores');
       const canMove = x.src === 'day' && x.id;
       return '<div class="fg-f ' + k + '"><span class="fg-fx">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span><div class="fg-fb"><b>' + esc(x.name) + '</b><small>' + esc(why) + (x.src === 'fuel' ? ' · pre-workout log' : '') + '</small></div>' +
         (canMove ? '<button class="fg-t" data-fgt="' + esc(x.ds + '|' + x.id) + '">' + tlab(x) + '</button>' : '<span class="fg-t ro">' + tlab(x) + '</span>') + '</div>';
     };
-    h += '<div class="fg-sec"><span class="up">Lifting it</span><small>' + lifts.length + '</small></div>' + (lifts.length ? lifts.map(x => row(x, 'up')).join('') : '<div class="fg-none">No carbs in yet. Every carb you eat before the gym lifts this.</div>');
+    h += '<div class="fg-sec"><span class="up">Lifting it</span><small>' + lifts.length + '</small></div>' + (lifts.length ? lifts.map(x => row(x, 'up')).join('') : '<div class="fg-none">' + (m.v === 2 ? 'Nothing is adding more than it costs right now.' : 'No carbs in yet. Every carb you eat before the gym lifts this.') + '</div>');
     if(drags.length) h += '<div class="fg-sec"><span class="dn">Dragging it</span><small>' + drags.length + '</small></div>' + drags.map(x => row(x, 'dn')).join('');
     if(rest.length) h += '<details class="fg-rest"><summary>No effect · ' + rest.length + '</summary>' + rest.map(x => row(x, 'no')).join('') + '</details>';
+    if(older.length) h += '<details class="fg-rest"><summary>Earlier food, now in your stores · ' + older.length + '</summary>' + older.map(x => row(x, x.fx >= 0.5 ? 'up' : 'no')).join('') + '</details>';
     h += '<p class="fg-tip">Times are when you logged it. Ate it earlier? Tap the time.</p>';
   } else {
     h += ds === todayYMD() ? '<div class="fg-empty"><b>No session today</b><span>Plan one and the gauge shows what your food is doing for it.</span><button class="fg-btn" id="fg-plan">Plan this week</button></div>'
@@ -30441,13 +30543,14 @@ function fuelOpen(ds, focus, part){
       bar('Fat', md.f, t.fat, 'f' + (md.f > t.fat * 1.1 ? ' over' : ''), md.f > t.fat * 1.1 ? Math.round(md.f - t.fat * 1.1) + ' g over full marks' : 'On target') + '</div>';
   }
   h += fuelSourcesHTML();
-  h += '<details class="fg-how"><summary>How this works</summary><p><b>Stores</b>: carbs yesterday and today before the session, against 90% of your carb target for that time. Muscles store carbs as fuel over the day before, not just the hour before.</p>' +
+  if(!m || m.v === 2) h += rdLearnHTML() + rdHowHTML();
+  else h += '<details class="fg-how"><summary>How this works</summary><p><b>Stores</b>: carbs yesterday and today before the session, against 90% of your carb target for that time. Muscles store carbs as fuel over the day before, not just the hour before.</p>' +
     '<p><b>Top-up</b>: carbs in the 4 hours before, against 1 g per kg of you (' + Math.round((typeof trWeightKg === 'function' && trWeightKg()) || 75) + ' g). Guidelines say 1–4 g per kg in the 1–4 hours before training.</p>' +
     '<p><b>Light</b>: fat in the 2 hours before. Up to 15 g is fine. Fat digests slowly and can sit heavy while you lift.</p>' +
     '<p class="fg-src">Sources: ACSM, Academy of Nutrition and Dietetics and Dietitians of Canada joint position, Nutrition and Athletic Performance (2016). King et al., Sports Medicine (2022): carbs before lifting add volume, mostly in sessions over 45 min.</p></details>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
-  body.innerHTML = h;
-  body.querySelectorAll('[data-fov]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:301')} fuelOpen(ds, null, Number(b.dataset.fov)); });
+  body.innerHTML = h; rdLiveWire(body, m && m.v === 2 ? m : null, ds);
+  body.querySelectorAll('[data-fov]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){fault(e,'51-fuel-gauge:311')} fuelOpen(ds, null, Number(b.dataset.fov)); });
   body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
   const pb = body.querySelector('#fg-plan'); if(pb) pb.onclick = () => { closeSheet('tr-fin-backdrop'); setTimeout(() => planOpen(planMon(new Date())), HANDOFF); };
   body.querySelectorAll('[data-fgt]').forEach(b => b.onclick = () => {
@@ -30459,8 +30562,8 @@ function fuelOpen(ds, focus, part){
       const list = loadEntries(asDate(d0)), e = list.find(x => x.id === id); if(!e) return;
       const mins = Number(c.dataset.fgs);
       if(!mins) delete e.eat; else { const base = Object.assign({}, e); delete base.eat; e.eat = fuelEatAt(base, d0) - mins * 60000; }
-      saveEntries(asDate(d0), list); try{ tick(); dataEpoch++; scoreEpoch++; }catch(err){fault(err,'51-fuel-gauge:313')}
-      fuelOpen(ds, focus, vi); try{ renderDay(); }catch(err){fault(err,'51-fuel-gauge:314')}
+      saveEntries(asDate(d0), list); try{ tick(); dataEpoch++; scoreEpoch++; }catch(err){fault(err,'51-fuel-gauge:323')}
+      fuelOpen(ds, focus, vi); try{ renderDay(); }catch(err){fault(err,'51-fuel-gauge:324')}
     });
   });
   body.querySelectorAll('[data-fsw]').forEach(b => b.onclick = () => {
@@ -30478,7 +30581,7 @@ const FUEL_DRINK_UNITS = /^(drink|cup|mug|glass|bottle|can|carton|shot|pint|shak
 function fuelKind(f){
   if(!f) return 'food';
   const name = String(f.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  let d = false; try{ d = nsIsDrink(f); }catch(e){fault(e,'51-fuel-gauge:342')}
+  let d = false; try{ d = nsIsDrink(f); }catch(e){fault(e,'51-fuel-gauge:352')}
   return d || f.basis === 'ml' || FUEL_DRINK_UNITS.test(String(f.unit || '').trim()) || FUEL_DRINKY.test(name) ? 'drink' : 'food';
 }
 function fuelFatty(f){ return f && f.kcal100 > 0 && (Number(f.f100) || 0) * 9 >= FUEL_FAT_SHARE * f.kcal100 && (Number(f.f100) || 0) >= 8; }
@@ -30499,8 +30602,8 @@ function fuelMacroSwaps(food, limit){
     seen.add(low); seen.add(head); out.push({food: f, name: f.name, where, h});
   };
   if(fam){
-    try{ eatenHistory().forEach(r => consider(r.name, () => per100From(r.last), 'you eat this')); }catch(e){fault(e,'51-fuel-gauge:365')}
-    try{ loadMyFoods().forEach(x => consider(x.name, () => myFoodToFood(x), 'your food')); }catch(e){fault(e,'51-fuel-gauge:366')}
+    try{ eatenHistory().forEach(r => consider(r.name, () => per100From(r.last), 'you eat this')); }catch(e){fault(e,'51-fuel-gauge:375')}
+    try{ loadMyFoods().forEach(x => consider(x.name, () => myFoodToFood(x), 'your food')); }catch(e){fault(e,'51-fuel-gauge:376')}
   }
   if(out.length < 2 && FUEL_SNACKY.test(String(food.name))) FUEL_CARB_PICKS.forEach(n => { const row = LOCAL_FOODS.find(r => r[0] === n); if(row) consider(row[0], () => localToFood(row), 'more fuel', true); });
   out.sort((a, b) => (b.where === 'you eat this' ? 1 : 0) - (a.where === 'you eat this' ? 1 : 0) || (b.h || 0) - (a.h || 0));
@@ -30515,7 +30618,7 @@ function fuelSwapHTML(food){
     const m = fuelModel(todayYMD()), hs = fuelHealth(food);
     if(m && m.upcoming && fuelFatty(food) && hs != null && hs >= 60 && Date.now() > m.T - 2.5 * FUEL_H)
       h += '<div class="fg-when-tip">' + TR_FUEL_I.bolt + '<span><b>Good food, better after training.</b> It\'s ' + Math.round(fuelPer100k(food).f) + ' g fat per 100 kcal and you lift at ' + fuelHM(m.T) + '. Fat digests slowly, so have it after and something carby now.</span></div>';
-  }catch(e){fault(e,'51-fuel-gauge:383')}
+  }catch(e){fault(e,'51-fuel-gauge:393')}
   const list = fuelMacroSwaps(food, 2); FUEL_SW_FOR = list;
   if(list.length){
     const a = fuelPer100k(food);
@@ -30531,12 +30634,12 @@ function fuelSwapWire(food, boxId){
   const box = document.getElementById(boxId); if(!box) return;
   const list = FUEL_SW_FOR.slice();
   box.querySelectorAll('[data-mswap]').forEach(b => b.onclick = () => { const x = list[Number(b.dataset.mswap)]; if(!x) return;
-    try{ closeSheet('fooddet-backdrop'); }catch(e){fault(e,'51-fuel-gauge:399')} setTimeout(() => openPortion(Object.assign({}, x.food)), HANDOFF); });
+    try{ closeSheet('fooddet-backdrop'); }catch(e){fault(e,'51-fuel-gauge:409')} setTimeout(() => openPortion(Object.assign({}, x.food)), HANDOFF); });
 }
 (function(){
   const sp = swapPanelHTML, ws = wireSwaps;
-  swapPanelHTML = function(food){ let a = ''; try{ a = sp(food) || ''; }catch(e){fault(e,'51-fuel-gauge:403')} let b = ''; try{ b = fuelSwapHTML(food); }catch(e){fault(e,'51-fuel-gauge:403')} return a + b; };
-  wireSwaps = function(food, boxId){ try{ ws(food, boxId); }catch(e){fault(e,'51-fuel-gauge:404')} try{ fuelSwapWire(food, boxId); }catch(e){fault(e,'51-fuel-gauge:404')} };
+  swapPanelHTML = function(food){ let a = ''; try{ a = sp(food) || ''; }catch(e){fault(e,'51-fuel-gauge:413')} let b = ''; try{ b = fuelSwapHTML(food); }catch(e){fault(e,'51-fuel-gauge:413')} return a + b; };
+  wireSwaps = function(food, boxId){ try{ ws(food, boxId); }catch(e){fault(e,'51-fuel-gauge:414')} try{ fuelSwapWire(food, boxId); }catch(e){fault(e,'51-fuel-gauge:414')} };
 })();
 function fuelSources(){
   const by = new Map(); let days = 0;
@@ -30548,7 +30651,7 @@ function fuelSourcesHTML(){
   const S = fuelSources(); FUEL_SW_LIST = []; if(!S.list.length) return '';
   let h = '<div class="fg-sec"><span>Your biggest fat sources</span><small>last 14 days</small></div><div class="fg-src-l">';
   S.list.forEach(o => {
-    let f = null; try{ f = per100From(o.e); }catch(e){fault(e,'51-fuel-gauge:417')}
+    let f = null; try{ f = per100From(o.e); }catch(e){fault(e,'51-fuel-gauge:427')}
     const sw = f ? fuelMacroSwaps(f, 1)[0] : null;
     h += '<div class="fg-sr"><div><b>' + esc(o.name) + '</b><small>' + Math.round(o.f) + ' g fat over ' + o.n + ' time' + (o.n === 1 ? '' : 's') + ' · ' + Math.round(o.f / Math.max(1, S.days)) + ' g a day</small></div>';
     if(sw){ FUEL_SW_LIST.push(sw.food); h += '<button class="fg-sw" data-fsw="' + (FUEL_SW_LIST.length - 1) + '"><span>Try</span>' + esc(sw.name) + '</button>'; }
@@ -30563,17 +30666,18 @@ function fuelFormula(){
     const rest = prevD ? Math.round((parseYMD(x.d) - parseYMD(prevD)) / 864e5) : null; prevD = x.d;
     if(x.s) trVisits(x).forEach(p => {
     if(!p.en) return;
-    let m = null; try{ m = fuelModel(p.d, {T: p.s, wid: x.id}); }catch(e){fault(e,'51-fuel-gauge:438')}
-    if(!m) return;
+    let m = null; try{ m = fuelModel(p.d, {T: p.s, wid: x.id, v2: 1, lite: 1, L: RD_BASE}); }catch(e){fault(e,'51-fuel-gauge:448')}
+    if(!m || !m.rd) return;   // v252: every session on the same scale, new model, before any personal settings
     const hr = new Date(p.s).getHours();
-    ss.push({en: p.en, g: m.score, cw: m.cWin, f2: m.f2, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest: p.i ? null : rest});
+    ss.push({en: p.en, g: m.score, cw: m.cWin, ld: m.rd.x.raw.load, last: m.foods.length ? (p.s - Math.max(...m.foods.filter(f => f.kcal >= 80).map(f => f.at))) / 3600000 : null, tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening', rest: p.i ? null : rest});
     });
   });
   const avg = a => a.length ? a.reduce((n, s) => n + s.en, 0) / a.length : null, base = avg(ss);
   const F = [
     ['Fuel Gauge', s => s.g >= 75 ? 'Full (75+)' : s.g >= 50 ? 'Good (50–74)' : 'Low (under 50)', ['Full (75+)', 'Good (50–74)', 'Low (under 50)']],
     ['Carbs 4 h before', s => s.cw >= 80 ? '80 g+' : s.cw >= 40 ? '40–80 g' : 'Under 40 g', ['80 g+', '40–80 g', 'Under 40 g']],
-    ['Fat 2 h before', s => s.f2 < 15 ? 'Under 15 g' : '15 g+', ['Under 15 g', '15 g+']],
+    ['Stomach at the start', s => s.ld < 170 ? 'Light' : s.ld < 350 ? 'Moderate' : s.ld < 600 ? 'Full' : 'Heavy', ['Light', 'Moderate', 'Full', 'Heavy']],
+    ['Time since eating', s => s.last == null || !isFinite(s.last) ? null : s.last < 1 ? 'Under 1 h' : s.last < 2 ? '1–2 h' : '2 h+', ['Under 1 h', '1–2 h', '2 h+']],
     ['Time of day', s => s.tod, ['Morning', 'Afternoon', 'Evening']],
     ['Rest before', s => s.rest == null ? null : s.rest <= 1 ? '1 day' : s.rest === 2 ? '2 days' : '3+ days', ['1 day', '2 days', '3+ days']]
   ].map(([name, key, order]) => {
@@ -30603,7 +30707,7 @@ trFuelOpen = function(){
       return '<div class="fu-tr' + (g.n < 3 ? ' thin' : '') + (f.best && f.best.k === g.k ? ' best' : '') + '"><span>' + esc(g.k) + '</span><i><em style="width:' + Math.round(g.avg / 5 * 100) + '%"></em></i><b>' + g.avg.toFixed(1) + '</b><small>' + (d >= 0.05 ? '+' : '') + (Math.abs(d) < 0.05 ? '±0.0' : d.toFixed(1)) + '</small><s>n=' + g.n + '</s></div>'; }).join('')
       : '<div class="tr-mini">Nothing yet.</div>') + '</div>';
   });
-  try{ const S = trFuelStats(); if(S.foods.length) h += '<div class="section-title">FOODS BEFORE (3+ SESSIONS)</div><div class="tr-card fu-tab">' + S.foods.map(g => '<div class="fu-tr"><span>' + esc(g.k) + '</span><i><em style="width:' + Math.round(g.avg / 5 * 100) + '%"></em></i><b>' + g.avg.toFixed(1) + '</b><small></small><s>n=' + g.n + '</s></div>').join('') + '</div>'; }catch(e){fault(e,'51-fuel-gauge:478')}
+  try{ const S = trFuelStats(); if(S.foods.length) h += '<div class="section-title">FOODS BEFORE (3+ SESSIONS)</div><div class="tr-card fu-tab">' + S.foods.map(g => '<div class="fu-tr"><span>' + esc(g.k) + '</span><i><em style="width:' + Math.round(g.avg / 5 * 100) + '%"></em></i><b>' + g.avg.toFixed(1) + '</b><small></small><s>n=' + g.n + '</s></div>').join('') + '</div>'; }catch(e){fault(e,'51-fuel-gauge:489')}
   h += '<div class="tr-card fu-how"><b>How to read this</b><span>Each number is your average energy (1–5) in sessions like that. The small figure is how far it is from your overall average. Faded rows have under 3 sessions and mean little. Energy also depends on sleep and stress, which COACH can\'t see.</span></div>';
   h += '<button class="save-btn" id="tr-fin-ok">Done</button>';
   body.innerHTML = h;
@@ -30615,9 +30719,9 @@ trFuelTip = function(w){
   try{ const a = w && w.start ? null : trActive(), m = w && w.start ? fuelModel(w.d, {T: w.start, wid: w.id}) : a ? fuelModel(a.d) : null;
     const G = w && trParts(w) ? fwPartGauges(w) : [];
     if(G.length > 1) s += 'You started on ' + G.map(x => '<b>' + x.m.score + '</b> at ' + trHM(x.p.s)).join(', then ');
-    else if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){fault(e,'51-fuel-gauge:491')}
+    else if(m) s += (w ? 'You started on <b>' : 'Fuel Gauge <b>') + m.score + '</b> (' + esc(m.word.toLowerCase()) + ')'; }catch(e){fault(e,'51-fuel-gauge:502')}
   try{ const R = fuelFormula(), b = R.factors.filter(f => f.best && f.lift >= 0.05).sort((x, y) => y.lift - x.lift)[0];
-    if(b) s += (s ? '. ' : '') + 'Your best sessions: <b>' + esc(b.best.k) + '</b> ' + esc(b.name.toLowerCase()) + ' <span>(' + b.best.n + ' sessions, ' + trFuelConf(b.best.n) + ')</span>'; }catch(e){fault(e,'51-fuel-gauge:493')}
+    if(b) s += (s ? '. ' : '') + 'Your best sessions: <b>' + esc(b.best.k) + '</b> ' + esc(b.name.toLowerCase()) + ' <span>(' + b.best.n + ' sessions, ' + trFuelConf(b.best.n) + ')</span>'; }catch(e){fault(e,'51-fuel-gauge:504')}
   return s;
 };
 const SCORE_COL = {cal: '#7fe0b0', protein: '#c49bff', macro: '#f3a65a', quality: '#f3c969', systems: '#8fb4ff', hyd: '#5aa8e0', fuel: '#ffd36b'};
@@ -30636,7 +30740,7 @@ function scoreOpen(ds){
   h += '<button class="save-btn" id="tr-fin-ok">Done</button></div>';
   body.innerHTML = h;
   body.querySelector('#tr-fin-ok').onclick = () => closeSheet('tr-fin-backdrop');
-  body.querySelectorAll('[data-scp]').forEach(b => b.onclick = () => { const k = b.dataset.scp; try{ tick(); }catch(e){fault(e,'51-fuel-gauge:514')}
+  body.querySelectorAll('[data-scp]').forEach(b => b.onclick = () => { const k = b.dataset.scp; try{ tick(); }catch(e){fault(e,'51-fuel-gauge:525')}
     if(k === 'macro' || k === 'fuel') return fuelOpen(ds, k);
     closeSheet('tr-fin-backdrop');
     setTimeout(() => { try{
@@ -30644,13 +30748,13 @@ function scoreOpen(ds){
       else if(k === 'quality') renderDayReview(asDate(ds));
       else if(k === 'protein' || k === 'cal'){ const c = document.querySelector('[data-bdmacro="' + (k === 'cal' ? 'kcal' : 'protein') + '"]'); if(c) c.click(); }
       else if(k === 'systems'){ setNutrientView('body'); const el = document.getElementById('body-panel'); if(el && el.scrollIntoView) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
-    }catch(e){fault(e,'51-fuel-gauge:522')} }, HANDOFF); });
+    }catch(e){fault(e,'51-fuel-gauge:533')} }, HANDOFF); });
   if(!document.getElementById('tr-fin-backdrop').classList.contains('open')) openSheet('tr-fin-backdrop');
 }
 function scoreWire(){
   const el = document.querySelector('#view-day .bc-score'); if(!el || el.dataset.scw) return;
   el.dataset.scw = '1'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Day score breakdown'); el.style.cursor = 'pointer';
-  el.addEventListener('click', ev => { ev.stopPropagation(); try{ tick(); }catch(e){fault(e,'51-fuel-gauge:528')} scoreOpen(ymd(currentDate)); });
+  el.addEventListener('click', ev => { ev.stopPropagation(); try{ tick(); }catch(e){fault(e,'51-fuel-gauge:539')} scoreOpen(ymd(currentDate)); });
 }
 function fuelReviewLines(shown){
   const s = reviewStats(shown) || shown.stats || {}, good = [], focus = [];
@@ -30669,20 +30773,20 @@ function fuelReviewLines(shown){
       if(n){ const done = trIdx().filter(x => x.d >= mon && x.d <= end).length;
         if(done >= n) good.push('Trained ' + done + ' of ' + n + ' planned sessions.');
         else focus.push('Trained ' + done + ' of ' + n + ' planned sessions. Plan days you can keep, and move one as soon as plans change.'); } }
-  }catch(e){fault(e,'51-fuel-gauge:549')}
+  }catch(e){fault(e,'51-fuel-gauge:560')}
   return {good, focus};
 }
 (function(){
   const rd = renderDay;
-  renderDay = function(){ const r = rd.apply(this, arguments); try{ fuelRenderHome(); }catch(e){fault(e,'51-fuel-gauge:556')} try{ scoreWire(); }catch(e){fault(e,'51-fuel-gauge:556')} return r; };
+  renderDay = function(){ const r = rd.apply(this, arguments); try{ fuelRenderHome(); }catch(e){fault(e,'51-fuel-gauge:567')} try{ scoreWire(); }catch(e){fault(e,'51-fuel-gauge:567')} return r; };
   const cl = rvClosingLists;
-  rvClosingLists = function(shown){ const r = cl.apply(this, arguments); try{ const x = fuelReviewLines(shown); r.good = r.good.concat(x.good); r.focus = x.focus.concat(r.focus); }catch(e){fault(e,'51-fuel-gauge:558')} return r; };
-  setInterval(() => { if(!document.hidden){ try{ const c = document.getElementById('fg-card'); if(c) c.dataset.sig = ''; fuelRenderHome(); }catch(e){fault(e,'51-fuel-gauge:559')} } }, 300000);
+  rvClosingLists = function(shown){ const r = cl.apply(this, arguments); try{ const x = fuelReviewLines(shown); r.good = r.good.concat(x.good); r.focus = x.focus.concat(r.focus); }catch(e){fault(e,'51-fuel-gauge:569')} return r; };
   const mi = museSyncInsights;
   museSyncInsights = function(){ const o = mi.apply(this, arguments);
-    try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){fault(e,'51-fuel-gauge:563')}
-    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), ...(trParts(w) ? {gaugeWhole: fwWorkoutScore(w), parts: fwPartGauges(w).map(g => ({startedAt: new Date(g.p.s).toISOString(), finishedAt: new Date(g.p.e).toISOString(), gauge: g.m.score, energy: g.p.en || null, carbs4hBefore: Math.round(g.m.cWin), fat2hBefore: Math.round(g.m.f2)}))} : {})} : null; }).filter(Boolean); }catch(e){fault(e,'51-fuel-gauge:565')}
-    try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){fault(e,'51-fuel-gauge:566')}
+    try{ const m = fuelModel(todayYMD()); if(m) o.fuelGaugeToday = {score: m.score, word: m.word, ...rdMuse(m), sessionAt: new Date(m.T).toISOString(), carbs24h: Math.round(m.c24), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), parts: {stores: Math.round(m.pts.stores), topup: Math.round(m.pts.topup), light: Math.round(m.pts.light)}}; }catch(e){fault(e,'51-fuel-gauge:573')}
+    try{ o.workoutFuel = trIdx().slice(-20).map(x => { const w = trLoadW(x.id); const m = w ? fwWorkoutGauge(w) : null; return m ? {date: x.d, workout: x.n || w.name, startedAt: new Date(m.T).toISOString(), gauge: m.score, word: m.word, ...(m.v === 2 ? {fuel: m.fuel, comfort: m.com, stomach: rdBurden(m.rd.x.raw.load)} : {}), ...(w.gut ? {stomachAnswer: w.gut} : {}), carbs4hBefore: Math.round(m.cWin), fat2hBefore: Math.round(m.f2), ...(trParts(w) ? {gaugeWhole: fwWorkoutScore(w), parts: fwPartGauges(w).map(g => ({startedAt: new Date(g.p.s).toISOString(), finishedAt: new Date(g.p.e).toISOString(), gauge: g.m.score, energy: g.p.en || null, carbs4hBefore: Math.round(g.m.cWin), fat2hBefore: Math.round(g.m.f2)}))} : {})} : null; }).filter(Boolean); }catch(e){fault(e,'51-fuel-gauge:575')}
+    try{ const L = rdLearn(); o.readinessLearning = {energyRatings: L.n, stomachAnswers: L.nGut, fuelShare: Math.round(L.w * 100) / 100, storesShare: Math.round(L.ws * 100) / 100, stomachTolerance: Math.round(L.tol * 100) / 100, dairy: rdDairy(), dairyTolerance: Math.round(L.lac * 100) / 100, energyWhenScoredHigher: L.fit ? Math.round(L.fit.hi * 10) / 10 : null, energyWhenScoredLower: L.fit ? Math.round(L.fit.lo * 10) / 10 : null}; }catch(e){fault(e,'51-fuel-gauge:576')}
+    try{ const R = fuelFormula(); o.formula = {ratedSessions: R.n, avgEnergy: R.base == null ? null : Math.round(R.base * 100) / 100, factors: R.factors.map(f => ({factor: f.name, best: f.best ? f.best.k : null, groups: f.groups.map(g => ({k: g.k, n: g.n, avg: Math.round(g.avg * 100) / 100}))}))}; }catch(e){fault(e,'51-fuel-gauge:577')}
     return o; };
 })();
 
@@ -30933,26 +31037,28 @@ trPreAsk = function(id){
   let m = null; try{ m = fuelModel(a.d); }catch(e){fault(e,'53-fuel-auto-remind:26')}
   let h = '<div class="fu-top"><span class="fu-ic">' + TR_FUEL_I.bolt + '</span><div><div class="sheet-title">Fuel check</div>' +
     '<div class="fu-sub">Read from your food log. Nothing to log here.</div></div></div>';
+  if(m && m.v === 2){ let up = ''; try{ const n = rdRead(m.at, {to: m.at + 30 * RD_MIN, range: false, L: m.rd.L}).rows, z = n[n.length - 1].all; if(z >= m.score + 8) up = ' Half an hour of warm-up or waiting would take you to about <b>' + Math.round(z) + '</b>.'; }catch(e){fault(e,'53-fuel-auto-remind:29')}
+    h += '<div class="rd-top">' + rdDial(m) + '</div>' + rdStats(m) + '<p class="rd-adv">' + (rdWhy(m.rd, m.rd.x) && m.rd.lim.k !== 'none' ? 'Biggest limit: ' + rdWhy(m.rd, m.rd.x) + '.' : 'Nothing holding you back.') + up + '</p>'; }
+  else if(m) h += '<div class="fc-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' + fuelPartBars(m) + '</div>';
   if(m){
-    h += '<div class="fc-mid"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>' + fuelPartBars(m) + '</div>';
-    const top = m.foods.filter(x => Math.abs(x.fx) >= 0.5).sort((p, q) => Math.abs(q.fx) - Math.abs(p.fx)).slice(0, 4);
+    const top = m.foods.filter(x => Math.abs(x.fx) >= 0.5 && (m.v !== 2 || x.at > m.at - 10 * FUEL_H)).sort((p, q) => Math.abs(q.fx) - Math.abs(p.fx)).slice(0, 4);
     if(top.length) h += '<div class="fc-l">' + top.map(x => '<div class="fc-f ' + (x.fx > 0 ? 'up' : 'dn') + '"><b>' + (x.fx > 0 ? '+' : '') + Math.round(x.fx) + '</b><span>' + esc(x.name) + '</span><small>' + fuelHM(x.at) + '</small></div>').join('') + '</div>';
     else h += '<div class="fg-none">Nothing logged in the last day. Ate something? Add it below.</div>';
   }
   h += '<button class="fu-search" id="fc-add">' + TR_FUEL_I.plus + '<span>Ate something not logged? Add it to today</span></button>';
-  let tip = ''; try{ tip = trFuelTip(); }catch(e){fault(e,'53-fuel-auto-remind:36')}
+  let tip = ''; try{ tip = trFuelTip(); }catch(e){fault(e,'53-fuel-auto-remind:38')}
   if(tip && m){ const t2 = tip.replace(/^Fuel Gauge <b>\d+<\/b> \([^)]*\)\.?\s*/, ''); if(t2) h += '<div class="fu-tip">' + TR_FUEL_I.bolt + '<span>' + t2 + '</span></div>'; }
   h += '<button class="save-btn" id="tr-pre-go">' + (a.cont ? 'Carry on' : 'Start lifting') + '</button>';
   box.innerHTML = h;
-  box.querySelector('#fc-add').onclick = () => { closeSheet('tr-rev-backdrop'); setTimeout(() => { try{ selectMeal('Snack'); }catch(e){fault(e,'53-fuel-auto-remind:40')} openSheet('add-backdrop'); }, HANDOFF); };
+  box.querySelector('#fc-add').onclick = () => { closeSheet('tr-rev-backdrop'); setTimeout(() => { try{ selectMeal('Snack'); }catch(e){fault(e,'53-fuel-auto-remind:42')} openSheet('add-backdrop'); }, HANDOFF); };
   box.querySelector('#tr-pre-go').onclick = () => { closeSheet('tr-rev-backdrop'); trRefresh(); };
   if(!document.getElementById('tr-rev-backdrop').classList.contains('open')) openSheet('tr-rev-backdrop');
 };
 trPreCard = function(a){
-  let m = null; try{ m = fuelModel(a.d); }catch(e){fault(e,'53-fuel-auto-remind:46')}
+  let m = null; try{ m = fuelModel(a.d); }catch(e){fault(e,'53-fuel-auto-remind:48')}
   if(!m) return '';
   return '<button class="tr-card fu-card" id="tr-addpre"><span class="fu-ic sm">' + TR_FUEL_I.bolt + '</span><span class="fu-card-b"><small>Fuel Gauge</small><b>' + m.score + ' · ' + esc(m.word) + '</b>' +
-    '<em>' + Math.round(m.cWin) + ' g carbs in the 4 h before · ' + Math.round(m.f2) + ' g fat in the 2 h before</em></span><span class="fu-edit">See</span></button>';
+    '<em>' + (m.v === 2 ? 'Fuel ' + m.fuel + ' · comfort ' + m.com : Math.round(m.cWin) + ' g carbs in the 4 h before · ' + Math.round(m.f2) + ' g fat in the 2 h before') + '</em></span><span class="fu-edit">See</span></button>';
 };
 trFuelWire = function(box, a){ const b = box.querySelector('#tr-addpre'); if(b) b.onclick = () => fuelOpen(a.d, 'fuel'); };
 function fuelAutoFor(a){
@@ -30967,7 +31073,7 @@ function fuelAutoFor(a){
   const fs = trFinishSave;
   trFinishSave = function(){
     try{ const a = trActive(); const f = a && a.fuel;
-      if(a && !(f && ((f.items || []).length || f.none))){ const auto = fuelAutoFor(a); if(auto){ a.fuel = auto; trSaveActive(a); } } }catch(e){fault(e,'53-fuel-auto-remind:65')}
+      if(a && !(f && ((f.items || []).length || f.none))){ const auto = fuelAutoFor(a); if(auto){ a.fuel = auto; trSaveActive(a); } } }catch(e){fault(e,'53-fuel-auto-remind:67')}
     return fs.apply(this, arguments);
   };
 })();
@@ -30976,7 +31082,7 @@ function pushDev(){ let d = CS.getItem(PUSH_DEV); if(!/^[a-f0-9]{32}$/.test(d ||
 function fuelRemList(){
   const out = [], now = Date.now();
   for(let i = 0; i < 15; i++){
-    const ds = ymd(addDays(new Date(), i)); let pt = null; try{ pt = planTimeFor(ds); }catch(e){fault(e,'53-fuel-auto-remind:77')}
+    const ds = ymd(addDays(new Date(), i)); let pt = null; try{ pt = planTimeFor(ds); }catch(e){fault(e,'53-fuel-auto-remind:79')}
     if(pt == null || (ds === todayYMD() && trIdx().some(x => x.d === ds))) continue;
     const d = parseYMD(ds), hm = String(pt || '17:00').split(':').map(Number); d.setHours(hm[0] || 17, hm[1] || 0, 0, 0);
     const at = d.getTime() - PUSH_LEAD; if(at > now) out.push({id: 'f-' + ds, at, T: d.getTime(), ds, kind: 'fuel'});
@@ -30986,20 +31092,22 @@ function fuelRemList(){
 }
 function fuelRemText(r){
   if(r.kind === 'ready') return fuelReadyText(r);
+  const v = rdAlert(r); if(v) return {title: '⚡ Fuel check · gym at ' + fuelHM(r.T), body: v.body + ' Keep fat light from ' + fuelHM(r.T - 2 * FUEL_H) + '.', ds: r.ds};
   const hm = fuelHM(r.T), fatFrom = fuelHM(r.T - 2 * FUEL_H), kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75;
   let need = Math.round(kg), tank = null;
-  if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ need = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){fault(e,'53-fuel-auto-remind:90')} }
-  let ideas = []; try{ ideas = need > 10 ? fuelCarbIdeas(need) : []; }catch(e){fault(e,'53-fuel-auto-remind:91')}
+  if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ need = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){fault(e,'53-fuel-auto-remind:93')} }
+  let ideas = []; try{ ideas = need > 10 ? fuelCarbIdeas(need) : []; }catch(e){fault(e,'53-fuel-auto-remind:94')}
   const title = '⚡ Fuel check · gym at ' + hm;
   const body = (tank != null ? 'Tank at ' + tank + '. ' : '') + (need > 10 ? 'Have about ' + need + ' g carbs in the next 2½ hours' + (ideas.length ? ' (' + ideas.map(x => x.name).join(' + ') + ')' : '') + '. ' : 'Carbs are covered. ') +
     'Keep fat light from ' + fatFrom + '.';
   return {title, body, ds: r.ds};
 }
 function fuelReadyText(r){
+  const v2 = rdAlert(r); if(v2) return {title: '🏋️ Gym in 30 min · ' + fuelHM(r.T), body: v2.body + ' Grab some water and get going.', ds: r.ds};
   const hm = fuelHM(r.T); let more = 25, tank = null;
-  if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ more = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){fault(e,'53-fuel-auto-remind:100')} }
+  if(r.ds === todayYMD()){ try{ const m = fuelModel(r.ds); if(m){ more = Math.max(0, m.need - Math.round(m.cWin)); tank = m.score; } }catch(e){fault(e,'53-fuel-auto-remind:104')} }
   const snack = Math.min(35, more);
-  let ideas = []; try{ ideas = snack >= 15 ? fuelCarbIdeas(snack).filter(x => x.c <= 50) : []; }catch(e){fault(e,'53-fuel-auto-remind:102')}
+  let ideas = []; try{ ideas = snack >= 15 ? fuelCarbIdeas(snack).filter(x => x.c <= 50) : []; }catch(e){fault(e,'53-fuel-auto-remind:106')}
   const title = '🏋️ Gym in 30 min · ' + hm;
   const body = (snack >= 15 ? 'Quick snack now: about ' + snack + ' g easy carbs' + (ideas.length ? ' (' + ideas[0].name + ')' : ' (a banana is ideal)') + '. ' : (tank != null ? 'Tank at ' + tank + ', you\'re fuelled. ' : '')) +
     'Drink some water, grab your bag and get going.';
@@ -31023,7 +31131,7 @@ async function fuelRemSync(force){
       if(r.status === 404){ remBusy = false; return fuelPushOn(); }
       if(r.ok) remSig = sig;
     }
-  }catch(e){fault(e,'53-fuel-auto-remind:126')}
+  }catch(e){fault(e,'53-fuel-auto-remind:130')}
   remBusy = false;
 }
 async function fuelPushOn(){
@@ -31039,13 +31147,13 @@ async function fuelPushOn(){
   lsSet(PUSH_ON, '1'); remSig = JSON.stringify(list.map(x => [x.id, x.at]));
 }
 async function fuelPushOff(){
-  try{ await fetch(PUSH_URL + 'unsubscribe', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({device: pushDev()})}); }catch(e){fault(e,'53-fuel-auto-remind:142')}
-  try{ const reg = await navigator.serviceWorker.ready, s = await reg.pushManager.getSubscription(); if(s) await s.unsubscribe(); }catch(e){fault(e,'53-fuel-auto-remind:143')}
-  try{ CS.removeItem(PUSH_ON); }catch(e){fault(e,'53-fuel-auto-remind:144')} remSig = '';
+  try{ await fetch(PUSH_URL + 'unsubscribe', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({device: pushDev()})}); }catch(e){fault(e,'53-fuel-auto-remind:146')}
+  try{ const reg = await navigator.serviceWorker.ready, s = await reg.pushManager.getSubscription(); if(s) await s.unsubscribe(); }catch(e){fault(e,'53-fuel-auto-remind:147')}
+  try{ CS.removeItem(PUSH_ON); }catch(e){fault(e,'53-fuel-auto-remind:148')} remSig = '';
 }
 async function fuelPushTest(){
   try{ const c = await caches.open(REM_CACHE); const list = fuelRemList(); const r = list[0] || {id: 'f-test', T: Date.now() + PUSH_LEAD, ds: todayYMD()};
-    await c.put('./rem/test', new Response(JSON.stringify(fuelRemText(r)))); }catch(e){fault(e,'53-fuel-auto-remind:148')}
+    await c.put('./rem/test', new Response(JSON.stringify(fuelRemText(r)))); }catch(e){fault(e,'53-fuel-auto-remind:152')}
   const r = await fetch(PUSH_URL + 'test', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({device: pushDev()})});
   if(!r.ok) throw new Error('The reminder helper said ' + r.status);
 }
@@ -31057,19 +31165,19 @@ function fuelRemRowHTML(){
 }
 function fuelRemWire(box){
   const sw = box.querySelector('#fr-on'), msg = box.querySelector('#fr-msg'), say = (t, bad) => { if(msg){ msg.textContent = t; msg.className = 'fr-msg' + (bad ? ' bad' : ''); } };
-  if(sw) sw.onchange = async () => { try{ tick(); }catch(e){fault(e,'53-fuel-auto-remind:161')}
+  if(sw) sw.onchange = async () => { try{ tick(); }catch(e){fault(e,'53-fuel-auto-remind:165')}
     if(sw.checked){ say('Turning on…'); try{ await fuelPushOn(); say('On. You\'ll get one 3 h before each planned session.'); }catch(e){ sw.checked = false; say(e.message, true); } }
     else { await fuelPushOff(); say('Off.'); }
-    try{ const row = box.querySelector('.fr-wrap'); if(row){ row.innerHTML = fuelRemRowHTML(); fuelRemWire(box); } }catch(e){fault(e,'53-fuel-auto-remind:164')} };
+    try{ const row = box.querySelector('.fr-wrap'); if(row){ row.innerHTML = fuelRemRowHTML(); fuelRemWire(box); } }catch(e){fault(e,'53-fuel-auto-remind:168')} };
   const rd = box.querySelector('#fr-ready');
-  if(rd) rd.onchange = async () => { try{ tick(); }catch(e){fault(e,'53-fuel-auto-remind:166')} lsSet(PUSH_READY_ON, rd.checked ? '1' : '0'); say(rd.checked ? 'Get-ready alerts on.' : 'Get-ready alerts off.'); await fuelRemSync(true); };
+  if(rd) rd.onchange = async () => { try{ tick(); }catch(e){fault(e,'53-fuel-auto-remind:170')} lsSet(PUSH_READY_ON, rd.checked ? '1' : '0'); say(rd.checked ? 'Get-ready alerts on.' : 'Get-ready alerts off.'); await fuelRemSync(true); };
   const t = box.querySelector('#fr-test');
   if(t) t.onclick = async () => { t.textContent = 'Sending…'; try{ await fuelPushTest(); t.textContent = 'Sent. Check your phone.'; }catch(e){ t.textContent = e.message; } };
 }
 (function(){
   const pd = planDraw;
   planDraw = function(){ const r = pd.apply(this, arguments);
-    try{ const b = document.getElementById('tr-fin-body'), hq = b && b.querySelector('.pl-hq'); if(hq && !b.querySelector('.fr-wrap')){ hq.insertAdjacentHTML('afterend', '<div class="fr-wrap">' + fuelRemRowHTML() + '</div>'); fuelRemWire(b); } }catch(e){fault(e,'53-fuel-auto-remind:174')}
+    try{ const b = document.getElementById('tr-fin-body'), hq = b && b.querySelector('.pl-hq'); if(hq && !b.querySelector('.fr-wrap')){ hq.insertAdjacentHTML('afterend', '<div class="fr-wrap">' + fuelRemRowHTML() + '</div>'); fuelRemWire(b); } }catch(e){fault(e,'53-fuel-auto-remind:178')}
     return r; };
   const ps = planSave;
   planSave = function(){ const r = ps.apply(this, arguments); setTimeout(() => fuelRemSync(), 300); return r; };
@@ -31078,37 +31186,37 @@ function fuelRemWire(box){
   renderDay = function(){ const r = rd.apply(this, arguments); clearTimeout(t); t = setTimeout(() => fuelRemSync(), 4000); return r; };
   setTimeout(() => fuelRemSync(true), 5000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => fuelRemSync(), 1500); });
-  const fromHash = () => { const m = /^#fuel-(\d{4}-\d{2}-\d{2})$/.exec(location.hash || ''); if(m){ try{ history.replaceState(null, '', location.pathname); }catch(e){fault(e,'53-fuel-auto-remind:185')} setTimeout(() => fuelSnapOpen(m[1]), 600); } };
+  const fromHash = () => { const m = /^#fuel-(\d{4}-\d{2}-\d{2})$/.exec(location.hash || ''); if(m){ try{ history.replaceState(null, '', location.pathname); }catch(e){fault(e,'53-fuel-auto-remind:189')} setTimeout(() => fuelSnapOpen(m[1]), 600); } };
   window.addEventListener('hashchange', fromHash); setTimeout(fromHash, 1200);
   if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { const d = ev.data || {}; if(d.type === 'fuel-snap' && d.ds) fuelSnapOpen(d.ds); });
 })();
 function fuelSnapOpen(ds){
   ds = ds || todayYMD();
-  let m = null; try{ m = fuelModel(ds); }catch(e){fault(e,'53-fuel-auto-remind:193')}
+  let m = null; try{ m = fuelModel(ds); }catch(e){fault(e,'53-fuel-auto-remind:197')}
   if(!m) return fuelOpen(ds, 'fuel');
   let el = document.getElementById('fg-snap'); if(el) el.remove();
   el = document.createElement('div'); el.id = 'fg-snap';
-  const mins = Math.max(0, Math.round((m.T - Date.now()) / 60000)), more = Math.max(0, m.need - Math.round(m.cWin));
+  const mins = Math.max(0, Math.round((m.T - Date.now()) / 60000)), more = m.v === 2 ? (fuelAdvice(m), m.rd.snack ? m.rd.snack.g : 0) : Math.max(0, m.need - Math.round(m.cWin));
   const ideas = more > 10 ? fuelCarbIdeas(more) : [];
   const ring = (() => { const span = 4 * 60, p = Math.max(0, Math.min(1, 1 - mins / span)), C = 2 * Math.PI * 44; return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + (C * (1 - p)).toFixed(1) + '"/></svg>'; })();
   el.innerHTML = '<div class="fs-back"></div><div class="fs-card" style="--c:' + fuelCol(m.score) + '"><div class="fs-glow"></div>' +
     '<div class="fs-top"><span>' + TR_FUEL_I.bolt + 'Fuel check</span><button class="fs-x" aria-label="Close">' + TR_FUEL_I.x + '</button></div>' +
     '<div class="fs-row"><div class="fs-count">' + ring + '<div><b>' + (m.late ? 'Now' : m.upcoming ? (mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + 'm') : 'Now') + '</b><small>' + (m.late ? 'planned for ' + fuelHM(m.planT) : m.upcoming ? 'to gym at ' + fuelHM(m.T) : 'gym at ' + fuelHM(m.T)) + '</small></div></div>' +
-    '<div class="fs-tank"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div></div></div>' +
+    '<div class="fs-tank">' + (m.v === 2 ? rdDial(m, 'sm') : '<div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>' + esc(m.word) + '</small></div></div>') + '</div></div>' +
     '<p class="fs-adv">' + fuelAdvice(m) + '</p>' +
     (ideas.length ? '<div class="fs-lab">Log it in one tap</div><div class="fs-ideas">' + ideas.map((x, i) => '<button data-fsi="' + i + '"><b>' + esc(x.name) + '</b><small>' + Math.round(x.c) + ' g carbs</small></button>').join('') + '</div>' : '') +
     '<div class="fs-btns"><button class="fs-more" id="fs-more">Lifts &amp; drags</button><button class="fs-ok" id="fs-ok">Got it</button></div></div>';
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('on'));
-  try{ sfx('protein'); buzz(); }catch(e){fault(e,'53-fuel-auto-remind:209')}
+  try{ sfx('protein'); buzz(); }catch(e){fault(e,'53-fuel-auto-remind:213')}
   const close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 380); };
   el.querySelector('.fs-back').onclick = close; el.querySelector('.fs-x').onclick = close; el.querySelector('#fs-ok').onclick = close;
   el.querySelector('#fs-more').onclick = () => { close(); setTimeout(() => fuelOpen(ds, 'fuel'), 300); };
   el.querySelectorAll('[data-fsi]').forEach(b => b.onclick = () => { const x = ideas[Number(b.dataset.fsi)]; if(!x) return;
     const e = Object.assign({}, x.e, {meal: 'Snack', at: Date.now()}); delete e.id; delete e.upd; delete e.eat;
-    try{ const es = loadEntries(new Date()); es.push(e); saveEntries(new Date(), es); CS.flushNow && CS.flushNow(); sfx('food'); buzz(); }catch(err){fault(err,'53-fuel-auto-remind:215')}
+    try{ const es = loadEntries(new Date()); es.push(e); saveEntries(new Date(), es); CS.flushNow && CS.flushNow(); sfx('food'); buzz(); }catch(err){fault(err,'53-fuel-auto-remind:219')}
     b.classList.add('done'); b.querySelector('small').textContent = 'Logged ✓'; b.disabled = true;
-    try{ renderDay(); }catch(err){fault(err,'53-fuel-auto-remind:217')} });
+    try{ renderDay(); }catch(err){fault(err,'53-fuel-auto-remind:221')} });
 }
 
 function fwHM(ms){ const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -31258,12 +31366,16 @@ function fwGaugeBody(m, before){
   const row = x => '<button class="fw-food" ' + (x.src === 'day' && x.id ? 'data-fwd="' + x.ds + '" data-fwi="' + esc(x.id) + '"' : 'disabled') + '>' +
     '<span class="fw-ft">' + tl(x) + '</span><span class="fw-fn">' + esc(shownName(x.name, x.e)) + '</span>' +
     '<span class="fw-fc">' + Math.round(x.c) + ' g carbs' + (x.near && x.f >= 5 ? ' · ' + Math.round(x.f) + ' g fat' : '') + '</span>' +
-    '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span></button>';
+    '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (Math.abs(x.fx) < 0.5 ? '0' : (x.fx > 0 ? '+' : '') + Math.round(x.fx)) + '</span></button>';
+  if(m.v === 2) return '<div class="rd-pair">' + rdDial(m, 'sm') + rdStats(m) + '</div><p class="rd-adv">' + rdAdvice(m) + '</p>' +
+    (since ? '<div class="fp-since" style="margin-top:10px">' + (since.length ? 'Since you stopped: <b>' + Math.round(since.reduce((n, x) => n + x.c, 0)) + ' g carbs</b> from ' + since.length + ' food' + (since.length === 1 ? '' : 's') : 'Nothing logged since you stopped') + '</div>' : '') + fwFoodsHTML(win, early, row);
   return '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
     '<div class="fw-gside"><b>' + esc(m.word) + '</b><span>Started ' + fwHM(m.T) + '. ' + (m.score >= 60 ? 'Carbs were in the tank.' : m.cWin < m.need / 2 ? 'Light on carbs in the 4 h before.' : m.f2 > 15 ? 'Fat close to the session slowed it.' : 'Stores were low.') + '</span></div></div>' +
     (since ? '<div class="fp-since">' + (since.length ? 'Since you stopped: <b>' + Math.round(since.reduce((n, x) => n + x.c, 0)) + ' g carbs</b> from ' + since.length + ' food' + (since.length === 1 ? '' : 's') : 'Nothing logged since you stopped') + '</div>' : '') +
-    fuelPartBars(m) +
-    '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
+    fuelPartBars(m) + fwFoodsHTML(win, early, row);
+}
+function fwFoodsHTML(win, early, row){
+  return '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
     (early.length ? '<div class="fw-fh">Earlier (your stores)</div>' + early.slice(-6).map(row).join('') + (early.length > 6 ? '<div class="tr-mini">+' + (early.length - 6) + ' earlier</div>' : '') : '') +
     '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div>';
 }
@@ -31275,11 +31387,11 @@ trFuelReviewHTML = function(w){
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-fwi]'); if(!b) return;
   const ds = b.dataset.fwd, id = b.dataset.fwi;
-  try{ ['tr-fin-backdrop', 'tw-wrap-backdrop'].forEach(x => { try{ closeSheet(x); }catch(e){fault(e,'54-eaten-when:199')} }); }catch(e){fault(e,'54-eaten-when:199')}
-  try{ const li = document.getElementById('ln-in'); if(li && li.offsetParent && typeof lnClose === 'function') lnClose('eat'); }catch(e){fault(e,'54-eaten-when:200')}
+  try{ ['tr-fin-backdrop', 'tw-wrap-backdrop'].forEach(x => { try{ closeSheet(x); }catch(e){fault(e,'54-eaten-when:203')} }); }catch(e){fault(e,'54-eaten-when:203')}
+  try{ const li = document.getElementById('ln-in'); if(li && li.offsetParent && typeof lnClose === 'function') lnClose('eat'); }catch(e){fault(e,'54-eaten-when:204')}
   setTimeout(() => {
-    try{ setMode('eat', true); }catch(e){fault(e,'54-eaten-when:202')}
-    currentDate = asDate(ds); try{ switchView('day'); renderDay(); }catch(e){fault(e,'54-eaten-when:203')}
+    try{ setMode('eat', true); }catch(e){fault(e,'54-eaten-when:206')}
+    currentDate = asDate(ds); try{ switchView('day'); renderDay(); }catch(e){fault(e,'54-eaten-when:207')}
     const i = loadEntries(currentDate).findIndex(e => e.id === id); if(i < 0) return;
     detailIdx = i; detailId = id; openFoodDetail(i, true);
     setTimeout(() => { const w = document.getElementById('fd-when'); if(w) w.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 350);
@@ -31303,14 +31415,14 @@ function fwFlush(){
       try{
         if(String(k).indexOf(STORE_KEY_PREFIX) === 0) fwQueueDay(String(k).slice(STORE_KEY_PREFIX.length));
         else if(String(k).indexOf(TR_W) === 0){ const w = JSON.parse(v || 'null'); if(w && w.start) fwQueueDay(ymd(new Date(Number(w.start)))); }
-      }catch(e){fault(e,'54-eaten-when:234')}
+      }catch(e){fault(e,'54-eaten-when:238')}
     }
     return r;
   };
 })();
 (function(){ const base = fwRecalWorkouts; fwRecalWorkouts = function(days){ const was = fwBusy; fwBusy = true; try{ return base(days); }finally{ fwBusy = was; } }; })();
 function fwRecalAll(){ try{ const days = [...new Set(trIdx().map(x => x.d))]; return fwRecalWorkouts(days); }catch(e){ return 0; } }
-setTimeout(() => { try{ fwRecalAll(); }catch(e){fault(e,'54-eaten-when:242')} }, 2500);
+setTimeout(() => { try{ fwRecalAll(); }catch(e){fault(e,'54-eaten-when:246')} }, 2500);
 
 const DB_MEAL_COL = {Breakfast: '#8fb4ff', Lunch: '#f3c969', Snack: '#b7a6ff', Dinner: '#7fe0b0'};
 const DB_MEASURES = {
@@ -31613,7 +31725,7 @@ function csSessions(){
     if(str == null && !x.en) return;
     const d = asDate(x.d), y1 = loadEntriesRO(addDays(d, -1)).filter(e => !e.supp), y2 = loadEntriesRO(addDays(d, -2)).filter(e => !e.supp);
     if(!y1.length && !loadEntriesRO(d).length) return;  // no food logged around it: nothing to learn from
-    let m = null; try{ m = fuelModel(x.d, {T: x.s, wid: x.id}); }catch(e){fault(e,'56-coach-suggests:169')}
+    let m = null; try{ m = fuelModel(x.d, {T: x.s, wid: x.id, v2: 1, lite: 1, L: RD_BASE}); if(m && m.rd) m.load = m.rd.x.raw.load; }catch(e){fault(e,'56-coach-suggests:169')}
     const sum = (es, k) => es.reduce((a, e) => a + (Number(e[k]) || 0), 0);
     let k3 = 0, t3 = 0; for(let i = 1; i <= 3; i++){ const dd = addDays(d, -i), es = loadEntriesRO(dd).filter(e => !e.supp), t = dayTargets(dd) || {}; if(es.length && t.kcal){ k3 += sum(es, 'kcal'); t3 += t.kcal; } }
     const ty = dayTargets(addDays(d, -1)) || {};
@@ -31622,7 +31734,7 @@ function csSessions(){
     const before = m ? m.foods.filter(f => f.inWin && f.e).map(f => f.e) : [];
     const hr = new Date(x.s).getHours();
     out.push({id: x.id, d: x.d, str, en: Number(x.en) || null,
-      f: {gauge: m ? by('score') : null, c4: m ? by('cWin') : null, f2: m ? by('f2') : null,
+      f: {gauge: m ? by('score') : null, c4: m ? by('cWin') : null, load: m && m.load != null && !(w.parts && w.parts.length > 1) ? m.load : null,
           cY: y1.length ? sum(y1, 'carbs') / kg : null, cY2: y2.length ? sum(y2, 'carbs') / kg : null,
           k3: t3 ? k3 / t3 * 100 : null, pY: y1.length && ty.protein ? sum(y1, 'protein') / ty.protein * 100 : null, hY: hy, rest,
           tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'},
@@ -31635,7 +31747,7 @@ const csRestN = v => Math.round(v) + (Math.round(v) === 1 ? ' rest day' : ' rest
 const CS_NUM = [
   {k: 'gauge', lag: 'same day', say: (hi, v) => hi ? 'a Fuel Gauge of ' + Math.round(v) + ' or more' : 'a Fuel Gauge under ' + Math.round(v)},
   {k: 'c4', lag: 'same day', say: (hi, v) => csAt(hi, Math.round(v) + ' g') + ' of carbs in the 4 hours before'},
-  {k: 'f2', lag: 'same day', say: (hi, v) => csAt(hi, Math.round(v) + ' g') + ' of fat in the 2 hours before'},
+  {k: 'load', lag: 'same day', say: hi => hi ? 'starting with a full stomach' : 'starting with a lighter stomach'},
   {k: 'cY', lag: 'day before', say: (hi, v) => csAt(hi, v.toFixed(1).replace(/\.0$/, '') + ' g per kg') + ' of carbs the day before'},
   {k: 'cY2', lag: '2 days before', say: (hi, v) => csAt(hi, v.toFixed(1).replace(/\.0$/, '') + ' g per kg') + ' of carbs two days before'},
   {k: 'k3', lag: 'last 3 days', say: (hi, v) => 'eating ' + csAt(hi, Math.round(v) + '%') + ' of your calorie target over the 3 days before'},
@@ -34594,7 +34706,7 @@ function trTrainedMs(w){
 function trIdxRow(w, st){
   st = st || trWorkoutStats(w); const P = trParts(w);
   return Object.assign({id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)},
-    w.energy ? {en: w.energy} : {}, P ? {pt: P.map(p => [p.s, trPartMin(p), p.en || 0])} : {});
+    w.energy ? {en: w.energy} : {}, P ? {pt: P.map(p => [p.s, trPartMin(p), p.en || 0])} : {}, (P ? P.some(p => p.gut) : w.gut) ? {g: rdHash(JSON.stringify(P ? P.map(p => p.gut || 0) : w.gut))} : {});   // g: has a stomach answer (v252)
 }
 function trVisits(x){
   const P = x.pt || (trParts(x) || []).map(p => [p.s, trPartMin(p), p.en || 0]);
@@ -34630,7 +34742,7 @@ function trContinue(id){
   const w = trLoadW(id); if(!w) return;
   if(trActive()){ try{ showToast('Finish the workout you\u2019re in first'); }catch(e){fault(e,'72-continue:66')} return; }
   const now = Date.now(), why = {}; (w.missed || []).forEach(m => { if(m.why) why[m.n] = m.why; });
-  const parts = (trParts(w) || [Object.assign({s: w.start, e: w.end || w.start}, w.energy ? {en: w.energy} : {})]).map(p => Object.assign({}, p));
+  const parts = (trParts(w) || [Object.assign({s: w.start, e: w.end || w.start}, w.energy ? {en: w.energy} : {}, w.gut ? {gut: w.gut} : {})]).map(p => Object.assign({}, p));
   trSaveActive({id: w.id, cont: 1, parts, name: w.name, start: now, d: ymd(new Date(now)), d0: w.d, rt: w.rt || undefined, gym: w.gym || trGymCur(), why, ex: trContinueEx(w)});
   FOCUS.ei = null; FOCUS.si = null;
   try{ buzz('big'); }catch(e){fault(e,'72-continue:71')}
@@ -34643,7 +34755,8 @@ function trNewSets(a){ return a.ex.some(e => e.sets.some(s => s.done && !s.p)); 
 function trDropCont(){ if(!confirm('Drop this part? What you did before stays saved in History.')) return; trSaveActive(null); trRestStop(); trRefresh(); try{ renderDay(); }catch(e){fault(e,'72-continue:79')} }
 function trJoinParts(w, a, review){
   const w0 = trLoadW(a.id) || {}, first = a.parts[0];
-  const part = Object.assign({s: a.start, e: w.end}, review.energy ? {en: review.energy} : {}, w.fuel ? {fuel: w.fuel} : {});
+  const part = Object.assign({s: a.start, e: w.end}, review.energy ? {en: review.energy} : {}, w.gut ? {gut: w.gut} : {}, w.fuel ? {fuel: w.fuel} : {});
+  delete w.gut;   // each part keeps its own answer
   w.parts = a.parts.concat([part]); w.start = first.s; w.end = part.e; w.d = a.d0 || w0.d || ymd(new Date(first.s));
   if(w0.fuel) w.fuel = w0.fuel; else delete w.fuel;
   const en = w.parts.map(p => p.en).filter(Boolean); if(en.length) w.energy = Math.round(en.reduce((x, y) => x + y, 0) / en.length);
@@ -34674,7 +34787,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-fp]'); if(!b) return;
   const box = b.closest('.fp'), n = Number(b.dataset.fp);
   box.querySelectorAll('[data-fp]').forEach((x, i) => x.setAttribute('aria-selected', String(i === n)));
-  box.querySelectorAll('.fp-b').forEach((x, i) => { x.hidden = i !== n; }); try{ tick(); }catch(e){fault(e,'72-continue:119')}
+  box.querySelectorAll('.fp-b').forEach((x, i) => { x.hidden = i !== n; }); try{ tick(); }catch(e){fault(e,'72-continue:120')}
 });
 function trSetPartTimes(id, list){
   const w = trLoadW(id), P = trParts(w); if(!P) return {ok: false, why: 'Workout not found.'};
@@ -34690,13 +34803,405 @@ function trSetPartTimes(id, list){
   }
   w.parts = out; w.start = out[0].s; w.end = out[out.length - 1].e; trSave(TR_W + id, w);
   const row = trIdxRow(w); trSave(TR_IDX, trIdx().map(x => x.id === id ? row : x).sort((p, q) => p.s - q.s));
-  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'72-continue:137')}
-  try{ renderDay(); }catch(e){fault(e,'72-continue:138')}
+  trUsageCache = null; try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'72-continue:138')}
+  try{ renderDay(); }catch(e){fault(e,'72-continue:139')}
   return {ok: true, mins: row.m};
 }
 function trPartTimesHTML(w){
   return '<div class="tr-card tr-times tr-ptimes" id="tr-times">' + trParts(w).map((p, i) => '<div class="tr-pt"><b>Part ' + (i + 1) + (p.en ? '<small>' + TR_ENERGY[p.en - 1] + '</small>' : '') + '</b><label><span>Started</span><input type="time" data-pts="' + i + '" value="' + trHM(p.s) + '"></label><label><span>Finished</span><input type="time" data-pte="' + i + '" value="' + trHM(p.e) + '"></label></div>').join('') +
     '<button class="tr-pill solid" id="tr-t-save">Save times</button><div class="tr-t-err" id="tr-t-err"></div></div>';
+}
+
+const RD_START_KEY = 'coachfuel2start', RD_GUT_KEY = 'coachgut';
+const RD_MIN = 60000, RD_STEP = 5, RD_BACK = 72;            // minutes per step, hours looked back
+const RD_GUTS = [['ok', 'Fine'], ['heavy', 'Heavy'], ['bloat', 'Bloated'], ['reflux', 'Reflux'], ['sick', 'Sick']];
+const RD_BASE = {w: 0.55, ws: 0.6, tol: 1, lac: 1, n: 0, nGut: 0};
+function rdStart(){ let s = CS.getItem(RD_START_KEY); if(!s){ s = todayYMD(); lsSet(RD_START_KEY, s); } return s; }
+function rdOn(ds){ return String(ds) >= rdStart(); }
+function rdDairy(){ try{ const o = JSON.parse(CS.getItem(RD_GUT_KEY) || 'null'); return o && o.dairy != null ? Number(o.dairy) : null; }catch(e){ return null; } }
+const rdCl = (x, a, b) => Math.max(a, Math.min(b, x));
+const RD_LAC = [
+  [/lactose.?free|lacto.?free|dairy.?free|vegan|plant|\b(oat|soya?|almond|coconut|rice|cashew|hemp) (milk|drink|yog)|alpro|oatly|sorbet/i, 0],
+  [/condensed milk/i, 12], [/ice cream|magnum|mcflurry|gelato|milkshake/i, 6],
+  [/milk choc|white choc|bueno|kit ?kat|kinder|mars\b|twix|snickers|dairy milk|galaxy|maltesers/i, 6.5],
+  [/latte|cappuccino|flat white|mocha|hot chocolate|frapp/i, 4], [/mac(aroni)? (and|n|&) cheese|macaroni cheese|cauliflower cheese|custard|rice pudding/i, 4],
+  [/skyr|greek yog|kefir|quark|protein yog|protein pudding/i, 2.9], [/yog(h)?urt/i, 4],
+  [/cottage cheese|cream cheese|mascarpone|philadelphia/i, 3], [/mozzarella|ricotta|feta|brie|camembert/i, 1],
+  [/cheddar|parmesan|gouda|edam|emmental|leicester|halloumi|cheese/i, 0.1], [/butter|lurpak/i, 0.6], [/\bcream\b/i, 3],
+  [/whey (?!isolate)/i, 5], [/\bmilk\b(?!y)(?! ?choc)/i, 4.9]
+];
+const RD_SLOW = /whole ?(meal|wheat|grain)|granola|\boats?\b|porridge|muesli|bran\b|rye|brown rice|lentil|bean|chickpea|quinoa|wholegrain|weetabix|shreddies/i;
+const RD_TAG = new Map();
+function rdTag(e){
+  const key = (e.name || '') + '|' + (e.basis || '') + '|' + (e.unit || ''); let t = RD_TAG.get(key);
+  if(!t){ const n = String(e.name || ''); let liq = false; try{ liq = e.basis === 'ml' ? !/ice cream|magnum|yog/i.test(n) : fuelKind(e) === 'drink' && !/powder|chocolate bar/i.test(n); }catch(x){fault(x,'73-readiness:60')}
+    const l = RD_LAC.find(r => r[0].test(n)); t = {liq, lac: l ? l[1] : 0, slow: RD_SLOW.test(n)}; if(RD_TAG.size > 3000) RD_TAG.clear(); RD_TAG.set(key, t); }
+  return t;
+}
+function rdFood(e, at, more){
+  const N = v => Math.max(0, Number(v) || 0), t = rdTag(e), c = N(e.carbs), p = N(e.protein), f = N(e.fat), m = e.micros || {};
+  const fib = N(m.fiber), sug = e.sugar == null ? null : Math.min(c, N(e.sugar)), g = N(e.grams);
+  const slow = t.slow || (c > 5 && fib / c > 0.12 && (sug == null || sug < c * 0.6)), sg = sug == null ? c * 0.35 : sug;
+  return Object.assign({name: String(e.name || 'Food'), at, k: N(e.kcal) || c * 4 + p * 4 + f * 9, c, p, f, fib, fibKnown: m.fiber != null || c < 5, sug: sg, st: slow ? 0 : c - sg, sl: slow ? c - sg : 0,
+    g: g || N(e.kcal) / 1.5, liq: t.liq, lac: Math.min(g * t.lac / 100, sug == null ? 1e9 : sug)}, more || {});
+}
+function rdFoods(T, upto, wid){
+  const d0 = parseYMD(ymd(new Date(T))), out = [], gaps = [], days = [];
+  for(let i = 3; i >= 0; i--){
+    const d = addDays(d0, -i), ds = ymd(d); let es = []; try{ es = loadEntriesRO(d).filter(e => !e.supp); }catch(e){fault(e,'73-readiness:75')}
+    days.push({ds, k: es.reduce((a, e) => a + (Number(e.kcal) || 0), 0), c: es.reduce((a, e) => a + (Number(e.carbs) || 0), 0), n: es.length});
+    if(!es.length && i) gaps.push(ds);
+    es.forEach(e => { const at = fuelEatAt(e, ds); if(at <= upto) out.push(rdFood(e, at, {ds, id: e.id, e, src: 'day', timed: !!(Number(e.eat) || (Number(e.at) && ymd(new Date(Number(e.at))) === ds))})); });
+  }
+  if(wid){ try{ fuelFoods(T, wid).filter(x => x.src === 'fuel').forEach(x => out.push(rdFood({name: x.name, carbs: x.c, fat: x.f, kcal: x.kcal, protein: 0}, x.at, {src: 'fuel', timed: true}))); }catch(e){fault(e,'73-readiness:81')} }
+  return {foods: out.sort((a, b) => a.at - b.at), gaps, days};
+}
+function rdMeals(foods, slow){
+  const M = [];
+  foods.forEach(x => { if(x.k < 4 && x.g < 50) return; const l = M[M.length - 1];
+    if(l && x.at - l.last <= 25 * RD_MIN){ l.foods.push(x); l.last = x.at; } else M.push({at: x.at, last: x.at, foods: [x]}); });
+  M.forEach((m, i) => {
+    const s = k => m.foods.reduce((a, x) => a + x[k], 0), S = m.foods.filter(x => !x.liq), L = m.foods.filter(x => x.liq);
+    m.k = s('k'); m.c = s('c'); m.f = s('f'); m.fib = s('fib'); m.p = s('p'); m.lac = s('lac');
+    let left = 0; for(let j = Math.max(0, i - 3); j < i; j++) left += rdLeftK(M[j], m.at);
+    const K = m.k + left, sf = S.reduce((a, x) => a + x.f, 0), sb = S.reduce((a, x) => a + x.fib, 0);
+    m.Ts = (25 + 0.085 * K + 35 * (1 - Math.exp(-K / 120)) + 0.35 * sf + 1.2 * sb) * (slow || 1);
+    m.Tl = (14 + 0.06 * K) * (slow || 1);
+    m.wl = L.reduce((a, x) => a + x.g, 0);
+    const ld = x => x.c * 4 + x.p * 4.6 + x.f * 11 + x.fib * 9 + (x.liq ? x.g * 0.2 : 0);
+    m.ls = S.reduce((a, x) => a + ld(x), 0); m.ll = L.reduce((a, x) => a + ld(x), 0);
+  });
+  return M;
+}
+function rdRem(m, liq, t){ const a = (t - m.at) / RD_MIN; return a <= 0 ? 1 : liq ? Math.pow(2, -a / m.Tl) : Math.pow(2, -Math.pow(a / m.Ts, 1.8)); }
+function rdLeftK(m, t){ const s = rdRem(m, false, t), l = rdRem(m, true, t); return m.foods.reduce((a, x) => a + x.k * (x.liq ? l : s), 0); }
+function rdLacK(a){ return a <= 25 || a >= 330 ? 0 : a < 90 ? (a - 25) / 65 : a <= 135 ? 1 : 1 - (a - 135) / 195; }
+function rdSim(P, from, to, o){
+  o = o || {};
+  const M = rdMeals(P.foods, o.slow), kg = P.kg, h = RD_STEP, t0 = P.t0, n = Math.ceil((to - t0) / RD_MIN / h) + 1 + 9;   // 45 min past the end: carbs that arrive during the session count
+  const C = 6.2 * kg, basal = 3.3 * kg / 1440 * h, cap = 1.2 * h, dec = Math.pow(2, -h / 150);
+  const kS = 1 - Math.pow(2, -h / 9), kT = 1 - Math.pow(2, -h / 16), kW = 1 - Math.pow(2, -h / 32);
+  let G = C * (o.g0 != null ? o.g0 : P.g0), g1 = 0, g2 = 0, g3 = 0, R = 0; const rows = [], ab = new Float64Array(n);
+  const tmp = [], first = Math.max(0, Math.floor((from - t0) / RD_MIN / h));
+  let lo = 0;
+  for(let i = 0; i < n; i++){
+    const t = t0 + i * h * RD_MIN; let gut = 0;
+    while(lo < M.length && t - M[lo].at > 14 * 3600000) lo++;
+    for(let j = lo; j < M.length && M[j].at < t; j++){ const m = M[j];
+      const s1 = rdRem(m, false, t - h * RD_MIN), s2 = rdRem(m, false, t), l1 = rdRem(m, true, t - h * RD_MIN), l2 = rdRem(m, true, t);
+      for(const x of m.foods){ if(!x.c) continue; const d = x.liq ? l1 - l2 : s1 - s2; g1 += x.sug * d; g2 += x.st * d; g3 += x.sl * d; } }
+    let a1 = g1 * kS, a2 = g2 * kT, a3 = g3 * kW; const A = a1 + a2 + a3, q = A > cap ? cap / A : 1;
+    g1 -= a1 * q; g2 -= a2 * q; g3 -= a3 * q; const a = A * q; ab[i] = a;
+    const r = G / C, day = P.burn ? P.burn(t) : 1;
+    G += a * (1 - Math.pow(rdCl(r, 0, 1), 6)) - basal * day * (0.25 + 0.75 * r) + (P.unk ? P.unk(t) * h : 0);
+    for(const w of P.work) if(t >= w.s && t < w.e) G -= C * w.use * h * RD_MIN / Math.max(1, w.e - w.s);
+    G = rdCl(G, 0.05 * C, C); R = R * dec + a;
+    if(i >= first) tmp.push({i, t, G: G / C, R, gut: g1 + g2 + g3});
+  }
+  for(const x of tmp){ if(x.t > to + 1) break;
+    let next = 0; for(let j = x.i + 1; j <= x.i + 8 && j < n; j++) next += ab[j];
+    let load = 0, lac = 0; for(let j = 0; j < M.length; j++){ const m = M[j], age = (x.t - m.at) / RD_MIN; if(age < 0 || age > 840) continue;
+      load += m.ls * rdRem(m, false, x.t) + m.ll * rdRem(m, true, x.t); if(m.lac) lac += m.lac * rdLacK(age); }
+    rows.push({t: x.t, st: x.G, q: (x.R + 0.8 * next) / (0.7 * kg), load, lac, gut: x.gut, R: x.R});
+  }
+  return {rows, M};
+}
+function rdSetup(T, upto, wid, extra){
+  const F = rdFoods(T, upto, wid), kg = (typeof trWeightKg === 'function' && trWeightKg()) || 75, t0 = parseYMD(ymd(new Date(T))).getTime() - RD_BACK * 3600000;
+  const work = []; try{ trIdx().forEach(x => { if(!x.s || x.s < t0 - 864e5 || x.s >= T - RD_MIN) return; trVisits(x).forEach(v => { if(v.s < T - RD_MIN && v.s > t0) work.push({s: v.s, e: v.s + Math.max(10, v.m || 45) * RD_MIN, use: Math.min(0.16, 0.1 * Math.max(10, v.m || 45) / 45)}); }); }); }catch(e){fault(e,'73-readiness:145')}
+  const by = {}; let cT = 0; F.days.forEach(d => { let t = null; try{ t = snapFor(asDate(d.ds)); }catch(e){fault(e,'73-readiness:147')} cT = (t && t.carbs) || cT; d.t = t; by[d.ds] = d.n && t && t.kcal && d.ds !== ymd(new Date(T)) ? 1 + 0.3 * rdCl(1 - d.k / t.kcal, -0.2, 0.5) : 1; });
+  const gap = new Set(F.gaps), unk = gap.size ? t => { const d = new Date(t), hr = d.getHours(); return gap.has(ymd(d)) && hr >= 8 && hr < 21 ? 3 * kg / 780 * 0.7 : 0; } : null;
+  return Object.assign({T, t0, kg, g0: 0.72, work, burn: t => by[ymd(new Date(t))] || 1, unk}, F, extra || {});
+}
+function rdScore(x, L, dairy){
+  const st = rdCl((x.st - 0.25) / 0.5, 0, 1), q = Math.pow(rdCl(x.q, 0, 1), 0.7);
+  const fuel = 100 * (L.ws * st + (1 - L.ws) * q);
+  const ease = 1 / (1 + Math.pow(x.load / (420 * L.tol), 1.8));
+  const thr = (dairy === 2 ? 6 : 12) * L.lac, pen = dairy ? (dairy === 2 ? 0.6 : 0.4) / (1 + Math.pow(thr / Math.max(0.01, x.lac), 3)) : 0;
+  const com = rdCl(100 * ease * (1 - pen), 5, 100);
+  return {fuel, com, st, q, ease, pen, all: 100 * Math.pow(rdCl(fuel, 5, 100) / 100, L.w) * Math.pow(com / 100, 1 - L.w)};
+}
+const RD_STR = {raw: null, m: null};
+function rdStrength(){
+  let raw = ''; try{ raw = CS.getItem(TR_IDX) || ''; }catch(e){fault(e,'73-readiness:167')} if(RD_STR.raw === raw) return RD_STR.m;
+  const m = new Map(), hist = {};
+  trIdx().filter(x => x.s).sort((a, b) => a.s - b.s).slice(-200).forEach(x => { const w = trLoadW(x.id); if(!w) return; const r = [];
+    (w.ex || []).forEach(e => { if(e.wu) return; let v = 0; try{ const X = trEx(e.n); (e.sets || []).forEach(s => { v = Math.max(v, csValOf(X, s)); }); }catch(z){fault(z,'73-readiness:170')} if(!(v > 0)) return;
+      const h = hist[e.n] = hist[e.n] || [], best = h.filter(p => p.t >= x.s - 60 * 864e5).reduce((a, p) => Math.max(a, p.v), 0); if(best) r.push(v / best); h.push({t: x.s, v}); });
+    r.sort((a, b) => a - b); if(r.length >= 2) m.set(x.id, r[Math.floor(r.length / 2)] * 100); });
+  RD_STR.raw = raw; RD_STR.m = m; return m;
+}
+const RD_FEAT = new Map();
+function rdSig(T){ let s = ''; try{ const d = parseYMD(ymd(new Date(T))); for(let i = 0; i < 4; i++) s += rdHash(CS.getItem(dkey(addDays(d, -i))) || '') + '|'; }catch(e){fault(e,'73-readiness:177')} return s; }
+const RD_H = new Map();
+function rdHash(s){ if(!s) return 0; const c = RD_H.get(s); if(c != null) return c; const h = rdHash0(s); if(RD_H.size > 900) RD_H.clear(); RD_H.set(s, h); return h; }
+function rdHash0(s){ let h = 5381; for(let i = 0; i < s.length; i += 1) h = (h * 33 ^ s.charCodeAt(i)) | 0; return h; }
+function rdRaw(T, wid){
+  const k = T + '|' + (wid || ''), sig = rdSig(T), hit = RD_FEAT.get(k); if(hit && hit.sig === sig) return hit.v;
+  const P = rdSetup(T, T, wid); let v = null;
+  if(P.foods.length) { const S = rdSim(P, T, T); v = Object.assign({}, S.rows[S.rows.length - 1], {gaps: P.gaps.length, P}); }
+  if(RD_FEAT.size > 400) RD_FEAT.clear(); RD_FEAT.set(k, {sig, v}); return v;
+}
+function rdRated(before){
+  const out = [], str = rdStrength(); let chk = {}; try{ chk = (JSON.parse(CS.getItem('coachcheckin') || '{}') || {}); chk = chk.days || chk; }catch(e){fault(e,'73-readiness:188')}
+  trIdx().filter(x => x.s && x.s < before).slice(-150).forEach(x => { const w = trLoadW(x.id); if(!w) return;
+    const V = trVisits(x);
+    V.forEach((v, i) => { if(v.s >= before) return; const p = w.parts ? w.parts[i] : null, gut = p ? p.gut : w.gut, s = V.length === 1 && str.has(x.id) ? str.get(x.id) : null;
+      if(!v.en && !(gut && gut.length)) return; const r = rdRaw(v.s, x.id); if(!r) return;
+      const c = chk[v.d]; out.push({id: x.id, d: v.d, s: v.s, r, en: v.en || null, gut: gut && gut.length ? gut : null, str: s, am: c && c.energy ? Number(c.energy) : null}); }); });
+  return out;
+}
+const RD_LEARN = new Map();
+function rdLearn(before){
+  before = before || Date.now() + 1;
+  let sig = ''; try{ sig = rdHash(CS.getItem(TR_IDX) || '') + '|' + (rdDairy() || 0) + '|' + (typeof dataEpoch !== 'undefined' ? dataEpoch : 0); }catch(e){fault(e,'73-readiness:199')}
+  let nb = 0; try{ nb = trIdx().filter(x => x.s && x.s < before).length; }catch(e){fault(e,'73-readiness:201')}
+  const key = nb + '|' + sig; if(RD_LEARN.has(key)) return RD_LEARN.get(key);
+  const S = rdRated(before), dairy = rdDairy() || 0, L = Object.assign({}, RD_BASE);
+  const E = S.filter(x => x.en), Gu = S.filter(x => x.gut);
+  L.n = E.length; L.nGut = Gu.length; L.S = S;
+  const post = (rows, prob, yes) => { let a = 0, b = 0; for(let g = -1; g <= 1.001; g += 0.1){ let lp = -g * g / (2 * 0.1225); rows.forEach(x => { const p = rdCl(prob(x, Math.exp(g)), 0.03, 0.97); lp += Math.log(yes(x) ? p : 1 - p); }); x0.push([g, lp]); }
+    const mx = Math.max(...x0.map(z => z[1])); x0.forEach(z => { const w = Math.exp(z[1] - mx); a += w * z[0]; b += w; }); x0.length = 0; return Math.exp(a / b); }, x0 = [];
+  const bad = (x, k) => k.some(q => x.gut.indexOf(q) >= 0);
+  if(Gu.length){ L.tol = post(Gu, (x, m) => 0.03 + 0.8 * (1 - 1 / (1 + Math.pow(x.r.load / (420 * m), 1.8))), x => bad(x, dairy && x.r.lac > 2 ? ['heavy', 'reflux', 'sick'] : ['heavy', 'reflux', 'sick', 'bloat']));
+    const D = dairy ? Gu.filter(x => x.r.lac > 2) : []; if(D.length) L.lac = post(D, (x, m) => 0.04 + 0.8 / (1 + Math.pow((dairy === 2 ? 6 : 12) * m / x.r.lac, 3)), x => bad(x, ['bloat', 'sick'])); }
+  if(E.length >= 3){
+    const Y = E.map(x => { const e = (x.en - 3) / 1.2; return x.str == null ? e : 0.7 * e + 0.3 * rdCl((x.str - 97) / 5, -2, 2); }), Z = E.map(x => x.am ? (x.am - 3.3) / 1 : 0);
+    let sw = 0, a = 0, b = 0; const g = [];
+    for(let w = 0.3; w <= 0.801; w += 0.05) for(let ws = 0.3; ws <= 0.801; ws += 0.1){
+      const X = E.map((x, i) => [1, (rdScore(x.r, {w, ws, tol: L.tol, lac: L.lac}, dairy).all - 70) / 15, Z[i]]);
+      g.push([w, ws, rdEvid(X, Y, [0, 0.4, 0.2], [0.5, 0.35, 0.3]) - Math.pow((w - 0.55) / 0.1, 2) / 2 - Math.pow((ws - 0.6) / 0.12, 2) / 2]); }
+    const mx = Math.max(...g.map(x => x[2])); g.forEach(x => { const v = Math.exp(x[2] - mx); sw += v; a += v * x[0]; b += v * x[1]; }); L.w = a / sw; L.ws = b / sw;
+    const R = E.map(x => ({en: x.en, all: rdScore(x.r, L, dairy).all})).sort((p, q) => q.all - p.all), h = Math.floor(R.length / 2), av = l => l.reduce((n, x) => n + x.en, 0) / l.length;
+    if(h >= 3) L.fit = {hi: av(R.slice(0, h)), lo: av(R.slice(-h)), n: h};
+  }
+  if(RD_LEARN.size > 60) RD_LEARN.clear(); RD_LEARN.set(key, L); return L;
+}
+function rdEvid(X, Y, m0, sd){
+  const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0]; let c = 0;
+  for(let j = 0; j < 3; j++){ A[j][j] += 1 / (sd[j] * sd[j]); v[j] += m0[j] / (sd[j] * sd[j]); c += m0[j] * m0[j] / (sd[j] * sd[j]); }
+  X.forEach((x, i) => { for(let j = 0; j < 3; j++){ v[j] += x[j] * Y[i]; for(let k = 0; k < 3; k++) A[j][k] += x[j] * x[k]; } c += Y[i] * Y[i]; });
+  const L = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; let ld = 0; // Cholesky
+  for(let i = 0; i < 3; i++) for(let j = 0; j <= i; j++){ let s = A[i][j]; for(let k = 0; k < j; k++) s -= L[i][k] * L[j][k]; if(i === j){ L[i][i] = Math.sqrt(Math.max(1e-9, s)); ld += Math.log(L[i][i]); } else L[i][j] = s / L[j][j]; }
+  const z = [0, 0, 0]; let q = 0; for(let i = 0; i < 3; i++){ let s = v[i]; for(let k = 0; k < i; k++) s -= L[i][k] * z[k]; z[i] = s / L[i][i]; q += z[i] * z[i]; }
+  return -ld - (c - q) / 2;
+}
+function rdRead(now, opts){
+  opts = opts || {};
+  const to = Math.max(now, opts.to || now), P = rdSetup(now, now, opts.wid), L = opts.L || rdLearn(opts.past ? now : null), dairy = rdDairy() || 0;
+  if(opts.add) P.foods = P.foods.concat(opts.add).sort((a, b) => a.at - b.at);
+  const S = rdSim(P, now, to), rows = S.rows.map(x => Object.assign({t: x.t, raw: x}, rdScore(x, L, dairy)));
+  const o = {now, P, L, dairy, rows, M: S.M, x: rows[0]};
+  if(opts.range !== false){
+    const sd = 0.32 / Math.sqrt(1 + L.nGut / 6), q = k => Object.assign({}, L, {tol: L.tol * Math.exp(k * sd)});
+    const V = [[0.76, null, q(0.6)], [1.28, null, q(-0.6)], [1, 0.5, L], [1, 0.92, L], [1, null, q(1)], [1, null, q(-1)]].map(v => rdSim(P, now, to, {slow: v[0], g0: v[1]}).rows.map(x => rdScore(x, v[2], dairy)));
+    rows.forEach((r, i) => { const l = V.map(v => v[i] ? v[i].all : r.all).concat([r.all]); r.lo = Math.min(...l); r.hi = Math.max(...l); });
+    const why = []; let c = 2;
+    const y = P.days[2], lowDay = y && y.n && y.t && y.t.kcal && y.k < y.t.kcal * 0.4;
+    if(P.gaps.length){ why.push(P.gaps.length === 1 ? 'one of the last 3 days has no food logged' : P.gaps.length + ' of the last 3 days have no food logged'); c -= P.gaps.length > 1 ? 2 : 1; }
+    else if(lowDay){ why.push('yesterday looks part-logged'); c--; }
+    const near = P.foods.filter(x => x.at > now - 6 * 3600000), noT = near.filter(x => !x.timed).length, noF = near.filter(x => !x.fibKnown && x.k > 80).length;
+    if(noT){ why.push('some food has no time'); c--; } if(noF){ why.push(noF === 1 ? 'one food has no fibre figure' : noF + ' foods have no fibre figure'); }
+    if(rows[0].hi - rows[0].lo > 22) c--;
+    if(L.nGut < 5) why.push('it hasn\u2019t learned your stomach yet');
+    c = rdCl(L.nGut < 5 ? Math.min(c, 1) : c, 0, 2); o.conf = {k: c, word: ['Low', 'Medium', 'High'][c], why};
+  }
+  return o;
+}
+function rdWindow(rows){
+  let bi = 0; rows.forEach((r, i) => { if(r.all > rows[bi].all + 0.05) bi = i; }); const top = rows[bi].all, ok = Math.min(top - 3, 85);
+  let a = bi, b = bi; while(a > 0 && rows[a - 1].all >= ok) a--; while(b < rows.length - 1 && rows[b + 1].all >= ok) b++;
+  return {from: rows[a].t, to: rows[b].t, best: rows[bi].t, top, now: a === 0, open: b === rows.length - 1, wait: Math.round((rows[a].t - rows[0].t) / RD_MIN)};
+}
+const rdRound = t => Math.round(t / (5 * RD_MIN)) * 5 * RD_MIN;
+function rdSnack(now, tt, L){
+  const mk = g => ({add: g ? [rdFood({name: 'snack', kcal: g * 4.2, carbs: g, protein: g * 0.03, fat: 0, sugar: g * 0.6, grams: g * 1.6, micros: {fiber: g * 0.04}}, now)] : null, to: tt, range: false, L});
+  const at = g => { const r = rdRead(now, mk(g)).rows; return r[r.length - 1].all; }, base = at(0); let best = null;
+  [15, 25, 35, 45, 60].map(g => ({g, up: at(g) - base})).forEach(x => { if(x.up >= 3 && (!best || x.up > best.up + 1.5)) best = x; });
+  return best;
+}
+function rdLimit(o, r){
+  const L = o.L, d = o.dairy, x = r.raw, all = r.all, gain = y => rdScore(Object.assign({}, x, y), L, d).all - all;
+  const c = [['load', gain({load: 0})], ['recent', gain({q: 1})], ['stores', gain({st: 1})]]; if(d && r.pen > 0.02) c.push(['dairy', gain({lac: 0})]);
+  c.sort((p, q) => q[1] - p[1]); return c[0][1] < 4 ? {k: 'none', gain: c[0][1]} : {k: c[0][0], gain: c[0][1]};
+}
+function rdBurden(load){ return load < 60 ? 'Empty' : load < 170 ? 'Light' : load < 350 ? 'Moderate' : load < 600 ? 'Full' : 'Heavy'; }
+function rdWord(n){ return n >= 80 ? 'Ready' : n >= 65 ? 'Good' : n >= 45 ? 'Fair' : 'Low'; }
+function rdUpgrade(m, opts){
+  if(!m || opts.v1) return m;
+  const past = !!opts.T || m.src === 'done' || m.src === 'live';
+  if(!opts.v2 && past && !rdOn(ymd(new Date(m.T)))) return m;
+  const at = m.upcoming ? (opts.now || Date.now()) : m.T;
+  const horizon = m.upcoming && !opts.lite ? Math.max(at + 240 * RD_MIN, Math.min(m.src === 'plan' && m.timed && !m.late ? m.T + 45 * RD_MIN : 0, at + 10 * 3600000)) : at;
+  const o = rdRead(at, {to: horizon, wid: opts.wid, past, L: opts.L, range: opts.range !== false && !opts.lite}), r = o.x; if(!r) return m;
+  o.lim = rdLimit(o, r); if(horizon > at) o.win = rdWindow(o.rows);
+  if(m.upcoming && m.timed && !m.late && horizon > at) o.plan = o.rows.reduce((b, x) => Math.abs(x.t - m.T) < Math.abs(b.t - m.T) ? x : b, o.rows[0]);
+  rdFx(o, r, at);
+  const fx = new Map(o.P.foods.filter(x => x.id).map(x => [x.ds + x.id, x]));
+  m.foods.forEach(x => { const y = x.id ? fx.get(x.ds + x.id) : o.P.foods.find(z => z.src === 'fuel' && z.name === x.name); x.fx = y ? y.fx : 0; x.up = y ? y.up : 0; x.dn = y ? y.dn : 0; x.left = y ? y.left : 0; });
+  return Object.assign(m, {v: 2, at, score: Math.round(r.all), word: rdWord(r.all), fuel: Math.round(r.fuel), com: Math.round(r.com), rd: o});
+}
+function rdFx(o, r, t){
+  const L = o.L; let qs = 0, ls = 0, ss = 0, lc = 0;
+  o.M.forEach(m => m.foods.forEach(x => { const left = rdRem(m, x.liq, t), age = (t - m.at) / RD_MIN;
+    x.left = x.k > 4 ? left : 0; x._l = (x.c * 4 + x.p * 4.6 + x.f * 11 + x.fib * 9 + (x.liq ? x.g * 0.2 : 0)) * left; x._q = x.c * (1 - rdRem(m, x.liq, t + 30 * RD_MIN)) * Math.pow(2, -Math.max(0, age - 60) / 150);
+    x._s = x.c * Math.pow(2, -age / 1440); x._c = x.lac * rdLacK(age); qs += x._q; ls += x._l; ss += x._s; lc += x._c; }));
+  const F = 100 * (1 - L.ws) * r.q, S = 100 * L.ws * r.st, B = 100 * (1 - r.ease), D = 100 * r.ease * r.pen;
+  o.P.foods.forEach(x => { x.up = (qs ? F * (x._q || 0) / qs : 0) + (ss ? S * (x._s || 0) / ss : 0); x.dn = (ls ? B * (x._l || 0) / ls : 0) + (lc ? D * (x._c || 0) / lc : 0); x.left = x.left || 0; x.fx = L.w * x.up - (1 - L.w) * x.dn; });
+}
+try{ rdStart(); }catch(e){fault(e,'73-readiness:313')}
+
+const RD_CF = '#ffd36b', RD_CC = '#7cc8ff';
+function rdDial(m, cls){
+  const arc = (r, sw, v, c, k) => { const L = Math.PI * r, d = 'M' + (120 - r) + ' 116 A' + r + ' ' + r + ' 0 0 1 ' + (120 + r) + ' 116'; return '<path d="' + d + '" stroke="rgba(255,255,255,.07)" stroke-width="' + sw + '"/><path class="rd-arc" d="' + d + '" stroke="' + c + '" stroke-width="' + sw + '" style="stroke-dasharray:' + L.toFixed(1) + ';--L:' + L.toFixed(1) + ';--off:' + (L * (1 - rdCl(v, 2, 100) / 100)).toFixed(1) + ';animation-delay:' + k + 's"/>'; };
+  return '<div class="rd-dial ' + (cls || '') + '" role="img" aria-label="Readiness ' + m.score + ' of 100, fuel ' + m.fuel + ', comfort ' + m.com + '"><svg viewBox="0 0 240 128" aria-hidden="true"><g fill="none" stroke-linecap="round">' + arc(102, 13, m.fuel, RD_CF, 0) + arc(82, 13, m.com, RD_CC, 0.12) + '</g></svg>' +
+    '<div class="rd-n"><b>' + m.score + '</b><small style="color:' + fuelCol(m.score) + '">' + m.word + '</small></div></div>';
+}
+function rdRing(m){
+  const c = (r, v, col) => { const L = 2 * Math.PI * r; return '<circle cx="24" cy="24" r="' + r + '" stroke="rgba(255,255,255,.08)"/><circle cx="24" cy="24" r="' + r + '" stroke="' + col + '" stroke-dasharray="' + (L * rdCl(v, 0, 100) / 100).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 24 24)"/>'; };
+  return '<span class="fs2-ring rd-ring"><svg viewBox="0 0 48 48" width="48" height="48"><g fill="none" stroke-width="3.4" stroke-linecap="round">' + c(21.5, m.fuel, RD_CF) + c(16.6, m.com, RD_CC) + '</g></svg><b>' + m.score + '</b></span>';
+}
+const rdPct = x => Math.round(x * 20) * 5;
+function rdMealName(M){ const f = M.foods.slice().sort((a, b) => b.k - a.k)[0]; let n = f.name; try{ n = shownName(f.name, f.e); }catch(e){fault(e,'74-readiness-ui:15')} n = n.length > 30 ? n.slice(0, 28).trim() + '\u2026' : n; return n + (M.foods.length > 1 ? ' + ' + (M.foods.length - 1) : ''); }
+function rdMealWord(M, cap){ const by = {}; M.foods.forEach(x => { const k = x.e && x.e.meal; if(k) by[k] = (by[k] || 0) + x.k; }); const k = Object.keys(by).sort((a, b) => by[b] - by[a])[0], today = ymd(new Date(M.at)) === ymd(new Date(Date.now())); const s = !k || k === 'Snack' || !today ? 'your ' + fuelHM(M.at) + ' ' + (k || 'snack').toLowerCase() : k.toLowerCase(); return cap ? (k || 'Snack') : s; }
+function rdOpenMeals(o){ return o.M.map(M => ({M, left: rdLeftK(M, o.now) / Math.max(1, M.k), k: rdLeftK(M, o.now)})).filter(x => x.M.k >= 25 && x.left > 0.04 && x.M.at <= o.now); }
+function rdStoreTxt(st){ return st >= 0.95 ? 'Stores full' : st >= 0.7 ? 'Stores good' : st >= 0.4 ? 'Stores part full' : 'Stores low'; }
+function rdStats(m){
+  const o = m.rd, r = o.x, x = r.raw, P = x.q >= 1 ? 'recent carbs in' : x.q >= 0.5 ? 'some recent carbs' : x.q >= 0.15 ? 'few recent carbs' : 'no recent carbs';
+  const row = (l, v, c, s) => '<div class="rd-st" style="--c:' + c + '"><span>' + l + '</span><b>' + v + '</b><i><em style="width:' + v + '%"></em></i><small>' + s + '</small></div>';
+  return '<div class="rd-sts">' + row('Fuel', m.fuel, RD_CF, rdStoreTxt(r.st) + ', ' + P) + row('Comfort', m.com, RD_CC, 'Stomach load: ' + rdBurden(x.load).toLowerCase() + (r.pen > 0.08 ? ', dairy likely to show' : '')) + '</div>';
+}
+function rdWhy(o, r){ // what's holding it back, in a few words
+  const k = (o.lim || {}).k, big = rdOpenMeals(o).sort((a, b) => b.k - a.k)[0];
+  if(k === 'load') return big ? 'about ' + rdPct(big.left) + '% of ' + esc(rdMealWord(big.M)) + ' is still in your stomach' : 'your stomach is still busy';
+  if(k === 'dairy') return 'the dairy you had tends to show about 1½\u20132 hours after';
+  if(k === 'recent') return 'there aren\u2019t many carbs in from the last few hours';
+  if(k === 'stores') return 'your carb stores aren\u2019t full from the last day or two';
+  return '';
+}
+function rdAdvice(m){
+  const o = m.rd, r = o.x, k = o.lim.k, hm = t => fuelHM(rdRound(t));
+  if(!m.upcoming){ const w = rdWhy(o, r).replace('is still in your stomach', 'was still in your stomach').replace('is still busy', 'was still busy').replace('aren\u2019t', 'weren\u2019t'); return 'You started on <b>' + m.score + '</b>' + (k === 'none' ? ', with nothing holding you back.' : '. Biggest limit: ' + w + '.'); }
+  const W = o.win; let s = '';
+  if(k === 'none') s = 'You\u2019re ready' + (W && !W.open && W.now ? ' until about <b>' + hm(W.to) + '</b>.' : '.') + ' Waiting won\u2019t add much.';
+  else { s = rdWhy(o, r); s = s.charAt(0).toUpperCase() + s.slice(1) + '.'; if(W && W.wait >= 10 && W.top >= m.score + 4) s += ' From about <b>' + hm(W.from) + '</b> you\u2019d be at ' + Math.round(o.rows.find(x => x.t >= W.from).all) + ' or better.'; else if(W && W.now) s += ' Waiting won\u2019t fix that' + (W.open ? '.' : ', and it starts to drop after about <b>' + hm(W.to) + '</b>.'); }
+  const tt = o.plan ? o.plan.t : W ? Math.max(W.from, o.now + 30 * RD_MIN) : o.now + 45 * RD_MIN;
+  if(m.late) s += ' Your ' + fuelHM(m.planT) + ' plan has passed, so this keeps counting until you press Start.';
+  else if(o.plan){ s += ' On track for <b>' + Math.round(o.plan.all) + '</b> at ' + fuelHM(m.T) + '.'; if(W && W.top > o.plan.all + 8) s += ' ' + hm(W.best) + ' would suit your food better (' + Math.round(W.top) + ').'; }
+  if(o.snack === undefined){ o.snack = null; try{ o.snack = rdSnack(o.now, tt, o.L); }catch(e){fault(e,'74-readiness-ui:44')} }
+  if(o.snack){ let i = []; try{ i = fuelCarbIdeas(o.snack.g); }catch(e){fault(e,'74-readiness-ui:45')} s += ' About <b>' + o.snack.g + ' g easy carbs</b> now' + (i.length ? ' (' + esc(i.map(x => shownName(x.name, x.e)).join(' + ')) + ')' : '') + ' would add around ' + Math.round(o.snack.up) + ' by ' + hm(tt) + '.'; }
+  return s;
+}
+function rdShort(m){
+  const o = m.rd, W = o.win, hm = t => fuelHM(rdRound(t));
+  if(!m.upcoming) return m.src === 'live' ? 'Fuel ' + m.fuel + ' \u00b7 comfort ' + m.com : 'You started on ' + m.score;
+  if(W && W.wait >= 10 && W.top >= m.score + 4) return 'Best from ' + hm(W.from) + (W.open ? '' : ' to ' + hm(W.to));
+  if(o.lim.k === 'recent' || o.lim.k === 'stores') return 'Light on carbs';
+  return W && !W.open ? 'Go any time to ' + hm(W.to) : 'Go any time';
+}
+function rdChart(m){
+  const o = m.rd, R = o.rows, W = o.win, a = R[0].t, want = Math.max(120, (W ? (W.to - a) / RD_MIN : 0) + 25, o.plan ? (o.plan.t - a) / RD_MIN + 20 : 0), n = Math.min(R.length - 1, Math.ceil(want / 5)), b = R[n].t, w = 340, h = 132;
+  const X = t => (t - a) / (b - a) * w, Y = v => 8 + (100 - v) / 100 * (h - 12), L = (f, l) => l.map((r, i) => (i ? 'L' : 'M') + X(r.t).toFixed(1) + ' ' + Y(f(r)).toFixed(1)).join(''), S = R.slice(0, n + 1);
+  const band = L(r => r.hi, S) + S.slice().reverse().map(r => 'L' + X(r.t).toFixed(1) + ' ' + Y(r.lo).toFixed(1)).join('') + 'Z';
+  const hrs = []; for(let t = Math.ceil(a / 1800000) * 1800000; t < b; t += 1800000) if(X(t) > 14 && X(t) < w - 14) hrs.push(t);
+  const step = hrs.length > 6 ? 2 : 1, WX = W ? [X(W.from), X(Math.min(b, W.to))] : null;
+  return '<div class="rd-tl" id="rd-tl" data-n="' + n + '"><div class="rd-tlh"><span>' + (W ? (W.now ? 'Good to go' : 'Best window') : 'Coming up') + '</span><b>' + (W ? (W.now ? 'now' : fuelHM(rdRound(W.from))) + (W.open ? ' onwards' : ' \u2013 ' + fuelHM(rdRound(W.to))) : '') + '</b></div>' +
+    '<div class="rd-plot"><svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0b0" stop-opacity=".34"/><stop offset="1" stop-color="#7fe0b0" stop-opacity="0"/></linearGradient></defs>' +
+    (WX ? '<rect x="' + WX[0].toFixed(1) + '" y="0" width="' + Math.max(3, WX[1] - WX[0]).toFixed(1) + '" height="' + h + '" rx="7" fill="rgba(127,224,176,.09)"/>' : '') +
+    '<path d="' + band + '" fill="rgba(255,255,255,.055)"/><path d="' + L(r => r.all, S) + 'L' + w + ' ' + h + 'L0 ' + h + 'Z" fill="url(#rdg)"/>' +
+    '<g fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"><path d="' + L(r => r.fuel, S) + '" stroke="' + RD_CF + '" stroke-width="1.6" stroke-dasharray="1 4.5" opacity=".85"/><path d="' + L(r => r.com, S) + '" stroke="' + RD_CC + '" stroke-width="1.6" stroke-dasharray="1 4.5" opacity=".85"/><path class="rd-line" pathLength="1" d="' + L(r => r.all, S) + '" stroke="#7fe0b0" stroke-width="3"/></g>' +
+    (o.plan && o.plan.t <= b ? '<line x1="' + X(o.plan.t).toFixed(1) + '" x2="' + X(o.plan.t).toFixed(1) + '" y1="0" y2="' + h + '" stroke="rgba(255,255,255,.5)" stroke-dasharray="3 4"/>' : '') + '</svg>' +
+    '<div class="rd-cur" id="rd-cur"><i></i><span id="rd-tip"></span></div></div><div class="rd-ax">' + hrs.filter((t, i) => i % step === 0).map(t => '<span style="left:' + (X(t) / w * 100).toFixed(1) + '%">' + fuelHM(t) + '</span>').join('') + '</div>' +
+    '<div class="rd-key"><span style="--c:#7fe0b0">Readiness</span><span style="--c:' + RD_CF + '">Fuel</span><span style="--c:' + RD_CC + '">Comfort</span></div>' +
+    '<div class="rd-chips">' + [0, 30, 60, 90, 120].filter(x => x / 5 <= n).map(x => '<button type="button" data-rdm="' + x + '"><small>' + (x ? '+' + x + ' min' : 'Now') + '</small><b style="color:' + fuelCol(R[x / 5].all) + '">' + Math.round(R[x / 5].all) + '</b></button>').join('') + '</div></div>';
+}
+function rdChartWire(box, m){
+  const tl = box.querySelector('#rd-tl'); if(!tl) return; const R = m.rd.rows, n = Number(tl.dataset.n), plot = tl.querySelector('.rd-plot'), cur = tl.querySelector('#rd-cur'), tip = tl.querySelector('#rd-tip');
+  let last = -1; const set = (i, user) => { i = rdCl(Math.round(i), 0, n); if(i === last) return; last = i; const r = R[i], p = i / n * 100; cur.style.left = p + '%'; cur.querySelector('i').style.top = (8 + (100 - r.all) / 100 * 120) / 132 * 100 + '%';
+    tip.innerHTML = '<b>' + Math.round(r.all) + '</b> ' + fuelHM(r.t); tip.style.transform = 'translateX(' + -p + '%)';
+    tl.querySelectorAll('[data-rdm]').forEach(b => b.classList.toggle('on', Number(b.dataset.rdm) / 5 === i)); if(user){ RD_LIVE.hold = Date.now(); if(i % 3 === 0) try{ tick(); }catch(e){fault(e,'74-readiness-ui:76')} } };
+  const at = e => { const q = plot.getBoundingClientRect(); set((e.clientX - q.left) / q.width * n, true); };
+  plot.addEventListener('pointerdown', e => { try{ plot.setPointerCapture(e.pointerId); }catch(x){fault(x,'74-readiness-ui:78')} at(e); }); plot.addEventListener('pointermove', e => { if(e.pointerType === 'mouse' || e.buttons || e.pressure) at(e); });
+  tl.querySelectorAll('[data-rdm]').forEach(b => b.onclick = () => set(Number(b.dataset.rdm) / 5, true)); set(0);
+}
+function rdMealsHTML(m){
+  const o = m.rd, L = rdOpenMeals(o).sort((a, b) => b.M.at - a.M.at).slice(0, 5); if(!L.length) return '<div class="fg-sec"><span>In your stomach</span><small>empty</small></div><div class="fg-none">Nothing much left to digest.</div>';
+  return '<div class="fg-sec"><span>In your stomach</span><small>' + rdBurden(o.x.raw.load).toLowerCase() + ' load</small></div><div class="rd-ms">' + L.map(x => { let t = o.now; while(rdLeftK(x.M, t) / x.M.k > 0.15 && t < o.now + 12 * 3600000) t += 5 * RD_MIN;
+    const d = rdPct(1 - x.left), wait = (t - o.now) / RD_MIN; return '<div class="rd-m"><div><b>' + rdMealWord(x.M, true) + '<s>' + esc(rdMealName(x.M)) + '</s></b><small>' + fuelHM(x.M.at) + ' \u00b7 ' + Math.round(x.M.k) + ' kcal</small></div><i><em style="width:' + Math.max(3, d) + '%"></em></i><small>' + (d < 5 ? 'Just started' : 'About ' + d + '% through') + (m.upcoming && wait > 5 ? ' \u00b7 mostly clear by ' + fuelHM(Math.round(t / 900000) * 900000) : '') + '</small></div>'; }).join('') + '</div>';
+}
+function rdCarbsHTML(m){
+  const o = m.rd, d0 = parseYMD(ymd(new Date(o.now))).getTime(), F = o.P.foods.filter(x => x.at >= d0); let eat = 0, sto = 0; F.forEach(x => { eat += x.c; sto += x.c * (x.left || 0); }); if(eat < 5) return '';
+  const gut = Math.min(o.x.raw.gut, eat - sto), abs = Math.max(0, eat - sto - gut), r5 = v => Math.round(v / 5) * 5, seg = (v, c, l) => ({v, c, l}), S = [seg(abs, '#7fe0b0', 'absorbed'), seg(gut, '#ffd36b', 'being absorbed'), seg(sto, '#7cc8ff', 'in your stomach')];
+  return '<div class="fg-sec"><span>Today\u2019s carbs</span><small>' + Math.round(eat) + ' g eaten</small></div><div class="rd-cb"><i>' + S.filter(x => x.v > eat * 0.01).map(x => '<em style="flex-grow:' + x.v.toFixed(1) + ';background:' + x.c + '"></em>').join('') + '</i><div>' + S.map(x => '<span style="--c:' + x.c + '"><b>' + (x.v > 2.5 ? '~' + r5(x.v) : '0') + ' g</b>' + x.l + '</span>').join('') + '</div>' +
+    '<p>About <b>' + r5(Math.min(o.x.raw.q * 0.7 * o.P.kg, 999)) + ' g</b> is there to train on from recent meals, on top of your stores.</p></div>';
+}
+function rdStoresHTML(m){
+  const o = m.rd, D = o.P.days, y = D[2], b = D[1], pc = Math.round(o.x.raw.st * 100), lo = Math.max(10, Math.round((pc - 15) / 10) * 10), hi = Math.min(100, Math.round((pc + 12) / 10) * 10);
+  const day = (l, d) => { const t = d.t || {}; return '<div><span>' + l + '</span>' + (d.n ? '<b>' + Math.round(d.c) + ' g carbs</b><small>' + (d.c / o.P.kg).toFixed(1) + ' g per kg' + (t.kcal ? ' \u00b7 ' + (Math.abs(d.k / t.kcal - 1) < 0.07 ? 'calories on target' : Math.abs(Math.round(d.k - t.kcal)) + ' kcal ' + (d.k > t.kcal ? 'over' : 'under') + ' target') : '') + '</small>' : '<b>Not logged</b><small>counted as an average day</small>') + '</div>'; };
+  return '<div class="fg-sec"><span>Stores</span><small>roughly ' + lo + '\u2013' + hi + '% full</small></div><div class="rd-sr">' + day('Yesterday', y) + day(asDate(b.ds).toLocaleDateString('en-GB', {weekday: 'long'}), b) + '</div>' +
+    (o.P.work.length ? '<p class="fg-tip">' + (o.P.work.length === 1 ? 'Your last workout has' : 'Your last ' + o.P.work.length + ' workouts have') + ' been taken off this.</p>' : '');
+}
+function rdLearnHTML(){
+  const L = rdLearn(), d = rdDairy(), stage = L.n >= 30 && L.nGut >= 20 ? 'Knows you well' : L.n >= 10 && L.nGut >= 8 ? 'Getting to know you' : 'Early days';
+  const tr = (l, v, a, b, s) => '<div class="rd-tr"><div><span>' + l + '</span><small>' + s + '</small></div><i><u></u><em style="left:' + rdCl(50 + v * 50, 4, 96).toFixed(0) + '%"></em></i><div class="e"><small>' + a + '</small><small>' + b + '</small></div></div>';
+  const near = (v, a, b) => Math.abs(v) < 0.08 ? 'average so far' : v > 0 ? b : a, vt = Math.log(L.tol) / 0.7, vl = Math.log(L.lac) / 0.7, vw = (RD_BASE.w - L.w) / 0.2;
+  let h = '<div class="fg-sec" id="rd-learn"><span>What it\u2019s learned about you</span><small>' + stage + '</small></div><div class="rd-ln"><div class="rd-lnn"><span><b>' + L.n + '</b>energy ratings</span><span><b>' + L.nGut + '</b>stomach answers</span></div>' +
+    tr('Food in your stomach', vt, 'Bothers you', 'You handle it', L.nGut ? near(vt, 'bothers you more than most', 'you handle more than most') : 'needs stomach answers') + tr('What makes your sessions', vw, 'Fuel', 'Comfort', near(vw, 'fuel, more than average', 'comfort, more than average')) +
+    (d ? tr('Dairy', vl, 'Bothers you', 'You handle it', Math.abs(vl) < 0.08 ? 'average so far' : 'shows from about ' + Math.round((d === 2 ? 6 : 12) * L.lac) + ' g lactose') : '');
+  if(L.fit) h += '<p>' + (L.fit.hi - L.fit.lo >= 0.3 ? 'It lines up so far: your better-scored sessions felt <b>' + L.fit.hi.toFixed(1) + '</b> out of 5, the rest <b>' + L.fit.lo.toFixed(1) + '</b>.' : 'It doesn\u2019t line up with your energy yet: better-scored sessions felt ' + L.fit.hi.toFixed(1) + ' out of 5, the rest ' + L.fit.lo.toFixed(1) + '.') + (L.n < 50 ? ' Only ' + L.n + ' sessions, so don\u2019t lean on it until about 50.' : '') + '</p>';
+  if(d == null) return h + '</div>';
+  return h + '<div class="rd-dq"><span>Does dairy bother your stomach?</span><div class="rx-seg">' + ['No', 'A bit', 'A lot'].map((t, i) => '<button type="button" data-rdd="' + i + '" class="' + (d === i ? 'on' : '') + '">' + t + '</button>').join('') + '</div></div></div>';
+}
+function rdHowHTML(){
+  return '<details class="fg-how"><summary>How this works</summary><p><b>Readiness</b> combines Fuel and Comfort. A weak side pulls it down, so plenty of carbs can\u2019t hide a full stomach.</p>' +
+    '<p><b>Fuel</b> is your stores (carbs, calories and training over the last 3 days) plus carbs from recent meals as they reach your blood. Sugars get there first, then bread and rice, then oats and wholegrains.</p>' +
+    '<p><b>Comfort</b> is what\u2019s left in your stomach. Bigger meals empty more slowly, fat and fibre slow them a little more, and drinks go through quickly. A small meal is about half gone in 1\u20131½ hours, a big one in 2½ or more.</p>' +
+    '<p><b>It\u2019s an estimate.</b> People digest at speeds about 30% either side of average, and nobody can see glycogen from a food log. The \u201clikely\u201d range is the same food through a faster and a slower stomach.</p>' +
+    '<p><b>It learns</b> from your energy rating, your stomach answer and how your lifts went. A few sessions nudge it; dozens move it properly. A workout is only ever scored with what was known before it.</p>' +
+    '<p><b>To sharpen it:</b> answer the stomach question each time, and set when you ate if you log late.</p>' +
+    '<p class="fg-src">Sources: stomach emptying, Moore 1981, Tougas 2000, Parkman 2025, Vist &amp; Maughan 1995. Carbs and lifting, King 2022, Henselmans 2022, Escobar 2016. Dairy, EFSA 2010.</p></details>';
+}
+function rdTopHTML(m){
+  const o = m.rd, r = o.x, lo = Math.round(r.lo), hi = Math.round(r.hi);
+  return '<div class="rd-top">' + rdDial(m) + '<div class="rd-rg">Likely ' + lo + '\u2013' + hi + (o.conf ? ' \u00b7 <span class="c' + o.conf.k + '">' + o.conf.word.toLowerCase() + ' confidence</span>' : '') + '</div></div>' + rdStats(m) + '<p class="rd-adv">' + rdAdvice(m) + '</p>' + (m.upcoming ? rdChart(m) : '') + rdMealsHTML(m) + rdCarbsHTML(m) + rdStoresHTML(m) +
+    (o.conf && o.conf.why.length ? '<p class="fg-tip">Less certain because ' + o.conf.why.slice(0, 2).join(' and ') + '.</p>' : '');
+}
+const RD_LIVE = {ds: null, hold: 0};
+function rdLiveWire(body, m, ds){
+  RD_LIVE.ds = m && m.upcoming ? ds : null; if(m) rdChartWire(body, m);
+  body.querySelectorAll('[data-rdd]').forEach(b => b.onclick = () => { lsSet(RD_GUT_KEY, JSON.stringify({dairy: Number(b.dataset.rdd), u: Date.now()})); RD_LEARN.clear(); FUEL_MEMO.days.clear(); try{ tick(); dataEpoch++; scoreEpoch++; }catch(e){fault(e,'74-readiness-ui:129')}
+    const y = body.scrollTop, sc = body.closest('.sheet'), t = sc ? sc.scrollTop : 0; fuelOpen(ds, null, RD_LIVE.part); body.scrollTop = y; if(sc) sc.scrollTop = t; try{ renderDay(); }catch(e){fault(e,'74-readiness-ui:130')} });
+}
+function rdTick(){
+  if(document.hidden) return;
+  const c = document.getElementById('fg-card'); if(c && c.offsetParent) try{ fuelRenderHome(); }catch(e){fault(e,'74-readiness-ui:134')}
+  const top = document.getElementById('rd-live'), bd = document.getElementById('tr-fin-backdrop');
+  if(!top || !RD_LIVE.ds || !bd.classList.contains('open') || Date.now() - RD_LIVE.hold < 20000) return;
+  let m = null; try{ m = fuelModel(RD_LIVE.ds, {free: 1}); }catch(e){fault(e,'74-readiness-ui:137')} if(!m || m.v !== 2 || !m.upcoming) return;
+  top.classList.add('still'); top.innerHTML = rdTopHTML(m); rdChartWire(top, m);
+}
+setInterval(rdTick, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(rdTick, 300); });
+function rdGutChips(sel, attr){ return '<div class="rd-gut">' + RD_GUTS.map(g => '<button type="button" ' + attr + '="' + g[0] + '" class="' + (sel && sel.indexOf(g[0]) >= 0 ? 'on' : '') + (g[0] === 'ok' ? ' ok' : '') + '">' + g[1] + '</button>').join('') + '</div>'; }
+function rdGutPick(cur, k){ let g = (cur || []).slice(); if(k === 'ok') return g.indexOf('ok') >= 0 ? [] : ['ok']; g = g.filter(x => x !== 'ok'); return g.indexOf(k) >= 0 ? g.filter(x => x !== k) : g.concat([k]); }
+function rdGutTxt(g){ return g.map(k => (RD_GUTS.find(x => x[0] === k) || ['', k])[1]).join(', '); }
+function rdGutHTML(w){ const P = trParts(w), g = P ? P[P.length - 1].gut : w.gut; return '<div class="section-title">Your stomach' + (P ? ' (last part)' : '') + '</div><div class="tr-card rd-gc">' + (g && g.length ? '' : '<div class="tr-mini">How was it while you trained? It teaches your Fuel Gauge.</div>') + rdGutChips(g, 'data-rdgw="' + w.id + '" data-rdg') + '</div>'; }
+function rdGutSave(id, k){
+  const w = trLoadW(id); if(!w) return null; const P = trParts(w), t = P ? w.parts[w.parts.length - 1] : w, g = rdGutPick(t.gut, k); if(g.length) t.gut = g; else delete t.gut;
+  trSave(TR_W + id, w); const row = trIdxRow(w); trSave(TR_IDX, trIdx().map(x => x.id === id ? row : x)); RD_LEARN.clear(); FUEL_MEMO.days.clear(); try{ dataEpoch++; scoreEpoch++; }catch(e){fault(e,'74-readiness-ui:151')} return g;
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-rdgw]'); if(!b) return; const g = rdGutSave(b.dataset.rdgw, b.dataset.rdg); if(!g) return; try{ tick(); }catch(e){fault(e,'74-readiness-ui:153')}
+  b.parentNode.querySelectorAll('[data-rdg]').forEach(x => x.classList.toggle('on', g.indexOf(x.dataset.rdg) >= 0)); });
+function rdMuse(m){
+  if(m.v !== 2) return {}; const o = m.rd, W = o.win, iso = t => new Date(t).toISOString();
+  return {at: iso(o.now), fuel: m.fuel, comfort: m.com, likely: o.x.lo == null ? null : [Math.round(o.x.lo), Math.round(o.x.hi)], confidence: o.conf ? o.conf.word : null, stomach: rdBurden(o.x.raw.load), limitedBy: o.lim.k,
+    ...(m.upcoming && W ? {bestFrom: iso(W.from), bestTo: W.open ? null : iso(W.to), ahead: [30, 60, 90, 120].map(x => o.rows[x / 5] ? Math.round(o.rows[x / 5].all) : null)} : {})};
+}
+function rdAlert(r){
+  if(r.ds !== todayYMD() || !rdOn(r.ds)) return null;
+  try{ const L = rdLearn(), at = Math.max(Date.now(), r.at), R = rdRead(at, {to: r.T, range: false, L}), z = R.rows[R.rows.length - 1]; if(!z || !R.P.foods.some(x => x.at > at - 30 * 3600000)) return null;
+    const s = rdSnack(at, r.T, L), lim = rdLimit(R, z); let i = []; if(s) try{ i = fuelCarbIdeas(s.g); }catch(e){fault(e,'74-readiness-ui:165')}
+    return {body: 'On track for ' + Math.round(z.all) + '. ' + (s ? 'About ' + s.g + ' g easy carbs now' + (i.length ? ' (' + i.map(x => x.name).join(' + ') + ')' : '') + ' would add around ' + Math.round(s.up) + '.' : lim.k === 'load' ? 'You\u2019ve got plenty in your stomach, so nothing more to eat before you train.' : 'You\u2019re fuelled, so nothing big to eat before you train.')}; }catch(e){ return null; }
 }
 
 STARTING = false;

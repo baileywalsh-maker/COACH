@@ -22,7 +22,7 @@ function trTrainedMs(w){
 function trIdxRow(w, st){
   st = st || trWorkoutStats(w); const P = trParts(w);
   return Object.assign({id: w.id, d: w.d, s: w.start || 0, n: w.name || 'Workout', v: st.vol, k: st.sets, m: st.mins, x: w.ex.map(e => e.n)},
-    w.energy ? {en: w.energy} : {}, P ? {pt: P.map(p => [p.s, trPartMin(p), p.en || 0])} : {});
+    w.energy ? {en: w.energy} : {}, P ? {pt: P.map(p => [p.s, trPartMin(p), p.en || 0])} : {}, (P ? P.some(p => p.gut) : w.gut) ? {g: rdHash(JSON.stringify(P ? P.map(p => p.gut || 0) : w.gut))} : {});   // g: has a stomach answer (v252)
 }
 // A row's (or workout's) separate visits: [{s, m, en, i, id, d}].
 function trVisits(x){
@@ -65,7 +65,7 @@ function trContinue(id){
   const w = trLoadW(id); if(!w) return;
   if(trActive()){ try{ showToast('Finish the workout you\u2019re in first'); }catch(e){} return; }
   const now = Date.now(), why = {}; (w.missed || []).forEach(m => { if(m.why) why[m.n] = m.why; });
-  const parts = (trParts(w) || [Object.assign({s: w.start, e: w.end || w.start}, w.energy ? {en: w.energy} : {})]).map(p => Object.assign({}, p));
+  const parts = (trParts(w) || [Object.assign({s: w.start, e: w.end || w.start}, w.energy ? {en: w.energy} : {}, w.gut ? {gut: w.gut} : {})]).map(p => Object.assign({}, p));
   trSaveActive({id: w.id, cont: 1, parts, name: w.name, start: now, d: ymd(new Date(now)), d0: w.d, rt: w.rt || undefined, gym: w.gym || trGymCur(), why, ex: trContinueEx(w)});
   FOCUS.ei = null; FOCUS.si = null;
   try{ buzz('big'); }catch(e){}
@@ -80,7 +80,8 @@ function trDropCont(){ if(!confirm('Drop this part? What you did before stays sa
 // Finish: the new part joins the workout it came from.
 function trJoinParts(w, a, review){
   const w0 = trLoadW(a.id) || {}, first = a.parts[0];
-  const part = Object.assign({s: a.start, e: w.end}, review.energy ? {en: review.energy} : {}, w.fuel ? {fuel: w.fuel} : {});
+  const part = Object.assign({s: a.start, e: w.end}, review.energy ? {en: review.energy} : {}, w.gut ? {gut: w.gut} : {}, w.fuel ? {fuel: w.fuel} : {});
+  delete w.gut;   // each part keeps its own answer
   w.parts = a.parts.concat([part]); w.start = first.s; w.end = part.e; w.d = a.d0 || w0.d || ymd(new Date(first.s));
   if(w0.fuel) w.fuel = w0.fuel; else delete w.fuel;
   const en = w.parts.map(p => p.en).filter(Boolean); if(en.length) w.energy = Math.round(en.reduce((x, y) => x + y, 0) / en.length);

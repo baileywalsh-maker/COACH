@@ -161,7 +161,7 @@ const TESTS = {
     p = await page(b, s.url, {ctx, wait: 4000});
     const after = await snapStore(p);
     const today = await p.evaluate(()=>todayYMD());
-    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|fuelstart|cyclingretired|autobackup|diag|tomb)/.test(k) || k === 'calorieadjustlog' || /^coachtrain:(program1|routines|routines-archive)$/.test(k) || k === 'coachtrainrenamed' || k === 'coachfaults';   // v232: the one-time switch to the trainer's program; v244: the rename marker
+    const allowed = k => k === 'calorietargetsnap:' + today || /^coach(hydstart|fuelstart|fuel2start|cyclingretired|autobackup|diag|tomb)/.test(k) || k === 'calorieadjustlog' || /^coachtrain:(program1|routines|routines-archive)$/.test(k) || k === 'coachtrainrenamed' || k === 'coachfaults';   // v232: the one-time switch to the trainer's program; v244: the rename marker
     // The estimate log rewrites today's line by design; every older line must be untouched.
     const tdeeOk = k => { if(k !== 'coachtdeelog') return false; try{ const a = JSON.parse(before[k]).filter(e => e.date !== today), c = JSON.parse(after[k]).filter(e => e.date !== today); return JSON.stringify(a) === JSON.stringify(c); }catch(e){ return false; } };
     const changed = Object.keys(after).filter(k => before[k] !== after[k] && k in before && !allowed(k) && !tdeeOk(k));
@@ -2643,7 +2643,7 @@ const TESTS = {
       // v208: past the planned time with no workout started, it keeps counting until Start
       const mp = fuelModel(todayYMD()); o.passed = mp.late && Math.abs(mp.T - Date.now()) < 5000 && /keeps counting until you press Start/.test(fuelAdvice(mp));
       const es0 = loadEntries(new Date()); es0.push({name: 'Late banana', kcal: 105, protein: 1, carbs: 27, fat: 0.4, meal: 'Snack', at: Date.now() - 60000}); saveEntries(new Date(), es0);
-      o.stillCounts = fuelModel(todayYMD()).foods.some(x => x.name === 'Late banana' && x.fx > 0);
+      o.stillCounts = fuelModel(todayYMD()).foods.some(x => x.name === 'Late banana' && x.up > 0);
       // score breakdown opens from the Home score
       currentDate = new Date(); setMode('eat', true); renderDay(); await W(300);
       const el = document.querySelector('#view-day .bc-score'); if(el) el.click(); await W(400);
@@ -2741,7 +2741,7 @@ const TESTS = {
       // v216: history shows the gauge, live; the saved workout carries the score.
       o.savedG = (trLoadW(id).fuel || {}).g; o.liveG = fuelModel(ds, {T: H(17), wid: id}).score;
       trOpenWorkout(id); await W(400);
-      const body = document.getElementById('tr-fin-body'); o.histGauge = !!body.querySelector('.fw-g .fg-dial') && /Fuel Gauge/.test(body.textContent);
+      const body = document.getElementById('tr-fin-body'); o.histGauge = !!body.querySelector('.fw-g .rd-dial') && /Fuel Gauge/.test(body.textContent);
       o.histFoods = [...body.querySelectorAll('.fw-food[data-fwi]')].map(b => b.dataset.fwi);
       closeSheet('tr-fin-backdrop'); await W(300);
       // Food written without the food sheet (sync, restore, the ledger) still re-works the workout.
@@ -3096,6 +3096,66 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  // v252: readiness. Digestion over time, fuel and comfort apart, best window, learning from ratings without looking ahead.
+  async v252(b){
+    const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-29T11:00:00', wait: 3000});
+    await p.evaluate(SEED);
+    const e = await p.evaluate(() => { const o = {}, M = (k, c, pr, f, fib, g, liq) => rdMeals([Object.assign(rdFood({name: 'x', kcal: k, carbs: c, protein: pr, fat: f, micros: {fiber: fib}, sugar: c / 3, grams: g}, 0), {liq: !!liq})])[0], L = (m, h) => rdRem(m, false, h * 36e5);
+      const std = M(255, 45, 12, 2, 2, 200), big = M(1000, 110, 50, 40, 8, 900); o.std = [L(std, 1), L(std, 2), L(std, 4)]; o.half = [std.Ts, big.Ts, M(40, 10, 0, 0, 0, 250, 1).Tl];
+      o.fat = M(500, 30, 30, 29, 2, 300).Ts > M(500, 90, 25, 4, 2, 300).Ts; o.fib = M(400, 60, 15, 8, 14, 300).Ts > M(400, 60, 15, 8, 1, 300).Ts;
+      const T = Date.now(), run = (mins, x, L, d) => { const P = {t0: T - 72 * 36e5, T, kg: 78, g0: 0.9, work: [], burn: () => 1, foods: []}; for(let i = 3; i >= 1; i--) [8, 13, 19].forEach(h => { const t = parseYMD(ymd(addDays(new Date(T), -i))).getTime() + h * 36e5; P.foods.push(rdFood({name: 'Pasta', kcal: 800, carbs: 120, protein: 35, fat: 18, sugar: 10, grams: 500, micros: {fiber: 6}}, t)); });
+        (x || [{name: 'Chicken and rice', kcal: 520, carbs: 70, protein: 28, fat: 11, sugar: 4, grams: 420, micros: {fiber: 3}}]).forEach(f => P.foods.push(rdFood(f, T - mins * 6e4))); const r = rdSim(P, T, T).rows; return Object.assign({x: r[0]}, rdScore(r[0], L || RD_BASE, d || 0)); };
+      o.meal = [20, 60, 120, 180].map(m => { const r = run(m); return [Math.round(r.all), Math.round(r.fuel), Math.round(r.com)]; });
+      const milk = g => [{name: 'Semi-Skimmed Milk', basis: 'ml', kcal: g / 2, carbs: g * 0.048, protein: g * 0.035, fat: g * 0.017, sugar: g * 0.048, grams: g, micros: {fiber: 0}}];
+      o.milk = {none: run(105, milk(500), null, 0).com, mild: run(105, milk(500), null, 1).com, lots: run(105, milk(500), null, 2).com, small: run(105, milk(80), null, 1).pen, early: run(15, milk(500), null, 1).pen, late: run(340, milk(500), null, 1).pen, lf: rdFood({name: 'Lactose free milk', basis: 'ml', carbs: 24, sugar: 24, grams: 500}, 0).lac, ched: rdFood({name: 'Mature Cheddar', carbs: 0, sugar: 0, grams: 40}, 0).lac, oat: rdFood({name: 'Oat milk', basis: 'ml', carbs: 20, sugar: 10, grams: 300}, 0).lac};
+      o.types = [rdFood({name: 'Granola', carbs: 40, sugar: 8, grams: 60}, 0), rdFood({name: 'White bread', carbs: 40, sugar: 2, grams: 90}, 0)].map(x => [x.sl, x.st, x.sug]);
+      return o; });
+    check('v252 stomach emptying matches the published meal studies (1, 2 and 4 h; small, big and liquid)', Math.abs(e.std[0] - 0.7) < 0.08 && Math.abs(e.std[1] - 0.27) < 0.07 && e.std[2] < 0.03 && e.half[0] > 55 && e.half[0] < 95 && e.half[1] > 130 && e.half[1] < 190 && e.half[2] < 25, JSON.stringify(e.std.concat(e.half)));
+    check('v252 fat and fibre slow a meal; wholegrain, starch and sugar are told apart', e.fat && e.fib && e.types[0][0] === 32 && e.types[0][1] === 0 && e.types[1][1] === 38, JSON.stringify(e.types));
+    check('v252 the same meal: 20 min before scores well under 2 h before, and it is comfort that differs', e.meal[2][0] - e.meal[0][0] >= 15 && e.meal[2][2] - e.meal[0][2] >= 25 && e.meal[0][1] >= 55 && e.meal[0][0] < e.meal[1][0], JSON.stringify(e.meal));
+    check('v252 dairy: only if you say so, by amount, kind and time since', e.milk.lots < e.milk.mild && e.milk.mild < e.milk.none - 10 && e.milk.small < 0.03 && e.milk.early < 1e-6 && e.milk.late < 1e-6 && e.milk.lf === 0 && e.milk.oat === 0 && e.milk.ched === 0, JSON.stringify(e.milk));
+    const setup = (food) => p.evaluate(food => { const H = (d, h) => { const t = addDays(new Date(), d); t.setHours(0, 0, 0, 0); return t.getTime() + h * 36e5; }, f = (n, k, c, pr, ft, su, g, at, id) => ({id, name: n, kcal: k, carbs: c, protein: pr, fat: ft, sugar: su, grams: g, meal: 'Lunch', at, micros: {fiber: 2}});
+      for(let i = 1; i <= 25; i++) saveEntries(addDays(new Date(), -i), [f('Pasta', 900, 130, 40, 20, 10, 600, H(-i, 8), 'a' + i), f('Rice bowl', 900, 130, 45, 18, 8, 600, H(-i, 12.5), 'b' + i), f('Curry', 900, 110, 45, 25, 12, 600, H(-i, 19), 'c' + i)]);
+      saveEntries(new Date(), food.map((x, i) => f(x[0], x[1], x[2], x[3], x[4], x[5], x[6], H(0, x[7]), 't' + i))); trSave(TR_IDX, []); const d = {}; d[todayYMD()] = ''; planSave(planMon(new Date()), d); renderDay(); }, food);
+    await setup([['Porridge and banana', 520, 78, 20, 11, 22, 400, 10.5]]);
+    const m = await p.evaluate(() => { const m = fuelModel(todayYMD()), o = m.rd, i = t => o.rows.find(x => x.t >= t); return {v: m.v, s: m.score, f: m.fuel, c: m.com, lo: o.x.lo, hi: o.x.hi, conf: o.conf, lim: o.lim.k, wait: o.win.wait, at: i(o.win.from).all, n: o.rows.length, seq: [0, 6, 12, 18, 24].map(k => Math.round(o.rows[k].all)), end: o.rows[48].fuel, peak: Math.max(...o.rows.map(r => r.fuel))}; });
+    check('v252 now and ahead: rises as the meal clears, a window with a reason, a range and a confidence', m.v === 2 && m.seq[0] === m.s && m.seq[4] > m.seq[0] + 8 && m.seq.slice(0, 4).every((x, i) => !i || x >= m.seq[i - 1]) && m.wait >= 15 && m.at >= m.s + 4 && m.lim === 'load' && m.lo <= m.s && m.hi >= m.s && m.hi - m.lo >= 4 && m.conf.word !== 'High' && m.conf.why.some(x => /learned/.test(x)), JSON.stringify(m));
+    check('v252 waiting isn\'t always better: fuel falls again once the meal is used', m.end < m.peak - 2, JSON.stringify(m));
+    const ui = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {}; currentDate = new Date(); renderDay(); o.card = document.getElementById('fg-card').textContent; fuelOpen(todayYMD()); await W(200); const b = document.getElementById('tr-fin-body'), q = x => b.querySelector(x);
+      o.dial = q('.rd-dial .rd-n b').textContent; o.stats = [...b.querySelectorAll('.rd-st>b')].map(x => x.textContent); o.chips = [...b.querySelectorAll('[data-rdm]')].map(x => x.textContent); o.adv = q('.rd-adv').textContent; o.meals = q('.rd-ms').textContent; o.carbs = q('.rd-cb').textContent; o.stores = q('.rd-sr').textContent; o.learn = !!q('#rd-learn'); o.ask = !!q('.rd-ask');
+      q('[data-rdm="60"]').click(); o.tip = q('#rd-tip').textContent; const sh = b.closest('.sheet'); o.wide = sh.scrollWidth <= sh.clientWidth; q('.rd-ask [data-rdd="1"]').click(); await W(100); o.set = rdDairy(); o.gone = !b.querySelector('.rd-ask') && !!b.querySelector('[data-rdd="1"].on'); return o; });
+    check('v252 page: readiness, fuel and comfort always shown, five times ahead, why, meals digesting, carbs, stores, learning', ui.dial === String(m.s) && ui.stats.join() === m.f + ',' + m.c && ui.chips.length === 5 && /still in your stomach/.test(ui.adv) && /From about/.test(ui.adv) && /through/.test(ui.meals) && /absorbed/.test(ui.carbs) && /Yesterday370 g carbs/.test(ui.stores) && ui.learn && /12:00/.test(ui.tip) && ui.wide && /Best from/.test(ui.card), JSON.stringify(ui));
+    check('v252 dairy question: asked once, saved under its own synced key', ui.ask && ui.set === 1 && ui.gone && await p.evaluate(() => museSyncStoreKey('coachgut') && museSyncStoreKey('coachfuel2start')), JSON.stringify(ui.set));
+    await p.clock.fastForward(41 * 60000); await p.waitForTimeout(400);
+    const live = await p.evaluate(() => ({t: document.querySelector('#tr-fin-body .rd-dial .rd-n b').textContent, m: fuelModel(todayYMD()).score, c: document.querySelector('#fg-card .rd-ring b').textContent}));
+    check('v252 it moves by itself as time passes, page and card', Number(live.t) > m.s && Math.abs(live.t - live.m) <= 1 && Math.abs(live.c - live.m) <= 1, JSON.stringify(live));
+    await p.evaluate(() => closeSheet('tr-fin-backdrop'));
+    // short on carbs: a snack is offered, sized by what it would do; a missing day lowers the confidence, never counts as a fast
+    const low = await p.evaluate(() => { saveEntries(new Date(), []); const a = fuelModel(todayYMD()), adv = rdAdvice(a), sn = a.rd.snack; saveEntries(addDays(new Date(), -1), []); const g = fuelModel(todayYMD()); return {f: a.fuel, c: a.com, lim: a.rd.lim.k, adv, g: sn && sn.g, up: sn && sn.up, gapSt: g.rd.x.st, gap: g.rd.conf, free: (() => { planSave(planMon(new Date()), {}); return [fuelModel(todayYMD()), (fuelModel(todayYMD(), {free: 1}) || {}).src]; })()}; });
+    check('v252 fasted: comfortable but short of fuel, with a snack sized by what it adds', low.c > 95 && low.f < 75 && low.lim === 'recent' && low.g >= 15 && low.g <= 60 && low.up >= 3 && /easy carbs/.test(low.adv), JSON.stringify(low));
+    check('v252 a day not logged is called unknown (lower confidence), not treated as eating nothing', low.gapSt > 0.6 && low.gap.k === 0 | low.gap.k === 1 && low.gap.why.some(x => /no food logged/.test(x)) && low.free[0] === null && low.free[1] === 'free', JSON.stringify(low.gap));
+    // learning
+    const L = await p.evaluate(() => { const o = {}, mk = (n, f) => { const ix = []; for(let i = n; i >= 1; i--){ const d = addDays(new Date(), -i); d.setHours(0, 0, 0, 0); const heavy = i % 2, st = d.getTime() + (heavy ? 13.2 : 16.5) * 36e5, w = Object.assign({id: 'L' + i, name: 'S', d: ymd(d), start: st, end: st + 36e5, ex: []}, f(heavy, i)); trSave(TR_W + w.id, w); ix.push(trIdxRow(w)); } trSave(TR_IDX, ix); RD_LEARN.clear(); return rdLearn(); }, pk = l => ({w: l.w, tol: l.tol, n: l.n, g: l.nGut, fit: l.fit});
+      lsSet('coachgut', JSON.stringify({dairy: 0})); saveEntries(addDays(new Date(), -1), loadEntries(addDays(new Date(), -2)).map(e => Object.assign({}, e, {id: e.id + 'x', at: e.at + 864e5})));
+      o.none = pk(mk(20, () => ({}))); o.avg = pk(mk(20, h => ({energy: h ? 2 : 4, gut: h ? ['heavy'] : ['ok']}))); o.bad = pk(mk(20, h => ({energy: h ? 2 : 4, gut: ['heavy']}))); o.iron = pk(mk(20, h => ({energy: 4, gut: ['ok']}))); o.few = pk(mk(3, h => ({energy: h ? 2 : 4, gut: h ? ['heavy'] : ['ok']})));
+      mk(20, h => ({energy: h ? 2 : 4, gut: h ? ['heavy'] : ['ok']})); const x = trIdx()[8], before = fuelModel(x.d, {T: x.s, wid: x.id, v2: 1}).score; const w = trLoadW('L1'); w.gut = ['ok']; w.energy = 5; trSave(TR_W + 'L1', w); trSave(TR_IDX, trIdx().map(q => q.id === 'L1' ? trIdxRow(w) : q)); RD_LEARN.clear(); o.noPeek = fuelModel(x.d, {T: x.s, wid: x.id, v2: 1}).score === before && rdLearn(x.s).n === 8;
+      o.stored = Object.keys(museSyncPackLocal().store || {}).filter(k => /learn|coachrd/.test(k)); return o; });
+    check('v252 learning: nothing rated = the averages; heavy after full meals = less tolerance, fine after them = more; three sessions barely move it', L.none.tol === 1 && L.none.w === 0.55 && L.bad.tol < 0.75 && L.iron.tol > 1.25 && Math.abs(L.avg.tol - 1) < 0.15 && Math.abs(L.few.tol - 1) < 0.15 && L.avg.fit.hi > L.avg.fit.lo + 1, JSON.stringify(L));
+    check('v252 learning: a session is only scored with what was known before it, and nothing learned is stored', L.noPeek && !L.stored.length, JSON.stringify(L));
+    // the stomach question at Finish and afterwards; old workouts keep their gauge
+    const g = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {}; saveEntries(new Date(), [{id: 'z1', name: 'Toast', kcal: 300, carbs: 50, protein: 9, fat: 6, sugar: 4, grams: 120, meal: 'Breakfast', at: Date.now() - 60 * 6e4, micros: {fiber: 3}}]); setMode('train'); trSave(TR_RT, trProgramRoutines()); trStart('p1-upper1'); await W(600); o.pre = !!document.querySelector('#tr-rev-body .rd-dial'); closeSheet('tr-rev-backdrop'); const a = trActive(); a.start = Date.now() - 30 * 6e4; a.ex.forEach(e => { e.sets[0].kg = 20; e.sets[0].reps = 10; e.sets[0].done = true; }); trSaveActive(a); trFinish(); const b = document.getElementById('tr-rev-body'), c = k => b.querySelector('[data-gut="' + k + '"]').click(); c('heavy'); c('bloat'); c('ok'); o.ok = [...b.querySelectorAll('[data-gut].on')].map(x => x.dataset.gut).join(); c('bloat'); c('heavy'); b.querySelector('#tr-rev-save').click(); await W(900); document.getElementById('launch').style.display = 'none'; window.COACH_LAUNCH_ON = false; document.documentElement.classList.remove('ln-lock');
+      const x = trIdx().slice(-1)[0]; o.gut = trLoadW(x.id).gut; trOpenWorkout(x.id); const t = document.getElementById('tr-fin-body'); o.on = [...t.querySelectorAll('[data-rdg].on')].map(q => q.dataset.rdg); o.pair = !!t.querySelector('.rd-pair'); t.querySelector('[data-rdg="ok"]').click(); o.after = trLoadW(x.id).gut; trEditWorkout(x.id); document.querySelector('#tr-ed-save').click(); await W(100); o.kept = (trLoadW(x.id).gut || []).join(); closeSheet('tr-fin-backdrop'); o.dayv = [fuelDayScore(todayYMD()).score, fuelModel(todayYMD(), {T: trIdx().slice(-1)[0].s, wid: x.id}).score]; o.day = o.dayv[0] === o.dayv[1];
+      lsSet('coachfuel2start', todayYMD()); FUEL_MEMO.days.clear(); const y = trIdx()[3], n = fuelModel(y.d, {T: y.s, wid: y.id}), v1 = fuelModel(y.d, {T: y.s, wid: y.id, v1: 1}); o.old = !n.v && n.score === v1.score && fuelDayScore(y.d).score === v1.score; trOpenWorkout(y.id); o.oldUI = !document.querySelector('#tr-fin-body .rd-dial') && !!document.querySelector('#tr-fin-body .fg-dial'); closeSheet('tr-fin-backdrop');
+      const I = museSyncInsights(); o.muse = !!I.readinessLearning && I.workoutFuel.slice(-1)[0].comfort != null; const pk = museSyncPackLocal(); o.sync = JSON.stringify(pk.workouts[x.id].gut) === '["ok"]'; return o; });
+    check('v252 stomach question: at Finish (Fine clears the rest), on the workout page afterwards, kept through an edit, and synced', g.pre && g.ok === 'ok' && g.gut.join() === 'bloat,heavy' && g.on.length === 2 && g.after.join() === 'ok' && g.kept === 'ok' && g.sync && g.pair, JSON.stringify(g));
+    check('v252 workouts from before keep the gauge and day score they had; new ones use the new model; Muse gets both sides', g.old && g.oldUI && g.day && g.muse, JSON.stringify(g));
+    const al = await p.evaluate(() => { const T = Date.now() + 100 * 6e4; return [fuelRemText({id: 'f', kind: 'fuel', ds: todayYMD(), at: Date.now(), T}), fuelRemText({id: 'g', kind: 'ready', ds: todayYMD(), at: T - 18e5, T}), fuelRemText({id: 'h', kind: 'fuel', ds: ymd(addDays(new Date(), 2)), at: Date.now() + 2 * 864e5, T: Date.now() + 2 * 864e5 + 108e5})].map(x => x.body); });
+    check('v252 alerts say how you\'ll be at the start', /^On track for \d+\./.test(al[0]) && /^On track for \d+\..*water/.test(al[1]) && /fat light/.test(al[2]), JSON.stringify(al));
+    const ms = await p.evaluate(() => { const t = performance.now(); for(let i = 0; i < 10; i++) fuelModel(todayYMD(), {free: 1}); return (performance.now() - t) / 10; });
+    check('v252 quick: a full reading takes well under a frame or two', ms < 60, ms.toFixed(1) + ' ms');
+    check('v252: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
   // v251: continue a workout from History: what's left comes back, the clock skips the gap, each part has its own fuel.
   async v251(b){
     const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-28T13:20:00', wait: 3000}), M = 60000;
@@ -3134,7 +3194,7 @@ const TESTS = {
     check('v251 finish: one workout with two parts; only the time trained counts', two.n === 1 && !two.live && P.length === 2 && two.w.start === P[0].s && two.w.end === P[1].e && two.x.m === Math.round((P[0].e - P[0].s + P[1].e - P[1].s) / M) && two.x.m >= 74 && two.x.m <= 78 && two.x.pt.length === 2 && P[1].s - P[0].e > 170 * M, JSON.stringify(two.x));
     check('v251 finish: sets from both parts', two.w.ex.filter(e => !e.wu).map(e => e.n).join() === names.slice(0, 4).join() && two.w.ex.filter(e => !e.wu).every(e => e.sets.length === 3), JSON.stringify(two.st));
     check('v251 finish: energy is kept per part, reasons still stand', P[0].en === 5 && P[1].en === 3 && two.w.energy === 4 && why === names.length - 4 && two.w.missed.length === names.length - 4 && two.w.missed.every(m => m.why), JSON.stringify([why, two.w.missed]));
-    check('v251 fuel: each part by its own start; food in the gap only counts for the second', two.G.length === 2 && two.G[0].T === P[0].s && two.G[1].T === P[1].s && two.G[0].c === 30 && !two.G[0].foods.includes('Rice') && two.G[1].foods.includes('Rice') && two.G[1].c >= 90 && two.G[1].s > two.G[0].s, JSON.stringify(two.G));
+    check('v251 fuel: each part by its own start; food in the gap only counts for the second', two.G.length === 2 && two.G[0].T === P[0].s && two.G[1].T === P[1].s && two.G[0].c === 30 && !two.G[0].foods.includes('Rice') && two.G[1].foods.includes('Rice') && two.G[1].c >= 90 && two.G[1].s !== two.G[0].s, JSON.stringify(two.G));
     check('v251 fuel: saved with each part too', (two.w.fuel.items || []).map(i => i.name).join() === 'Banana' && P[1].fuel.items.some(i => i.name === 'Rice') && !P[0].fuel, JSON.stringify(P[1].fuel));
     const m0 = Math.round((P[0].e - P[0].s) / M), m1 = Math.round((P[1].e - P[1].s) / M), exp = Math.round((two.G[0].s * m0 + two.G[1].s * m1) / (m0 + m1));
     check('v251 fuel: the day\'s Fuelled score is the two starts by minutes trained, not one start', two.day === exp && two.whole === exp && two.day !== one.score, two.day + ' vs ' + exp);
@@ -3146,7 +3206,7 @@ const TESTS = {
       o.dials = b.querySelectorAll('[data-fp]').length; const vis = () => Array.from(b.querySelectorAll('.fp-b')).filter(x => !x.hidden).map(x => /Rice/.test(x.textContent)); o.v1 = vis(); b.querySelector('[data-fp="0"]').click(); o.v0 = vis(); o.since = /Since you stopped/.test(b.querySelectorAll('.fp-b')[1].textContent); o.when = trWhenTxt(trLoadW(id));
       const i = b.querySelectorAll('[data-pte]')[0]; i.value = '17:20'; b.querySelector('#tr-t-save').click(); o.err = b.querySelector('#tr-t-err').textContent; i.value = '13:50'; b.querySelector('#tr-t-save').click(); await W(100); o.m = trIdx().slice(-1)[0].m;
       trEditWorkout(id); b.querySelector('#tr-ed-save').click(); await W(100); const w = trLoadW(id); o.kept = w.parts.length === 2 && w.end === w.parts[1].e && trIdx().slice(-1)[0].pt.length === 2; closeSheet('tr-fin-backdrop');
-      setMode('eat'); renderDay(); o.home = document.getElementById('fg-card').textContent; fuelOpen(todayYMD(), 'fuel'); o.tabs = document.querySelectorAll('[data-fov]').length; const t2 = document.getElementById('tr-fin-body').textContent.includes('Rice'); document.querySelector('[data-fov="0"]').click(); o.sw = t2 && !document.querySelector('#tr-fin-body .fg-big').parentNode.textContent.includes('Rice'); closeSheet('tr-fin-backdrop');
+      setMode('eat'); renderDay(); o.home = document.getElementById('fg-card').textContent; fuelOpen(todayYMD(), 'fuel'); o.tabs = document.querySelectorAll('[data-fov]').length; const t2 = document.getElementById('tr-fin-body').textContent.includes('Rice'); document.querySelector('[data-fov="0"]').click(); o.sw = t2 && !document.querySelector('#rd-live').parentNode.textContent.includes('Rice'); closeSheet('tr-fin-backdrop');
       const pk = museSyncPackLocal(); o.sync = JSON.stringify(pk.workouts[id].parts) === JSON.stringify(w.parts); const was = CS.getItem(TR_IDX); museSyncApply(JSON.parse(JSON.stringify(pk))); o.idx = JSON.stringify(trIdx().slice(-1)[0]) === JSON.stringify(JSON.parse(was).slice(-1)[0]); o.muse = (museSyncInsights().workoutFuel.slice(-1)[0].parts || []).length; o.form = fuelFormula().n; o.csv = trxSessionBlock(Object.assign({_st: trWorkoutStats(w)}, w)).includes(', '); return o; });
     check('v251 workout page: a gauge per part to switch between, times per part, edits keep the parts', ui.dials === 2 && ui.v1.join() === 'true' && ui.v0.join() === 'false' && ui.since && /before|starts/.test(ui.err) && ui.m >= 59 && ui.m <= 64 && ui.kept, JSON.stringify(ui));
     check('v251 Home, Fuel page, sync, Muse and reports all know about the parts', /Trained at 13:20 and 1\d:\d\d/.test(ui.home) && /then/.test(ui.home) && ui.tabs === 2 && ui.sw && ui.sync && ui.idx && ui.muse === 2 && ui.csv, JSON.stringify(ui));
@@ -3825,7 +3885,7 @@ const TESTS = {
       const L = fuelRemList(); o.rem = L.length >= 2 && L[0].id === 'f-' + todayYMD() && L[0].at === H(14);
       const g = L.find(x => x.id === 'g-' + todayYMD()); o.ready = !!g && g.at === H(17) - 30 * 60000 && /Gym in 30 min · 17:00/.test(fuelRemText(g).title) && /water/.test(fuelRemText(g).body);
       lsSet('coachpush:ready', '0'); o.readyOff = !fuelRemList().some(x => x.id.startsWith('g-')); lsSet('coachpush:ready', '1');
-      const t = fuelRemText(L[0]); o.text = /Fuel check · gym at 17:00/.test(t.title) && /g carbs/.test(t.body) && /Keep fat light from 15:00/.test(t.body);
+      const t = fuelRemText(L[0]); o.text = /Fuel check · gym at 17:00/.test(t.title) && /g easy carbs/.test(t.body) && /Keep fat light from 15:00/.test(t.body);
       o.ideas = fuelCarbIdeas(60).length >= 1;
       // switch on: only ids + times go to the helper; the words go to the phone's cache
       lsSet(PUSH_ON, '1'); await fuelRemSync(true); await W(200);
@@ -3834,7 +3894,7 @@ const TESTS = {
       // the Fuel snapshot: opened from an alert, one tap logs a food
       const before = loadEntries(new Date()).length;
       location.hash = '#fuel-' + todayYMD(); await W(2200);
-      const sn = document.getElementById('fg-snap'); o.snap = !!sn && /to gym at 17:00/.test(sn.textContent) && !!sn.querySelector('.fg-dial');
+      const sn = document.getElementById('fg-snap'); o.snap = !!sn && /to gym at 17:00/.test(sn.textContent) && !!sn.querySelector('.rd-dial'); o.t = t;
       const ib = sn && sn.querySelector('[data-fsi]'); if(ib){ ib.click(); await W(300); }
       o.logged = loadEntries(new Date()).length === before + 1 && /Logged/.test(ib ? ib.textContent : '');
       sn && sn.querySelector('#fs-ok').click(); await W(500); o.closed = !document.getElementById('fg-snap');
@@ -3864,7 +3924,7 @@ const TESTS = {
       setMode('train'); trStart('u1'); await W(900);
       const rb = document.getElementById('tr-rev-body');
       // v205: no hand-made pre-workout log. Start shows a Fuel check read from the food log.
-      out.sheet = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Fuel check/.test(rb.textContent) && /Nothing to log here/.test(rb.textContent) && !rb.querySelector('[data-fw]') && !!rb.querySelector('.fg-dial');
+      out.sheet = document.getElementById('tr-rev-backdrop').classList.contains('open') && /Fuel check/.test(rb.textContent) && /Nothing to log here/.test(rb.textContent) && !rb.querySelector('[data-fw]') && !!rb.querySelector('.rd-dial');
       out.todayChip = /Banana test/.test(rb.textContent);
       // "Ate something not logged?" adds normal food that counts in the day
       document.getElementById('fc-add').click(); await W(400);

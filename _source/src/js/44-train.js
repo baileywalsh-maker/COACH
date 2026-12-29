@@ -815,6 +815,7 @@ function trFinishSave(review){
   w.plan = miss.plan;
   if(miss.list.length) w.missed = miss.list.map(m => Object.assign({n: m.n, sets: m.sets, all: m.all}, (review.why || {})[m.n] ? {why: review.why[m.n]} : {}));
   if(review.energy) w.energy = review.energy;
+  if(review.gut && review.gut.length) w.gut = review.gut;   // v252: how your stomach was
   // v180: the pre-workout log (fuel) goes with the workout. It never touches the day's food.
   if(a.fuel && ((a.fuel.items || []).length || a.fuel.none || a.fuel.ago != null)) w.fuel = a.fuel;
   if(a.cont) trJoinParts(w, a, review);

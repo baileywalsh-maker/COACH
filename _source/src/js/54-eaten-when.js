@@ -178,12 +178,16 @@ function fwGaugeBody(m, before){
   const row = x => '<button class="fw-food" ' + (x.src === 'day' && x.id ? 'data-fwd="' + x.ds + '" data-fwi="' + esc(x.id) + '"' : 'disabled') + '>' +
     '<span class="fw-ft">' + tl(x) + '</span><span class="fw-fn">' + esc(shownName(x.name, x.e)) + '</span>' +
     '<span class="fw-fc">' + Math.round(x.c) + ' g carbs' + (x.near && x.f >= 5 ? ' · ' + Math.round(x.f) + ' g fat' : '') + '</span>' +
-    '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (x.fx > 0 ? '+' : '') + (Math.abs(x.fx) < 0.5 ? '0' : Math.round(x.fx)) + '</span></button>';
+    '<span class="fw-fx ' + (x.fx >= 0.5 ? 'up' : x.fx <= -0.5 ? 'dn' : '') + '">' + (Math.abs(x.fx) < 0.5 ? '0' : (x.fx > 0 ? '+' : '') + Math.round(x.fx)) + '</span></button>';
+  if(m.v === 2) return '<div class="rd-pair">' + rdDial(m, 'sm') + rdStats(m) + '</div><p class="rd-adv">' + rdAdvice(m) + '</p>' +
+    (since ? '<div class="fp-since" style="margin-top:10px">' + (since.length ? 'Since you stopped: <b>' + Math.round(since.reduce((n, x) => n + x.c, 0)) + ' g carbs</b> from ' + since.length + ' food' + (since.length === 1 ? '' : 's') : 'Nothing logged since you stopped') + '</div>' : '') + fwFoodsHTML(win, early, row);
   return '<div class="fw-gtop"><div class="fg-dial">' + fuelGaugeSVG(m.score) + '<div class="fg-n"><b style="color:' + fuelCol(m.score) + '">' + m.score + '</b><small>at the start</small></div></div>' +
     '<div class="fw-gside"><b>' + esc(m.word) + '</b><span>Started ' + fwHM(m.T) + '. ' + (m.score >= 60 ? 'Carbs were in the tank.' : m.cWin < m.need / 2 ? 'Light on carbs in the 4 h before.' : m.f2 > 15 ? 'Fat close to the session slowed it.' : 'Stores were low.') + '</span></div></div>' +
     (since ? '<div class="fp-since">' + (since.length ? 'Since you stopped: <b>' + Math.round(since.reduce((n, x) => n + x.c, 0)) + ' g carbs</b> from ' + since.length + ' food' + (since.length === 1 ? '' : 's') : 'Nothing logged since you stopped') + '</div>' : '') +
-    fuelPartBars(m) +
-    '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
+    fuelPartBars(m) + fwFoodsHTML(win, early, row);
+}
+function fwFoodsHTML(win, early, row){
+  return '<div class="fw-fh">In the 4 h before</div>' + (win.length ? win.map(row).join('') : '<div class="tr-mini">Nothing logged in the 4 h before.</div>') +
     (early.length ? '<div class="fw-fh">Earlier (your stores)</div>' + early.slice(-6).map(row).join('') + (early.length > 6 ? '<div class="tr-mini">+' + (early.length - 6) + ' earlier</div>' : '') : '') +
     '<div class="tr-mini" style="margin-top:8px;">Had something at a different time? Tap it to set when. This workout updates straight away.</div>';
 }

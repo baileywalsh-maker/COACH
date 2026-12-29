@@ -166,7 +166,7 @@ function csSessions(){
     if(str == null && !x.en) return;
     const d = asDate(x.d), y1 = loadEntriesRO(addDays(d, -1)).filter(e => !e.supp), y2 = loadEntriesRO(addDays(d, -2)).filter(e => !e.supp);
     if(!y1.length && !loadEntriesRO(d).length) return;  // no food logged around it: nothing to learn from
-    let m = null; try{ m = fuelModel(x.d, {T: x.s, wid: x.id}); }catch(e){}
+    let m = null; try{ m = fuelModel(x.d, {T: x.s, wid: x.id, v2: 1, lite: 1, L: RD_BASE}); if(m && m.rd) m.load = m.rd.x.raw.load; }catch(e){}
     const sum = (es, k) => es.reduce((a, e) => a + (Number(e[k]) || 0), 0);
     let k3 = 0, t3 = 0; for(let i = 1; i <= 3; i++){ const dd = addDays(d, -i), es = loadEntriesRO(dd).filter(e => !e.supp), t = dayTargets(dd) || {}; if(es.length && t.kcal){ k3 += sum(es, 'kcal'); t3 += t.kcal; } }
     const ty = dayTargets(addDays(d, -1)) || {};
@@ -176,7 +176,7 @@ function csSessions(){
     const before = m ? m.foods.filter(f => f.inWin && f.e).map(f => f.e) : [];
     const hr = new Date(x.s).getHours();
     out.push({id: x.id, d: x.d, str, en: Number(x.en) || null,
-      f: {gauge: m ? by('score') : null, c4: m ? by('cWin') : null, f2: m ? by('f2') : null,
+      f: {gauge: m ? by('score') : null, c4: m ? by('cWin') : null, load: m && m.load != null && !(w.parts && w.parts.length > 1) ? m.load : null,
           cY: y1.length ? sum(y1, 'carbs') / kg : null, cY2: y2.length ? sum(y2, 'carbs') / kg : null,
           k3: t3 ? k3 / t3 * 100 : null, pY: y1.length && ty.protein ? sum(y1, 'protein') / ty.protein * 100 : null, hY: hy, rest,
           tod: hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'},
@@ -191,7 +191,7 @@ const csRestN = v => Math.round(v) + (Math.round(v) === 1 ? ' rest day' : ' rest
 const CS_NUM = [
   {k: 'gauge', lag: 'same day', say: (hi, v) => hi ? 'a Fuel Gauge of ' + Math.round(v) + ' or more' : 'a Fuel Gauge under ' + Math.round(v)},
   {k: 'c4', lag: 'same day', say: (hi, v) => csAt(hi, Math.round(v) + ' g') + ' of carbs in the 4 hours before'},
-  {k: 'f2', lag: 'same day', say: (hi, v) => csAt(hi, Math.round(v) + ' g') + ' of fat in the 2 hours before'},
+  {k: 'load', lag: 'same day', say: hi => hi ? 'starting with a full stomach' : 'starting with a lighter stomach'},
   {k: 'cY', lag: 'day before', say: (hi, v) => csAt(hi, v.toFixed(1).replace(/\.0$/, '') + ' g per kg') + ' of carbs the day before'},
   {k: 'cY2', lag: '2 days before', say: (hi, v) => csAt(hi, v.toFixed(1).replace(/\.0$/, '') + ' g per kg') + ' of carbs two days before'},
   {k: 'k3', lag: 'last 3 days', say: (hi, v) => 'eating ' + csAt(hi, Math.round(v) + '%') + ' of your calorie target over the 3 days before'},

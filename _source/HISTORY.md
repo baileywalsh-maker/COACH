@@ -6,6 +6,21 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v252 (29 Dec 2026): training readiness
+- His brief: a gauge that follows digestion over time, keeps fuel and stomach comfort apart, says when to train, and learns from his training reviews.
+  On his rated sessions the old gauge sat at 74-91 whatever the energy rating was.
+- **Engine** (`73-readiness.js`, sources in its header): meals (food within 25 min) empty by an Elashoff curve whose half time grows with calories, fat and fibre; drinks are separate; sugar, starch
+  and wholegrain absorb at different speeds with a cap; stores run over 3 days with training and calories. 5-minute steps, a reading takes a few ms.
+  `rdRead` gives the reading and the hours ahead, `rdWindow` the best stretch, `rdSnack` the smallest useful snack, `rdLimit` the biggest limit. The range reruns the food through faster/slower
+  stomachs, other starting stores and other tolerances; it narrows with stomach answers.
+- **Learning** (`rdLearn`): stomach tolerance and dairy (posterior mean on a grid), fuel vs comfort and stores vs recent carbs (Bayesian line on energy + lifts, allowing for the
+  morning check-in). Never stored. A session is scored only with what came before it (`past`), so old scores don't move.
+- `fuelModel` keeps its shape and ends in `rdUpgrade`; `opts.v1` = old score, `v2` = new score on any date, `lite` = no range or look-ahead, `free` = today with no session planned.
+  Old workouts (before `coachfuel2start`) keep the old gauge. Your formula and COACH suggests score every session with the new model at average settings.
+- **Screens** (`74-readiness-ui.js`, `23-readiness.css`): two-arc dial, live Fuel page (redrawn each minute), timeline you can drag, meals digesting, today's carbs, stores, what it's learned,
+  stomach question at Finish and on the workout page, alerts say how he'll be at the start. Your formula: "Fat 2 h before" became "Stomach at the start" and "Time since eating".
+- Lactose per food comes from published tables by kind of dairy, capped at the label's sugar. Suite `v252`.
+
 ## v251 (28 Dec 2026): continue a workout
 - He left a packed gym part-way through and wanted to pick the session up later. **Continue** sits on the workout in History (today's, and yesterday's if sets were
   missed) and on its page, until the end of the next day (`trCanContinue`). `72-continue.js`.

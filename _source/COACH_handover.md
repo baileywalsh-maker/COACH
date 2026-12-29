@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v251**.
+Current version: **v252**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. On my iPhone
@@ -49,6 +49,7 @@ My own calorie, nutrition, hydration and training tracker. Personal use only. On
   hydration 8, fuelled 5 (gym days). Tap the score for the breakdown (`scoreOpen`).
 - **COACH suggests** (`56-coach-suggests.js`, v219): targets to review (ask only), habits to tighten, what fuels your best sessions (lags + food kinds).
 - **Food library** (`57-food-library.js`, v221): Insights → every nutrient by body system, foods ranked from the tables at 1 g / 10 g / 100 g / 1 kg / portion / custom, Wikipedia photos. On Today: Library link + nutrient spotlight under "Your body today" (v225).
+- **Readiness** (`73-readiness.js` engine, `74-readiness-ui.js` screens, v252): the Fuel Gauge follows digestion over time: Fuel, Comfort, best window, learning from energy + stomach answers. Learned settings are never stored; past sessions only use what was known before them. Change constants only with a source and keep suite `v252`'s calibration tests.
 - **Fuel Gauge** (`51-fuel-gauge.js`): 0–100 on gym days; swaps food for food,
   drink for drink. **Week Lock** (`52-week-plan.js`) plans training days, pushed to HQ.
 - **Fuel, automatic** (`53-fuel-auto-remind.js`, v205): no pre-workout log; Start shows a Fuel check read from the food
