@@ -11,11 +11,11 @@ let code = ''; try{ code = JSON.parse(reg.t).code || ''; }catch(e){}
 log('view unknown code', await post('/trainer/view', {code: 'ZZZZZ2', key: tk}));
 if(code){
   log('trainer request', await post('/trainer/request', {code, key: tk, name: 'Probe'}));
-  log('client state', await post('/client/state', {code, key: ck}));
+  log('client state', await post('/client/state', {code, key: ck, tz: 'Australia/Sydney'}));
   log('client allow', await post('/client/answer', {code, key: ck, allow: true}));
   log('trainer view', await post('/trainer/view', {code, key: tk}));
   log('client edit on', await post('/client/edit', {code, key: ck, allow: true}));
-  log('trainer change', await post('/trainer/change', {code, key: tk, change: {op: 'add', d: '2026-12-18', entry: {name: 'Probe', meal: 'Lunch'}, cid: 'probe1'}}));
+  log('trainer change', await post('/trainer/change', {code, key: tk, change: {op: 'add', d: 'today', entry: {name: 'Probe', meal: 'Lunch'}, cid: 'probe1'}}));
   log('client stop', await post('/client/stop', {code, key: ck}));
 }
 console.log(out.join('\n'));

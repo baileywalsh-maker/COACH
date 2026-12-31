@@ -17,13 +17,28 @@ const PT = {state: null, snapHash: '', snapT: 0, timer: 0, busy: false, view: nu
 function ptJ(k, d){ // hoisted: safe to call before this part runs
   try{ const v = JSON.parse(CS.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
 function ptKey(){ const a = new Uint8Array(32); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// v254: gives up after 25 s. A request the phone froze half-way (screen off) never answered, and COACH then thought it
+// was still busy and stopped checking for the trainer's changes until it was fully closed.
 async function ptPost(path, body){
-  const r = await fetch(PT_URL + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
-  let j = {}; try{ j = await r.json(); }catch(e){}
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(() => { if(ac) ac.abort(); }, 25000);
+  let r, j = {};
+  try{ r = await fetch(PT_URL + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: ac ? ac.signal : undefined}); try{ j = await r.json(); }catch(e){ if(ac && ac.signal.aborted) throw e; } }
+  finally{ clearTimeout(to); }
   if(!r.ok && !j.status) throw new Error(j.error || ('HTTP ' + r.status));
   return j;
 }
 function ptAgo(t){ if(!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+
+/* v254: whose day is it? The phone sends its time zone; the trainer's screen runs on the CLIENT's date and time.
+   ptNow() is a Date whose day and hour read as they do for the client right now. */
+function ptTz(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || null; }catch(e){ return null; } }
+function ptClientTz(){ const V = PT.view; return (V && ((V.client && V.client.timeZone) || (V.s && V.s.tz))) || null; }
+function ptNow(){
+  const z = ptClientTz(); if(!z) return new Date();
+  try{ const p = {}; new Intl.DateTimeFormat('en-GB', {timeZone: z, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date()).forEach(x => { p[x.type] = Number(x.value); }); return new Date(p.year, p.month - 1, p.day, p.hour, p.minute); }catch(e){ return new Date(); }
+}
+// "Friday 08:15 for Sam", only when their clock differs from yours.
+function ptClock(name){ const z = ptClientTz(), n = ptNow(); return z && Math.abs(n - Date.now()) > 5 * 60000 ? n.toLocaleDateString('en-GB', {weekday: 'long'}) + ' ' + String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ' for ' + name : ''; }
 
 /* ================= the client (the person being coached) ================= */
 async function ptRegister(){
@@ -34,10 +49,10 @@ async function ptRegister(){
   return me;
 }
 async function ptRefresh(){
-  const me = ptJ(PT_ME, null); if(!me || !me.code || PT.busy) return null;
-  PT.busy = true;
+  const me = ptJ(PT_ME, null); if(!me || !me.code || (PT.busy && Date.now() - PT.busyT < 90000)) return null;
+  PT.busy = true; PT.busyT = Date.now();
   try{
-    const st = await ptPost('/client/state', {code: me.code, key: me.key});
+    const st = await ptPost('/client/state', {code: me.code, key: me.key, tz: ptTz()});
     PT.state = st; PT.err = '';
     lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, edit: !!st.edit, at: Date.now()}));
     if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); await ptSendSnap(true); } }
@@ -88,7 +103,13 @@ function ptApply(queue){
       const d = asDate(c.d), es = loadEntries(d), who = String(c.by || 'Your trainer').slice(0, 40);
       if(c.op === 'add' && c.entry && c.entry.name){
         const e = Object.assign({}, c.entry, {by: who}); delete e.id; delete e.upd;
-        e.meal = ptMeal(e.meal, c.at);
+        // v254: `time` ("08:30", the client's own clock) is when it was eaten; else when it was sent, if that was the same day.
+        const tm = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(e.time || '')); delete e.time;
+        const same = v => Number(v) > 0 && ymd(new Date(Number(v))) === ymd(d);
+        if(tm){ const x = new Date(d); x.setHours(Number(tm[1]), Number(tm[2]), 0, 0); e.eat = x.getTime(); }
+        else if(e.eat != null && !same(e.eat)) delete e.eat;
+        if(!same(e.at)){ delete e.at; if(same(c.at)) e.at = Number(c.at); }
+        e.meal = ptMeal(e.meal, e.eat || e.at || c.at);
         es.push(e); saveEntries(d, es); log.push({t: 'add', n: e.name, m: e.meal || '', d: c.d, by: who, at: c.at});
       } else if(c.op === 'del'){
         const i = es.findIndex(e => e.id === c.id2); if(i >= 0){ const n = es[i].name; es.splice(i, 1); saveEntries(d, es); log.push({t: 'del', n, d: c.d, by: who, at: c.at}); }
@@ -186,7 +207,7 @@ function ptSnapshot(){
         days: tr ? tr.days : 0, good: tr ? tr.good.map(x => ({t: x.t, v: x.v})) : [], bad: tr ? tr.bad.map(x => ({t: x.t, v: x.v})) : []};
     });
   }catch(e){}
-  return {v: 2, at: Date.now(), name: p.name || 'Your client', goal: p.goal || null,
+  return {v: 2, at: Date.now(), tz: ptTz(), today: ymd(today), name: p.name || 'Your client', goal: p.goal || null,
     profile: {sex: p.sex || null, age: p.age || null, height: p.height || null, activity: p.activity || null, bodyFat: p.bodyfat || null, goalWeight: p.targetWeight || null, pace: p.pace || null},
     targets: {kcal: targets.kcal, protein: targets.protein, carbs: targets.carbs, fat: targets.fat},
     days, weight: loadWeightLog().slice(-120).map(x => ({d: x.date, kg: x.kg})), workouts: wos, routines, systems};
@@ -195,7 +216,7 @@ async function ptSendSnap(force){
   const me = ptJ(PT_ME, null); if(!me || !me.code) return;
   const snap = ptSnapshot(), body = JSON.stringify(Object.assign({}, snap, {at: 0}));
   if(!force && body === PT.snapHash) return;
-  await ptPost('/client/snapshot', {code: me.code, key: me.key, data: JSON.stringify(snap)});
+  await ptPost('/client/snapshot', {code: me.code, key: me.key, tz: ptTz(), data: JSON.stringify(snap)});
   PT.snapHash = body; PT.snapT = Date.now();
 }
 // After a change: send a fresh copy within 20 s (only while a trainer is connected).
@@ -361,7 +382,7 @@ async function ptTrainerOpen(manual){
     return;
   }
   let s = null; try{ s = r.data ? JSON.parse(r.data) : null; }catch(e){}
-  PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || [], seen: r.seen || null};
+  PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || [], seen: r.seen || null, client: r.client || null};
   ptDash(el, t);
   PT.poll = setTimeout(() => { if(!document.hidden && document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 120000);
 }
@@ -376,8 +397,9 @@ function ptDash(el, t){
   const unread = (V.notes || []).filter(n => n.from === 'client' && !n.read).length;
   const TABS = [['over', 'Overview'], ['food', 'Food'], ['train', 'Training'], ['body', 'Body'], ['notes', 'Notes']];
   let h = '<div class="pt-sc"><div class="pt-amb"></div><div class="pt-nav" id="pt-nav">' + esc(s ? s.name : 'Client') + '</div>';
-  h += '<div class="pt-top"><div><small>Coach · ' + esc(t.name) + '</small><h1>' + esc(s ? s.name : 'Your client') + '</h1></div><span class="pt-live"><i></i>' + (V.at && Date.now() - V.at < 6 * 3600000 ? 'LIVE' : 'SYNCED') + '</span></div>';
+  h += '<div class="pt-top"><div><small>Coach · ' + esc(t.name) + '</small><h1>' + esc(s ? s.name : 'Your client') + '</h1></div><span class="pt-live"><i></i>' + (V.seen && Date.now() - V.seen < 240000 ? 'LIVE' : 'SYNCED') + '</span></div>';
   h += '<div class="pt-ro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' + (V.edit ? 'You can log food and make changes' : 'View only') + ' · updated ' + (V.at ? ptAgo(V.at) : 'never') + '</div>';
+  { const ck = ptClock(s ? s.name : 'your client'), op = V.seen && Date.now() - V.seen < 240000; if(ck || V.seen) h += '<div class="pt-when">' + (ck ? '<b>' + esc(ck) + '</b>' : '') + '<span>' + (op ? 'COACH is open on their phone' : V.seen ? 'COACH last open ' + ptAgo(V.seen) : '') + '</span></div>'; }
   h += '<div class="pt-tabs" role="tablist">' + TABS.map(x => '<button role="tab" data-ptt="' + x[0] + '" class="' + (PTV.tab === x[0] ? 'on' : '') + '">' + x[1] + (x[0] === 'notes' && unread ? '<i></i>' : '') + '</button>').join('') + '</div>';
   h += '<div class="pt-body">';
   if(!s && PTV.tab !== 'notes'){ h += '<p class="pt-qs" style="padding:20px 4px">Connected. Your client\'s COACH sends its first update next time they open it.</p>'; }
@@ -460,22 +482,22 @@ function ptWireEdit(el, t){
   });
 }
 function ptAvg(days, n){
-  const from = ymd(addDays(new Date(), -(n - 1))), ds = days.filter(d => d.d >= from && d.kcal > 0 && d.d !== ymd(new Date()));
+  const from = ymd(addDays(ptNow(), -(n - 1))), ds = days.filter(d => d.d >= from && d.kcal > 0 && d.d !== ymd(ptNow()));
   const a = k => ds.length ? ds.reduce((x, d) => x + (Number(d[k]) || 0), 0) / ds.length : null;
   return {n: ds.length, kcal: a('kcal'), p: a('p'), c: a('c'), f: a('f'), water: a('water'), on: ds.filter(d => d.tone === 'good').length,
     score: ds.filter(d => d.score != null).length ? ds.filter(d => d.score != null).reduce((x, d) => x + d.score, 0) / ds.filter(d => d.score != null).length : null};
 }
 function ptBar(v, of, col){ const p = of ? Math.max(0, Math.min(100, v / of * 100)) : 0; return '<div class="pt-bar"><i style="width:' + p.toFixed(0) + '%;background:' + col + '"></i></div>'; }
 function ptOver(s, V, fmt, tone, dlong){
-  const td = s.days.find(d => d.d === ymd(new Date())) || {kcal: 0, p: 0, score: null, water: 0, wgoal: 0};
+  const td = s.days.find(d => d.d === ymd(ptNow())) || {kcal: 0, p: 0, score: null, water: 0, wgoal: 0};
   const T = td.t || s.targets;
-  let h = '<div class="pt-sh"><h2>Today</h2><span>' + dlong(ymd(new Date())) + '</span></div>';
+  let h = '<div class="pt-sh"><h2>Today</h2><span>' + dlong(ymd(ptNow())) + '</span></div>';
   h += '<div class="pt-card"><div class="pt-stat3"><div><b>' + fmt(td.kcal) + '</b><span>of ' + fmt(T.kcal) + ' kcal</span>' + ptBar(td.kcal, T.kcal, '#7fe0b0') + '</div><div><b>' + fmt(td.p) + 'g</b><span>of ' + fmt(T.protein) + 'g protein</span>' + ptBar(td.p, T.protein, '#c49bff') + '</div><div><b>' + (td.score == null ? '–' : td.score) + '</b><span>day score</span>' + ptBar(td.score || 0, 100, '#f6c86b') + '</div></div>' +
     (td.wgoal ? '<div class="pt-line"><span>Water</span><b>' + (td.water / 1000).toFixed(1) + ' / ' + (td.wgoal / 1000).toFixed(1) + ' L</b></div>' : '') + '</div>';
-  const wk = []; for(let i = 6; i >= 0; i--){ const d = addDays(new Date(), -i); wk.push({d, x: s.days.find(z => z.d === ymd(d))}); }
+  const wk = []; for(let i = 6; i >= 0; i--){ const d = addDays(ptNow(), -i); wk.push({d, x: s.days.find(z => z.d === ymd(d))}); }
   h += '<div class="pt-sh"><h2>This week</h2><span>tap a day to see the food</span></div><div class="c2-week pt-wk">' + wk.map((w, i) => '<button class="c2-wd' + (i === 6 ? ' sel' : '') + '" data-ptd="' + ymd(w.d) + '"><span>' + w.d.toLocaleDateString('en-GB', {weekday: 'narrow'}) + '</span><i style="box-shadow:inset 0 0 0 2px ' + tone(w.x && w.x.tone) + '">' + w.d.getDate() + '</i></button>').join('') + '</div>';
-  const a = ptAvg(s.days, 28), wos = (s.workouts || []).filter(w => w.d >= ymd(addDays(new Date(), -27)));
-  const ws = s.weight || [], w28 = ws.filter(x => x.d >= ymd(addDays(new Date(), -28)));
+  const a = ptAvg(s.days, 28), wos = (s.workouts || []).filter(w => w.d >= ymd(addDays(ptNow(), -27)));
+  const ws = s.weight || [], w28 = ws.filter(x => x.d >= ymd(addDays(ptNow(), -28)));
   const wch = w28.length > 1 ? w28[w28.length - 1].kg - w28[0].kg : null;
   h += '<div class="pt-sh"><h2>Last 4 weeks</h2><span>' + a.n + ' days logged</span></div><div class="pt-tiles">' +
     '<div><b>' + fmt(a.kcal) + '</b><span>kcal a day</span></div><div><b>' + fmt(a.p) + 'g</b><span>protein a day</span></div>' +
@@ -488,7 +510,7 @@ function ptOver(s, V, fmt, tone, dlong){
   return h;
 }
 function ptFood(s, fmt, tone, dlong){
-  const days = s.days.slice(); const today = ymd(new Date());
+  const days = s.days.slice(); const today = ymd(ptNow());
   if(!PTV.day || !days.some(d => d.d === PTV.day)) PTV.day = (days.find(d => d.d === today) || days[days.length - 1] || {}).d;
   let h = '<div class="pt-days">' + days.map(d => { const dt = asDate(d.d); return '<button data-ptd="' + d.d + '" class="' + (d.d === PTV.day ? 'on' : '') + '"><span>' + dt.toLocaleDateString('en-GB', {weekday: 'short'}) + '</span><b>' + dt.getDate() + '</b><i style="background:' + tone(d.tone) + '"></i></button>'; }).join('') + '</div>';
   const x = days.find(d => d.d === PTV.day);
@@ -506,7 +528,7 @@ function ptFood(s, fmt, tone, dlong){
   const row = z => '<div class="pt-food' + (E && z.id ? ' ed' : '') + '"' + (E && z.id ? ' data-pte="' + esc(z.id) + '" data-g="' + (z.g || '') + '"' : '') + '><i style="background:' + qcol(z.q) + '"></i><div><b>' + esc(z.n) + '</b><small>' + [z.b, z.g ? z.g + ' g' : '', z.p != null ? z.p + 'g P' : '', z.c != null ? z.c + 'g C' : '', z.f != null ? z.f + 'g F' : '', z.by ? 'added by ' + z.by : ''].filter(Boolean).map(esc).join(' · ') + '</small></div><em>' + fmt(z.k) + '</em></div>';
   if(E){
     const q = (PT.view.queue || []).filter(c => c.d === x.d);
-    h += '<div class="pt-acts"><button data-pta="add" data-m="' + (typeof guessMeal === 'function' && x.d === today ? guessMeal() : 'Snack') + '">+ Log food</button><button data-pta="water">+ 250 ml water</button><button data-pta="weigh">Weigh-in</button></div>';
+    h += '<div class="pt-acts"><button data-pta="add" data-m="' + (x.d === today ? (h => h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 18 ? 'Snack' : 'Dinner')(ptNow().getHours()) : 'Snack') + '">+ Log food</button><button data-pta="water">+ 250 ml water</button><button data-pta="weigh">Weigh-in</button></div>';
     if(q.length) h += '<div class="pt-pend"><b>Waiting for ' + esc(s.name) + '\'s phone</b>' + q.map(c => '<div>' + (c.op === 'add' ? '+ ' + esc(c.entry.name) + ' · ' + esc(c.entry.meal || '') : c.op === 'del' ? '− remove a food' : c.op === 'amt' ? 'new amount: ' + c.g + ' g' : c.op === 'water' ? '+ ' + c.ml + ' ml water' : 'weigh-in ' + c.kg + ' kg') + '</div>').join('') + '<small>It goes in next time they open COACH' + (PT.view && PT.view.seen ? ' (last opened ' + ptAgo(PT.view.seen) + ')' : '') + '.</small></div>';
   }
   if(!x.foods.length) h += '<div class="pt-card"><p class="pt-sub">Nothing logged this day.' + (E ? ' Use + Log food above.' : '') + '</p></div>';
@@ -524,7 +546,7 @@ function ptE1(kg, r){ kg = Number(kg) || 0; r = Number(r) || 0; if(kg <= 0 || r 
 function ptTrain(s, dlong){
   const wos = (s.workouts || []).slice();
   if(!wos.length) return '<div class="pt-card"><p class="pt-sub">No workouts logged yet.</p></div>';
-  const from = ymd(addDays(new Date(), -27)), w28 = wos.filter(w => w.d >= from);
+  const from = ymd(addDays(ptNow(), -27)), w28 = wos.filter(w => w.d >= from);
   const prs = w28.reduce((n, w) => n + w.ex.reduce((m, e) => m + (e.all || []).filter(x => x.pr).length, 0), 0);
   let h = '<div class="pt-sh"><h2>Last 4 weeks</h2><span>' + (w28.length / 4).toFixed(1) + ' sessions a week</span></div><div class="pt-tiles three"><div><b>' + w28.length + '</b><span>sessions</span></div><div><b>' + (w28.length ? Math.round(w28.reduce((n, w) => n + w.mins, 0) / w28.length) : '–') + '<s> min</s></b><span>per session</span></div><div><b>' + prs + '</b><span>PBs</span></div></div>';
   // strongest lifts: best estimated max, first vs latest
@@ -555,7 +577,7 @@ function ptBody(s, fmt){
   const ws = s.weight || [];
   if(ws.length){
     const ks = ws.map(x => x.kg), last = ks[ks.length - 1];
-    const ago = n => { const c = ws.filter(x => x.d <= ymd(addDays(new Date(), -n))).slice(-1)[0]; return c ? last - c.kg : null; };
+    const ago = n => { const c = ws.filter(x => x.d <= ymd(addDays(ptNow(), -n))).slice(-1)[0]; return c ? last - c.kg : null; };
     const pm = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(1);
     h += '<div class="pt-sh"><h2>Weight</h2><span>' + ws.length + ' weigh-ins</span></div><div class="pt-card"><div class="pt-tiles three in"><div><b>' + last.toFixed(1) + '<s> kg</s></b><span>latest</span></div><div><b>' + pm(ago(7)) + '</b><span>vs a week ago</span></div><div><b>' + pm(ago(28)) + '</b><span>vs 4 weeks ago</span></div></div>';
     if(ks.length > 2){ const mn = Math.min(...ks), mx = Math.max(...ks), W = 350, H2 = 90;
@@ -592,6 +614,7 @@ function ptNotesHTML(s, V){
     // Every minute while your trainer can make changes (so theirs come in quickly), else every 3.
     setInterval(() => { const st = ptJ(PT_STATE, {}); if(!document.hidden && (st.edit || Date.now() - (PT.lastT || 0) > 170000)){ PT.lastT = Date.now(); ptRefresh(); } }, 60000);
     document.addEventListener('visibilitychange', () => { if(!document.hidden) ptRefresh(); });
+    ['online', 'pageshow'].forEach(k => window.addEventListener(k, () => ptRefresh()));   // v254: back on signal, or reopened
   }
   // Sends a fresh copy after changes (renderDay runs after every change to the day).
   const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); try{ ptSoon(); ptRenderHome(); }catch(e){} return r; };

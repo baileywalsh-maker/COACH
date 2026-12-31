@@ -6,6 +6,14 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v254 (31 Dec 2026): the client's own time zone
+- Reported: Muse, as trainer for a client in Australia, was fine in the evening but struggled through the day. Six days of server figures: no errors, no limits near; the traffic is in the client's
+  evenings. Two causes: changes only go in while the client's COACH is open (it looked like a failed connection), and nothing told a trainer the client's date (UTC is still yesterday through an Australian morning).
+- The phone sends its time zone with every check-in and copy (`tz`). Server `do-2`: `client` in the trainer's answers, `d: "today" | "yesterday"`, `delivered`, `check`, days not begun refused.
+- `ptApply`: `entry.time` (their clock) → `eat`; `at` only kept if it falls on that day. Trainer's screen runs on `ptNow()` (the client's day and hour) and shows their clock and when COACH was last open; LIVE = open now.
+- `ptPost` gives up after 25 s and `PT.busy` expires: a request frozen by the phone used to stop all later checks until COACH was fully closed. Also checks on `online` and `pageshow`.
+- COACH's own days always used the phone's clock; re-checked, nothing to change. Suite `v254`.
+
 ## v253 (29 Dec 2026): every week runs off the plan
 - He asked for each week to follow the plan, reset on Monday even after a missed session, a "do early" button, a done-for-the-week message with a short review and the next
   session, and planned against actual days and times in Week wrapped. Before, Up next was the routine done longest ago and each week was planned by hand.

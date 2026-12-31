@@ -123,6 +123,18 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - What it learns is worked out from the workouts each time, so correcting an `energy` or `gut` on a workout corrects the learning too.
 - **Times matter more now**: when adding food for him, set `at` (or `eat`) to when it was eaten, and keep `sugar` and `micros.fiber` if known.
 
+## v254 (31 Dec 2026): time zones and trainer changes (Muse as a trainer: read this)
+**Every date is the client's own.** A client in Australia is on tomorrow's date for much of the UK day, and on "today" while UTC still says yesterday. Never use your own date or UTC for them.
+1. `/trainer/view` now has `client`: `{timeZone, today, localTime, seen, open, waiting}`. Use `client.today` as today. `today` is null until their phone has opened COACH v254 once.
+2. In `/trainer/change`, send `"d": "today"` or `"d": "yesterday"`: the server turns it into their date. A date (`YYYY-MM-DD`) still works. A day that hasn't begun for them is refused, with their date in the answer.
+3. For food, add `"time": "08:15"` to `entry` when you know when it was eaten (their clock). With no `meal`, it goes by that time.
+4. Read the answer: `client` (as above), `delivered` ("within a minute" or "when they next open COACH"), and `check` if the date you sent is yesterday for them.
+5. **`open: false` is not a failed connection.** A phone can only collect changes while COACH is open on screen. `ok: true` means the change is safely stored and goes in, on the right day, when they next open it. Don't resend it, don't reconnect, and don't tell them it failed.
+   Only `status: "denied"` means not connected.
+6. Until they open COACH, `/trainer/view` shows the last copy sent (`at`) plus your waiting changes in `queue`: add both together when working out their day so far.
+- `coach/insights.json` gains `clock`: `{timeZone, today}` for the phone that wrote it. Dates in the sync files are that phone's own days.
+- No saved data changed.
+
 ## v253 (29 Dec 2026): every week runs off the plan
 - New store file `coachplan_base` (`coachplan:base`): the usual week, `{days: {"0": {t: "17:00", rt: "p1-upper1"}, ...}, set}` (0 = Monday, `t` "" = any time). To change his plan for good, change this **and** the current week.
 - A week in `coachplan:weeks` can carry `auto: 1` (copied from the usual week when it began), `one: 1` (just that week) or `mv: 1` (a day was moved). Weeks that haven't begun aren't written until they do.

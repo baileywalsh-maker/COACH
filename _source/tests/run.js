@@ -3096,6 +3096,46 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  // v254: a client in Australia, a trainer in the UK. Everything goes by the client's own day.
+  async v254(b){
+    const {W, env} = await ptWorker(), K = c => c.repeat(64), real = Date.now;
+    const call = async (path, body) => { const r = await W.handle(new Request('https://x' + path, {method: 'POST', headers: {Origin: 'https://baileywalsh-maker.github.io'}, body: JSON.stringify(body)}), env); return {st: r.status, j: await r.json()}; };
+    try{
+      // 21:30 on 31 Dec in the UK = 08:30 on 1 Jan in Sydney
+      Date.now = () => Date.parse('2026-12-31T21:30:00Z');
+      const code = (await call('/client/register', {key: K('a')})).j.code, T = {code, key: K('b')}, C = {code, key: K('a')};
+      await call('/trainer/request', Object.assign({name: 'Bruce'}, T)); await call('/client/state', C); await call('/client/answer', Object.assign({allow: true}, C)); await call('/client/edit', Object.assign({allow: true}, C));
+      const ch = (d, x) => call('/trainer/change', Object.assign({change: Object.assign({op: 'add', entry: {name: 'Eggs', meal: 'Breakfast'}}, d === undefined ? {} : {d}, x || {})}, T));
+      const un = await ch('today'), plain = await ch('2026-12-31');
+      check('v254 server: a phone on an older version still works with dates; "today" waits until its time zone is known', un.st === 409 && /time zone/.test(un.j.error) && plain.j.ok, JSON.stringify([un, plain]));
+      await call('/client/state', Object.assign({tz: 'Australia/Sydney'}, C)); await call('/client/state', Object.assign({tz: 'Not/AZone'}, C));
+      const v = (await call('/trainer/view', T)).j;
+      check('v254 server: the trainer is told the client\'s day, time, and whether COACH is open', v.client.timeZone === 'Australia/Sydney' && v.client.today === '2027-01-01' && v.client.localTime === '08:30' && v.client.open === true && v.client.waiting === 1, JSON.stringify(v.client));
+      const t = await ch('today'), n = await ch(undefined), y = await ch('yesterday'), u = await ch('2026-12-31'), f = await ch('2027-01-02'), pl = await call('/trainer/change', Object.assign({change: {op: 'plan', d: '2027-01-04', days: {}}}, T));
+      check('v254 server: "today" is the client\'s today; the UK date is flagged as their yesterday; a day not begun is refused', t.j.change.d === '2027-01-01' && n.j.change.d === '2027-01-01' && !t.j.check && y.j.change.d === '2026-12-31' && u.j.ok && /yesterday for your client/.test(u.j.check) && f.st === 400 && f.j.client.today === '2027-01-01' && pl.j.ok, JSON.stringify([t.j, u.j, f.j]));
+      Date.now = () => Date.parse('2027-01-01T01:00:00Z'); const l = await ch('today');
+      check('v254 server: with COACH closed it says the change is waiting for them to open it', l.j.client.open === false && /next open/.test(l.j.delivered) && /minute/.test(t.j.delivered));
+    } finally { Date.now = real; }
+    // ---- the client's phone, in Sydney ----
+    const s = serve(NEW), au = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}, timezoneId: 'Australia/Sydney', locale: 'en-AU'});
+    const p = await page(b, s.url, {ctx: au, time: '2026-12-31T21:30:00Z'}); await p.evaluate(SEED);
+    const c = await p.evaluate(() => { const o = {t: todayYMD(), tz: ptSnapshot().tz, st: ptSnapshot().today, ins: museSyncInsights().clock}, at = Date.now();
+      ptApply([{id: 'a', op: 'add', d: '2027-01-01', entry: {name: 'Porridge', kcal: 300, time: '07:15'}, at, by: 'Bruce'}, {id: 'b', op: 'add', d: '2027-01-01', entry: {name: 'Tea', kcal: 20}, at, by: 'Bruce'}, {id: 'c', op: 'add', d: '2026-12-31', entry: {name: 'Pie', kcal: 400, meal: 'Dinner', at}, at, by: 'Bruce'}]);
+      const f = (d, n) => loadEntries(asDate(d)).find(e => e.name === n), hm = v => v ? new Date(v).toTimeString().slice(0, 5) : null; o.p = [hm(f(o.t, 'Porridge').eat), f(o.t, 'Porridge').meal, f(o.t, 'Porridge').time]; o.b = [hm(f(o.t, 'Tea').at), f(o.t, 'Tea').meal]; o.c = [f('2026-12-31', 'Pie').at || 0, f('2026-12-31', 'Pie').eat || 0]; return o; });
+    check('v254 phone: it\'s already 1 January there, and it says so in the trainer\'s copy and the sync files', c.t === '2027-01-01' && c.tz === 'Australia/Sydney' && c.st === c.t && c.ins.today === c.t && c.ins.timeZone === c.tz, JSON.stringify(c));
+    check('v254 phone: a trainer\'s food lands at the client\'s own time and meal, and yesterday\'s isn\'t given today\'s time', c.p.join() === '07:15,Breakfast,' && c.b.join() === '08:30,Breakfast' && c.c.join() === '0,0', JSON.stringify(c));
+    // a request frozen by the phone never blocks the next check
+    const z = await p.evaluate(async () => { let n = 0; const f = window.fetch; CS.setItem(PT_ME, JSON.stringify({code: 'ABC234', key: 'a'.repeat(64)})); window.fetch = (u, o) => { if(!/client\/state/.test(u)) return Promise.resolve(new Response('{}')); n++; return n === 1 ? new Promise((_, no) => { if(o.signal) o.signal.addEventListener('abort', () => no(new Error('aborted'))); }) : Promise.resolve(new Response(JSON.stringify({trainer: null, notes: [], queue: []}))); }; PT.busy = false; ptRefresh(); return new Promise(r => setTimeout(async () => { const st = await ptRefresh(); window.fetch = f; r([n, !!st, PT.busy]); }, 26000)); }).catch(e => String(e)); 
+    check('v254 phone: a stuck connection is dropped after 25 s and it checks again', z[0] >= 2 && z[1] === true && z[2] === false, JSON.stringify(z));
+    // ---- the trainer's screen, in the UK, at the same moment ----
+    const uk = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}, timezoneId: 'Europe/London', locale: 'en-GB'});
+    const q = await page(b, s.url, {ctx: uk, time: '2026-12-31T21:30:00Z'}); const snap = await p.evaluate(() => ptSnapshot());
+    const w = await q.evaluate(snap => { const base = {at: Date.now(), notes: [], edit: true, queue: [], seen: Date.now() - 5 * 36e5}, el = ptRoot(), go = (s, cl) => { PT.view = Object.assign({s, client: cl}, base); PTV.day = null; PTV.tab = 'over'; ptDash(el, {name: 'Bruce'}); const a = el.textContent; PTV.tab = 'food'; ptDash(el, {name: 'Bruce'}); return {a, day: PTV.day, meal: el.querySelector('[data-pta="add"]').dataset.m}; };
+      const x = go(snap, {timeZone: 'Australia/Sydney'}), old = Object.assign({}, snap); delete old.tz; const y = go(old, null); return {mine: todayYMD(), day: x.day, meal: x.meal, clock: /Friday 08:30 for/.test(x.a), last: /COACH last open 5 h ago/.test(x.a), por: /Fri,? 1 Jan/.test(x.a), old: /for Your client|for Sam/.test(y.a), wide: el.scrollWidth <= el.clientWidth}; }, snap);
+    check('v254 trainer\'s screen: opens on the client\'s today and breakfast time, with their clock shown', w.mine === '2026-12-31' && w.day === '2027-01-01' && w.meal === 'Breakfast' && w.clock && w.last && w.por && !w.old && w.wide, JSON.stringify(w));
+    check('v254: no errors', !p.errs.length && !q.errs.length, p.errs.concat(q.errs).join(' | '));
+    s.close(); await au.close(); await uk.close();
+  },
   // v253: every week runs off the plan: what's next, early, swapped, missed, done for the week, planned against actual.
   async v253(b){
     const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-29T12:00:00', wait: 3000});

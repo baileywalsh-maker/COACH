@@ -177,6 +177,8 @@ function wkVsHTML(mon){
     return r; };
   const mi = museSyncInsights;
   museSyncInsights = function(){ const o = mi.apply(this, arguments);
+    // v254: whose day it is. Dates in the sync files are always this phone's own.
+    try{ o.clock = {timeZone: ptTz(), today: todayYMD()}; }catch(e){}
     try{ const R = wkRead(planMon(new Date())), u = wkUp(); if(R.n) o.weekPlan = {week: R.mon, done: R.done, of: R.n, sessions: R.S.map(s => ({session: wkNm(s), planned: s.ds, time: s.t || null, status: s.state === 'late' ? 'still to do' : s.state === 'skip' ? 'skipped' : s.state === 'done' ? 'done' : 'to come', movedTo: s.to || null, trainedAt: s.done ? new Date(s.done.s).toISOString() : null})), next: u && u.s ? {session: wkNm(u.s), date: u.kind === 'late' ? null : u.s.day, time: u.s.time || null} : null, weekDone: !!u && u.kind === 'done'}; }catch(e){}
     return o; };
   setTimeout(() => { try{ if(wkKeep()) renderDay(); }catch(e){} }, 1500);

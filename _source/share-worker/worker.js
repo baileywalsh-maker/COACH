@@ -13,7 +13,7 @@
 // its own latest write. Free on Cloudflare's free plan (SQLite-backed).
 //
 // Records (one Durable Object per CODE, keys in its storage):
-//   c   {owner, trainer: {hash, name, since} | null, pending: {hash, name, at} | null, edit, created, seen}
+//   c   {owner, trainer: {hash, name, since} | null, pending: {hash, name, at} | null, edit, created, seen, tz}
 //   s   the client's latest read-only snapshot {at, data}
 //   n   notes [{id, from: 'trainer'|'client', text, at, read}]
 //   q   changes the trainer made, waiting for the client's phone [{id, op, d, ..., at, by, cid?}]
@@ -25,7 +25,22 @@ const ORIGINS = ['https://baileywalsh-maker.github.io'];
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000, MAX_DONE = 600;
 const OPS = ['add', 'del', 'amt', 'water', 'weight', 'plan', 'macros'];
-const VERSION = 'do-1';
+const VERSION = 'do-2';
+
+// v254: the client's own day. A client in Australia and a trainer in the UK are on different dates for half of
+// every day, so the phone sends its time zone and every answer to a trainer says what day and time it is there.
+function okTz(z){ if(typeof z !== 'string' || !z || z.length > 60) return null; try{ new Intl.DateTimeFormat('en-GB', {timeZone: z}); return z; }catch(e){ return null; } }
+function clock(z, t){
+  if(!z) return null; const p = {};
+  new Intl.DateTimeFormat('en-GB', {timeZone: z, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(t || Date.now())).forEach(x => { p[x.type] = x.value; });
+  return {today: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute};
+}
+function dayBefore(ds){ return new Date(Date.parse(ds + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10); }
+// What a trainer needs to know about the client's phone. `open` = COACH checked in within the last 3 minutes.
+function about(c, waiting){
+  const k = clock(c.tz);
+  return {timeZone: c.tz || null, today: k ? k.today : null, localTime: k ? k.time : null, seen: c.seen || null, open: !!(c.seen && Date.now() - c.seen < 180000), waiting: waiting || 0};
+}
 
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s || ''))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function code(){ const a = new Uint8Array(6); crypto.getRandomValues(a); return [...a].map(x => ALPH[x % ALPH.length]).join(''); }
@@ -68,7 +83,7 @@ export class Room extends DurableObject {
     if(path.startsWith('/client/')){
       if(!c || !okKey(b.key) || c.owner !== await sha(b.key)) return {error: 'not yours', status: 403};
       if(path === '/client/state'){
-        c.seen = Date.now(); await st.put('c', c);
+        c.seen = Date.now(); c.tz = okTz(b.tz) || c.tz || null; await st.put('c', c);
         const q = c.trainer && c.edit ? R.q : [];
         return {trainer: c.trainer ? {name: c.trainer.name, since: c.trainer.since} : null, pending: c.pending ? {name: c.pending.name, at: c.pending.at} : null, notes: R.n.slice(-60), edit: !!c.edit, queue: q, v: VERSION};
       }
@@ -87,7 +102,7 @@ export class Room extends DurableObject {
       if(path === '/client/snapshot'){
         const t = typeof b.data === 'string' ? b.data : JSON.stringify(b.data || {});
         if(t.length > MAX_SNAP) return {error: 'too big', status: 413};
-        c.seen = Date.now();
+        c.seen = Date.now(); c.tz = okTz(b.tz) || c.tz || null;
         await st.put({s: {at: Date.now(), data: t}, c});
         return {ok: true};
       }
@@ -134,12 +149,19 @@ export class Room extends DurableObject {
         let ch = false;
         R.n.forEach(n => { if(n.from === 'client' && !n.read){ n.read = Date.now(); ch = true; } });
         if(ch) await st.put('n', R.n);
-        return {status: 'ok', at: R.s ? R.s.at : null, data: R.s ? R.s.data : null, notes: R.n.slice(-60), edit: !!c.edit, queue: c.edit ? R.q : [], seen: c.seen || null, v: VERSION};
+        return {status: 'ok', at: R.s ? R.s.at : null, data: R.s ? R.s.data : null, notes: R.n.slice(-60), edit: !!c.edit, queue: c.edit ? R.q : [], seen: c.seen || null, client: about(c, c.edit ? R.q.length : 0), v: VERSION};
       }
       if(path === '/trainer/change'){
         if(!c.edit) return {error: 'your client hasn\'t switched on changes', status: 403};
-        const ch = b.change || {};
+        const ch = Object.assign({}, b.change || {}), k = clock(c.tz);
+        // "today" / "yesterday" (or no day at all) means the client's own day, worked out here.
+        const word = ch.d == null || ch.d === '' ? 'today' : String(ch.d).trim().toLowerCase();
+        if(word === 'today' || word === 'yesterday'){
+          if(!k) return {error: 'your client\'s time zone isn\'t known until they next open COACH: send the date (YYYY-MM-DD) instead', status: 409};
+          ch.d = word === 'today' ? k.today : dayBefore(k.today);
+        }
         if(OPS.indexOf(ch.op) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(String(ch.d || ''))) return {error: 'bad change', status: 400};
+        if(k && ch.op !== 'plan' && ch.op !== 'macros' && ch.d > k.today) return {error: 'it\'s still ' + k.today + ' for your client', status: 400, client: about(c, R.q.length)};
         const txt = JSON.stringify(ch); if(txt.length > MAX_OP) return {error: 'too big', status: 413};
         // A resend of the same change (same cid) is the same change: never a second copy.
         const cid = typeof ch.cid === 'string' && /^[\w-]{1,64}$/.test(ch.cid) ? ch.cid : null;
@@ -151,7 +173,8 @@ export class Room extends DurableObject {
         if(R.q.length >= MAX_Q) return {error: 'too many waiting', status: 429};
         const item = Object.assign(JSON.parse(txt), {id: nid(), at: Date.now(), by: c.trainer.name});
         R.q.push(item); await st.put('q', R.q);
-        return {ok: true, change: item};
+        const cl = about(c, R.q.length);
+        return Object.assign({ok: true, change: item, client: cl, delivered: cl.open ? 'within a minute' : 'when they next open COACH'}, k && ch.d === dayBefore(k.today) ? {check: 'filed under ' + ch.d + ', which is yesterday for your client (today is ' + k.today + ')'} : {});
       }
       if(path === '/trainer/note') return this.note(R, 'trainer', b.text);
       if(path === '/trainer/leave'){ c.trainer = null; c.edit = false; await st.put({c, q: []}); return {ok: true}; }
