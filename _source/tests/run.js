@@ -3150,7 +3150,7 @@ const TESTS = {
     await p.evaluate(SEED);
     // the client registers through the app; the trainer connects; edits stay OFF
     const me = await p.evaluate(async () => { const m = await ptRegister(); return m; });
-    const T = {code: me.code, key: K('b')}, C = {code: me.code, key: me.key, tz: 'Australia/Sydney'};
+    const T = {code: me.code, key: K('b')}, C = {code: me.code, key: me.key, tz: Intl.DateTimeFormat().resolvedOptions().timeZone /* same clock as the test phone */};
     await call('/trainer/request', Object.assign({name: 'Bruce'}, T)); await call('/client/state', C); await call('/client/answer', Object.assign({allow: true}, C));
     const r1 = await call('/trainer/change', Object.assign({change: {op: 'add', d: 'today', entry: {name: 'Held oats', grams: 60, kcal: 230, protein: 8, carbs: 40, fat: 4, meal: 'breakfast'}, cid: 'h1'}}, T));
     const r2 = await call('/trainer/change', Object.assign({change: {op: 'water', d: 'today', ml: 500, cid: 'h2'}}, T));
