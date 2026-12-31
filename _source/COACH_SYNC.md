@@ -547,3 +547,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## New address (31 Dec 2026)
 - COACH is also served at https://coach.bailey-walsh.workers.dev (Cloudflare Worker `coach`, passes through GitHub Pages, no data kept). Same app, same sync files. Needed so iPhone links open the right app.
+
+## v259
+- Files are read 8 at a time. No change to the files, their format or the rules.

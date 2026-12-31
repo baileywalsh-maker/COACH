@@ -797,7 +797,19 @@ async function museSyncRead(token, st){
   var mine = Object.keys(tree).filter(function(p){ return p.indexOf(MUSE_SYNC_DIR) === 0 && /\.json$/.test(p); });
   var pack = null;
   if(mine.length){
-    for(var i = 0; i < mine.length; i++) files[mine[i]] = await getBlob(mine[i]);
+    // v259: several files at once (one by one, a new device waited minutes), and what has arrived is kept if it's cut short.
+    var next = 0, got = 0, bad = null;
+    var fetchSome = async function(){
+      while(!bad && next < mine.length){
+        var p = mine[next++], fresh = !(cache[p] && cache[p].sha === tree[p]);
+        try{ await getBlob(p); }catch(e){ bad = bad || e; return; }
+        window.museSyncProg = {done: ++got, total: mine.length};
+        if(fresh && got % 100 === 0) museSyncSaveCache(cache);
+      }
+    };
+    await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(fetchSome));
+    if(bad){ museSyncSaveCache(cache); throw bad; }
+    for(var i = 0; i < mine.length; i++) files[mine[i]] = cache[mine[i]].text;
     pack = museSyncJoin(files);
   } else if(tree[MUSE_SYNC_PATH]){
     // The old single file: read it once, then move it over.

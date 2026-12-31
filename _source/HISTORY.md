@@ -6,6 +6,10 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v259 (31 Dec 2026): linking a device is much faster
+- Sync downloads 8 files at a time instead of one by one, and keeps what it has if it's interrupted (the widget window looked like a new COACH while it waited).
+- Nothing saved changes.
+
 ## v258 (31 Dec 2026): iPhone widgets
 - Links `#food` `#train` `#weigh` open that screen (new `js/78-widgets.js`).
 - After a sync the app writes `widget.json` at the root of `coach-sync` (read-only summary for the widgets; outside `coach/`, never merged back).

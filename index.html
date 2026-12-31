@@ -6905,7 +6905,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "258";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "259";</script>
 <script src="foods.96a332b7c2.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -25245,7 +25245,18 @@ async function museSyncRead(token, st){
   var mine = Object.keys(tree).filter(function(p){ return p.indexOf(MUSE_SYNC_DIR) === 0 && /\.json$/.test(p); });
   var pack = null;
   if(mine.length){
-    for(var i = 0; i < mine.length; i++) files[mine[i]] = await getBlob(mine[i]);
+    var next = 0, got = 0, bad = null;
+    var fetchSome = async function(){
+      while(!bad && next < mine.length){
+        var p = mine[next++], fresh = !(cache[p] && cache[p].sha === tree[p]);
+        try{ await getBlob(p); }catch(e){ bad = bad || e; return; }
+        window.museSyncProg = {done: ++got, total: mine.length};
+        if(fresh && got % 100 === 0) museSyncSaveCache(cache);
+      }
+    };
+    await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(fetchSome));
+    if(bad){ museSyncSaveCache(cache); throw bad; }
+    for(var i = 0; i < mine.length; i++) files[mine[i]] = cache[mine[i]].text;
     pack = museSyncJoin(files);
   } else if(tree[MUSE_SYNC_PATH]){
     var old = null;
@@ -25324,7 +25335,7 @@ function museSyncSay(msg, tone){
     if(el){ el.className = 'sy-st ' + (tone || 'ok'); el.innerHTML = '<i></i>' + esc(msg); }
     var b = document.getElementById('musesync-now');
     if(b && tone === 'ok'){ b.classList.add('done'); b.textContent = 'Synced'; setTimeout(function(){ if(b.isConnected){ b.classList.remove('done'); b.textContent = 'Sync now'; } }, 1800); }
-  }catch(e){fault(e,'44-muse-sync:889')}
+  }catch(e){fault(e,'44-muse-sync:901')}
 }
 function museSyncRenderRow(){
   var box = document.getElementById('musesync-box');
@@ -25335,7 +25346,7 @@ function museSyncRenderRow(){
   var tone = !on ? 'off' : !tok ? 'warn' : st.lastError ? 'bad' : st.lastSync ? 'ok' : 'warn';
   var conflicts = (st.conflicts || []).map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('');
   var days = 0, wos = 0;
-  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:900')}
+  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:912')}
   var head =
     '<div class="sy-head"><div class="sy-ic ' + tone + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></div>' +
       '<div class="sy-tt"><b>Sync</b><span id="musesync-state" class="sy-st ' + tone + '"><i></i>' + esc(museSyncStatusText()) + '</span></div>' +
@@ -25356,11 +25367,11 @@ function museSyncRenderRow(){
   }
   if(document.activeElement && document.activeElement.id === 'musesync-token' && on && !tok) return;
   box.innerHTML = '<div class="sy">' + head + body + '</div>';
-  try{ linkPaint(); }catch(e){fault(e,'44-muse-sync:922')}
+  try{ linkPaint(); }catch(e){fault(e,'44-muse-sync:934')}
   var tog = document.getElementById('musesync-toggle');
   if(tog) tog.onchange = function(e){
     museSyncSetEnabled(e.target.checked);
-    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:926')}
+    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:938')}
     museSyncRenderRow();
     if(e.target.checked && museSyncToken()) museSyncNow({auto:true, quiet:true});
   };
@@ -25381,7 +25392,7 @@ function museSyncRenderRow(){
   };
 }
 async function museSyncNow(opts){
-  var locks = null; try{ locks = navigator.locks; }catch(e){fault(e,'44-muse-sync:950')}
+  var locks = null; try{ locks = navigator.locks; }catch(e){fault(e,'44-muse-sync:962')}
   if(!locks || !locks.request || !museSyncEnabled() || !museSyncToken()) return museSyncRun(opts);
   var ran = false;
   try{ return await locks.request('coach-sync', {ifAvailable: true}, function(l){ if(!l) return {ok:false, reason:'busy'}; ran = true; return museSyncRun(opts); }); }
@@ -25425,7 +25436,7 @@ async function museSyncRun(opts){
       if(!fetched.pack){
         var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), head:fetched.head, lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
         museSyncSaveLast(local.store); museSyncSaveState(ns0); museSyncRenderRow();
-        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:995')}
+        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:1007')}
         if(!opts.quiet) museSyncSay('Synced · ' + Object.keys(local.days).length + ' days and ' + Object.keys(local.workouts || {}).length + ' workouts', 'ok');
         return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
       }
@@ -25446,7 +25457,7 @@ async function museSyncRun(opts){
     }
     museSyncRestored = 0;
     if(CS.getItem('coachtomb:seeded') === null && st.snapshot && st.snapshot.days){
-      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:1024')} var nowT = Date.now();
+      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:1036')} var nowT = Date.now();
       Object.keys(st.snapshot.days).forEach(function(ds){ var se = (st.snapshot.days[ds] || {}).entries || {}, ld = local.days[ds] || {}, have = {};
         (ld.entries || []).forEach(function(e){ if(e && e.id) have[e.id] = 1; });
         Object.keys(se).forEach(function(id){ if(!have[id]) seed[id] = nowT; }); });
@@ -25480,17 +25491,17 @@ async function museSyncRun(opts){
     if(changedHere) museSyncApply(toApply);
     else if(local.store.coachdevices) linkKeep(local.store.coachdevices);
     museSyncSaveLast(merged.pack.store);
-    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:1063')}
+    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:1075')}
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack), head:fetched.head,
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
-    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1067')} museSyncRestored = 0; }
-    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1068')}
+    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1079')} museSyncRestored = 0; }
+    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1080')}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1070')} try{ lnSynced(); }catch(e){fault(e,'44-muse-sync:1070')} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1082')} try{ lnSynced(); }catch(e){fault(e,'44-muse-sync:1082')} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
-      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1073')}
+      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1085')}
       museSyncSay(merged.conflicts.length ? 'Synced \u2014 kept the newer copy of ' + merged.conflicts.length + ' thing' + (merged.conflicts.length > 1 ? 's' : '') + ' changed in both places (see Settings)'
         : pulled > 0 ? 'Synced \u2014 ' + pulled + ' day' + (pulled > 1 ? 's' : '') + ' came in from elsewhere'
         : 'Synced', 'ok');
@@ -25514,12 +25525,12 @@ function museSyncSoon(){
     if(!museSyncEnabled() || !museSyncToken()) return;
     clearTimeout(museSyncSoonTimer);
     museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || linkSoonMs());
-  }catch(e){fault(e,'44-muse-sync:1098')}
+  }catch(e){fault(e,'44-muse-sync:1110')}
 }
-try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1102')}
-setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1103')} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
+try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1114')}
+setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1115')} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1106')} }
+  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1118')} }
 });
 
 function trJSON(k, dflt){ try{ const v = JSON.parse(CS.getItem(k)); return v == null ? dflt : v; }catch(e){ return dflt; } }
