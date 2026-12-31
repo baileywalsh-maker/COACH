@@ -6,6 +6,11 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v258 (31 Dec 2026): iPhone widgets
+- Links `#food` `#train` `#weigh` open that screen (new `js/78-widgets.js`).
+- After a sync the app writes `widget.json` at the root of `coach-sync` (read-only summary for the widgets; outside `coach/`, never merged back).
+- Known: the v257 "client is asked to allow it" test fails on v257 as well as here (trainer held changes); not touched, needs a look.
+
 ## v257 (31 Dec 2026): trainer link — changes pop up at once, held changes, undo
 - Changes from a trainer (e.g. Muse as "Bruce" for Bailey's mum) open a pop-up the moment they land, on any screen and at open; each can be undone (Undo also sends the trainer an `Undid:` note); "Looks good" clears them. Replaces the card on Today.
 - Changes sent while edits are off are held on the server (not refused) and the client is asked "wants to update your log" with Allow / Not now; Allow applies them at once.

@@ -541,3 +541,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v243 (21 Dec 2026)
 - No new keys. Any weight/reps exercise can now carry `rir` on its sets (was program exercises only); same field as v237.
+
+## v258: widget.json
+`widget.json` (repo root, not inside `coach/`) is a read-only summary for the iPhone widgets, rewritten by the app after a sync. Muse should not edit it.

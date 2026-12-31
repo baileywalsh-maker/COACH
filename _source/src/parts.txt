@@ -122,5 +122,6 @@ js/74-readiness-ui.js
 js/75-week-plan.js
 js/76-too-little-too-much.js
 js/77-every-nutrient.js
+js/78-widgets.js
 js/98-first-draw.js
 99-tail.html
