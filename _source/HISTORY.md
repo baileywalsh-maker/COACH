@@ -6,6 +6,12 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v257 (31 Dec 2026): trainer link — changes pop up at once, held changes, undo
+- Changes from a trainer (e.g. Muse as "Bruce" for Bailey's mum) open a pop-up the moment they land, on any screen and at open; each can be undone (Undo also sends the trainer an `Undid:` note); "Looks good" clears them. Replaces the card on Today.
+- Changes sent while edits are off are held on the server (not refused) and the client is asked "wants to update your log" with Allow / Not now; Allow applies them at once.
+- Phone checks every 2.5 s while COACH is in use with a trainer (30 s idle).
+- Worker do-4: `held`, `ask`, `applied` list (what landed and when) for the trainer.
+
 ## v256 (31 Dec 2026): too little, too much
 - He asked: tapping a nutrient inside a body system should say what too little or too much does **to that system**, and why it's bad ("too much sugar, but why is that bad for my digestion?"). And bring outdated sections up to date.
 - `76-too-little-too-much.js`: `SYS_EFFECT[system][nutrient] = [too little, too much]`, 112 pairs, each written for its system (sources in the header; a test fails if a pair is missing). `effHTML` is the section on every nutrient's

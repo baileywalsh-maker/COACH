@@ -139,6 +139,18 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 5. Changes now show on their phone within about 12 seconds while COACH is open and in use.
 - No saved data changed.
 
+## v257 (31 Dec 2026): trainer changes pop up, held changes, proof they landed (Muse as a trainer: read this)
+1. **Edits off no longer refuses your change.** `/trainer/change` answers `ok: true, held: true` and keeps it. The client's phone pops up
+   "<your name> wants to update your log · N changes waiting" with Allow / Not now. Once they Allow, every held change goes straight in. Don't resend.
+2. **Every change pops up on their phone** the moment it lands (any screen, and when COACH opens), each with Undo, and "Looks good".
+   Their phone now checks every 2.5 s while they're using COACH (every 30 s if it's just left open).
+3. **Proof it landed:** `/trainer/view` now has `applied`: `[{id, cid, op, d, name, applied (ms)}]` (last 30). A change is in their log once its `cid`
+   is there; until then it's in `queue`. Always send a `cid` so you can match it.
+4. **Undo:** if they undo one of your changes, you get a note from them starting `Undid:` with the food and what it was. Don't add it again unless asked.
+5. `/trainer/view` now returns `queue` whether or not edits are on, plus `held` (true while edits are off). Server version `do-4`.
+- Synced `coachpt:changes` items may now carry `k` (change id), `eid` (the food's id), `g0`/`m0` (amount/meal before), `was` (a removed food), `undone: 1`, `kcal`, `g`.
+- No other saved data changed.
+
 ## v254 (31 Dec 2026): time zones and trainer changes (Muse as a trainer: read this)
 **Every date is the client's own.** A client in Australia is on tomorrow's date for much of the UK day, and on "today" while UTC still says yesterday. Never use your own date or UTC for them.
 1. `/trainer/view` now has `client`: `{timeZone, today, localTime, seen, open, waiting}`. Use `client.today` as today. `today` is null until their phone has opened COACH v254 once.

@@ -22,6 +22,7 @@ css/18-v231.css
 css/19-one-look.css
 css/20-program.css
 css/21-next.css
+css/22-pt-pop.css
 css/22-devices.css
 css/23-readiness.css
 css/24-week-plan.css

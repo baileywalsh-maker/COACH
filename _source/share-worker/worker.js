@@ -25,7 +25,7 @@ const ORIGINS = ['https://baileywalsh-maker.github.io'];
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000, MAX_DONE = 600;
 const OPS = ['add', 'del', 'amt', 'water', 'weight', 'plan', 'macros', 'meal'];
-const VERSION = 'do-3';
+const VERSION = 'do-4';
 // v255: which meal a food goes in. Any usual word works, anywhere a trainer (or Muse) might put it; the answer says which was used.
 const MEALS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
 function mealOf(v){
@@ -80,8 +80,8 @@ export class Room extends DurableObject {
       await st.put({c: c || null, s: s || null, n: n || [], q: q || [], done: [], mig: Date.now()});
       if(c && this.env.SHARE){ try{ await Promise.all(['c:', 's:', 'n:', 'q:'].map(p => this.env.SHARE.delete(p + C))); }catch(e){} }
     }
-    const m = await st.get(['c', 's', 'n', 'q', 'done']);
-    return {c: m.get('c') || null, s: m.get('s') || null, n: m.get('n') || [], q: m.get('q') || [], done: m.get('done') || []};
+    const m = await st.get(['c', 's', 'n', 'q', 'done', 'rec']);
+    return {c: m.get('c') || null, s: m.get('s') || null, n: m.get('n') || [], q: m.get('q') || [], done: m.get('done') || [], rec: m.get('rec') || []};
   }
 
   async run(path, b, C){
@@ -106,18 +106,22 @@ export class Room extends DurableObject {
       if(path === '/client/state'){
         c.seen = Date.now(); c.tz = okTz(b.tz) || c.tz || null; await st.put('c', c);
         const q = c.trainer && c.edit ? R.q : [];
-        return {trainer: c.trainer ? {name: c.trainer.name, since: c.trainer.since} : null, pending: c.pending ? {name: c.pending.name, at: c.pending.at} : null, notes: R.n.slice(-60), edit: !!c.edit, queue: q, v: VERSION};
+        // v257: changes sent while edits were off are held, and the phone asks the client to allow them.
+        const held = c.trainer && !c.edit ? R.q.length : 0;
+        return {trainer: c.trainer ? {name: c.trainer.name, since: c.trainer.since} : null, pending: c.pending ? {name: c.pending.name, at: c.pending.at} : null, notes: R.n.slice(-60), edit: !!c.edit, queue: q, held, ask: held && c.ask ? c.ask : null, v: VERSION};
       }
       if(path === '/client/edit'){
-        c.edit = !!b.allow; await st.put('c', c);
+        c.edit = !!b.allow; c.ask = null; await st.put('c', c);
         if(!c.edit) await st.put('q', []);
-        return {ok: true, edit: c.edit};
+        return {ok: true, edit: c.edit, queue: c.edit && c.trainer ? R.q : []};
       }
       if(path === '/client/applied'){
         const ids = new Set((b.ids || []).map(String));
         const gone = R.q.filter(x => ids.has(String(x.id)));
         const done = R.done.concat([...ids], gone.map(x => x.cid).filter(Boolean)).slice(-MAX_DONE);
-        await st.put({q: R.q.filter(x => !ids.has(String(x.id))), done});
+        // v257: what landed on the phone and when, so the trainer (or Muse) can see it went in.
+        const t = Date.now(), rec = R.rec.concat(gone.map(x => ({id: x.id, cid: x.cid || null, op: x.op, d: x.d, name: (x.entry && x.entry.name) || null, applied: t}))).slice(-60);
+        await st.put({q: R.q.filter(x => !ids.has(String(x.id))), done, rec});
         return {ok: true};
       }
       if(path === '/client/snapshot'){
@@ -134,8 +138,8 @@ export class Room extends DurableObject {
         return {ok: true, trainer: c.trainer ? {name: c.trainer.name} : null};
       }
       if(path === '/client/stop'){
-        c.trainer = null; c.pending = null; c.edit = false;
-        await st.put({c, s: null, n: [], q: [], done: []});
+        c.trainer = null; c.pending = null; c.edit = false; c.ask = null;
+        await st.put({c, s: null, n: [], q: [], done: [], rec: []});
         return {ok: true};
       }
       if(path === '/client/read'){
@@ -170,10 +174,9 @@ export class Room extends DurableObject {
         let ch = false;
         R.n.forEach(n => { if(n.from === 'client' && !n.read){ n.read = Date.now(); ch = true; } });
         if(ch) await st.put('n', R.n);
-        return {status: 'ok', at: R.s ? R.s.at : null, data: R.s ? R.s.data : null, notes: R.n.slice(-60), edit: !!c.edit, queue: c.edit ? R.q : [], seen: c.seen || null, client: about(c, c.edit ? R.q.length : 0), guide: GUIDE, v: VERSION};
+        return {status: 'ok', at: R.s ? R.s.at : null, data: R.s ? R.s.data : null, notes: R.n.slice(-60), edit: !!c.edit, queue: R.q, held: !c.edit, applied: R.rec.slice(-30), seen: c.seen || null, client: about(c, R.q.length), guide: GUIDE, v: VERSION};
       }
       if(path === '/trainer/change'){
-        if(!c.edit) return {error: 'your client hasn\'t switched on changes', status: 403};
         const ch = Object.assign({}, b.change || {}), k = clock(c.tz);
         // "today" / "yesterday" (or no day at all) means the client's own day, worked out here.
         const word = ch.d == null || ch.d === '' ? 'today' : String(ch.d).trim().toLowerCase();
@@ -208,6 +211,9 @@ export class Room extends DurableObject {
         const item = Object.assign(JSON.parse(txt), {id: nid(), at: Date.now(), by: c.trainer.name});
         R.q.push(item); await st.put('q', R.q);
         const cl = about(c, R.q.length);
+        // v257: edits off = held, not refused. The client's phone asks them to allow changes; once they do, these go in.
+        if(!c.edit){ c.ask = {name: c.trainer.name, at: (c.ask && c.ask.at) || Date.now()}; await st.put('c', c);
+          return {ok: true, held: true, change: item, client: cl, delivered: 'held: your client is being asked to allow changes, then it goes straight in'}; }
         return Object.assign({ok: true, change: item, meal: item.meal || (item.entry && item.entry.meal) || undefined, client: cl, delivered: cl.open ? 'within a minute' : 'when they next open COACH'}, k && ch.d === dayBefore(k.today) ? {check: 'filed under ' + ch.d + ', which is yesterday for your client (today is ' + k.today + ')'} : {});
       }
       if(path === '/trainer/note') return this.note(R, 'trainer', b.text);

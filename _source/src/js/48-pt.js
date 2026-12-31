@@ -54,10 +54,12 @@ async function ptRefresh(){
   try{
     const st = await ptPost('/client/state', {code: me.code, key: me.key, tz: ptTz()});
     PT.state = st; PT.err = '';
-    lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, edit: !!st.edit, at: Date.now()}));
+    lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, edit: !!st.edit, held: st.held || 0, ask: st.ask || null, at: Date.now()}));
     // v255: the food and its "made a change" card show the moment they arrive. Telling the server, and the big fresh copy
     // for the trainer, happen afterwards and never hold up the screen.
     if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ PT.busyT = Date.now(); await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); PT.snapHash = ''; ptSoon(400); } }
+    if(st.trainer && !st.edit && st.held && st.ask) ptAskPop(st);
+    else { const pp = document.getElementById('pt-pop'); if(pp && pp.dataset.k === 'ask') ptPopClose(); }
     const notes = st.notes || []; if(JSON.stringify(notes) !== CS.getItem(PT_NOTES)) lsSet(PT_NOTES, JSON.stringify(notes));
     if(st.trainer && Date.now() - (PT.snapT || 0) > 170000) ptSoon(PT.snapT ? 4000 : 400);
   }catch(e){ if(run === PT.run) PT.err = e.message; }
@@ -112,19 +114,19 @@ function ptApply(queue){
         else if(e.eat != null && !same(e.eat)) delete e.eat;
         if(!same(e.at)){ delete e.at; if(same(c.at)) e.at = Number(c.at); }
         e.meal = ptMeal(e.meal, e.eat || e.at || c.at);
-        es.push(e); saveEntries(d, es); log.push({t: 'add', n: e.name, m: e.meal || '', d: c.d, by: who, at: c.at});
+        e.id = 'pt' + String(c.id).replace(/[^\w-]/g, '').slice(0, 30); es.push(e); saveEntries(d, es); log.push({t: 'add', n: e.name, m: e.meal || '', d: c.d, by: who, at: c.at, k: c.id, eid: e.id, kcal: Math.round(Number(e.kcal) || 0), g: Number(e.grams) || null});
       } else if(c.op === 'del'){
-        const i = es.findIndex(e => e.id === c.id2); if(i >= 0){ const n = es[i].name; es.splice(i, 1); saveEntries(d, es); log.push({t: 'del', n, d: c.d, by: who, at: c.at}); }
+        const i = es.findIndex(e => e.id === c.id2); if(i >= 0){ const was = es[i], n = was.name; es.splice(i, 1); saveEntries(d, es); log.push({t: 'del', n, d: c.d, by: who, at: c.at, k: c.id, was}); }
       } else if(c.op === 'amt'){
         const i = es.findIndex(e => e.id === c.id2), g = Number(c.g);
-        if(i >= 0 && g > 0 && g < 5000){ es[i] = Object.assign(ptScale(es[i], g), {by: who}); saveEntries(d, es); log.push({t: 'amt', n: es[i].name, g, d: c.d, by: who, at: c.at}); }
+        if(i >= 0 && g > 0 && g < 5000){ const g0 = Number(es[i].grams) || null; es[i] = Object.assign(ptScale(es[i], g), {by: who}); saveEntries(d, es); log.push({t: 'amt', n: es[i].name, g, g0, eid: es[i].id, d: c.d, by: who, at: c.at, k: c.id}); }
       } else if(c.op === 'meal'){      // v255: move a food to another meal
         const i = es.findIndex(e => e.id === c.id2), m = ptMeal(c.meal, c.at);
-        if(i >= 0 && es[i].meal !== m){ es[i] = Object.assign({}, es[i], {meal: m}); delete es[i].mealWas; saveEntries(d, es); log.push({t: 'meal', n: es[i].name, m, d: c.d, by: who, at: c.at}); }
+        if(i >= 0 && es[i].meal !== m){ const m0 = es[i].meal; es[i] = Object.assign({}, es[i], {meal: m}); delete es[i].mealWas; saveEntries(d, es); log.push({t: 'meal', n: es[i].name, m, m0, eid: es[i].id, d: c.d, by: who, at: c.at, k: c.id}); }
       } else if(c.op === 'water'){
-        const ml = Math.round(Number(c.ml) || 0); if(ml && Math.abs(ml) <= 3000){ saveWaterMl(d, loadWater(d) + ml); log.push({t: 'water', ml, d: c.d, by: who, at: c.at}); }
+        const ml = Math.round(Number(c.ml) || 0); if(ml && Math.abs(ml) <= 3000){ saveWaterMl(d, loadWater(d) + ml); log.push({t: 'water', ml, d: c.d, by: who, at: c.at, k: c.id}); }
       } else if(c.op === 'weight'){
-        const kg = Number(c.kg); if(kg >= 25 && kg <= 350){ pushWeight(Math.round(kg * 10) / 10, c.d); log.push({t: 'weight', kg, d: c.d, by: who, at: c.at}); }
+        const kg = Number(c.kg); if(kg >= 25 && kg <= 350){ pushWeight(Math.round(kg * 10) / 10, c.d); log.push({t: 'weight', kg, d: c.d, by: who, at: c.at, k: c.id}); }
       }
     }catch(e){
       // Didn't go in: try again next time (it stays waiting), and only give up after 3 goes.
@@ -133,14 +135,8 @@ function ptApply(queue){
     }
     done.push(c.id); seen.push(c.id); if(c.cid) seen.push(c.cid); changed = true;
   });
-  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} try{ ptRenderHome(); ptTell(log); }catch(e){} }
+  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} try{ ptRenderHome(); ptPop(); }catch(e){} }
   return done;
-}
-// v255: on another screen (Week, Train, Insights) the card on Today can't be seen, so a short line says it came in.
-function ptTell(log){
-  const L = log.filter(x => !x.seen), x = L[L.length - 1]; if(!x || document.hidden) return;
-  const onDay = typeof trMode !== 'undefined' && trMode !== 'train' && currentView === 'day' && window.scrollY < 200; if(onDay) return;
-  ptToast(x.by + (x.t === 'add' ? ' added ' + x.n + (x.m ? ' to ' + x.m : '') : ' made ' + (L.length > 1 ? L.length + ' changes' : 'a change')));
 }
 /* v222: one-off repair. Foods a trainer sent before this fix with a meal COACH doesn't
    use ("breakfast", "Drinks", none) were saved but shown in no meal. Put them in theirs. */
@@ -241,7 +237,7 @@ function ptNotesUnread(){ return ptJ(PT_NOTES, []).filter(n => n.from === 'train
 function ptRenderHome(){
   const day = document.getElementById('view-day'); if(!day) return;
   { // v197: changes the trainer made
-    let cb = document.getElementById('pt-chg-card'); const ch = ptChangesHTML();
+    let cb = document.getElementById('pt-chg-card'); const ch = '';   // v257: changes show in the pop-up instead (ptPop)
     if(!ch){ if(cb) cb.remove(); }
     else { if(!cb){ cb = document.createElement('div'); cb.id = 'pt-chg-card'; const wk = document.getElementById('c2-week'); day.insertBefore(cb, wk ? wk.nextSibling : day.firstChild); }
       cb.innerHTML = ch; const ok = cb.querySelector('[data-pt=chok]');
@@ -617,15 +613,82 @@ function ptNotesHTML(s, V){
   return h;
 }
 
+/* ================= v257: the pop-up ================= */
+/* Changes a trainer makes pop up the moment they land, on any screen (and when COACH opens, if any are still unseen).
+   Each one can be undone; "Looks good" clears them. An undo also tells the trainer, in a note, so they (or Muse) know.
+   Changes sent while "Let my trainer make changes" is off are held on the server, and this asks to allow them. */
+function ptLine(x){
+  const amt = x.t === 'add' ? [x.g ? Math.round(x.g) + ' g' : '', x.kcal ? x.kcal + ' kcal' : ''].filter(Boolean).join(' · ') : '';
+  const day = x.d && x.d !== ymd(new Date()) ? asDate(x.d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) : '';
+  const what = x.t === 'add' ? 'Added to ' + (x.m || 'your day') : x.t === 'del' ? 'Removed' : x.t === 'amt' ? 'Amount ' + (x.g0 ? Math.round(x.g0) + ' g → ' : '') + Math.round(x.g) + ' g' :
+    x.t === 'meal' ? 'Moved to ' + x.m : x.t === 'water' ? 'Water' : x.t === 'weight' ? 'Weigh-in' : x.t === 'plan' ? 'Training plan' : x.t === 'macros' ? 'Targets' : 'Change';
+  const name = x.t === 'water' ? (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : x.t === 'weight' ? x.kg + ' kg' : x.t === 'plan' ? (x.txt || 'Updated') : x.t === 'macros' ? 'Fat ' + x.fat + ' g · carbs ' + x.carbs + ' g' : x.n;
+  return {icon: x.t === 'add' ? '+' : x.t === 'del' ? '−' : x.t === 'water' ? '💧' : x.t === 'weight' ? '⚖' : '↻', name, sub: [what, amt, day].filter(Boolean).join(' · ')};
+}
+function ptCanUndo(x){ return !x.undone && ((x.t === 'add' && x.eid) || (x.t === 'del' && x.was) || (x.t === 'amt' && x.eid && x.g0) || (x.t === 'meal' && x.eid && x.m0) || x.t === 'water'); }
+function ptUndo(x){
+  const d = asDate(x.d), es = loadEntries(d); let ok = false;
+  if(x.t === 'add'){ const i = es.findIndex(e => e.id === x.eid); if(i >= 0){ es.splice(i, 1); saveEntries(d, es); ok = true; } }
+  else if(x.t === 'del'){ if(!es.some(e => e.id === x.was.id)){ es.push(x.was); saveEntries(d, es); } ok = true; }
+  else if(x.t === 'amt'){ const i = es.findIndex(e => e.id === x.eid); if(i >= 0){ es[i] = ptScale(es[i], x.g0); saveEntries(d, es); ok = true; } }
+  else if(x.t === 'meal'){ const i = es.findIndex(e => e.id === x.eid); if(i >= 0){ es[i] = Object.assign({}, es[i], {meal: x.m0}); saveEntries(d, es); ok = true; } }
+  else if(x.t === 'water'){ saveWaterMl(d, Math.max(0, loadWater(d) - x.ml)); ok = true; }
+  if(!ok) return false;
+  try{ histCache = null; renderDay(); renderStreak(); }catch(e){}
+  const me = ptJ(PT_ME, null), L = ptLine(x);
+  if(me) ptPost('/client/note', {code: me.code, key: me.key, text: 'Undid: ' + L.name + ' (' + L.sub + ')'}).catch(() => {});
+  return true;
+}
+function ptPopClose(){ const el = document.getElementById('pt-pop'); if(!el) return; el.classList.remove('on'); setTimeout(() => el.remove(), 260); }
+function ptPopShell(html){
+  let el = document.getElementById('pt-pop');
+  if(!el){ el = document.createElement('div'); el.id = 'pt-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); }
+  el.innerHTML = '<div class="pt-pop-card">' + html + '</div>';
+  return el;
+}
+function ptPop(){
+  if(ptTrainerOn() || document.hidden) return;
+  const all = ptJ(PT_CH, []), L = all.filter(x => !x.seen);
+  if(!L.length){ const el = document.getElementById('pt-pop'); if(el && el.dataset.k === 'chg') ptPopClose(); return; }
+  const who = L[L.length - 1].by || 'Your trainer', ini = esc(String(who).trim().charAt(0).toUpperCase() || 'T');
+  const rows = L.slice().reverse().map(x => { const l = ptLine(x), i = all.indexOf(x);
+    return '<div class="pt-pop-row' + (x.undone ? ' undone' : '') + '"><i>' + l.icon + '</i><span><b>' + esc(l.name) + '</b><small>' + esc(x.undone ? 'Undone' : l.sub) + '</small></span>' +
+      (ptCanUndo(x) ? '<button data-ptu="' + i + '">Undo</button>' : '') + '</div>'; }).join('');
+  const el = ptPopShell('<div class="pt-pop-h"><i>' + ini + '</i><div><b>' + esc(who) + ' updated your log</b><small>' + L.length + ' change' + (L.length > 1 ? 's' : '') + ' · just now</small></div></div>' +
+    '<div class="pt-pop-list">' + rows + '</div><button class="pt-pop-ok" data-ptok>Looks good</button>');
+  el.dataset.k = 'chg';
+  if(!el.dataset.buzzed || el.dataset.buzzed !== String(L.length)){ el.dataset.buzzed = String(L.length); try{ buzz(); sfx('protein'); }catch(e){} }
+  el.querySelectorAll('[data-ptu]').forEach(b => b.onclick = () => { try{ tick(); }catch(e){}
+    const A = ptJ(PT_CH, []), x = A[Number(b.dataset.ptu)]; if(!x) return;
+    if(ptUndo(x)){ x.undone = 1; lsSet(PT_CH, JSON.stringify(A)); ptPop(); } else { b.textContent = 'Gone'; b.disabled = true; } });
+  el.querySelector('[data-ptok]').onclick = () => { try{ tick(); }catch(e){} lsSet(PT_CH, JSON.stringify(ptJ(PT_CH, []).map(x => Object.assign(x, {seen: 1})))); ptPopClose(); };
+}
+function ptAskPop(st){
+  if(ptTrainerOn() || document.hidden || document.getElementById('pt-pop')) return;
+  const key = (st.ask.at || 0) + ':' + st.held; if(CS.getItem('coachpt:askno') === key) return;
+  const who = st.ask.name || (st.trainer && st.trainer.name) || 'Your trainer', ini = esc(String(who).trim().charAt(0).toUpperCase() || 'T');
+  const el = ptPopShell('<div class="pt-pop-h"><i>' + ini + '</i><div><b>' + esc(who) + ' wants to update your log</b><small>' + st.held + ' change' + (st.held > 1 ? 's' : '') + ' waiting</small></div></div>' +
+    '<p class="pt-pop-p">Let ' + esc(who) + ' add and fix food, water and weigh-ins? Every change pops up here so you can undo it. You can switch this off in Settings.</p>' +
+    '<div class="pt-pop-two"><button data-ptno>Not now</button><button class="pt-pop-ok" data-ptyes>Allow</button></div>');
+  el.dataset.k = 'ask';
+  try{ buzz(); }catch(e){}
+  el.querySelector('[data-ptno]').onclick = () => { try{ tick(); }catch(e){} lsSet('coachpt:askno', key); ptPopClose(); };
+  el.querySelector('[data-ptyes]').onclick = async () => { const b = el.querySelector('[data-ptyes]'); b.textContent = '…'; const me = ptJ(PT_ME, null);
+    try{ const r = await ptPost('/client/edit', {code: me.code, key: me.key, allow: true});
+      el.remove(); const done = ptApply(r.queue || []);
+      if(done.length) await ptPost('/client/applied', {code: me.code, key: me.key, ids: done});
+      ptRefresh(); }catch(e){ b.textContent = 'Try again'; } };
+}
+
 /* ================= start-up ================= */
 (function ptInit(){
   if(ptTrainerOn()){ setTimeout(() => ptTrainerOpen(), 0); return; }
   try{ ptRenderSettings(); ptRenderHome(); }catch(e){}
   if(ptJ(PT_ME, null)){
-    setTimeout(ptRefresh, 600); setTimeout(() => { try{ ptFixMeals(); }catch(e){} }, 2500);
-    // v255: every 12 s while your trainer can make changes and you're using COACH (a small question, no data), every
+    setTimeout(ptRefresh, 600); setTimeout(() => { try{ ptFixMeals(); }catch(e){} }, 2500); setTimeout(() => { try{ ptPop(); }catch(e){} }, 900);
+    // v257: every 2.5 s while you're using COACH and have a trainer (a small question, no data), every half minute if it's just left open; v255: was every 12 s,
     // minute if it's just left open, else every 3 minutes.
-    setInterval(() => { const st = ptJ(PT_STATE, {}); const gap = !(st.trainer && st.edit) ? 170000 : Date.now() - linkTouched < 180000 ? 11000 : 58000; if(!document.hidden && Date.now() - (PT.lastT || 0) > gap) ptRefresh(); }, window.__PT_MS || 12000);
+    setInterval(() => { const st = ptJ(PT_STATE, {}); const gap = !st.trainer ? 170000 : Date.now() - linkTouched < 180000 ? 2400 : 30000; if(!document.hidden && Date.now() - (PT.lastT || 0) > gap) ptRefresh(); }, window.__PT_MS || 2500);
     // Back on screen: ask straight away, even if a question from before the phone slept is still hanging.
     const back = () => { if(document.hidden) return; if(PT.busy && Date.now() - PT.busyT > 6000) PT.busy = false; ptRefresh(); };
     document.addEventListener('visibilitychange', back);

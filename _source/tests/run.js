@@ -2028,13 +2028,13 @@ const TESTS = {
       o.removed = !es.some(e => e.name === names.del);
       o.water = loadWater(new Date()) === names.w0 + 250;
       o.weight = (loadWeightLog().find(x => x.date === ymd(new Date())) || {}).kg === 79.4;
-      o.card = !!document.getElementById('pt-chg-card') && /Sam made 5 changes/.test(document.getElementById('pt-chg-card').textContent);
-      document.querySelector('#pt-chg-card [data-pt=chok]').click(); await Wt(100); o.cleared = !document.getElementById('pt-chg-card');
+      o.card = !!document.getElementById('pt-pop') && /Sam updated your log/.test(document.getElementById('pt-pop').textContent) && /\d changes/.test(document.getElementById('pt-pop').textContent);
+      document.querySelector('#pt-pop [data-ptok]').click(); await Wt(400); o.cleared = !document.getElementById('pt-pop');
       o.synced = museSyncStoreKey('coachpt:changes');
       return o; }, {amt: t5.amtName, del: t5.delName, w0: c5.water0});
     const t6 = await t.evaluate(async ()=>{ await ptTrainerOpen(true); await new Promise(r => setTimeout(r, 300)); const root = document.getElementById('pt-root');
       return {applied: (PT.view.queue || []).length === 0 && /added by Sam/.test(root.textContent) && /Coach porridge/.test(root.textContent)}; });
-    check('v197 changes stay off until the client allows them', e0 === 'refused' && c5.sw && c5.on, JSON.stringify({e0, c5}));
+    check('v197/v257 a change sent before the client allows changes is held (not refused), and the switch works', e0 === 'sent' && c5.sw && c5.on, JSON.stringify({e0, c5}));
     check('v197 trainer: + Log food opens their own food search for the client, sends it, comes back', t5.tools && t5.sheet && t5.back && t5.mine, JSON.stringify(t5));
     check('v197 trainer\'s food, amount, removal, water and weigh-in land on the client\'s phone', c6.added && c6.amount && c6.removed && c6.water && c6.weight, JSON.stringify(c6));
     check('v197 client sees "Sam made 5 changes" on Today (synced); the trainer sees them applied', c6.card && c6.cleared && c6.synced && t6.applied && t5.waiting, JSON.stringify({c6, t6, w: t5.waiting}));
@@ -3136,6 +3136,58 @@ const TESTS = {
     s.close(); await p.context().close();
   },
   // v255: food never blinks out while syncing; a trainer's change shows at once; any usual meal word works.
+  // v257: trainer changes pop up at once; changes sent while edits are off are held and the client is asked; undo tells the trainer.
+  async v257(b){
+    const s = serve(NEW);
+    const {W, env} = await ptWorker(), K = c => c.repeat(64);
+    const call = async (path, body) => { const q = await W.handle(new Request('https://x' + path, {method: 'POST', headers: {Origin: 'https://baileywalsh-maker.github.io'}, body: JSON.stringify(body)}), env); return {st: q.status, j: await q.json()}; };
+    const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}});
+    await ctx.addInitScript(()=>{ window.__PT_URL = 'https://pt.test'; window.__PT_MS = 300; });
+    await ctx.route('https://pt.test/**', async rt => { const q = rt.request();
+      const res = await W.handle(new Request(q.url(), {method: q.method(), headers: {'Content-Type': 'application/json', Origin: q.headers()['origin'] || ''}, body: q.method() === 'POST' ? q.postData() : undefined}), env);
+      await rt.fulfill({status: res.status, headers: Object.fromEntries(res.headers), body: await res.text()}); });
+    const p = await page(b, s.url, {ctx});
+    await p.evaluate(SEED);
+    // the client registers through the app; the trainer connects; edits stay OFF
+    const me = await p.evaluate(async () => { const m = await ptRegister(); return m; });
+    const T = {code: me.code, key: K('b')}, C = {code: me.code, key: me.key, tz: 'Australia/Sydney'};
+    await call('/trainer/request', Object.assign({name: 'Bruce'}, T)); await call('/client/state', C); await call('/client/answer', Object.assign({allow: true}, C));
+    const r1 = await call('/trainer/change', Object.assign({change: {op: 'add', d: 'today', entry: {name: 'Held oats', grams: 60, kcal: 230, protein: 8, carbs: 40, fat: 4, meal: 'breakfast'}, cid: 'h1'}}, T));
+    const r2 = await call('/trainer/change', Object.assign({change: {op: 'water', d: 'today', ml: 500, cid: 'h2'}}, T));
+    await p.reload(); await p.waitForTimeout(2200);
+    const o = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), o = {};
+      const pop = () => document.getElementById('pt-pop');
+      for(let i = 0; i < 40 && !(pop() && pop().dataset.k === 'ask'); i++) await W(100);
+      o.ask = !!pop() && pop().dataset.k === 'ask' && /Bruce wants to update your log/.test(pop().textContent) && /2 changes waiting/.test(pop().textContent);
+      const w0 = loadWater(new Date());
+      pop().querySelector('[data-ptyes]').click();
+      for(let i = 0; i < 40 && !(pop() && pop().dataset.k === 'chg'); i++) await W(100);
+      const es = loadEntries(new Date()), oat = es.find(e => e.name === 'Held oats');
+      o.added = !!oat && oat.meal === 'Breakfast' && oat.by === 'Bruce';
+      o.water = loadWater(new Date()) - w0;
+      o.pop = !!pop() && pop().dataset.k === 'chg' && /Bruce updated your log/.test(pop().textContent) && /Held oats/.test(pop().textContent) && /500 ml water/.test(pop().textContent);
+      // undo the oats
+      const u = [...pop().querySelectorAll('[data-ptu]')].find(b => /Held oats/.test(b.closest('.pt-pop-row').textContent)); u.click(); await W(300);
+      o.undone = !loadEntries(new Date()).some(e => e.name === 'Held oats') && /Undone/.test(pop().textContent);
+      pop().querySelector('[data-ptok]').click(); await W(400); o.closed = !pop();
+      // a second change while open pops up again within a couple of seconds, on another screen too
+      o.mode = (setMode('train', true), 'train');
+      return o; });
+    await call('/trainer/change', Object.assign({change: {op: 'add', d: 'today', entry: {name: 'Live apple', grams: 150, kcal: 78, meal: 'Snack'}, cid: 'l1'}}, T));
+    const o2 = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); let t = null; const t0 = Date.now();
+      for(let i = 0; i < 60 && t === null; i++){ await W(100); const el = document.getElementById('pt-pop'); if(el && /Live apple/.test(el.textContent)) t = Date.now() - t0; }
+      return {t}; });
+    await p.waitForTimeout(1500);
+    const v = await call('/trainer/view', T);
+    check('v257: a change sent while edits are off is held, not refused, and says so', r1.st === 200 && r1.j.held === true && r2.j.held === true, JSON.stringify(r1.j).slice(0, 200));
+    check('v257: the client is asked to allow it, and allowing puts the held changes straight in', o.ask && o.added && o.water === 500, JSON.stringify(o));
+    check('v257: the changes pop-up lists each change; Undo takes one back', o.pop && o.undone && o.closed, JSON.stringify(o));
+    check('v257: a change made while COACH is open pops up within seconds, on any screen', o2.t !== null && o2.t < 4000, JSON.stringify(o2));
+    check('v257: the trainer sees what landed and when, and gets a note about the undo', (v.j.applied || []).some(x => x.cid === 'h1' && x.applied) && (v.j.applied || []).some(x => x.cid === 'l1') && (v.j.notes || []).some(n => n.from === 'client' && /Undid: Held oats/.test(n.text)), JSON.stringify({a: v.j.applied, n: v.j.notes}).slice(0, 400));
+    check('v257: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await ctx.close();
+  },
+
   async v255(b){
     const KEY = 'test-key-not-real', s = serve(NEW), repo = {commits: {}, head: null, n: 0, blobs: {}, puts: 0, polls: 0, notModified: 0};
     const dev = async ua => { const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}, userAgent: ua}); await fakeGitHub(ctx, {repo, key: KEY, lag: 60});
@@ -3166,11 +3218,11 @@ const TESTS = {
     r = await p.evaluate(async () => { CS.setItem(PT_ME, JSON.stringify({code: 'ABC234', key: 'a'.repeat(64)})); const f = window.fetch, t0 = performance.now(), log = {}; let given = 0;
       window.fetch = (u, o) => { if(!/client\//.test(u)) return f(u, o); if(/state/.test(u)){ given++; return Promise.resolve(new Response(JSON.stringify({trainer: {name: 'Muse'}, edit: true, notes: [], queue: given > 1 ? [] : [{id: 'q1', op: 'add', d: ymd(new Date()), by: 'Muse', at: Date.now(), entry: {name: 'Sent toast', kcal: 90, meal: 'Breakfast'}}]}))); }
         log[u.split('/').pop()] = performance.now() - t0; return new Promise(z => setTimeout(() => z(new Response('{}')), 3000)); };
-      PT.busy = false; ptRefresh(); let shown = null; for(let i = 0; i < 60 && shown === null; i++){ await new Promise(z => setTimeout(z, 25)); if(/Sent toast/.test((document.getElementById('pt-chg-card') || {}).textContent || '')) shown = performance.now() - t0; }
+      PT.busy = false; ptRefresh(); let shown = null; for(let i = 0; i < 60 && shown === null; i++){ await new Promise(z => setTimeout(z, 25)); if(/Sent toast/.test((document.getElementById('pt-pop') || {}).textContent || '')) shown = performance.now() - t0; }
       const e = loadEntries(new Date()).find(x => x.name === 'Sent toast'); ptApply([{id: 'q2', op: 'meal', d: ymd(new Date()), id2: e.id, meal: 'tea', by: 'Muse', at: Date.now()}]);
-      const o = {shown, snap: log.snapshot || null, moved: loadEntries(new Date()).find(x => x.name === 'Sent toast').meal, card: document.getElementById('pt-chg-card').textContent}; window.fetch = f; CS.removeItem(PT_ME); return o; });
-    check('v255 trainer: the "made a change" card shows within a second, not after the uploads', r.shown !== null && r.shown < 1000 && r.snap === null, JSON.stringify(r));
-    check('v255 trainer: a food can be moved to another meal', r.moved === 'Dinner' && /Sent toast → Dinner/.test(r.card), JSON.stringify(r));
+      const o = {shown, snap: log.snapshot || null, moved: loadEntries(new Date()).find(x => x.name === 'Sent toast').meal, card: document.getElementById('pt-pop').textContent}; window.fetch = f; CS.removeItem(PT_ME); return o; });
+    check('v255/v257 trainer: the changes pop-up shows within a second, not after the uploads', r.shown !== null && r.shown < 1000 && r.snap === null, JSON.stringify(r));
+    check('v255 trainer: a food can be moved to another meal', r.moved === 'Dinner' && /Moved to Dinner/.test(r.card), JSON.stringify(r));
     check('v255: no errors', !p.errs.length, p.errs.join(' | '));
     s.close(); await p.context().close();
     // ---- the helper: meals ----
