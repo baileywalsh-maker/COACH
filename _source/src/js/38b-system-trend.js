@@ -85,7 +85,7 @@ function sysTrend(key, n){
     days.forEach(x => x.es.forEach(e => { const k = Number(e.kcal) || 0; all += k; try{ if(novaFor(e).g === 4) upf += k; }catch(_){} }));
     const p = all ? Math.round(upf / all * 100) : 0;
     if(p >= 35) res.bad.push({t: 'Ultra-processed food', v: p + '%', w: p, p: p + '% of your calories. Less fibre and more additives than whole food.'});
-    else if(all && p <= 15) res.good.push({t: 'Mostly whole food', v: p + '%', w: 100 - p, p: 'Only ' + p + '% of your calories came from ultra-processed food.'});
+    else if(all && p <= 15) res.good.push({t: 'Mostly whole food', v: (100 - p) + '%', w: 100 - p, p: p ? 'Only ' + p + '% of your calories came from ultra-processed food.' : 'None of your calories came from ultra-processed food.'});
   }
   // training
   if(SX_TRAIN[key]){

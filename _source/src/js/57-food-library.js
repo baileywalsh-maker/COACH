@@ -523,8 +523,9 @@ function libTile(k, size){
 }
 function libSys(k){ return SYSTEMS.filter(s=>s.k === k)[0] || null; }
 // A system's drawing, already filled (no animation needed), sized for a card.
+let libArtN = 0;
 function libArt(key, pct){
-  let s = '';
+  let s = ''; const uid = 'lib' + (++libArtN) + 'sac-';   // v256: its own id each time (one shared with a hidden copy lost its shape)
   try{ s = sysArt(key, pct == null ? 72 : pct, 'var(--accent)'); }catch(e){ s = ''; }
   if(!s) return '';
   const y = (120 - 120 * (pct == null ? 72 : pct) / 100).toFixed(1);
@@ -532,7 +533,7 @@ function libArt(key, pct){
           .replace('width="168" height="168"', '')
           .replace('class="sysart"', 'class="sysart lib-art"')
           .replace('style="transform:translateY(120px)"', 'style="transform:translateY(' + y + 'px)"')
-          .replace(/id="sac-/g, 'id="libsac-').replace(/url\(#sac-/g, 'url(#libsac-');
+          .replace(/id="sac-/g, 'id="' + uid).replace(/url\(#sac-/g, 'url(#' + uid);
 }
 function libSysTone(key){ try{ return (ORGAN3[key] && ORGAN3[key].tone) || 'var(--accent)'; }catch(e){ return 'var(--accent)'; } }
 

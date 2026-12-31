@@ -123,7 +123,8 @@ function fakeGitHub(ctx, opt){
     if(R.readOnly && m !== 'GET') return J({}, 403);
     const path = url.split('/repos/baileywalsh-maker/coach-sync')[1].split('?')[0];
     if(path === '') return J({default_branch: 'main'});
-    if(path === '/git/ref/heads/main') { if(req.headers()['if-none-match'] === '"' + R.head + '"'){ R.notModified++; return route.fulfill({status: 304, headers: HD}); } R.polls++; } if(path === '/git/ref/heads/main') return R.head ? J({object: {sha: R.head}}, 200, {ETag: '"' + R.head + '"'}) : J({message: 'Git Repository is empty.'}, 409);
+    if(path === '/git/ref/heads/main') { if(req.headers()['if-none-match'] === '"' + R.head + '"'){ R.notModified++; return route.fulfill({status: 304, headers: HD}); } R.polls++; } if(path === '/git/ref/heads/main' && R.lagRefs > 0 && R.head && R.commits[R.head].parent){ R.lagRefs--; R.lagged = (R.lagged || 0) + 1; return J({object: {sha: R.commits[R.head].parent}}, 200, {ETag: '"old' + R.lagged + '"'}); }
+    if(path === '/git/ref/heads/main') return R.head ? J({object: {sha: R.head}}, 200, {ETag: '"' + R.head + '"'}) : J({message: 'Git Repository is empty.'}, 409);
     if(path.startsWith('/git/commits/') && m === 'GET') return J({tree: {sha: 't' + path.split('/').pop()}});
     if(path.startsWith('/git/trees/') && m === 'GET'){ const c = R.commits[path.split('/').pop().slice(1)]; const tree = [];
       for(const p in c.files) tree.push({path: p, type: 'blob', sha: sha1(c.files[p])}); return J({tree, truncated: false}); }
@@ -324,7 +325,7 @@ const TESTS = {
       window.adaptSuggestion = real;
       reviewPeriod = 'week'; renderReviewSheet(null); openSheet('review-backdrop');
       await new Promise(r => setTimeout(r, 1500));
-      const ps = Array.from(document.querySelectorAll('#review-body .rvx-p, #review-body .nrev-sub, #review-body .nrev-note, #review-body .pt-b')).map(x => x.innerText.trim());
+      const ps = Array.from(document.querySelectorAll('#review-body .rvx-p, #review-body .en-sub, #review-body .nrev-note, #review-body .pt-b')).map(x => x.innerText.trim());
       return {card: card, longest: Math.max(...ps.map(x => x.length)), n: ps.length, burn: /2800/.test(card) && /2880/.test(card)};
     });
     check('v143: suggested-change card is short and keeps the numbers', t.burn && t.card.length < 260, t.card.length + ' chars');
@@ -2112,7 +2113,7 @@ const TESTS = {
       openSystem('bones', loadEntries(new Date())); await W(400);
       const tr = document.getElementById('sysd-trend');
       o.page = !!tr.querySelector('.sx-card.good .sx-i') && !!tr.querySelector('.sx-card.bad .sx-i') && !!document.querySelector('#sysdet-backdrop details.sx-fold #sysd-signs') &&
-        !!document.querySelector('#sysdet-backdrop .sx-card.help #sysd-tips .dp-li');
+        !!document.querySelector('#sysdet-backdrop #sysd-tips .dp-li');
       const fs = sel => { const e = document.querySelector(sel); if(!e) return 0; const c = getComputedStyle(e); return parseFloat(c.fontSize) >= 13 && parseInt(c.fontWeight) >= 500 ? 1 : 0; };
       o.type = fs('#sysd-rows .sysd-d') && fs('#sysdet-backdrop .dp-li') && fs('.sx-tx p');
       closeSheet('sysdet-backdrop'); await W(300);
@@ -3096,6 +3097,93 @@ const TESTS = {
     s.close(); await ctx.close();
   },
 
+  // v256: what too little and too much of each nutrient does to each part of you; Every nutrient rebuilt flat.
+  async v256(b){
+    const s = serve(NEW), p = await page(b, s.url, {time: '2026-12-22T20:30:00'}); await p.evaluate(SEED);
+    const c = await p.evaluate(() => { const miss = [], long = [], extra = [], bones = {}; let n = 0;
+      SYSTEMS.forEach(q => { q.all.forEach(k => { n++; const e = (SYS_EFFECT[q.k] || {})[k]; if(!e || e.length !== 2 || !e[0] || !e[1]) miss.push(q.k + '.' + k); else e.forEach(t => { if(t.length > 260 || t.length < 10 || /[—]|undefined/.test(t)) long.push(q.k + '.' + k); }); });
+        Object.keys(SYS_EFFECT[q.k] || {}).forEach(k => { if(!q.does[k]) extra.push(q.k + '.' + k); }); });
+      // the harm side of a limit must read differently for each part of the body
+      const same = []; SYSTEMS.forEach(q => q.all.forEach(k => { const t = SYS_EFFECT[q.k][k][0]; const id = k + '|' + t; if(bones[id]) same.push(id); bones[id] = 1; })); return {n, miss, long, extra, same}; });
+    check('v256 every nutrient in every body system says what too little and too much does there, in its own words', c.n >= 105 && !c.miss.length && !c.long.length && !c.extra.length && !c.same.length, JSON.stringify(c));
+    const r = await p.evaluate(async () => { const W = m => new Promise(z => setTimeout(z, m)), before = JSON.stringify(CS.keys().sort().map(k => [k, CS.getItem(k)]).filter(x => !/^coachdiag|^coachfaults/.test(x[0]))), o = {};
+      const es = loadEntries(new Date()).concat([{id: 'cola', name: 'Cola', grams: 500, kcal: 700, protein: 0, carbs: 175, fat: 0, sugar: 170, meal: 'Dinner', micros: {}}]);
+      openSystem('gut', es); await W(400); document.querySelector('[data-sysnut=freesugar]').click(); await W(500);
+      const E = () => document.querySelector('#bd-body .eff'); o.gut = E().querySelector('h4').textContent; o.first = E().querySelector('.eff-s').className; o.why = /ferment|bloating/.test(E().textContent); o.you = E().querySelectorAll('u').length; o.fit = E().scrollWidth <= E().clientWidth + 41;
+      closeSheet('breakdown-backdrop'); closeSheet('sysdet-backdrop'); await W(400);
+      openSystem('immune', es); await W(300); document.querySelector('[data-sysnut=zinc]').click(); await W(400); const a = E().textContent; document.querySelector('[data-effsys=skin]').click(); await W(200); o.swap = E().querySelector('h4').textContent; o.other = a !== E().textContent && document.querySelectorAll('#bd-body .eff').length === 1;
+      closeSheet('breakdown-backdrop'); closeSheet('sysdet-backdrop'); await W(400);
+      // a nutrient nothing was measured for still opens and explains itself
+      const spec = specForNutrient('zinc', []), z = effHTML(spec, {sys: 'skin', total: 0, days: 1, any: false}); o.none = /Too little/.test(z) && !/NaN|undefined/.test(z);
+      const T = (sp, v, av) => { const k = window.nutrientHistory; window.nutrientHistory = () => av == null ? [] : Array.from({length: 10}, (_, i) => ({date: '2026-12-0' + i, y: av})); const w = effWhere(sp, {total: v, days: 1, any: true}); window.nutrientHistory = k; return w.on + ':' + w.tone; };
+      const zn = {k: 'zinc', n: 'Zinc', u: 'mg', target: 10, ul: 40}, su = {k: 'freesugar', n: 'Free sugars', u: 'g', target: 30, limit: true};
+      o.where = [T(zn, 2, 11), T(zn, 12, 4), T(zn, 3), T(zn, 5, 60), T(zn, 9, 7), T(su, 80, 20), T(su, 10, 50), T(su, 10, 20)].join(' ');
+      o.at = [effAt(zn, {T: 10, ul: 40}, 10), effAt(zn, {T: 10, ul: 40}, 40), effAt(su, {T: 30}, 30), effAt(zn, {T: 10, ul: 40}, 900) <= 97, effAt(su, {T: 30}, 900) <= 97].join();
+      o.clean = before === JSON.stringify(CS.keys().sort().map(k => [k, CS.getItem(k)]).filter(x => !/^coachdiag|^coachfaults/.test(x[0])));
+      return o; });
+    check('v256 sugar in the gut: says why it matters for digestion, on the side you are on', /Free sugars and your gut and digestion/.test(r.gut) && /high on/.test(r.first) && r.why && r.you === 1 && r.fit, JSON.stringify(r));
+    check('v256 same nutrient, another part of the body: only that section changes', /skin, hair and nails/.test(r.swap) && r.other && r.none, JSON.stringify(r));
+    check('v256 where you are goes by your usual days, not one day', r.where === 'null:ok low:bad low:bad high:bad low:low high:low high:bad null:ok' && r.at === '40,80,58,true,true', r.where + ' ' + r.at);
+    check('v256 looking changes nothing saved', r.clean);
+    const w = await p.evaluate(async () => { const W = m => new Promise(z => setTimeout(z, m)), o = {}; deOpen(new Date(), {}); await W(1500); const n = document.getElementById('de-nut'); n.open = true; n.dispatchEvent(new Event('toggle')); await W(600);
+      const I = document.getElementById('de-nut-in'); o.secs = [...I.querySelectorAll('.en-sec>h4')].map(x => x.textContent).join(); o.sys = I.querySelectorAll('[data-nrevsys]').length; o.fit = I.scrollWidth <= I.clientWidth + 1; o.ids = new Set([...I.querySelectorAll('clipPath')].map(x => x.id)).size === I.querySelectorAll('clipPath').length;
+      I.querySelector('[data-nrevg=Vitamins]').click(); await W(200); o.open = I.querySelectorAll('.en-g.open [data-nrevnut]').length;
+      I.querySelector('.en-g.open [data-nrevnut]').click(); await W(600); const sh = document.querySelector('#breakdown-backdrop .sheet').getBoundingClientRect(), top = document.elementFromPoint(sh.left + sh.width / 2, sh.top + 120); o.over = !!(top && top.closest('#breakdown-backdrop')); closeSheet('breakdown-backdrop'); await W(300);
+      I.querySelector('[data-nrevsys]').click(); await W(300); o.one = !!I.querySelector('.en-hero') && I.querySelectorAll('[data-nrevnut]').length >= 4; I.querySelector('#nrev-back').click(); await W(200); o.back = I.querySelectorAll('[data-nrevsys]').length; return o; });
+    check('v256 Every nutrient: body parts once each, groups open, nothing wider than the page', /^Eat next,Your body,.*Every nutrient$/.test(w.secs) && w.sys === 12 && w.fit && w.ids && w.open >= 10 && w.one && w.back === 12, JSON.stringify(w));
+    check('v256 a nutrient tapped in Day wrapped opens on top (it used to open behind it)', w.over, JSON.stringify(w));
+    check('v256: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+  },
+  // v255: food never blinks out while syncing; a trainer's change shows at once; any usual meal word works.
+  async v255(b){
+    const KEY = 'test-key-not-real', s = serve(NEW), repo = {commits: {}, head: null, n: 0, blobs: {}, puts: 0, polls: 0, notModified: 0};
+    const dev = async ua => { const ctx = await b.newContext({serviceWorkers: 'block', viewport: {width: 390, height: 844}, userAgent: ua}); await fakeGitHub(ctx, {repo, key: KEY, lag: 60});
+      await ctx.addInitScript(() => { window.__LINK_MS = 300; window.__MUSE_SOON_MS = 250; }); return page(b, s.url, {ctx, wait: 3000}); };
+    const p = await dev('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'); await p.evaluate(SEED);
+    await p.evaluate(async k => { currentDate = new Date(); saveEntries(new Date(), []); saveProfile(Object.assign({}, loadProfile(), {name: 'Test'})); museSyncSetToken(k); museSyncSetEnabled(true); await museSyncNow({quiet: true}); renderDay();
+      // watches the store and the screen: anything added must never leave either
+      window.T_IN = []; window.T_LOST = []; const w = () => { const es = loadEntries(new Date()).map(e => e.name), tx = document.getElementById('entries').textContent; T_IN.forEach(n => { if(!es.includes(n)) T_LOST.push('store ' + n); if(!tx.includes(n)) T_LOST.push('screen ' + n); }); requestAnimationFrame(w); }; w(); }, KEY);
+    const add = n => p.evaluate(n => { addEntry({name: n, grams: 100, kcal: 100, protein: 5, carbs: 10, fat: 2, meal: 'Lunch', micros: {}}); T_IN.push(n); }, n);
+    // GitHub answers with the copy from before our own save, as it really does for a few seconds
+    for(let i = 0; i < 4; i++){ await add('Food ' + i); const n = repo.puts; for(let j = 0; j < 40 && repo.puts === n; j++) await p.waitForTimeout(100); repo.lagRefs = 6; await p.waitForTimeout(1500); }
+    let r = await p.evaluate(() => ({lost: [...new Set(T_LOST)], have: loadEntries(new Date()).length, err: museSyncState().lastError}));
+    check('v255 logging: food never leaves the store or the screen when GitHub answers with an older copy', repo.lagged >= 6 && !r.lost.length && r.have === 4 && !r.err, JSON.stringify(r) + ' old answers ' + repo.lagged);
+    // food added all the way through a run of syncs
+    repo.lagRefs = 0; for(let i = 0; i < 12; i++){ await add('Quick ' + i); if(i % 3 === 1) repo.lagRefs = 2; await p.waitForTimeout(120 + 37 * i % 200); } repo.lagRefs = 0; await p.waitForTimeout(2500);
+    r = await p.evaluate(() => ({lost: [...new Set(T_LOST)], have: loadEntries(new Date()).length, left: museSyncLocalChanged(museSyncState())}));
+    const day = JSON.parse(Object.entries(repo.commits[repo.head].files).filter(x => /coach\/days\//.test(x[0])).sort().pop()[1]);
+    check('v255 logging: twelve foods added mid-sync all stay, and all reach the synced copy', !r.lost.length && r.have === 16 && !r.left && Object.values(day)[0].entries.length === 16, JSON.stringify(r) + Object.values(day)[0].entries.length);
+    // a real change from elsewhere and a real delete still work straight after
+    await p.evaluate(() => { T_IN = T_IN.filter(n => n !== 'Food 0'); saveEntries(new Date(), loadEntries(new Date()).filter(e => e.name !== 'Food 0')); renderDay(); }); await p.waitForTimeout(1800);
+    // Muse writes food into the files with its own words for the meal, and one with no id
+    { const f = repo.files(), k = Object.keys(f).filter(x => /coach\/days\//.test(x)).sort().pop(), o = JSON.parse(f[k]), d = Object.values(o)[0]; d.entries.push({id: 'mz1', name: 'Muse eggs', grams: 100, kcal: 150, protein: 12, carbs: 1, fat: 10, meal: 'breakfast', micros: {}}, {name: 'Muse curry', grams: 300, kcal: 450, protein: 30, carbs: 40, fat: 15, meal: 'Evening meal', micros: {}}, {id: 'sp1', name: 'Creatine', supp: true, meal: 'Supplement', kcal: 0});
+      f[k] = JSON.stringify(o); repo.head = repo.commit(f, repo.head); }
+    await p.waitForTimeout(2500);
+    r = await p.evaluate(() => { const es = loadEntries(new Date()), g = n => es.find(e => e.name === n) || {}; return {del: es.some(e => e.name === 'Food 0'), eggs: g('Muse eggs').meal, curry: g('Muse curry').meal, id: !!g('Muse curry').id, n: es.filter(e => e.name === 'Muse curry').length, supp: g('Creatine').meal, lost: [...new Set(T_LOST)]}; });
+    check('v255 Muse files: any meal word lands in the right meal, food with no id gets one, once; deletes stay deleted', !r.del && r.eggs === 'Breakfast' && r.curry === 'Dinner' && r.id && r.n === 1 && r.supp === 'Supplement' && !r.lost.length, JSON.stringify(r));
+    // ---- the trainer's change: shown before the slow parts ----
+    r = await p.evaluate(async () => { CS.setItem(PT_ME, JSON.stringify({code: 'ABC234', key: 'a'.repeat(64)})); const f = window.fetch, t0 = performance.now(), log = {}; let given = 0;
+      window.fetch = (u, o) => { if(!/client\//.test(u)) return f(u, o); if(/state/.test(u)){ given++; return Promise.resolve(new Response(JSON.stringify({trainer: {name: 'Muse'}, edit: true, notes: [], queue: given > 1 ? [] : [{id: 'q1', op: 'add', d: ymd(new Date()), by: 'Muse', at: Date.now(), entry: {name: 'Sent toast', kcal: 90, meal: 'Breakfast'}}]}))); }
+        log[u.split('/').pop()] = performance.now() - t0; return new Promise(z => setTimeout(() => z(new Response('{}')), 3000)); };
+      PT.busy = false; ptRefresh(); let shown = null; for(let i = 0; i < 60 && shown === null; i++){ await new Promise(z => setTimeout(z, 25)); if(/Sent toast/.test((document.getElementById('pt-chg-card') || {}).textContent || '')) shown = performance.now() - t0; }
+      const e = loadEntries(new Date()).find(x => x.name === 'Sent toast'); ptApply([{id: 'q2', op: 'meal', d: ymd(new Date()), id2: e.id, meal: 'tea', by: 'Muse', at: Date.now()}]);
+      const o = {shown, snap: log.snapshot || null, moved: loadEntries(new Date()).find(x => x.name === 'Sent toast').meal, card: document.getElementById('pt-chg-card').textContent}; window.fetch = f; CS.removeItem(PT_ME); return o; });
+    check('v255 trainer: the "made a change" card shows within a second, not after the uploads', r.shown !== null && r.shown < 1000 && r.snap === null, JSON.stringify(r));
+    check('v255 trainer: a food can be moved to another meal', r.moved === 'Dinner' && /Sent toast → Dinner/.test(r.card), JSON.stringify(r));
+    check('v255: no errors', !p.errs.length, p.errs.join(' | '));
+    s.close(); await p.context().close();
+    // ---- the helper: meals ----
+    const {W, env} = await ptWorker(), K = c => c.repeat(64);
+    const call = async (path, body) => { const q = await W.handle(new Request('https://x' + path, {method: 'POST', headers: {Origin: 'https://baileywalsh-maker.github.io'}, body: JSON.stringify(body)}), env); return {st: q.status, j: await q.json()}; };
+    const code = (await call('/client/register', {key: K('a')})).j.code, T = {code, key: K('b')}, C = {code, key: K('a'), tz: 'Europe/London'};
+    await call('/trainer/request', Object.assign({name: 'Muse'}, T)); await call('/client/state', C); await call('/client/answer', Object.assign({allow: true}, C)); await call('/client/edit', Object.assign({allow: true}, C));
+    const ch = x => call('/trainer/change', Object.assign({change: x}, T)), food = (e, top) => ch(Object.assign({op: 'add', d: 'today', entry: Object.assign({name: 'X'}, e)}, top));
+    const m = []; for(const [e, top] of [[{meal: 'breakfast'}], [{category: 'LUNCH'}], [{}, {meal: 'Evening meal'}], [{mealType: 'snacks'}], [{time: '7:30'}], [{meal: 'Lunch', time: '15:30'}]]) m.push((await food(e, top)).j);
+    check('v255 helper: any usual meal word, wherever it is put, and the answer says which meal', m.map(x => x.meal).join() === 'Breakfast,Lunch,Dinner,Snack,Breakfast,Lunch' && m.every(x => x.change.entry.meal === x.meal && !x.change.meal && !x.change.entry.category), JSON.stringify(m.map(x => x.change)));
+    const bad = await food({meal: 'banana'}), none = await ch({op: 'add', d: 'today'}), mv = await ch({op: 'meal', d: 'today', id: 'abc', meal: 'dinner'}), mb = await ch({op: 'meal', d: 'today', id2: 'abc'}), v = await call('/trainer/view', T);
+    check('v255 helper: a word that isn\'t a meal is refused with the list; food can be moved; the guide comes with every look', bad.st === 400 && bad.j.meals.length === 4 && none.st === 400 && none.j.example.op === 'add' && mv.j.ok && mv.j.change.id2 === 'abc' && mv.j.meal === 'Dinner' && mb.st === 400 && v.j.guide.meals.join() === 'Breakfast,Lunch,Snack,Dinner', JSON.stringify([bad, none, mv, mb]));
+  },
   // v254: a client in Australia, a trainer in the UK. Everything goes by the client's own day.
   async v254(b){
     const {W, env} = await ptWorker(), K = c => c.repeat(64), real = Date.now;

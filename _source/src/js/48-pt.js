@@ -50,16 +50,18 @@ async function ptRegister(){
 }
 async function ptRefresh(){
   const me = ptJ(PT_ME, null); if(!me || !me.code || (PT.busy && Date.now() - PT.busyT < 90000)) return null;
-  PT.busy = true; PT.busyT = Date.now();
+  const run = PT.run = (PT.run || 0) + 1; PT.busy = true; PT.busyT = PT.lastT = Date.now();
   try{
     const st = await ptPost('/client/state', {code: me.code, key: me.key, tz: ptTz()});
     PT.state = st; PT.err = '';
     lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, edit: !!st.edit, at: Date.now()}));
-    if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); await ptSendSnap(true); } }
+    // v255: the food and its "made a change" card show the moment they arrive. Telling the server, and the big fresh copy
+    // for the trainer, happen afterwards and never hold up the screen.
+    if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ PT.busyT = Date.now(); await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); PT.snapHash = ''; ptSoon(400); } }
     const notes = st.notes || []; if(JSON.stringify(notes) !== CS.getItem(PT_NOTES)) lsSet(PT_NOTES, JSON.stringify(notes));
-    if(st.trainer) await ptSendSnap(false);
-  }catch(e){ PT.err = e.message; }
-  PT.busy = false;
+    if(st.trainer && Date.now() - (PT.snapT || 0) > 170000) ptSoon(PT.snapT ? 4000 : 400);
+  }catch(e){ if(run === PT.run) PT.err = e.message; }
+  if(run === PT.run) PT.busy = false;
   ptRenderHome(); ptRenderSettings();
   return PT.state;
 }
@@ -83,10 +85,10 @@ function ptMeal(m, at){
   const s = String(m || '').trim().toLowerCase();
   const hit = (typeof MEALS !== 'undefined' ? MEALS : ['Breakfast', 'Lunch', 'Snack', 'Dinner']).find(x => x.toLowerCase() === s);
   if(hit) return hit;
-  if(/break|morning|brekk/.test(s)) return 'Breakfast';
+  if(/break|morning|brekk|brunch/.test(s)) return 'Breakfast';
   if(/lunch|midday|noon/.test(s)) return 'Lunch';
-  if(/dinner|tea\b|supper|evening/.test(s)) return 'Dinner';
-  if(/snack|drink|coffee|shake|supp/.test(s)) return 'Snack';
+  if(/dinner|\btea\b|supper|evening|\bmain/.test(s)) return 'Dinner';
+  if(/snack|drink|coffee|shake|supp|dessert|treat/.test(s)) return 'Snack';
   if(!at) return 'Snack';
   const h = new Date(at).getHours();
   return h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 17 ? 'Snack' : 'Dinner';
@@ -116,6 +118,9 @@ function ptApply(queue){
       } else if(c.op === 'amt'){
         const i = es.findIndex(e => e.id === c.id2), g = Number(c.g);
         if(i >= 0 && g > 0 && g < 5000){ es[i] = Object.assign(ptScale(es[i], g), {by: who}); saveEntries(d, es); log.push({t: 'amt', n: es[i].name, g, d: c.d, by: who, at: c.at}); }
+      } else if(c.op === 'meal'){      // v255: move a food to another meal
+        const i = es.findIndex(e => e.id === c.id2), m = ptMeal(c.meal, c.at);
+        if(i >= 0 && es[i].meal !== m){ es[i] = Object.assign({}, es[i], {meal: m}); delete es[i].mealWas; saveEntries(d, es); log.push({t: 'meal', n: es[i].name, m, d: c.d, by: who, at: c.at}); }
       } else if(c.op === 'water'){
         const ml = Math.round(Number(c.ml) || 0); if(ml && Math.abs(ml) <= 3000){ saveWaterMl(d, loadWater(d) + ml); log.push({t: 'water', ml, d: c.d, by: who, at: c.at}); }
       } else if(c.op === 'weight'){
@@ -128,8 +133,14 @@ function ptApply(queue){
     }
     done.push(c.id); seen.push(c.id); if(c.cid) seen.push(c.cid); changed = true;
   });
-  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} }
+  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){} try{ ptRenderHome(); ptTell(log); }catch(e){} }
   return done;
+}
+// v255: on another screen (Week, Train, Insights) the card on Today can't be seen, so a short line says it came in.
+function ptTell(log){
+  const L = log.filter(x => !x.seen), x = L[L.length - 1]; if(!x || document.hidden) return;
+  const onDay = typeof trMode !== 'undefined' && trMode !== 'train' && currentView === 'day' && window.scrollY < 200; if(onDay) return;
+  ptToast(x.by + (x.t === 'add' ? ' added ' + x.n + (x.m ? ' to ' + x.m : '') : ' made ' + (L.length > 1 ? L.length + ' changes' : 'a change')));
 }
 /* v222: one-off repair. Foods a trainer sent before this fix with a meal COACH doesn't
    use ("breakfast", "Drinks", none) were saved but shown in no meal. Put them in theirs. */
@@ -150,7 +161,7 @@ function ptFixMeals(){
 function ptChangesHTML(){
   const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
   const day = ds => ds === ymd(new Date()) ? '' : ' (' + asDate(ds).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'}) + ')';
-  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : x.t === 'plan' ? 'Training plan: ' + esc(x.txt || '') : x.t === 'macros' ? 'Targets: fat ' + x.fat + ' g, carbs ' + x.carbs + ' g' : 'Weigh-in ' + x.kg + ' kg';
+  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'meal' ? esc(x.n) + ' → ' + esc(x.m) : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : x.t === 'plan' ? 'Training plan: ' + esc(x.txt || '') : x.t === 'macros' ? 'Targets: fat ' + x.fat + ' g, carbs ' + x.carbs + ' g' : 'Weigh-in ' + x.kg + ' kg';
   return '<div class="pt-chg"><div class="pt-chg-h"><b>' + esc(L[L.length - 1].by) + ' made ' + L.length + ' change' + (L.length > 1 ? 's' : '') + '</b><button data-pt="chok">Got it</button></div>' + L.slice(-6).reverse().map(x => '<div>' + line(x) + day(x.d) + '</div>').join('') + '</div>';
 }
 
@@ -220,9 +231,10 @@ async function ptSendSnap(force){
   PT.snapHash = body; PT.snapT = Date.now();
 }
 // After a change: send a fresh copy within 20 s (only while a trainer is connected).
-function ptSoon(){
+function ptSoon(ms){
   const st = ptJ(PT_STATE, {}); if(!st.trainer || ptJ(PT_ROLE, '') === 'trainer') return;
-  clearTimeout(PT.timer); PT.timer = setTimeout(() => { ptSendSnap(false).catch(() => {}); }, 20000);
+  clearTimeout(PT.timer); const at = Date.now() + (ms || 20000); if(ms) PT.soonAt = at; else if(PT.soonAt > Date.now()) ms = PT.soonAt - Date.now();
+  PT.timer = setTimeout(() => { ptSendSnap(false).catch(() => {}); }, ms || 20000);
 }
 function ptNotesUnread(){ return ptJ(PT_NOTES, []).filter(n => n.from === 'trainer' && !n.read && !(ptJ('coachpt:seen', []).includes(n.id))); }
 // The card at the top of Today: a trainer waiting to be allowed, or their newest note.
@@ -610,11 +622,14 @@ function ptNotesHTML(s, V){
   if(ptTrainerOn()){ setTimeout(() => ptTrainerOpen(), 0); return; }
   try{ ptRenderSettings(); ptRenderHome(); }catch(e){}
   if(ptJ(PT_ME, null)){
-    setTimeout(() => { try{ ptFixMeals(); }catch(e){} ptRefresh(); }, 2500);
-    // Every minute while your trainer can make changes (so theirs come in quickly), else every 3.
-    setInterval(() => { const st = ptJ(PT_STATE, {}); if(!document.hidden && (st.edit || Date.now() - (PT.lastT || 0) > 170000)){ PT.lastT = Date.now(); ptRefresh(); } }, 60000);
-    document.addEventListener('visibilitychange', () => { if(!document.hidden) ptRefresh(); });
-    ['online', 'pageshow'].forEach(k => window.addEventListener(k, () => ptRefresh()));   // v254: back on signal, or reopened
+    setTimeout(ptRefresh, 600); setTimeout(() => { try{ ptFixMeals(); }catch(e){} }, 2500);
+    // v255: every 12 s while your trainer can make changes and you're using COACH (a small question, no data), every
+    // minute if it's just left open, else every 3 minutes.
+    setInterval(() => { const st = ptJ(PT_STATE, {}); const gap = !(st.trainer && st.edit) ? 170000 : Date.now() - linkTouched < 180000 ? 11000 : 58000; if(!document.hidden && Date.now() - (PT.lastT || 0) > gap) ptRefresh(); }, window.__PT_MS || 12000);
+    // Back on screen: ask straight away, even if a question from before the phone slept is still hanging.
+    const back = () => { if(document.hidden) return; if(PT.busy && Date.now() - PT.busyT > 6000) PT.busy = false; ptRefresh(); };
+    document.addEventListener('visibilitychange', back);
+    ['online', 'pageshow'].forEach(k => window.addEventListener(k, back));   // v254: back on signal, or reopened
   }
   // Sends a fresh copy after changes (renderDay runs after every change to the day).
   const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); try{ ptSoon(); ptRenderHome(); }catch(e){} return r; };

@@ -123,6 +123,22 @@ Workouts imported from Hevy look like any other workout, plus `src: "hevy"` and,
 - What it learns is worked out from the workouts each time, so correcting an `energy` or `gut` on a workout corrects the learning too.
 - **Times matter more now**: when adding food for him, set `at` (or `eat`) to when it was eaten, and keep `sugar` and `micros.fiber` if known.
 
+## v256 (31 Dec 2026): too little, too much
+- Screens only: what too little and too much of each nutrient does to each part of the body, and a rebuilt Every nutrient section. No saved data, file or insight changed.
+- If he asks why something is bad for a body system, the words COACH uses are in `_source/src/js/76-too-little-too-much.js` in the app's repo.
+
+## v255 (31 Dec 2026): meals (Muse: read this)
+**The four meals are `Breakfast`, `Lunch`, `Snack`, `Dinner`.** Every food goes in one. Two ways in:
+1. **As a trainer** (`POST /trainer/change`), put `meal` inside `entry`:
+   `{"op": "add", "d": "today", "entry": {"name": "Porridge", "grams": 250, "kcal": 230, "protein": 8, "carbs": 38, "fat": 5, "meal": "Breakfast", "time": "08:15"}, "cid": "any-unique-id"}`
+   - Usual words work too ("brekkie", "evening meal", "snacks"), and so does `category` or `mealType`. With no meal it goes by `time`, or by the time it is for them.
+   - **The answer has `meal`: the meal it went in.** A word that isn't a meal is refused with the list, and nothing is saved.
+2. **Move a food to another meal:** `{"op": "meal", "d": "today", "id2": "<the food's id>", "meal": "Dinner"}`. Ids are in the copy from `/trainer/view`.
+3. **In the sync files** (`coach/days/...`), set `"meal"` on the entry. A loose word is put right when the phone reads it. An entry with no `id` is given one.
+4. `/trainer/view` now carries `guide`: the meals and an example of each kind of change. `GET /` on the server shows it too, with the version (`do-3`).
+5. Changes now show on their phone within about 12 seconds while COACH is open and in use.
+- No saved data changed.
+
 ## v254 (31 Dec 2026): time zones and trainer changes (Muse as a trainer: read this)
 **Every date is the client's own.** A client in Australia is on tomorrow's date for much of the UK day, and on "today" while UTC still says yesterday. Never use your own date or UTC for them.
 1. `/trainer/view` now has `client`: `{timeZone, today, localTime, seen, open, waiting}`. Use `client.today` as today. `today` is null until their phone has opened COACH v254 once.

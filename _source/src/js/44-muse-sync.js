@@ -119,7 +119,15 @@ function museSyncState(){
     ? s
     : {enabled:false, version:0, sha:null, snapshot:null, lastSync:null, lastError:null, conflicts:[]};
 }
-function museSyncSaveState(s){ try{ lsSet(MUSE_SYNC_STATE_KEY, JSON.stringify(s)); }catch(e){} }
+// v255: GitHub can answer with the copy from before our own last save for a few seconds. That old copy has none of
+// the food just added, so it read as "deleted on the other device": the food vanished and came back on the next look.
+// Every copy this device has moved on from is remembered; meeting one again within 3 minutes means "ask again shortly".
+var museSyncPast = {};
+function museSyncPassed(h, now){ if(!h || h === now) return; museSyncPast[h] = Date.now(); Object.keys(museSyncPast).forEach(function(k){ if(Date.now() - museSyncPast[k] > 18e4) delete museSyncPast[k]; });
+  try{ sessionStorage.setItem('coachmusesync-past', JSON.stringify(museSyncPast)); }catch(e){} }
+try{ museSyncPast = JSON.parse(sessionStorage.getItem('coachmusesync-past')) || {}; }catch(e){}
+function museSyncOld(h){ return h !== museSyncState().head && !!museSyncPast[h] && Date.now() - museSyncPast[h] < 18e4; }
+function museSyncSaveState(s){ try{ var was = museSyncState().head; if(s.head && was !== s.head){ delete museSyncPast[s.head]; museSyncPassed(was, s.head); } }catch(e){} try{ lsSet(MUSE_SYNC_STATE_KEY, JSON.stringify(s)); }catch(e){} }
 function museSyncToken(){
   try{ return CS.getItem(MUSE_SYNC_TOKEN_KEY) || null; }catch(e){ return null; }
 }
@@ -690,6 +698,16 @@ async function museSyncGH(token, method, path, body){
 }
 function museSyncB64(text){ return btoa(unescape(encodeURIComponent(text))); }
 function museSyncUnB64(b){ return decodeURIComponent(escape(atob(String(b || '').replace(/\n/g, '')))); }
+// v255: food written into the files by Muse is tidied as it comes in: a meal COACH doesn't use ("breakfast", "Evening meal",
+// none) goes to the right one, and food with no id gets one (worked out from the food, so every device gives it the same).
+function museSyncTidy(pack){
+  Object.keys((pack && pack.days) || {}).forEach(function(ds){
+    var es = (pack.days[ds] || {}).entries; if(!Array.isArray(es)) return; var n = {};
+    es.forEach(function(e){ if(!e || typeof e !== 'object') return;
+      if(!e.id){ var h = 'm' + museSyncH([ds, e]); n[h] = (n[h] || 0) + 1; e.id = h + (n[h] > 1 ? '-' + n[h] : ''); }
+      if(!e.supp && MEALS.indexOf(e.meal) < 0 && e.meal !== 'Supplement') e.meal = ptMeal(e.meal, e.eat || e.at); });
+  });
+}
 // Git's own id for a file's content, so the phone knows a file's id without asking.
 async function museSyncBlobSha(text){
   var bytes = new TextEncoder().encode(text);
@@ -759,6 +777,7 @@ async function museSyncRead(token, st){
   if(ref.status === 404 || ref.status === 409) return {pack: null, empty: true, branch: branch, tree: {}, files: {}};
   if(ref.status !== 200) throw museSyncErr('http', 'http ' + ref.status);
   var head = ref.json.object.sha;
+  if(museSyncOld(head)) throw museSyncErr('stale', 'GitHub is catching up');
   var cm = await museSyncGH(token, 'GET', '/git/commits/' + head);
   if(cm.status !== 200) throw museSyncErr('http', 'http ' + cm.status);
   var tr = await museSyncGH(token, 'GET', '/git/trees/' + cm.json.tree.sha + '?recursive=1');
@@ -789,6 +808,7 @@ async function museSyncRead(token, st){
   }
   Object.keys(cache).forEach(function(p){ if(!(p in tree)) delete cache[p]; });
   museSyncSaveCache(cache);
+  museSyncTidy(pack);
   return {pack: pack, empty: false, branch: branch, head: head, treeSha: cm.json.tree.sha, tree: tree, files: files, legacy: legacy};
 }
 // Write the pack as small files: every changed file in one commit.
@@ -822,6 +842,7 @@ async function museSyncWriteAll(token, read, pack){
   var u = await museSyncGH(token, 'PATCH', '/git/refs/heads/' + read.branch, {sha: c.json.sha, force: false});
   if(u.status === 422 || u.status === 409) throw museSyncErr('conflict');
   if(u.status !== 200) throw museSyncErr('http', 'http ' + u.status);
+  museSyncPassed(read.head, c.json.sha);
   read.head = c.json.sha;
   var fresh = {};
   Object.keys(files).forEach(function(p){ fresh[p] = {sha: shas[p], text: files[p]}; });
@@ -950,6 +971,7 @@ async function museSyncRun(opts){
     var fetched;
     try{ fetched = await museSyncRead(token, st); }
     catch(e){
+      if(e.code === 'stale'){ clearTimeout(museSyncSoonTimer); museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || 3000); if(!opts.quiet) museSyncSay('Up to date', 'ok'); return {ok:false, reason:'stale'}; }
       st.lastError = e.code === 'auth' ? 'GitHub did not accept the token — check it, or make a new one'
         : e.code === 'offline' ? 'No connection — try again when you are back online'
         : e.code === 'later' ? e.message
@@ -1055,6 +1077,7 @@ async function museSyncRun(opts){
     }
     return {ok:true, pushed:localChanged ? 1 : 0, pulled:pulled, conflicts:merged.conflicts, changed:changedHere, joined:blank};
   }catch(e){
+    if(e.code === 'stale'){ setTimeout(museSyncSoon, 0); if(!opts.quiet) museSyncRenderRow(); return {ok:false, reason:'stale'}; }
     var st2 = museSyncState();
     st2.lastError = e.code === 'auth' ? 'GitHub did not accept the token \u2014 check it, or make a new one'
       : e.code === 'offline' ? 'No connection \u2014 try again when you are back online'

@@ -380,7 +380,7 @@ const MICROS = [
   {k:'selenium',     n:'Selenium',     u:'ug', off:'selenium_100g',     mult:1000000, rda:{m:70,f:60},  ul:255},   // v230: EFSA 70 / UK 60; EFSA UL 255 (2023)
   {k:'copper',       n:'Copper',       u:'mg', off:'copper_100g',       mult:1000, rda:{m:1.6,f:1.3},   ul:5},    // v230: EFSA AI; EFSA UL 5
   {k:'manganese',    n:'Manganese',    u:'mg', off:'manganese_100g',    mult:1000, rda:{m:2.3,f:1.8},   ul:11},
-  {k:'iodine',       n:'Iodine',       u:'ug', off:'iodine_100g',       mult:1000000, rda:{m:150,f:150}, ul:1100},
+  {k:'iodine',       n:'Iodine',       u:'ug', off:'iodine_100g',       mult:1000000, rda:{m:150,f:150}, ul:600},
   {k:'chromium',     n:'Chromium',     u:'ug', off:'chromium_100g',     mult:1000000, rda:{m:35,f:25},   ul:null},
   {k:'molybdenum',   n:'Molybdenum',   u:'ug', off:'molybdenum_100g',   mult:1000000, rda:{m:45,f:45},   ul:2000},
   {k:'vitamin-a',    n:'Vitamin A',    u:'ug', off:'vitamin-a_100g',    mult:1000000, rda:{m:900,f:700}, ul:3000},

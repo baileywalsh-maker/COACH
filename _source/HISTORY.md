@@ -6,6 +6,24 @@ This chat is for COACH updates only. **The setup and rules are in `CLAUDE.md`** 
 
 **Before building anything, `git pull` and read `git log`.** Muse and other chats can change COACH too. Build on what's live.
 
+## v256 (31 Dec 2026): too little, too much
+- He asked: tapping a nutrient inside a body system should say what too little or too much does **to that system**, and why it's bad ("too much sugar, but why is that bad for my digestion?"). And bring outdated sections up to date.
+- `76-too-little-too-much.js`: `SYS_EFFECT[system][nutrient] = [too little, too much]`, 112 pairs, each written for its system (sources in the header; a test fails if a pair is missing). `effHTML` is the section on every nutrient's
+  page: a scale with your usual (last 14 days) and today on it, one line saying where you are, both sides with yours lit, and chips to see the same nutrient from another part of the body. It replaces "What it does".
+- `77-every-nutrient.js` replaces nine builders in `40-reviews.js`. Day, Week and Month wrapped: Eat next, Your body (was two lists of the same twelve systems), Over the limit (with why), Every nutrient (best source shown on what's short). Flat, no boxes in boxes.
+- Also flattened: What helps it, Best all-rounders, Signs of running short, What to change.
+- Fixed on the way: a nutrient tapped inside Day wrapped opened behind it; `libArt` drawings could lose their shape (shared id); iodine's upper level is now EFSA's 600 µg (was the US 1,100), like the others since v230. Scores don't use it.
+- v255 and v256 went out together. Suite `v256`.
+
+## v255 (31 Dec 2026): food stays put, quick trainer changes, meals for Muse
+- Reported: food just logged sometimes vanished and came back a few seconds later. Reproduced: for a few seconds after a save GitHub can still answer with the copy from **before** it. That copy lacks the new food,
+  so the merge read it as "deleted on the other device". Now every copy this device has moved on from is remembered (`museSyncPast`, sessionStorage, 3 min) and meeting one again is `stale`: wait 3 s and ask again,
+  nothing written, no error. The test repo can now lag (`R.lagRefs`); the old version loses food in it.
+- Reported: the trainer's "made a change" card came late. It waited for the "applied" call and the 90-day copy, and the phone only asked once a minute. Now: drawn as soon as the food is saved, uploads after,
+  asks every 12 s while COACH is in use (60 s left alone), straight away on coming back even if an old question hangs. On other screens a short line says what came in (`ptTell`).
+- Meals: server `do-3` takes any usual meal word anywhere (`meal`, `category`, `mealType`...), answers with the meal used, refuses words that aren't meals, new op `meal` moves a food, and `/trainer/view` and `GET /` carry a `guide`.
+  `museSyncTidy` does the same for food written into the sync files, and gives food without an id one (same on every device). Suite `v255`.
+
 ## v254 (31 Dec 2026): the client's own time zone
 - Reported: Muse, as trainer for a client in Australia, was fine in the evening but struggled through the day. Six days of server figures: no errors, no limits near; the traffic is in the client's
   evenings. Two causes: changes only go in while the client's COACH is open (it looked like a failed connection), and nothing told a trainer the client's date (UTC is still yesterday through an Australian morning).

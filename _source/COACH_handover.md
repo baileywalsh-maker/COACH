@@ -4,7 +4,7 @@ Current state and rules only. **Full version history (v12–now) is in `_source/
 Don't read it by default: open it only when you need the detail of an old change
 (grep it for the version, function or key name).
 
-Current version: **v254**.
+Current version: **v256**.
 
 ## What COACH is
 My own calorie, nutrition, hydration and training tracker. Personal use only. On my iPhone
@@ -58,6 +58,8 @@ My own calorie, nutrition, hydration and training tracker. Personal use only. On
 - **Train:** routines with score (Volume 45, Time 20, Reps 20, Rest 15), targets judged on set 1,
   gyms, supersets, PBs on any set (each set vs the best so far, v209), Workout wrapped, Hevy import, training exports + insights.
 - **Day / Week / Month wrapped** full-screen reviews; night page after End day.
+- **Too little, too much** (`76-too-little-too-much.js`, v256): `SYS_EFFECT` needs a pair for every nutrient in every system. `77-every-nutrient.js` = Every nutrient in Day/Week/Month wrapped. Styles in `css/25-effects.css`: flat rows, no boxes in boxes.
+- **Old answers from GitHub** (v255): for a few seconds after a save it can return the previous copy. `museSyncOld` ignores it; never merge a head found in `museSyncPast`.
 - **Trainer sharing** (`48-pt.js` + `share-worker/`, v222: Durable Object per code, not KV): one trainer per code, read-only unless I switch on edits. Everything goes by the client's own day (v254: phone sends `tz`, trainer screen uses `ptNow()`, never `new Date()`). Changes carry a `cid`; meals must be Breakfast/Lunch/Snack/Dinner.
 - **Skip a day** (`58-skip-day.js`, v222): empty days can be skipped (`coachskipdays`); counts toward nothing, settles the day.
 - **Smoother** (`59-smooth.js`, `css/14-smooth.css`, v226): screens skip rebuilds when nothing was saved (`writeEpoch`, `viewFresh`); body-card slides lazy; static background glow; one .32 s screen fade.

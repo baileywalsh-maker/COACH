@@ -172,11 +172,6 @@ function sysTone(pct){
 
 
 
-/* Every nutrient now says what it is for. The words already existed - each
-   system describes what each of its nutrients does - so this reads them back
-   the other way round: given a nutrient, which parts of you need it and why.
-   That means all 42 are covered without a second set of text to keep in step,
-   and the chips walk you through to those parts of the body. */
 // Anything worked out rather than measured says so, everywhere it appears.
 function estimatedNote(spec){
   if(!spec || !spec.estimated) return '';
@@ -187,26 +182,4 @@ function estimatedNote(spec){
     'little higher.</div>';
 }
 
-function nutrientInfoHTML(key){
-  if(!key) return '';
-  const hits = SYSTEMS.filter(sy=>sy.does && sy.does[key]);
-  if(!hits.length) return '';
-  const seen = {};
-  const rows = hits.filter(sy=>{
-    const t = String(sy.does[key]).trim().toLowerCase();
-    if(seen[t]) return false;
-    seen[t] = 1;
-    return true;
-  });
-  return '<div class="bd-lab" style="margin-top:20px;"><span>What it does</span>'+
-    '<span>'+hits.length+' part'+(hits.length===1?'':'s')+' of you</span></div>'+
-    '<div class="ninfo">'+rows.map(sy=>'<div class="ninfo-r">'+
-      '<span class="ni-ico">'+sy.ico+'</span><div>'+
-      '<div class="ni-n">'+esc(sy.n)+'</div>'+
-      '<div class="ni-t">'+esc(sy.does[key])+'</div></div></div>').join('')+'</div>'+
-    (hits.length > 1
-      ? '<div class="ni-chips">'+hits.map(sy=>'<button data-nisys="'+esc(sy.k)+'">'+
-        sy.ico+' '+esc(sy.n)+'</button>').join('')+'</div>'
-      : '');
-}
 

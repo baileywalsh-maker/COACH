@@ -651,8 +651,8 @@ function openSystem(key, entries){
         const spec = r.spec;
         const unit = spec.u === 'ug' ? '\u00b5g' : spec.u;
         const tgt = Number(spec.target != null ? spec.target : (spec.rda && spec.rda.m));
-        return '<div class="sysd-r" data-sysrow="'+esc(r.k)+'"><div class="sysd-rt">'+
-          '<span class="sysd-rn" style="color:var(--text3)">'+esc(spec.n)+'</span>'+
+        return '<div class="sysd-r" data-sysnut="'+esc(r.k)+'" data-sysrow="'+esc(r.k)+'" style="cursor:pointer;"><div class="sysd-rt">'+
+          '<span class="sysd-rn" style="color:var(--text3)">'+esc(spec.n)+'<span class="nrev-chev">\u203a</span></span>'+
           '<span class="sysd-rv" style="color:var(--text3); font-weight:400;">not measured</span>'+
           '</div><div class="sysd-bar"></div>'+
           '<div class="sysd-d">'+esc(sys.does[r.k] || '')+
@@ -684,7 +684,7 @@ function openSystem(key, entries){
   document.querySelectorAll('#sysd-rows [data-sysnut]').forEach(row=>{
     row.onclick = ()=>{
       const spec = specForNutrient(row.dataset.sysnut, entries || []);
-      if(spec) openBreakdown(spec, entries || [], {});
+      if(spec) openBreakdown(spec, entries || [], {sys: key});
     };
   });
 
@@ -693,7 +693,7 @@ function openSystem(key, entries){
       '. The food data is missing, not the nutrient.</div>'
     : '';
   document.getElementById('sysd-missing').innerHTML +=
-    '<div class="sx-hint">Tap a nutrient to see where it came from.</div>';
+    '<div class="sx-hint">Tap a nutrient to see what too little or too much does here, and where yours came from.</div>';
   const sup = document.getElementById('sysd-super');
   if(sup){
     const paint = ()=>{

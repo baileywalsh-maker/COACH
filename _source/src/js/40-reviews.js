@@ -505,174 +505,9 @@ function nrevNum(v){
 }
 function nrevUnit(u){ return u === 'ug' ? 'µg' : u; }
 
-function nutrientGroupCard(g, w){
-  const list = Object.keys(w.specMap).map(k=>w.specMap[k])
-    .filter(m=>nutrientGroupOf(m.k) === g && !m.unranged);
-  if(!list.length) return '';
-  const st = list.map(m=>{
-    const s = nutrientState(m, w.vals[m.k]);
-    return {m, s: s.s, pct: s.pct};
-  });
-  const n = x => st.filter(y=>y.s === x).length;
-  const bits = [];
-  if(n('ok'))   bits.push(n('ok') + ' fine');
-  if(n('low'))  bits.push(n('low') + ' low');
-  if(n('bad'))  bits.push(n('bad') + ' off');
-  if(n('none')) bits.push(n('none') + ' unmeasured');
-  const ORD = {ok:0, low:1, bad:2, none:3};
 
-  let html = '<div class="nrev-g" data-nrevg="'+esc(g)+'">'+
-    '<div class="nrev-gh"><span class="nrev-gn">'+esc(g)+'</span>'+
-    '<span class="nrev-gc">'+st.length+' &middot; '+(nrevOpen[g] ? 'hide' : 'show')+'</span></div>'+
-    '<div class="nrev-stack">'+
-      st.slice().sort((a,b)=>ORD[a.s] - ORD[b.s])
-        .map(x=>'<i style="flex:1; background:'+NREV_COL[x.s]+'"></i>').join('')+
-    '</div><div class="nrev-gc" style="margin-top:7px;">'+esc(bits.join(' · '))+'</div>';
 
-  if(nrevOpen[g]){
-    html += '<div class="nrev-rows">' + st.sort((a,b)=>ORD[a.s] - ORD[b.s] || a.pct - b.pct)
-      .map(x=>{
-        const v = w.vals[x.m.k];
-        return '<div class="nrev-r"><i class="nrev-dot" style="background:'+NREV_COL[x.s]+'"></i>'+
-          '<span class="nrev-n">'+esc(x.m.n)+'</span>'+
-          (x.s === 'none'
-            ? '<span class="nrev-v" style="color:var(--text3)">'+
-              (((typeof isSourceless === 'function') && isSourceless(x.m.k)) ? 'no source yet' : 'not measured')+'</span>'
-            : '<span class="nrev-v"><b>'+nrevNum(v)+'</b> / '+(x.m.limit ? 'max ' : '')+
-              nrevNum(nrevTarget(x.m))+' '+esc(nrevUnit(x.m.u))+'</span>')+
-          '<span class="nrev-b"><i style="width:'+Math.min(100, x.pct).toFixed(0)+
-            '%; background:'+NREV_COL[x.s]+'"></i></span></div>';
-      }).join('') + '</div>';
-  }
-  return html + '</div>';
-}
 
-function nrevFoodChips(key){
-  const f = foodsRichIn(key, 2);
-  if(!f.length) return '';
-  return '<div class="nrev-f">'+f.map(x=>'<span><b>'+esc(x.name)+'</b> '+
-    x.portion+'g = '+Math.round(x.share*100)+'%</span>').join('')+'</div>';
-}
-
-// What to actually do. Worst first, three of each at most - a review listing
-// fifteen things to fix gets read as noise and changes nothing.
-function nutrientActions(w, label, opts){
-  opts = opts || {};
-  const st = Object.keys(w.specMap).map(k=>w.specMap[k]).filter(m=>!m.unranged)
-    .map(m=>{ const s = nutrientState(m, w.vals[m.k]); return {m, s:s.s, pct:s.pct}; });
-  const over = st.filter(x=>x.s === 'bad' && x.m.limit && !x.m.info);
-  // Every shortfall when the list is compact - one line each is cheap, and
-  // the point of the review is that nothing is left off it.
-  const short = st.filter(x=>x.s === 'low' || (x.s === 'bad' && !x.m.limit))
-                  .sort((a,b)=>a.pct - b.pct).slice(0, opts.compact ? 99 : 3);
-  const noneAll = st.filter(x=>x.s === 'none');
-  const noSourceAll = noneAll.filter(x=>(typeof isSourceless === 'function') && isSourceless(x.m.k));
-  let gone = noneAll.filter(x=>noSourceAll.indexOf(x) < 0).slice(0, 3);
-  let html = '';
-
-  if(over.length){
-    html += '<div class="section-title">Over the line</div>';
-    over.forEach(x=>{
-      html += '<div class="nrev-fix"><div class="nrev-fh">'+esc(x.m.n)+'</div>'+
-        '<div class="nrev-fs">'+nrevNum(w.vals[x.m.k])+' '+esc(nrevUnit(x.m.u))+' '+esc(label)+
-        ', against a ceiling of '+nrevNum(nrevTarget(x.m))+'.'+
-        (x.m.k === 'sodium' ? ' Most of it is in bread, sauces and anything cured — not the salt pot.' : '')+
-        '</div></div>';
-    });
-  }
-  if(short.length && opts.compact){
-    // The plan at the top already ranks the foods across every gap, so here
-    // each shortfall gets one line and its single best food - a reference
-    // list, not a second set of cards saying the same thing.
-    html += '<div class="nrev-sec"><div class="nrev-sh">Under where you want it</div>'+
-      '<div class="rv-card" style="padding:4px 14px;">'+short.map(x=>{
-        const best = foodsRichIn(x.m.k, 1)[0];
-        return '<div class="under-r"><span class="under-n"><i class="nrev-dot" style="background:'+
-          (x.s === 'bad' ? 'var(--danger)' : 'var(--caution)')+'"></i>'+esc(x.m.n)+'</span>'+
-          '<span class="under-p">'+Math.round(x.pct)+'%</span>'+
-          (best ? '<span class="under-f">'+esc(best.name)+' <s>'+best.portion+'g</s></span>' : '')+
-          '</div>';
-      }).join('')+'</div></div>';
-  } else if(short.length){
-    html += '<div class="section-title">Under where you want it</div>';
-    // The combined picks go first: one food that fixes three things beats
-    // three separate lists you have to cross-reference yourself.
-    html += combinedFixesHTML(w, label);
-    if(html.indexOf('nrev-combo-h') >= 0){
-      html += '<div class="nrev-combo-h" style="margin-top:14px;">One at a time</div>';
-    }
-    short.forEach(x=>{
-      html += '<div class="nrev-fix"><div class="nrev-fh">'+esc(x.m.n)+' — '+
-        Math.round(x.pct)+'% of target</div>'+
-        '<div class="nrev-fs">'+nrevNum(w.vals[x.m.k])+' of '+nrevNum(nrevTarget(x.m))+' '+
-        esc(nrevUnit(x.m.u))+' '+esc(label)+'.</div>'+ nrevFoodChips(x.m.k) +'</div>';
-    });
-  }
-  // Nutrients no table COACH ships has a figure for are not YOUR gap: nothing
-  // you could have eaten would have filled them in. They get their own line
-  // instead of being listed as something to fix every week.
-  const noSource = noSourceAll;
-  if(noSource.length){
-    html += '<div class="section-title">COACH cannot see these yet</div>'+
-      '<p class="nrev-note">'+esc(noSource.map(x=>x.m.n).join(', '))+
-      ': no figures in COACH\u2019s food tables. The USDA key in Settings fills '+(noSource.length > 1 ? 'them' : 'it')+' in.</p>';
-  }
-  if(gone.length){
-    html += '<div class="section-title">Never measured</div>'+
-      '<p class="nrev-note">Unknown, not low: nothing you logged had a figure for these. '+
-      'The foods below cover them anyway.</p>';
-    gone.forEach(x=>{
-      // A ceiling is not a target. "Eat these to get more trans fat" would be
-      // actively bad advice, so a limit is told the other way round.
-      const chips = foodsRichIn(x.m.k, 2);
-      html += '<div class="nrev-fix"><div class="nrev-fh">'+esc(x.m.n)+'</div>'+
-        '<div class="nrev-fs">'+(x.m.limit
-          ? 'A ceiling of '+nrevNum(nrevTarget(x.m))+' '+esc(nrevUnit(x.m.u))+
-            ' a day, and nothing you logged declared it. Worth knowing where it hides:'
-          : 'Target '+nrevNum(nrevTarget(x.m))+' '+esc(nrevUnit(x.m.u))+' a day.')+'</div>'+
-        (chips.length
-          ? '<div class="nrev-f">'+chips.map(c=>'<span><b>'+esc(c.name)+'</b>'+
-              (x.m.limit ? '' : ' '+c.portion+'g = '+Math.round(c.share*100)+'%')+
-              '</span>').join('')+'</div>'
-          : '<div class="nrev-fs" style="margin-top:6px;">Nothing in the food tables carries a '+
-            'figure for this yet — a USDA key in settings fills it.</div>')+'</div>';
-    });
-  }
-  return html;
-}
-
-// The systems, worst first, each one a way in to its own breakdown.
-function nutrientSystems(w, dates){
-  const rows = SYSTEMS.map(s=>{
-    const seen = s.all.filter(k=>w.specMap[k] && w.vals[k] != null);
-    const cov = seen.length / s.all.length;
-    let pct = null;
-    if(seen.length){
-      pct = Math.round(seen.reduce((a,k)=>{
-        const m = w.specMap[k], x = nutrientState(m, w.vals[k]);
-        return a + (m.limit ? Math.max(0, 100 - Math.max(0, x.pct - 100)) : Math.min(100, x.pct));
-      }, 0) / seen.length);
-    }
-    return {s, pct, cov, seen: seen.length, total: s.all.length,
-            trust: cov >= SYSTEM_COVERAGE_OK};
-  }).sort((a,b)=>{
-    const au = (!a.trust || a.pct === null), bu = (!b.trust || b.pct === null);
-    return (au - bu) || (a.pct - b.pct);
-  });
-
-  return '<div class="rv-card" style="padding:4px 14px;">'+rows.map(r=>{
-    const col = (!r.trust || r.pct === null) ? 'var(--border)'
-      : r.pct >= 80 ? 'var(--accent)' : r.pct >= 55 ? 'var(--caution)' : 'var(--danger)';
-    return '<div class="nrev-sys" data-nrevsys="'+esc(r.s.k)+'">'+
-      '<span class="nrev-si">'+r.s.ico+'</span>'+
-      '<span class="nrev-sn">'+esc(r.s.n)+'</span>'+
-      '<span class="nrev-sb"><i style="width:'+
-        ((!r.trust || r.pct === null) ? r.cov * 100 : r.pct)+'%; background:'+col+'"></i></span>'+
-      '<span class="nrev-sp" style="color:'+((!r.trust || r.pct === null) ? 'var(--text3)' : col)+'">'+
-        ((!r.trust || r.pct === null) ? '—' : r.pct+'%')+'</span>'+
-      '<span class="nrev-sc">›</span></div>';
-  }).join('')+'</div>';
-}
 
 // One system, opened: every nutrient it needs, measured or not, worst first.
 
@@ -827,18 +662,12 @@ function superFoodsHTML(sysKey){
   if(!list.length) return '';
   const spec = systemSpecs([]);
   const nm = k => k === 'protein' ? 'protein' : (spec[k] ? spec[k].n : k);
-  return '<div class="section-title shufh"><span>Best all-rounders for this</span>'+
-    '<button class="shufb" data-shufsys="'+esc(sysKey)+'">'+
+  return '<div class="en en-sup"><div class="en-hd"><h4>Best all-rounders for this</h4><button class="shufb" data-shufsys="'+esc(sysKey)+'">'+
     '<i class="ti ti-arrows-shuffle" aria-hidden="true"></i>Shuffle</button></div>'+
-    '<p class="nrev-note">The foods that cover the most of what this part of you needs in one '+
-    'normal portion — not the richest source of any single nutrient.</p>'+
-    list.map(f=>'<div class="nrev-fix"><div class="nrev-fh">'+esc(f.name)+
-      ' <span style="color:var(--text3); font-weight:400;">'+f.portion+'g</span></div>'+
-      '<div class="nrev-fs">Covers '+f.hits.length+' of its '+f.of+' nutrients at a fifth of '+
-      'your daily target or more.</div>'+
-      '<div class="nrev-f">'+f.hits.slice(0, 6).map(x=>
-        '<span><b>'+esc(nm(x.k))+'</b> '+Math.round(Math.min(x.share, 9.99) * 100)+'%</span>').join('')+
-      '</div></div>').join('');
+    '<p class="en-sub">One normal portion of these covers the most of what this part of you needs.</p><ol class="en-plan">'+
+    list.map((f, i)=>'<li><i>'+(i + 1)+'</i><div><b>'+esc(f.name)+'</b><span class="en-am">'+f.portion+' g</span>'+
+      '<p>'+f.hits.slice(0, 5).map(x=>esc(nutShort({n: nm(x.k)}))+' <em>'+Math.round(Math.min(x.share, 9.99) * 100)+'%</em>').join(', ')+
+      (f.hits.length > 5 ? ' and '+(f.hits.length - 5)+' more' : '')+' of your day.</p></div></li>').join('')+'</ol></div>';
 }
 
 // Protein is a macro and has no micro spec, but three systems are built out
@@ -935,23 +764,6 @@ function combinedFixes(w, n){
   return {gaps: gaps, foods: picked};
 }
 
-function combinedFixesHTML(w, label){
-  const r = combinedFixes(w, 3);
-  if(!r.foods.length) return '';
-  const total = r.gaps.length;
-  return '<div class="nrev-combo-h">Best fixes, all at once</div>'+
-    '<p class="nrev-note">You were short on '+total+' things '+esc(label)+'. These cover the most '+
-    'of them in one normal portion. Percentages are how much of what you were <b>missing</b> '+
-    'each one makes up.</p>'+
-    r.foods.map((f, i)=>'<div class="nrev-fix nrev-combo'+(i === 0 ? ' top' : '')+'">'+
-      '<div class="nrev-fh">'+esc(f.name)+' <span style="color:var(--text3); font-weight:400;">'+
-        f.portion+'g &middot; '+f.kcal+' kcal</span></div>'+
-      '<div class="nrev-fs">Helps with <b style="color:var(--text)">'+f.helps.length+' of your '+
-        total+'</b> gaps.</div>'+
-      '<div class="nrev-f">'+f.helps.map(x=>'<span><b>'+esc(x.n)+'</b> '+
-        (x.closes >= 1 ? 'all of it' : Math.round(x.closes * 100)+'%')+'</span>').join('')+
-      '</div></div>').join('');
-}
 
 
 /* ======================= The plan: what to start eating =====================
@@ -1103,181 +915,12 @@ function reviewPlan(w, n, opts){
   return {gaps: gapKeys.map(k=>gaps[k]), foods: picked, weak: weak};
 }
 
-const TONE_COL = {red:'var(--danger)', yellow:'var(--caution)', green:'var(--accent)', grey:'var(--border)'};
 
-function planFoodCard(f, i, totalGaps){
-  return '<div class="plan-food'+(i === 0 ? ' top' : '')+'">'+
-    '<div class="plan-fh"><span class="plan-rank">'+(i + 1)+'</span>'+
-      '<span class="plan-fn">'+esc(f.name)+'</span>'+
-      '<span class="plan-fp">'+f.portion+'g &middot; '+f.kcal+' kcal</span></div>'+
-    (f.systems.length
-      ? '<div class="plan-sys">'+f.systems.map(s=>'<span>'+s.ico+' '+esc(s.n)+'</span>').join('')+'</div>'
-      : '')+
-    // Four at most. The rest are real but a card with eight chips is the
-    // clutter this layout exists to avoid, so they are counted, not listed.
-    '<div class="nrev-f">'+f.helps.slice(0, 4).map(x=>'<span'+(x.sev === 2 ? ' class="sev"' : '')+'><b>'+
-      esc(x.n)+'</b> '+(x.closes >= 1 ? '\u2713' : Math.round(x.closes * 100)+'%')+'</span>').join('')+
-      (f.helps.length > 4 ? '<span class="more">+'+(f.helps.length - 4)+' more</span>' : '')+
-    '</div></div>';
-}
 
-// The top of every review: what to start eating, ranked.
-function reviewPlanHTML(w, label){
-  const r = reviewPlan(w, 4);
-  if(!r.gaps.length){
-    return '<div class="nrev-sec"><div class="nrev-sh">Your plan</div>'+
-      '<p class="nrev-sub">Nothing measured came up short '+esc(label)+'. Keep doing what you are doing.</p></div>';
-  }
-  if(!r.foods.length) return '';
-  return '<div class="nrev-sec"><div class="nrev-sh">Your plan</div>'+
-    '<p class="nrev-sub"><b>'+r.gaps.length+' nutrient'+(r.gaps.length === 1 ? '' : 's')+' short.</b> Add these, top first.<br>'+
-    '<span style="color:var(--text2)">\u2713 fills it &middot; % of the gap per portion &middot; red = badly short</span></p>'+
-    r.foods.map((f, i)=>planFoodCard(f, i, r.gaps.length)).join('')+'</div>';
-}
 
-// Red first, then yellow. For each: what is dragging it down, and the two
-// foods that fix that system's own gaps best.
-function reviewWeakAreasHTML(w, label){
-  const stand = systemStandings(w).filter(x=>x.tone === 'red' || x.tone === 'yellow')
-    .sort((a,b)=>(a.tone === b.tone ? a.pct - b.pct : (a.tone === 'red' ? -1 : 1)));
-  if(!stand.length) return '';
-  return '<div class="nrev-sec"><div class="nrev-sh">Parts of you that need work</div>'+
-    '<p class="nrev-sub">Worst first. Tap one for the full breakdown.</p>'+
-    stand.map(x=>{
-      const own = x.short.length
-        ? reviewPlan(w, 2, {only: x.short.map(s=>s.k)}).foods
-        : [];
-      const dragging = x.short.slice(0, 4).map(s=>'<span style="color:'+
-        (s.sev === 2 ? 'var(--danger)' : 'var(--caution)')+'">'+esc(s.m.n)+' '+s.pct+'%</span>').join(', ');
-      return '<div class="weak-card" data-nrevsys="'+esc(x.s.k)+'" style="border-left-color:'+TONE_COL[x.tone]+'">'+
-        '<div class="weak-h"><span class="weak-i">'+x.s.ico+'</span>'+
-          '<span class="weak-n">'+esc(x.s.n)+'</span>'+
-          '<span class="weak-p" style="color:'+TONE_COL[x.tone]+'">'+x.pct+'%</span>'+
-          '<span class="nrev-sc">›</span></div>'+
-        (dragging ? '<div class="weak-d">Held back by '+dragging+'</div>' : '')+
-        (own.length ? '<div class="weak-f"><span class="weak-fl">Start with</span>'+
-          own.map(f=>'<b>'+esc(f.name)+'</b> <s>'+f.portion+'g</s>').join(' <i>or</i> ')+'</div>' : '')+
-        '</div>';
-    }).join('')+'</div>';
-}
 
-function nutrientSystemHTML(key, w, label){
-  const s = SYSTEMS.filter(x=>x.k === key)[0];
-  if(!s) return '';
-  const ORD = {bad:0, low:1, none:2, ok:3};
-  const st = s.all.map(k=>{
-    const m = w.specMap[k];
-    if(!m) return null;
-    const x = nutrientState(m, w.vals[k]);
-    return {m, k, s:x.s, pct:x.pct, v:w.vals[k]};
-  }).filter(x=>x).sort((a,b)=>ORD[a.s] - ORD[b.s] || a.pct - b.pct);
 
-  const seen = st.filter(x=>x.s !== 'none');
-  const cov = st.length ? seen.length / st.length : 0;
-  const trust = cov >= SYSTEM_COVERAGE_OK;
-  const pct = seen.length ? Math.round(seen.reduce((a,x)=>
-    a + (x.m.limit ? Math.max(0, 100 - Math.max(0, x.pct - 100)) : Math.min(100, x.pct)), 0) / seen.length) : null;
-  const col = (!trust || pct === null) ? 'var(--border)'
-    : pct >= 80 ? 'var(--accent)' : pct >= 55 ? 'var(--caution)' : 'var(--danger)';
 
-  let html = '<button class="nrev-back" id="nrev-back">← Back to the review</button>'+
-    '<div class="rv-card"><div style="display:flex; align-items:center; gap:13px;">'+
-    '<span style="font-size:29px;">'+s.ico+'</span><div>'+
-    '<div style="font-size:17px; font-weight:700;">'+esc(s.n)+'</div>'+
-    '<div style="font-size:11.5px; color:var(--text3); margin-top:3px;">'+
-      ((pct === null) ? 'Nothing measurable yet'
-        : trust ? pct+'% fuelled '+esc(label)
-                : 'Too little measured to put a number on it')+
-      ' · '+seen.length+' of '+st.length+' visible</div></div></div>'+
-    '<div class="nrev-b" style="width:100%; height:6px; margin-top:12px;">'+
-      '<i style="width:'+((trust && pct !== null) ? pct : cov*100)+'%; background:'+col+'"></i></div>'+
-    '<p style="font-size:12.5px; color:var(--text2); line-height:1.55; margin:12px 0 0;">'+
-      esc(s.blurb)+'</p></div>';
-
-  html += '<div class="section-title">Every nutrient it needs</div>'+
-    '<div class="rv-card">' + st.map(x=>{
-      const c = NREV_COL[x.s];
-      const needsFood = (x.s === 'low' || x.s === 'none' || (x.s === 'bad' && !x.m.limit));
-      return '<div class="nrev-nr" data-nrevnut="'+esc(x.k)+'"><div class="nrev-nt">'+
-        '<span class="nrev-nn"><i class="nrev-dot" style="background:'+c+'"></i>'+esc(x.m.n)+
-          (x.s === 'none' ? '' : '<span class="nrev-chev">\u203a</span>')+'</span>'+
-        (x.s === 'none'
-          ? '<span class="nrev-v" style="color:var(--text3)">not measured</span>'
-          : '<span class="nrev-v"><b style="color:'+(x.s === 'ok' ? 'var(--text)' : c)+'">'+
-            nrevNum(x.v)+'</b> / '+(x.m.limit ? 'max ' : '')+nrevNum(nrevTarget(x.m))+' '+
-            esc(nrevUnit(x.m.u))+'</span>')+'</div>'+
-        '<div class="nrev-b"><i style="width:'+Math.min(100, x.pct).toFixed(0)+
-          '%; background:'+c+'"></i></div>'+
-        '<div class="nrev-nd">'+esc(s.does[x.k] || '')+'</div>'+
-        (needsFood && !x.m.limit ? nrevFoodChips(x.k) : '')+'</div>';
-    }).join('') + '</div>';
-
-  const gaps = st.filter(x=>x.s === 'none').length;
-  if(gaps){
-    html += '<p class="nrev-note">'+gaps+' of these had no figure in anything you logged, so '+
-      'the percentage above is built on the rest. That is a logging gap, not a shortfall — '+
-      'they could be fine.</p>';
-  }
-  html += '<p class="nrev-note">Tap a nutrient to see which foods it came from.</p>';
-  return html + superFoodsHTML(key);
-}
-
-// The whole block, as it appears in a review.
-// Ordered as questions, answer first:
-//   what should I eat          -> the plan
-//   what is wrong, and why     -> the weak areas
-//   how is everything else     -> every system, every nutrient
-//   what else should I know    -> over the line, under, never measured
-// Each block is its own section with space around it, so the review reads as
-// five short things rather than one long one.
-function nutrientReviewHTML(w, label){
-  return '<div class="nrev-wrap">'+
-    reviewPlanHTML(w, label)+
-    reviewWeakAreasHTML(w, label)+
-    '<div class="nrev-sec"><div class="nrev-sh">Every part of you</div>'+
-      '<p class="nrev-sub">Tap any of them for its nutrients, what each does, and where yours came from.</p>'+
-      nutrientSystems(w)+'</div>'+
-    '<div class="nrev-sec"><div class="nrev-sh">Every nutrient, '+esc(label === 'today' ? 'today' : 'per day')+'</div>'+
-      NREV_GROUPS.map(g=>nutrientGroupCard(g, w)).join('')+
-      '<div class="nrev-leg">'+
-        '<span><i style="background:var(--accent)"></i>in range</span>'+
-        '<span><i style="background:var(--caution)"></i>a bit under</span>'+
-        '<span><i style="background:var(--danger)"></i>well off</span>'+
-        '<span><i style="background:var(--border)"></i>not measured</span></div></div>'+
-    '<div class="nrev-sec">'+nutrientActions(w, label, {compact: true})+'</div>'+
-    '</div>';
-}
-
-// Wiring, shared by all three reviews. The container and a redraw function are
-// passed in, because the day card and the review sheet live in different
-// places and neither should know about the other.
-function wireNutrientReview(root, w, label, redraw){
-  if(!root) return;
-  root.querySelectorAll('[data-nrevg]').forEach(el=>{
-    el.onclick = ()=>{ const g = el.dataset.nrevg; nrevOpen[g] = !nrevOpen[g]; redraw(); };
-  });
-  root.querySelectorAll('[data-nrevsys]').forEach(el=>{
-    el.onclick = ()=>{
-      root.innerHTML = nutrientSystemHTML(el.dataset.nrevsys, w, label);
-      root.scrollIntoView({block:'start'});
-      const back = root.querySelector('#nrev-back');
-      if(back) back.onclick = redraw;
-      root.querySelectorAll('[data-nrevnut]').forEach(r=>{
-        r.onclick = ()=>{
-          const spec = specForNutrient(r.dataset.nrevnut, w.entries || []);
-          if(!spec) return;
-          // A review is a summary of days already gone. Tapping a food in it
-          // must not open that food for editing on whatever day is on screen.
-          openBreakdown(spec, w.entries || [], {
-            days: Math.max(1, w.days || 1),
-            label: label === 'today' ? 'Today' : 'Last '+(w.days || 1)+' days',
-            noEdit: label !== 'today'
-          });
-        };
-      });
-    };
-  });
-}
 
 /* v141: reviews saved before v141 counted protein against the full target
    while their own "on target" boxes used the floor. For showing them, count

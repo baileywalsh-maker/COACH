@@ -15,7 +15,7 @@ if(code){
   log('client allow', await post('/client/answer', {code, key: ck, allow: true}));
   log('trainer view', await post('/trainer/view', {code, key: tk}));
   log('client edit on', await post('/client/edit', {code, key: ck, allow: true}));
-  log('trainer change', await post('/trainer/change', {code, key: tk, change: {op: 'add', d: 'today', entry: {name: 'Probe', meal: 'Lunch'}, cid: 'probe1'}}));
+  log('trainer change', await post('/trainer/change', {code, key: tk, change: {op: 'add', d: 'today', entry: {name: 'Probe', category: 'evening meal'}, cid: 'probe1'}}));
   log('client stop', await post('/client/stop', {code, key: ck}));
 }
 console.log(out.join('\n'));

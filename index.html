@@ -5385,6 +5385,126 @@ html.c2 #view-train .wk-done .tx-hero-n{font-size:25px;line-height:1.14;text-wra
 .wk-wr p b{color:var(--t1)}
 .wk-wr.all{background:linear-gradient(160deg,rgba(127,224,176,.16),rgba(255,255,255,.035))!important}
 @media (prefers-reduced-motion:reduce){.wk-orb,.wk-vs .wk-l{animation:none}}
+
+.eff,.en{--ok:#7fe0b0;--low:#e8c25a;--bad:#ff8a7a;--none:rgba(255,255,255,.22);--ln:rgba(255,255,255,.08);--tc:var(--none);font-family:var(--ui)}
+.eff .t-ok,.en .t-ok{--tc:var(--ok)}.eff .t-low,.en .t-low{--tc:var(--low)}.eff .t-bad,.en .t-bad{--tc:var(--bad)}.eff .t-none,.en .t-none,.en.t-none{--tc:var(--none)}
+.en.t-ok{--tc:var(--ok)}.en.t-low{--tc:var(--low)}.en.t-bad{--tc:var(--bad)}
+.eff p,.en p,.eff h4,.en h4,.en h5{margin:0}
+.eff{padding:4px 0 6px;margin-bottom:26px}
+.eff-h{display:flex;align-items:center;gap:14px}
+.eff-art{flex:none;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sy) 24%,transparent),transparent 70%)}
+.eff-art svg{width:44px;height:44px;margin:0;cursor:default}
+.eff-h h4{font:700 18px/1.25 var(--display);letter-spacing:-.015em;color:var(--t1);text-wrap:balance}
+.eff-h p{font:500 14px/1.45 var(--ui);color:var(--t2);margin-top:3px}
+.eff-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -20px 0;padding:0 20px}
+.eff-ch::-webkit-scrollbar{display:none}
+.eff-ch button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.05);color:var(--t2);font:600 13.5px var(--ui);cursor:pointer;transition:background .2s,color .2s}
+.eff-ch button.on{background:color-mix(in srgb,var(--sy) 26%,rgba(255,255,255,.04));color:#fff}
+.eff-sc{margin-top:22px}
+.eff-tr{position:relative;display:flex;gap:3px;height:10px}
+.eff-tr i{border-radius:3px;background:rgba(255,255,255,.1)}
+.eff-tr i:first-child{border-radius:6px 3px 3px 6px}.eff-tr i:last-of-type{border-radius:3px 6px 6px 3px}
+.eff-tr i.lo{background:linear-gradient(90deg,rgba(255,138,122,.55),rgba(232,194,90,.5))}
+.eff-tr i.ok{background:rgba(127,224,176,.5)}
+.eff-tr i.hi{background:linear-gradient(90deg,rgba(232,194,90,.5),rgba(255,138,122,.6))}
+.eff-tr b{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #14171d,0 0 0 6px var(--tc),0 6px 16px rgba(0,0,0,.5);animation:effin .8s cubic-bezier(.2,.9,.25,1.05) both}
+.eff-tr s{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:#fff;opacity:.75;animation:effin .8s cubic-bezier(.2,.9,.25,1) both}
+@keyframes effin{from{left:0;opacity:0}}
+.eff.sw .eff-tr b,.eff.sw .eff-tr s{animation:none}
+.eff-zn{display:flex;gap:3px;margin-top:11px;font:600 12.5px var(--ui);color:var(--t3)}
+.eff-zn span{white-space:nowrap}
+.eff-zn span:last-child:not(:only-child){text-align:right}.eff-zn span:nth-child(2):not(:last-child){text-align:center}
+.eff-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font:500 13.5px var(--ui);color:var(--t2);font-variant-numeric:tabular-nums}
+.eff-key span{display:flex;align-items:center;gap:6px}
+.eff-key em{font-style:normal;font-weight:700;color:var(--t1)}
+.eff-key b{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--tc)}.eff-key s{width:3px;height:12px;border-radius:2px;background:#fff;opacity:.75}
+.eff-say{font:600 15px/1.45 var(--ui);color:var(--t1);margin:16px 0 4px!important;text-wrap:pretty}
+.eff-s{display:flex;gap:14px;padding:15px 0;border-top:.5px solid var(--ln)}
+.eff-say+.eff-s{border-top:0}
+.eff-s>i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--t3)}
+.eff-s svg{width:16px;height:16px}
+.eff-s b{display:flex;align-items:center;gap:8px;font:700 15.5px var(--ui);color:var(--t2);min-height:20px}
+.eff-s u{text-decoration:none;font:700 12px var(--ui);color:#14171d;background:var(--tc);border-radius:999px;padding:2px 9px}
+.eff-s p{font:500 14.5px/1.55 var(--ui);color:var(--t2);margin-top:4px;text-wrap:pretty}
+.eff-s.on>i{background:color-mix(in srgb,var(--tc) 22%,transparent);color:var(--tc)}
+.eff-s.on b{color:#fff}.eff-s.on p{color:var(--t1)}
+.eff-go{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--sy);font:650 14.5px var(--ui);cursor:pointer;filter:brightness(1.25)}
+.eff-go span{font-size:18px}
+html.c2 #bd-body .bd-lab{font:700 17px var(--display);letter-spacing:-.015em;text-transform:none;color:var(--t1);align-items:center;margin-bottom:10px}
+html.c2 #bd-body .bd-lab>span:last-child:not(:first-child){font:500 13.5px var(--ui);letter-spacing:0;color:var(--t3)}
+html.c2 #bd-body .bd-fn{font-size:15px;font-weight:600}html.c2 #bd-body .bd-fv{font-size:14.5px}html.c2 #bd-body .bd-fn .amt,html.c2 #bd-body .bd-fv .pc{font-size:13px}
+html.c2 #bd-body .bd-foot,html.c2 #bd-body .bd-gap .gb,html.c2 #bd-body .bd-empty{font-size:14px;line-height:1.5}
+.en-sec{padding:24px 0 0}
+.en-sec+.en-sec{margin-top:26px;border-top:.5px solid var(--ln)}
+.en h4{font:700 20px/1.2 var(--display);letter-spacing:-.02em;color:var(--t1)}
+.en .en-sub{font:500 14px/1.5 var(--ui);color:var(--t2);margin:5px 0 8px;text-wrap:pretty}
+.en .en-end{margin-top:14px;color:var(--t3)}
+.en h5{display:flex;align-items:baseline;gap:8px;font:700 14.5px var(--ui);color:var(--t1);margin:18px 0 2px}
+.en h5 span{color:var(--t3);font-weight:600}
+.en button{font-family:var(--ui);color:inherit;text-align:left;background:none;border:0;cursor:pointer}
+.en-plan{list-style:none;margin:6px 0 0;padding:0}
+.en-plan li{display:flex;gap:14px;padding:13px 0}
+.en-plan li+li{border-top:.5px solid var(--ln)}
+.en-plan li>i{flex:none;width:26px;font:700 22px/1.1 var(--display);font-style:normal;color:var(--t3);font-variant-numeric:tabular-nums}
+.en-plan li:first-child>i{color:var(--ok)}
+.en-plan li>div{min-width:0;flex:1}
+.en-plan b{font:700 16px/1.3 var(--ui);color:var(--t1);margin-right:8px}
+.en-plan .en-am{font:500 13.5px var(--ui);color:var(--t3);white-space:nowrap}
+.en-plan p{font:500 14px/1.5 var(--ui);color:var(--t2);margin-top:3px}
+.en em{font-style:normal;font-weight:650;color:var(--t1)}
+.en .en-sys{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:11px 0}
+.en-sys+.en-sys{border-top:.5px solid var(--ln)}
+.en-art{flex:none;width:46px;height:46px;display:grid;place-items:center}
+.en-art svg{width:44px;height:44px;margin:0;cursor:inherit}
+.en-art .sa-wave{animation:none}
+.en-tx{flex:1;min-width:0;display:grid;gap:2px}
+.en-tx b{font:700 16px/1.3 var(--ui);color:var(--t1)}
+.en-tx small{font:500 13.5px/1.45 var(--ui);color:var(--t2);text-wrap:pretty}
+.en-pc{flex:none;font:700 21px var(--display);letter-spacing:-.02em;color:var(--tc);font-variant-numeric:tabular-nums}
+.en-pc s{text-decoration:none;font-size:13px;margin-left:1px;opacity:.8}
+.en .en-nut{display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;padding:13px 0;align-items:baseline}
+.en-nut+.en-nut{border-top:.5px solid var(--ln)}
+.en-nn{font:650 15.5px var(--ui);color:var(--t1)}
+.en-nv{font:500 13.5px var(--ui);color:var(--t3);font-variant-numeric:tabular-nums}
+.en-nv b{font-size:15px;font-weight:700;color:var(--tc)}
+.en-nut.t-ok .en-nv b{color:var(--t1)}
+.en-br{grid-column:1/-1;height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin:4px 0 2px}
+.en-br i{display:block;height:100%;border-radius:3px;background:var(--tc)}
+.en-nut small{grid-column:1/-1;font:500 13.5px/1.45 var(--ui);color:var(--t2)}
+.en-g+.en-g{border-top:.5px solid var(--ln)}
+.en .en-gh{display:grid;grid-template-columns:1fr 20px;gap:8px 10px;align-items:center;width:100%;padding:15px 0}
+.en-gh b{font:700 16px var(--ui);color:var(--t1)}
+.en-gh small{grid-column:1/-1;font:500 13.5px var(--ui);color:var(--t2)}
+.en-gh svg{width:18px;height:18px;color:var(--t3);transition:transform .3s}
+.en-g.open .en-gh svg{transform:rotate(180deg)}
+.en-seg{grid-column:1/-1;display:flex;gap:3px;height:6px}
+.en-seg i{flex:1;border-radius:3px;background:var(--tc)}.en-seg i.t-none{opacity:.5}
+.en-gb{padding:0 0 10px}
+.en-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font:500 13px var(--ui);color:var(--t3)}
+.en-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--tc);margin-right:6px}
+.en .en-back{display:flex;align-items:center;gap:6px;min-height:44px;margin:8px 0 0 -4px;padding:0;color:var(--t2);font:650 15px var(--ui)}
+.en-back svg{width:18px;height:18px}
+.en-hero{display:flex;align-items:center;gap:18px;padding:10px 0 4px}
+.en-hero .en-art{width:92px;height:92px}.en-hero .en-art svg{width:92px;height:92px}
+.en-hero strong{display:inline-block;font:700 34px/1.1 var(--display);letter-spacing:-.03em;color:var(--tc);margin:4px 7px 0 0}
+.en-hero small{font:500 14px var(--ui);color:var(--t2)}
+.en .en-why{font:500 15px/1.55 var(--ui);color:var(--t2);margin-top:12px;text-wrap:pretty}
+.en .en-sys:active,.en .en-nut:active,.en .en-gh:active{opacity:.6}
+@media (hover:hover){.en .en-sys:hover b,.en .en-nut:hover .en-nn,.en .en-gh:hover b{color:#fff}.en .en-sys:hover,.en .en-nut:hover{background:linear-gradient(90deg,transparent,rgba(255,255,255,.03) 20% 80%,transparent)}}
+@media (prefers-reduced-motion:reduce){.eff-tr b,.eff-tr s{animation:none}}
+html.ln-lock #breakdown-backdrop{z-index:9020}
+html.ln-lock #sysdet-backdrop{z-index:9010}
+.en-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.en-sup{margin-top:30px}
+.en-sup .en-plan p::first-letter{text-transform:uppercase}
+html.c2 #sysd-tips .dp-list,html.c2 #sysd-signs .dp-list{background:none;border:0;box-shadow:none;border-radius:0;margin:0;padding:0}
+html.c2 #sysd-tips .dp-li,html.c2 #sysd-signs .dp-li{background:none;padding:13px 0;font:500 15px/1.5 var(--ui);color:var(--t2)}
+html.c2 #sysd-tips .dp-li+.dp-li,html.c2 #sysd-signs .dp-li+.dp-li{border-top:.5px solid rgba(255,255,255,.08)}
+html.c2 .sx-fold.flat{background:none;padding:0;border-radius:0;border-top:.5px solid rgba(255,255,255,.08);border-bottom:.5px solid rgba(255,255,255,.08);margin:22px 0 0}
+html.c2 .sx-fold.flat summary{min-height:56px;padding:0;font-size:17px}
+html.c2 #de-tips-in .ptip{margin:0;padding:16px 0 16px 44px;border:0;border-radius:0;background:none;box-shadow:none}
+html.c2 #de-tips-in .ptip+.ptip{border-top:.5px solid rgba(255,255,255,.08)}
+html.c2 #de-tips-in .ptip::before{left:0;top:16px}
 </style>
 </head>
 <body>
@@ -6029,12 +6149,12 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
     <div id="sysd-missing"></div>
 
     <div class="dp-h">What helps it</div>
-    <div class="sx-card help"><div id="sysd-tips"></div></div>
+    <div id="sysd-tips"></div>
 
     <div id="sysd-super"></div>
     <button class="lib-sx" id="sysd-lib" type="button"><i class="ti ti-book" aria-hidden="true"></i><span>Every food for this system<s>Open in the Food library</s></span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
 
-    <details class="sx-fold"><summary><span>Signs of running short</span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
+    <details class="sx-fold flat"><summary><span>Signs of running short</span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
     <div id="sysd-signs"></div>
     <p class="dp-foot">General information, not a diagnosis. Plenty of things cause these. See a doctor if something keeps coming back.</p>
     </details>
@@ -6759,7 +6879,7 @@ window.addEventListener('error', function(){ setTimeout(window.hideBootSplash, 3
 </div>
 
 <script src="zxing.js" onerror="window.__zxingFailed=true"></script>
-<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "254";</script>
+<script>window.COACH_PACKETS = "packets.e1c06d1f51.txt"; window.COACH_VERSION = "256";</script>
 <script src="foods.96a332b7c2.js"></script>
 <script>
 /* v117: bulk food data is kept as plain text in the blocks above and read here,
@@ -9111,7 +9231,7 @@ const MICROS = [
   {k:'selenium',     n:'Selenium',     u:'ug', off:'selenium_100g',     mult:1000000, rda:{m:70,f:60},  ul:255},   // v230: EFSA 70 / UK 60; EFSA UL 255 (2023)
   {k:'copper',       n:'Copper',       u:'mg', off:'copper_100g',       mult:1000, rda:{m:1.6,f:1.3},   ul:5},    // v230: EFSA AI; EFSA UL 5
   {k:'manganese',    n:'Manganese',    u:'mg', off:'manganese_100g',    mult:1000, rda:{m:2.3,f:1.8},   ul:11},
-  {k:'iodine',       n:'Iodine',       u:'ug', off:'iodine_100g',       mult:1000000, rda:{m:150,f:150}, ul:1100},
+  {k:'iodine',       n:'Iodine',       u:'ug', off:'iodine_100g',       mult:1000000, rda:{m:150,f:150}, ul:600},
   {k:'chromium',     n:'Chromium',     u:'ug', off:'chromium_100g',     mult:1000000, rda:{m:35,f:25},   ul:null},
   {k:'molybdenum',   n:'Molybdenum',   u:'ug', off:'molybdenum_100g',   mult:1000000, rda:{m:45,f:45},   ul:2000},
   {k:'vitamin-a',    n:'Vitamin A',    u:'ug', off:'vitamin-a_100g',    mult:1000000, rda:{m:900,f:700}, ul:3000},
@@ -9341,7 +9461,7 @@ const SYSTEMS = [
  {k:'gut', ico:'\u{1F331}', n:'Gut and digestion',
   blurb:'Fibre is food for the bacteria in your colon as much as it is bulk. They are the ones making the compounds that keep the gut wall healthy.',
   does:{fiber:'Feeds gut bacteria and keeps things moving.',
-        freesugar:'Feeds the wrong end of that population.',
+        freesugar:'Added sugar, honey and juice. A lot of it upsets digestion.',
         sugar:'Total sugars, including what comes wrapped in fruit.',
         'vitamin-pp':'Normal function of the mucous membranes lining the gut.'}},
  {k:'energy', ico:'⚡', n:'Energy release',
@@ -9866,7 +9986,7 @@ function renderBreakdown(){
     '<div class="bd-bar"><div style="width:'+
       (target > 0 ? Math.max(1, Math.min(100, total/target*100)) : 0).toFixed(0)+
       '%; background:'+col+'"></div></div>';
-  let body = estimatedNote(spec) + nutrientInfoHTML(spec.k);
+  let body = estimatedNote(spec) + effHTML(spec, {sys: opts.sys, total: total / days, days: days, any: !!c.rows.length, now: opts.now !== false});
   if(days === 1 && (spec.trainBumped || spec.pufaSet)){
     body += '<div class="bd-foot" style="margin-top:10px; padding-top:0;">'+
       (spec.trainBumped
@@ -9982,11 +10102,12 @@ function renderBreakdown(){
       renderBreakdown();
     };
   });
+  effWire(document.getElementById('bd-body'));
   document.getElementById('bd-body').querySelectorAll('[data-nisys]').forEach(b=>{
     b.onclick = ()=>{
       const k = b.dataset.nisys;
       closeSheet('breakdown-backdrop');
-      setTimeout(()=>{ try{ openSystem(k, loadEntries(currentDate)); }catch(e){fault(e,'08-nutrient-breakdown:313')} }, HANDOFF);
+      setTimeout(()=>{ try{ openSystem(k, loadEntries(currentDate)); }catch(e){fault(e,'08-nutrient-breakdown:314')} }, HANDOFF);
     };
   });
   document.getElementById('bd-body').querySelectorAll('[data-bdrow]').forEach(b=>{
@@ -20148,28 +20269,6 @@ function estimatedNote(spec){
     'average; a day built on bread and rice runs lower, a day of meat, fish, eggs and dairy a '+
     'little higher.</div>';
 }
-function nutrientInfoHTML(key){
-  if(!key) return '';
-  const hits = SYSTEMS.filter(sy=>sy.does && sy.does[key]);
-  if(!hits.length) return '';
-  const seen = {};
-  const rows = hits.filter(sy=>{
-    const t = String(sy.does[key]).trim().toLowerCase();
-    if(seen[t]) return false;
-    seen[t] = 1;
-    return true;
-  });
-  return '<div class="bd-lab" style="margin-top:20px;"><span>What it does</span>'+
-    '<span>'+hits.length+' part'+(hits.length===1?'':'s')+' of you</span></div>'+
-    '<div class="ninfo">'+rows.map(sy=>'<div class="ninfo-r">'+
-      '<span class="ni-ico">'+sy.ico+'</span><div>'+
-      '<div class="ni-n">'+esc(sy.n)+'</div>'+
-      '<div class="ni-t">'+esc(sy.does[key])+'</div></div></div>').join('')+'</div>'+
-    (hits.length > 1
-      ? '<div class="ni-chips">'+hits.map(sy=>'<button data-nisys="'+esc(sy.k)+'">'+
-        sy.ico+' '+esc(sy.n)+'</button>').join('')+'</div>'
-      : '');
-}
 
 const WP_SHADES = ['#f2efd8','#f2e9b8','#eedd90','#e8cf68','#dfba45','#cf9f2e','#b8801f','#8f5a18'];
 const WP_SAYS = [
@@ -20692,8 +20791,8 @@ function openSystem(key, entries){
         const spec = r.spec;
         const unit = spec.u === 'ug' ? '\u00b5g' : spec.u;
         const tgt = Number(spec.target != null ? spec.target : (spec.rda && spec.rda.m));
-        return '<div class="sysd-r" data-sysrow="'+esc(r.k)+'"><div class="sysd-rt">'+
-          '<span class="sysd-rn" style="color:var(--text3)">'+esc(spec.n)+'</span>'+
+        return '<div class="sysd-r" data-sysnut="'+esc(r.k)+'" data-sysrow="'+esc(r.k)+'" style="cursor:pointer;"><div class="sysd-rt">'+
+          '<span class="sysd-rn" style="color:var(--text3)">'+esc(spec.n)+'<span class="nrev-chev">\u203a</span></span>'+
           '<span class="sysd-rv" style="color:var(--text3); font-weight:400;">not measured</span>'+
           '</div><div class="sysd-bar"></div>'+
           '<div class="sysd-d">'+esc(sys.does[r.k] || '')+
@@ -20721,7 +20820,7 @@ function openSystem(key, entries){
   document.querySelectorAll('#sysd-rows [data-sysnut]').forEach(row=>{
     row.onclick = ()=>{
       const spec = specForNutrient(row.dataset.sysnut, entries || []);
-      if(spec) openBreakdown(spec, entries || [], {});
+      if(spec) openBreakdown(spec, entries || [], {sys: key});
     };
   });
   document.getElementById('sysd-missing').innerHTML = st.gap.length
@@ -20729,7 +20828,7 @@ function openSystem(key, entries){
       '. The food data is missing, not the nutrient.</div>'
     : '';
   document.getElementById('sysd-missing').innerHTML +=
-    '<div class="sx-hint">Tap a nutrient to see where it came from.</div>';
+    '<div class="sx-hint">Tap a nutrient to see what too little or too much does here, and where yours came from.</div>';
   const sup = document.getElementById('sysd-super');
   if(sup){
     const paint = ()=>{
@@ -21199,7 +21298,7 @@ function sysTrend(key, n){
     days.forEach(x => x.es.forEach(e => { const k = Number(e.kcal) || 0; all += k; try{ if(novaFor(e).g === 4) upf += k; }catch(_){fault(_,'38b-system-trend:85')} }));
     const p = all ? Math.round(upf / all * 100) : 0;
     if(p >= 35) res.bad.push({t: 'Ultra-processed food', v: p + '%', w: p, p: p + '% of your calories. Less fibre and more additives than whole food.'});
-    else if(all && p <= 15) res.good.push({t: 'Mostly whole food', v: p + '%', w: 100 - p, p: 'Only ' + p + '% of your calories came from ultra-processed food.'});
+    else if(all && p <= 15) res.good.push({t: 'Mostly whole food', v: (100 - p) + '%', w: 100 - p, p: p ? 'Only ' + p + '% of your calories came from ultra-processed food.' : 'None of your calories came from ultra-processed food.'});
   }
   if(SX_TRAIN[key]){
     let s = 0;
@@ -21966,152 +22065,6 @@ function nrevNum(v){
   return v < 10 ? Math.round(v*10)/10 : fmt0(v);
 }
 function nrevUnit(u){ return u === 'ug' ? 'µg' : u; }
-function nutrientGroupCard(g, w){
-  const list = Object.keys(w.specMap).map(k=>w.specMap[k])
-    .filter(m=>nutrientGroupOf(m.k) === g && !m.unranged);
-  if(!list.length) return '';
-  const st = list.map(m=>{
-    const s = nutrientState(m, w.vals[m.k]);
-    return {m, s: s.s, pct: s.pct};
-  });
-  const n = x => st.filter(y=>y.s === x).length;
-  const bits = [];
-  if(n('ok'))   bits.push(n('ok') + ' fine');
-  if(n('low'))  bits.push(n('low') + ' low');
-  if(n('bad'))  bits.push(n('bad') + ' off');
-  if(n('none')) bits.push(n('none') + ' unmeasured');
-  const ORD = {ok:0, low:1, bad:2, none:3};
-  let html = '<div class="nrev-g" data-nrevg="'+esc(g)+'">'+
-    '<div class="nrev-gh"><span class="nrev-gn">'+esc(g)+'</span>'+
-    '<span class="nrev-gc">'+st.length+' &middot; '+(nrevOpen[g] ? 'hide' : 'show')+'</span></div>'+
-    '<div class="nrev-stack">'+
-      st.slice().sort((a,b)=>ORD[a.s] - ORD[b.s])
-        .map(x=>'<i style="flex:1; background:'+NREV_COL[x.s]+'"></i>').join('')+
-    '</div><div class="nrev-gc" style="margin-top:7px;">'+esc(bits.join(' · '))+'</div>';
-  if(nrevOpen[g]){
-    html += '<div class="nrev-rows">' + st.sort((a,b)=>ORD[a.s] - ORD[b.s] || a.pct - b.pct)
-      .map(x=>{
-        const v = w.vals[x.m.k];
-        return '<div class="nrev-r"><i class="nrev-dot" style="background:'+NREV_COL[x.s]+'"></i>'+
-          '<span class="nrev-n">'+esc(x.m.n)+'</span>'+
-          (x.s === 'none'
-            ? '<span class="nrev-v" style="color:var(--text3)">'+
-              (((typeof isSourceless === 'function') && isSourceless(x.m.k)) ? 'no source yet' : 'not measured')+'</span>'
-            : '<span class="nrev-v"><b>'+nrevNum(v)+'</b> / '+(x.m.limit ? 'max ' : '')+
-              nrevNum(nrevTarget(x.m))+' '+esc(nrevUnit(x.m.u))+'</span>')+
-          '<span class="nrev-b"><i style="width:'+Math.min(100, x.pct).toFixed(0)+
-            '%; background:'+NREV_COL[x.s]+'"></i></span></div>';
-      }).join('') + '</div>';
-  }
-  return html + '</div>';
-}
-function nrevFoodChips(key){
-  const f = foodsRichIn(key, 2);
-  if(!f.length) return '';
-  return '<div class="nrev-f">'+f.map(x=>'<span><b>'+esc(x.name)+'</b> '+
-    x.portion+'g = '+Math.round(x.share*100)+'%</span>').join('')+'</div>';
-}
-function nutrientActions(w, label, opts){
-  opts = opts || {};
-  const st = Object.keys(w.specMap).map(k=>w.specMap[k]).filter(m=>!m.unranged)
-    .map(m=>{ const s = nutrientState(m, w.vals[m.k]); return {m, s:s.s, pct:s.pct}; });
-  const over = st.filter(x=>x.s === 'bad' && x.m.limit && !x.m.info);
-  const short = st.filter(x=>x.s === 'low' || (x.s === 'bad' && !x.m.limit))
-                  .sort((a,b)=>a.pct - b.pct).slice(0, opts.compact ? 99 : 3);
-  const noneAll = st.filter(x=>x.s === 'none');
-  const noSourceAll = noneAll.filter(x=>(typeof isSourceless === 'function') && isSourceless(x.m.k));
-  let gone = noneAll.filter(x=>noSourceAll.indexOf(x) < 0).slice(0, 3);
-  let html = '';
-  if(over.length){
-    html += '<div class="section-title">Over the line</div>';
-    over.forEach(x=>{
-      html += '<div class="nrev-fix"><div class="nrev-fh">'+esc(x.m.n)+'</div>'+
-        '<div class="nrev-fs">'+nrevNum(w.vals[x.m.k])+' '+esc(nrevUnit(x.m.u))+' '+esc(label)+
-        ', against a ceiling of '+nrevNum(nrevTarget(x.m))+'.'+
-        (x.m.k === 'sodium' ? ' Most of it is in bread, sauces and anything cured — not the salt pot.' : '')+
-        '</div></div>';
-    });
-  }
-  if(short.length && opts.compact){
-    html += '<div class="nrev-sec"><div class="nrev-sh">Under where you want it</div>'+
-      '<div class="rv-card" style="padding:4px 14px;">'+short.map(x=>{
-        const best = foodsRichIn(x.m.k, 1)[0];
-        return '<div class="under-r"><span class="under-n"><i class="nrev-dot" style="background:'+
-          (x.s === 'bad' ? 'var(--danger)' : 'var(--caution)')+'"></i>'+esc(x.m.n)+'</span>'+
-          '<span class="under-p">'+Math.round(x.pct)+'%</span>'+
-          (best ? '<span class="under-f">'+esc(best.name)+' <s>'+best.portion+'g</s></span>' : '')+
-          '</div>';
-      }).join('')+'</div></div>';
-  } else if(short.length){
-    html += '<div class="section-title">Under where you want it</div>';
-    html += combinedFixesHTML(w, label);
-    if(html.indexOf('nrev-combo-h') >= 0){
-      html += '<div class="nrev-combo-h" style="margin-top:14px;">One at a time</div>';
-    }
-    short.forEach(x=>{
-      html += '<div class="nrev-fix"><div class="nrev-fh">'+esc(x.m.n)+' — '+
-        Math.round(x.pct)+'% of target</div>'+
-        '<div class="nrev-fs">'+nrevNum(w.vals[x.m.k])+' of '+nrevNum(nrevTarget(x.m))+' '+
-        esc(nrevUnit(x.m.u))+' '+esc(label)+'.</div>'+ nrevFoodChips(x.m.k) +'</div>';
-    });
-  }
-  const noSource = noSourceAll;
-  if(noSource.length){
-    html += '<div class="section-title">COACH cannot see these yet</div>'+
-      '<p class="nrev-note">'+esc(noSource.map(x=>x.m.n).join(', '))+
-      ': no figures in COACH\u2019s food tables. The USDA key in Settings fills '+(noSource.length > 1 ? 'them' : 'it')+' in.</p>';
-  }
-  if(gone.length){
-    html += '<div class="section-title">Never measured</div>'+
-      '<p class="nrev-note">Unknown, not low: nothing you logged had a figure for these. '+
-      'The foods below cover them anyway.</p>';
-    gone.forEach(x=>{
-      const chips = foodsRichIn(x.m.k, 2);
-      html += '<div class="nrev-fix"><div class="nrev-fh">'+esc(x.m.n)+'</div>'+
-        '<div class="nrev-fs">'+(x.m.limit
-          ? 'A ceiling of '+nrevNum(nrevTarget(x.m))+' '+esc(nrevUnit(x.m.u))+
-            ' a day, and nothing you logged declared it. Worth knowing where it hides:'
-          : 'Target '+nrevNum(nrevTarget(x.m))+' '+esc(nrevUnit(x.m.u))+' a day.')+'</div>'+
-        (chips.length
-          ? '<div class="nrev-f">'+chips.map(c=>'<span><b>'+esc(c.name)+'</b>'+
-              (x.m.limit ? '' : ' '+c.portion+'g = '+Math.round(c.share*100)+'%')+
-              '</span>').join('')+'</div>'
-          : '<div class="nrev-fs" style="margin-top:6px;">Nothing in the food tables carries a '+
-            'figure for this yet — a USDA key in settings fills it.</div>')+'</div>';
-    });
-  }
-  return html;
-}
-function nutrientSystems(w, dates){
-  const rows = SYSTEMS.map(s=>{
-    const seen = s.all.filter(k=>w.specMap[k] && w.vals[k] != null);
-    const cov = seen.length / s.all.length;
-    let pct = null;
-    if(seen.length){
-      pct = Math.round(seen.reduce((a,k)=>{
-        const m = w.specMap[k], x = nutrientState(m, w.vals[k]);
-        return a + (m.limit ? Math.max(0, 100 - Math.max(0, x.pct - 100)) : Math.min(100, x.pct));
-      }, 0) / seen.length);
-    }
-    return {s, pct, cov, seen: seen.length, total: s.all.length,
-            trust: cov >= SYSTEM_COVERAGE_OK};
-  }).sort((a,b)=>{
-    const au = (!a.trust || a.pct === null), bu = (!b.trust || b.pct === null);
-    return (au - bu) || (a.pct - b.pct);
-  });
-  return '<div class="rv-card" style="padding:4px 14px;">'+rows.map(r=>{
-    const col = (!r.trust || r.pct === null) ? 'var(--border)'
-      : r.pct >= 80 ? 'var(--accent)' : r.pct >= 55 ? 'var(--caution)' : 'var(--danger)';
-    return '<div class="nrev-sys" data-nrevsys="'+esc(r.s.k)+'">'+
-      '<span class="nrev-si">'+r.s.ico+'</span>'+
-      '<span class="nrev-sn">'+esc(r.s.n)+'</span>'+
-      '<span class="nrev-sb"><i style="width:'+
-        ((!r.trust || r.pct === null) ? r.cov * 100 : r.pct)+'%; background:'+col+'"></i></span>'+
-      '<span class="nrev-sp" style="color:'+((!r.trust || r.pct === null) ? 'var(--text3)' : col)+'">'+
-        ((!r.trust || r.pct === null) ? '—' : r.pct+'%')+'</span>'+
-      '<span class="nrev-sc">›</span></div>';
-  }).join('')+'</div>';
-}
 const FOOD_NOT_A_DISH = /\b(flour|beverage base|drink powder|lecithin|wattle|lupin|uncooked|giblets|gelatin|bran, |wheatgerm|wheat germ|germ,|meal,|protein isolate|powder)\b/i;
 const FOOD_MEATY = /\b(beef|lamb|pork|chicken|turkey|liver|kidney|mince|steak|bacon|sausage|duck|venison|veal|salmon|squid|cod|tuna|prawn|prawns|mackerel|haddock|trout|scallop|scallops|octopus|mussel|mussels)\b/i;
 const FOOD_OFFAL = /\b(liver|kidney|kidneys|heart|tongue|tripe|pate|p\u00e2t\u00e9|sweetbread|giblet)\b/i;
@@ -22209,18 +22162,12 @@ function superFoodsHTML(sysKey){
   if(!list.length) return '';
   const spec = systemSpecs([]);
   const nm = k => k === 'protein' ? 'protein' : (spec[k] ? spec[k].n : k);
-  return '<div class="section-title shufh"><span>Best all-rounders for this</span>'+
-    '<button class="shufb" data-shufsys="'+esc(sysKey)+'">'+
+  return '<div class="en en-sup"><div class="en-hd"><h4>Best all-rounders for this</h4><button class="shufb" data-shufsys="'+esc(sysKey)+'">'+
     '<i class="ti ti-arrows-shuffle" aria-hidden="true"></i>Shuffle</button></div>'+
-    '<p class="nrev-note">The foods that cover the most of what this part of you needs in one '+
-    'normal portion — not the richest source of any single nutrient.</p>'+
-    list.map(f=>'<div class="nrev-fix"><div class="nrev-fh">'+esc(f.name)+
-      ' <span style="color:var(--text3); font-weight:400;">'+f.portion+'g</span></div>'+
-      '<div class="nrev-fs">Covers '+f.hits.length+' of its '+f.of+' nutrients at a fifth of '+
-      'your daily target or more.</div>'+
-      '<div class="nrev-f">'+f.hits.slice(0, 6).map(x=>
-        '<span><b>'+esc(nm(x.k))+'</b> '+Math.round(Math.min(x.share, 9.99) * 100)+'%</span>').join('')+
-      '</div></div>').join('');
+    '<p class="en-sub">One normal portion of these covers the most of what this part of you needs.</p><ol class="en-plan">'+
+    list.map((f, i)=>'<li><i>'+(i + 1)+'</i><div><b>'+esc(f.name)+'</b><span class="en-am">'+f.portion+' g</span>'+
+      '<p>'+f.hits.slice(0, 5).map(x=>esc(nutShort({n: nm(x.k)}))+' <em>'+Math.round(Math.min(x.share, 9.99) * 100)+'%</em>').join(', ')+
+      (f.hits.length > 5 ? ' and '+(f.hits.length - 5)+' more' : '')+' of your day.</p></div></li>').join('')+'</ol></div>';
 }
 function specForNutrient(k, entries){
   if(k === 'protein'){
@@ -22295,23 +22242,6 @@ function combinedFixes(w, n){
     }
   }
   return {gaps: gaps, foods: picked};
-}
-function combinedFixesHTML(w, label){
-  const r = combinedFixes(w, 3);
-  if(!r.foods.length) return '';
-  const total = r.gaps.length;
-  return '<div class="nrev-combo-h">Best fixes, all at once</div>'+
-    '<p class="nrev-note">You were short on '+total+' things '+esc(label)+'. These cover the most '+
-    'of them in one normal portion. Percentages are how much of what you were <b>missing</b> '+
-    'each one makes up.</p>'+
-    r.foods.map((f, i)=>'<div class="nrev-fix nrev-combo'+(i === 0 ? ' top' : '')+'">'+
-      '<div class="nrev-fh">'+esc(f.name)+' <span style="color:var(--text3); font-weight:400;">'+
-        f.portion+'g &middot; '+f.kcal+' kcal</span></div>'+
-      '<div class="nrev-fs">Helps with <b style="color:var(--text)">'+f.helps.length+' of your '+
-        total+'</b> gaps.</div>'+
-      '<div class="nrev-f">'+f.helps.map(x=>'<span><b>'+esc(x.n)+'</b> '+
-        (x.closes >= 1 ? 'all of it' : Math.round(x.closes * 100)+'%')+'</span>').join('')+
-      '</div></div>').join('');
 }
 function systemStandings(w){
   return SYSTEMS.map(s=>{
@@ -22432,153 +22362,6 @@ function reviewPlan(w, n, opts){
   }
   return {gaps: gapKeys.map(k=>gaps[k]), foods: picked, weak: weak};
 }
-const TONE_COL = {red:'var(--danger)', yellow:'var(--caution)', green:'var(--accent)', grey:'var(--border)'};
-function planFoodCard(f, i, totalGaps){
-  return '<div class="plan-food'+(i === 0 ? ' top' : '')+'">'+
-    '<div class="plan-fh"><span class="plan-rank">'+(i + 1)+'</span>'+
-      '<span class="plan-fn">'+esc(f.name)+'</span>'+
-      '<span class="plan-fp">'+f.portion+'g &middot; '+f.kcal+' kcal</span></div>'+
-    (f.systems.length
-      ? '<div class="plan-sys">'+f.systems.map(s=>'<span>'+s.ico+' '+esc(s.n)+'</span>').join('')+'</div>'
-      : '')+
-    '<div class="nrev-f">'+f.helps.slice(0, 4).map(x=>'<span'+(x.sev === 2 ? ' class="sev"' : '')+'><b>'+
-      esc(x.n)+'</b> '+(x.closes >= 1 ? '\u2713' : Math.round(x.closes * 100)+'%')+'</span>').join('')+
-      (f.helps.length > 4 ? '<span class="more">+'+(f.helps.length - 4)+' more</span>' : '')+
-    '</div></div>';
-}
-function reviewPlanHTML(w, label){
-  const r = reviewPlan(w, 4);
-  if(!r.gaps.length){
-    return '<div class="nrev-sec"><div class="nrev-sh">Your plan</div>'+
-      '<p class="nrev-sub">Nothing measured came up short '+esc(label)+'. Keep doing what you are doing.</p></div>';
-  }
-  if(!r.foods.length) return '';
-  return '<div class="nrev-sec"><div class="nrev-sh">Your plan</div>'+
-    '<p class="nrev-sub"><b>'+r.gaps.length+' nutrient'+(r.gaps.length === 1 ? '' : 's')+' short.</b> Add these, top first.<br>'+
-    '<span style="color:var(--text2)">\u2713 fills it &middot; % of the gap per portion &middot; red = badly short</span></p>'+
-    r.foods.map((f, i)=>planFoodCard(f, i, r.gaps.length)).join('')+'</div>';
-}
-function reviewWeakAreasHTML(w, label){
-  const stand = systemStandings(w).filter(x=>x.tone === 'red' || x.tone === 'yellow')
-    .sort((a,b)=>(a.tone === b.tone ? a.pct - b.pct : (a.tone === 'red' ? -1 : 1)));
-  if(!stand.length) return '';
-  return '<div class="nrev-sec"><div class="nrev-sh">Parts of you that need work</div>'+
-    '<p class="nrev-sub">Worst first. Tap one for the full breakdown.</p>'+
-    stand.map(x=>{
-      const own = x.short.length
-        ? reviewPlan(w, 2, {only: x.short.map(s=>s.k)}).foods
-        : [];
-      const dragging = x.short.slice(0, 4).map(s=>'<span style="color:'+
-        (s.sev === 2 ? 'var(--danger)' : 'var(--caution)')+'">'+esc(s.m.n)+' '+s.pct+'%</span>').join(', ');
-      return '<div class="weak-card" data-nrevsys="'+esc(x.s.k)+'" style="border-left-color:'+TONE_COL[x.tone]+'">'+
-        '<div class="weak-h"><span class="weak-i">'+x.s.ico+'</span>'+
-          '<span class="weak-n">'+esc(x.s.n)+'</span>'+
-          '<span class="weak-p" style="color:'+TONE_COL[x.tone]+'">'+x.pct+'%</span>'+
-          '<span class="nrev-sc">›</span></div>'+
-        (dragging ? '<div class="weak-d">Held back by '+dragging+'</div>' : '')+
-        (own.length ? '<div class="weak-f"><span class="weak-fl">Start with</span>'+
-          own.map(f=>'<b>'+esc(f.name)+'</b> <s>'+f.portion+'g</s>').join(' <i>or</i> ')+'</div>' : '')+
-        '</div>';
-    }).join('')+'</div>';
-}
-function nutrientSystemHTML(key, w, label){
-  const s = SYSTEMS.filter(x=>x.k === key)[0];
-  if(!s) return '';
-  const ORD = {bad:0, low:1, none:2, ok:3};
-  const st = s.all.map(k=>{
-    const m = w.specMap[k];
-    if(!m) return null;
-    const x = nutrientState(m, w.vals[k]);
-    return {m, k, s:x.s, pct:x.pct, v:w.vals[k]};
-  }).filter(x=>x).sort((a,b)=>ORD[a.s] - ORD[b.s] || a.pct - b.pct);
-  const seen = st.filter(x=>x.s !== 'none');
-  const cov = st.length ? seen.length / st.length : 0;
-  const trust = cov >= SYSTEM_COVERAGE_OK;
-  const pct = seen.length ? Math.round(seen.reduce((a,x)=>
-    a + (x.m.limit ? Math.max(0, 100 - Math.max(0, x.pct - 100)) : Math.min(100, x.pct)), 0) / seen.length) : null;
-  const col = (!trust || pct === null) ? 'var(--border)'
-    : pct >= 80 ? 'var(--accent)' : pct >= 55 ? 'var(--caution)' : 'var(--danger)';
-  let html = '<button class="nrev-back" id="nrev-back">← Back to the review</button>'+
-    '<div class="rv-card"><div style="display:flex; align-items:center; gap:13px;">'+
-    '<span style="font-size:29px;">'+s.ico+'</span><div>'+
-    '<div style="font-size:17px; font-weight:700;">'+esc(s.n)+'</div>'+
-    '<div style="font-size:11.5px; color:var(--text3); margin-top:3px;">'+
-      ((pct === null) ? 'Nothing measurable yet'
-        : trust ? pct+'% fuelled '+esc(label)
-                : 'Too little measured to put a number on it')+
-      ' · '+seen.length+' of '+st.length+' visible</div></div></div>'+
-    '<div class="nrev-b" style="width:100%; height:6px; margin-top:12px;">'+
-      '<i style="width:'+((trust && pct !== null) ? pct : cov*100)+'%; background:'+col+'"></i></div>'+
-    '<p style="font-size:12.5px; color:var(--text2); line-height:1.55; margin:12px 0 0;">'+
-      esc(s.blurb)+'</p></div>';
-  html += '<div class="section-title">Every nutrient it needs</div>'+
-    '<div class="rv-card">' + st.map(x=>{
-      const c = NREV_COL[x.s];
-      const needsFood = (x.s === 'low' || x.s === 'none' || (x.s === 'bad' && !x.m.limit));
-      return '<div class="nrev-nr" data-nrevnut="'+esc(x.k)+'"><div class="nrev-nt">'+
-        '<span class="nrev-nn"><i class="nrev-dot" style="background:'+c+'"></i>'+esc(x.m.n)+
-          (x.s === 'none' ? '' : '<span class="nrev-chev">\u203a</span>')+'</span>'+
-        (x.s === 'none'
-          ? '<span class="nrev-v" style="color:var(--text3)">not measured</span>'
-          : '<span class="nrev-v"><b style="color:'+(x.s === 'ok' ? 'var(--text)' : c)+'">'+
-            nrevNum(x.v)+'</b> / '+(x.m.limit ? 'max ' : '')+nrevNum(nrevTarget(x.m))+' '+
-            esc(nrevUnit(x.m.u))+'</span>')+'</div>'+
-        '<div class="nrev-b"><i style="width:'+Math.min(100, x.pct).toFixed(0)+
-          '%; background:'+c+'"></i></div>'+
-        '<div class="nrev-nd">'+esc(s.does[x.k] || '')+'</div>'+
-        (needsFood && !x.m.limit ? nrevFoodChips(x.k) : '')+'</div>';
-    }).join('') + '</div>';
-  const gaps = st.filter(x=>x.s === 'none').length;
-  if(gaps){
-    html += '<p class="nrev-note">'+gaps+' of these had no figure in anything you logged, so '+
-      'the percentage above is built on the rest. That is a logging gap, not a shortfall — '+
-      'they could be fine.</p>';
-  }
-  html += '<p class="nrev-note">Tap a nutrient to see which foods it came from.</p>';
-  return html + superFoodsHTML(key);
-}
-function nutrientReviewHTML(w, label){
-  return '<div class="nrev-wrap">'+
-    reviewPlanHTML(w, label)+
-    reviewWeakAreasHTML(w, label)+
-    '<div class="nrev-sec"><div class="nrev-sh">Every part of you</div>'+
-      '<p class="nrev-sub">Tap any of them for its nutrients, what each does, and where yours came from.</p>'+
-      nutrientSystems(w)+'</div>'+
-    '<div class="nrev-sec"><div class="nrev-sh">Every nutrient, '+esc(label === 'today' ? 'today' : 'per day')+'</div>'+
-      NREV_GROUPS.map(g=>nutrientGroupCard(g, w)).join('')+
-      '<div class="nrev-leg">'+
-        '<span><i style="background:var(--accent)"></i>in range</span>'+
-        '<span><i style="background:var(--caution)"></i>a bit under</span>'+
-        '<span><i style="background:var(--danger)"></i>well off</span>'+
-        '<span><i style="background:var(--border)"></i>not measured</span></div></div>'+
-    '<div class="nrev-sec">'+nutrientActions(w, label, {compact: true})+'</div>'+
-    '</div>';
-}
-function wireNutrientReview(root, w, label, redraw){
-  if(!root) return;
-  root.querySelectorAll('[data-nrevg]').forEach(el=>{
-    el.onclick = ()=>{ const g = el.dataset.nrevg; nrevOpen[g] = !nrevOpen[g]; redraw(); };
-  });
-  root.querySelectorAll('[data-nrevsys]').forEach(el=>{
-    el.onclick = ()=>{
-      root.innerHTML = nutrientSystemHTML(el.dataset.nrevsys, w, label);
-      root.scrollIntoView({block:'start'});
-      const back = root.querySelector('#nrev-back');
-      if(back) back.onclick = redraw;
-      root.querySelectorAll('[data-nrevnut]').forEach(r=>{
-        r.onclick = ()=>{
-          const spec = specForNutrient(r.dataset.nrevnut, w.entries || []);
-          if(!spec) return;
-          openBreakdown(spec, w.entries || [], {
-            days: Math.max(1, w.days || 1),
-            label: label === 'today' ? 'Today' : 'Last '+(w.days || 1)+' days',
-            noEdit: label !== 'today'
-          });
-        };
-      });
-    };
-  });
-}
 function rvProteinNow(s){
   if(!s.days.some(d => d && d.verdict && 'protein' in d.verdict) || s.days.some(d => d && d.pFloor)) return s;
   const out = Object.assign({}, s);
@@ -22654,7 +22437,7 @@ function runMonthlyReview(){
   const review = { week: s.week, month: true, reviewed: todayYMD(),
                    text: reviewText(s), change: null, stats: s };
   pushMonthReview(review);
-  try{ markReviewButton('month'); }catch(e){fault(e,'40-reviews:1382')}
+  try{ markReviewButton('month'); }catch(e){fault(e,'40-reviews:1025')}
   return review;
 }
 const REVIEW_BTN_KEY = 'coachreviewbtn';
@@ -22677,7 +22460,7 @@ function renderReviewPills(){
   if(m.month === today && loadMonthReviews().length){
     const r = loadMonthReviews()[0];
     let label = 'Monthly review';
-    try{ label = monthLabel(r.week).split(' ')[0] + ' review'; }catch(e){fault(e,'40-reviews:1410')}
+    try{ label = monthLabel(r.week).split(' ')[0] + ' review'; }catch(e){fault(e,'40-reviews:1053')}
     pills.push('<button class="rv-pill month" data-rvp="month"><i class="ti ti-calendar" aria-hidden="true"></i>'+
                '<span>'+esc(label)+'</span><i class="ti ti-chevron-right rv-go" aria-hidden="true"></i></button>');
   }
@@ -22815,11 +22598,11 @@ function reviewCalendarHTML(shown, monthly){
 function wireReviewCalendar(){
   document.querySelectorAll('#review-body [data-rvday]').forEach(b=>{
     b.onclick = ()=>{
-      try{ tick(); }catch(e){fault(e,'40-reviews:1587')}
+      try{ tick(); }catch(e){fault(e,'40-reviews:1230')}
       currentDate = parseYMD(b.dataset.rvday);
       closeSheet('review-backdrop');
       try{ switchView('day'); }catch(err){ renderDay(); }
-      try{ renderDay(); window.scrollTo(0, 0); }catch(err){fault(err,'40-reviews:1591')}
+      try{ renderDay(); window.scrollTo(0, 0); }catch(err){fault(err,'40-reviews:1234')}
     };
   });
 }
@@ -22878,7 +22661,7 @@ function reviewBodyHTML(shown, monthly){
           (tr.missed.length && tr.missed.length < 7 ? '<br><span style="color:var(--text2)">Not trained: ' + esc(tr.missed.join(', ')) + '</span>' : '') + '</p>';
       }
     }
-  }catch(e){fault(e,'40-reviews:1656')}
+  }catch(e){fault(e,'40-reviews:1299')}
   let wl = 'No weigh-ins.';
   if(s.weighIns){
     const wbits = [s.latestKg ? 'now <b>' + s.latestKg + ' kg</b>' : ''];
@@ -22971,7 +22754,7 @@ function wireReviewUpdate(shown){
         : 'Updated — nothing had changed since this review was made.';
       note.classList.add('on');
     }
-    try{ buzz(); }catch(e){fault(e,'40-reviews:1761')}
+    try{ buzz(); }catch(e){fault(e,'40-reviews:1404')}
   };
 }
 function rvFoldify(root, top){
@@ -23043,18 +22826,18 @@ function renderReviewSheet(current){
     const newest = (monthly ? currentMonthReview() : currentWeekReview()) || reviews[0];
     if(newest && String(newest.week) === String(shown.week)) html += reviewBackupHTML();
     body.innerHTML = html;
-    try{ rvFoldify(body, true); }catch(e){fault(e,'40-reviews:1846')}
+    try{ rvFoldify(body, true); }catch(e){fault(e,'40-reviews:1489')}
     const nbox = document.getElementById('review-nutrients');
     if(nbox) nbox.innerHTML = '<p class="rvx-p" style="color:var(--text3);">Working out nutrients…</p>';
     const token = (renderReviewSheet._tok = (renderReviewSheet._tok || 0) + 1);
     afterPaint(()=>{
       if(token !== renderReviewSheet._tok) return;
-      try{ drawReviewNutrients(shown); }catch(e){fault(e,'40-reviews:1855')}
-      try{ rvFoldify(document.getElementById('review-nutrients'), false); }catch(e){fault(e,'40-reviews:1856')}
+      try{ drawReviewNutrients(shown); }catch(e){fault(e,'40-reviews:1498')}
+      try{ rvFoldify(document.getElementById('review-nutrients'), false); }catch(e){fault(e,'40-reviews:1499')}
       afterPaint(()=>{
         if(token !== renderReviewSheet._tok) return;
         const slot = document.getElementById('rv-tips-slot');
-        if(slot){ try{ slot.innerHTML = rvTips(shown); rvFoldify(slot, false); }catch(e){fault(e,'40-reviews:1860')} }
+        if(slot){ try{ slot.innerHTML = rvTips(shown); rvFoldify(slot, false); }catch(e){fault(e,'40-reviews:1503')} }
       });
     });
     wireReviewBackup();
@@ -24868,7 +24651,12 @@ function museSyncState(){
     ? s
     : {enabled:false, version:0, sha:null, snapshot:null, lastSync:null, lastError:null, conflicts:[]};
 }
-function museSyncSaveState(s){ try{ lsSet(MUSE_SYNC_STATE_KEY, JSON.stringify(s)); }catch(e){fault(e,'44-muse-sync:122')} }
+var museSyncPast = {};
+function museSyncPassed(h, now){ if(!h || h === now) return; museSyncPast[h] = Date.now(); Object.keys(museSyncPast).forEach(function(k){ if(Date.now() - museSyncPast[k] > 18e4) delete museSyncPast[k]; });
+  try{ sessionStorage.setItem('coachmusesync-past', JSON.stringify(museSyncPast)); }catch(e){fault(e,'44-muse-sync:127')} }
+try{ museSyncPast = JSON.parse(sessionStorage.getItem('coachmusesync-past')) || {}; }catch(e){fault(e,'44-muse-sync:128')}
+function museSyncOld(h){ return h !== museSyncState().head && !!museSyncPast[h] && Date.now() - museSyncPast[h] < 18e4; }
+function museSyncSaveState(s){ try{ var was = museSyncState().head; if(s.head && was !== s.head){ delete museSyncPast[s.head]; museSyncPassed(was, s.head); } }catch(e){fault(e,'44-muse-sync:130')} try{ lsSet(MUSE_SYNC_STATE_KEY, JSON.stringify(s)); }catch(e){fault(e,'44-muse-sync:130')} }
 function museSyncToken(){
   try{ return CS.getItem(MUSE_SYNC_TOKEN_KEY) || null; }catch(e){ return null; }
 }
@@ -24918,7 +24706,7 @@ function museSyncEnsureIds(){
       c.id = museSyncUid(); c.upd = Date.now();
       return c;
     });
-    try{ saveEntries(parseYMD(ds), stamped); }catch(e){fault(e,'44-muse-sync:183')}
+    try{ saveEntries(parseYMD(ds), stamped); }catch(e){fault(e,'44-muse-sync:191')}
   });
 }
 function museSyncDayDates(){
@@ -24931,7 +24719,7 @@ function museSyncDayDates(){
          k.indexOf('caloriecomplete:') === 0 || k.indexOf('calorietrain:') === 0)
         out[k.slice(k.indexOf(':') + 1)] = 1;
     }
-  }catch(e){fault(e,'44-muse-sync:197')}
+  }catch(e){fault(e,'44-muse-sync:205')}
   return Object.keys(out).sort();
 }
 function museSyncDayLocal(ds){
@@ -24948,8 +24736,8 @@ function museSyncDayLocal(ds){
   var ml = 0;
   try{ ml = waterMl(d); }catch(e){ ml = 0; }
   if(ml > 0) day.waterMl = ml;
-  try{ if(isDayComplete(ds)) day.complete = true; }catch(e){fault(e,'44-muse-sync:215')}
-  try{ if(isTrainingDay(d)) day.training = true; }catch(e){fault(e,'44-muse-sync:216')}
+  try{ if(isDayComplete(ds)) day.complete = true; }catch(e){fault(e,'44-muse-sync:223')}
+  try{ if(isTrainingDay(d)) day.training = true; }catch(e){fault(e,'44-muse-sync:224')}
   return day;
 }
 function museSyncPackLocal(bare){
@@ -24988,7 +24776,7 @@ function museSyncStoreLocal(){
       }
       out[k] = kept.v;
     }
-  }catch(e){fault(e,'44-muse-sync:285')}
+  }catch(e){fault(e,'44-muse-sync:293')}
   return out;
 }
 function museSyncStoreRaw(v){
@@ -24999,8 +24787,8 @@ function museSyncWorkoutsLocal(){
   var out = {};
   try{
     var idx = JSON.parse(CS.getItem('coachtrain:idx') || '[]') || [];
-    idx.forEach(function(w){ try{ var x = JSON.parse(CS.getItem('coachtrain:w:' + w.id)); if(x && x.id) out[x.id] = x; }catch(e){fault(e,'44-muse-sync:296')} });
-  }catch(e){fault(e,'44-muse-sync:297')}
+    idx.forEach(function(w){ try{ var x = JSON.parse(CS.getItem('coachtrain:w:' + w.id)); if(x && x.id) out[x.id] = x; }catch(e){fault(e,'44-muse-sync:304')} });
+  }catch(e){fault(e,'44-muse-sync:305')}
   return out;
 }
 function museSyncInsights(){
@@ -25008,8 +24796,8 @@ function museSyncInsights(){
   try{
     var t = targetsFor(new Date());
     o.todayTargets = {kcal: t.kcal, protein: t.protein, carbs: t.carbs, fat: t.fat};
-  }catch(e){fault(e,'44-muse-sync:306')}
-  try{ o.hydrationTargetMl = hydTarget(new Date()); }catch(e){fault(e,'44-muse-sync:307')}
+  }catch(e){fault(e,'44-muse-sync:314')}
+  try{ o.hydrationTargetMl = hydTarget(new Date()); }catch(e){fault(e,'44-muse-sync:315')}
   try{
     if(typeof trUsage === 'function'){
       var ranks = [], bests = {};
@@ -25027,9 +24815,9 @@ function museSyncInsights(){
       o.muscles = mm;
       o.rankSource = 'Strength Level standards (strengthlevel.com) by sex and bodyweight';
       try{ var fs = trFuelStats(); o.fuelAndEnergy = {ratedSessions: fs.n, withFuelLog: fs.fuelled, avgEnergy: fs.base == null ? null : Math.round(fs.base * 100) / 100,
-        byWhenEaten: fs.when, byCarbs: fs.carbs, byFood: fs.foods, note: 'avg = mean energy 1-5; n = sessions. Groups under 3 sessions mean little.'}; }catch(e){fault(e,'44-muse-sync:326')}
+        byWhenEaten: fs.when, byCarbs: fs.carbs, byFood: fs.foods, note: 'avg = mean energy 1-5; n = sessions. Groups under 3 sessions mean little.'}; }catch(e){fault(e,'44-muse-sync:334')}
     }
-  }catch(e){fault(e,'44-muse-sync:328')}
+  }catch(e){fault(e,'44-muse-sync:336')}
   return o;
 }
 function museSyncMergeMap(l, r, s, name, bothChanged, joining){
@@ -25111,7 +24899,7 @@ function museSyncJoinVal(a, b, base){
 }
 var MUSE_SYNC_LAST_KEY = 'coachmusesync-cache-store';
 function museSyncLastStore(){ try{ return JSON.parse(CS.getItem(MUSE_SYNC_LAST_KEY)) || {}; }catch(e){ return {}; } }
-function museSyncSaveLast(store){ try{ var raw = JSON.stringify(store || {}); if(CS.getItem(MUSE_SYNC_LAST_KEY) !== raw) CS.setItem(MUSE_SYNC_LAST_KEY, raw); }catch(e){fault(e,'44-muse-sync:422')} }
+function museSyncSaveLast(store){ try{ var raw = JSON.stringify(store || {}); if(CS.getItem(MUSE_SYNC_LAST_KEY) !== raw) CS.setItem(MUSE_SYNC_LAST_KEY, raw); }catch(e){fault(e,'44-muse-sync:430')} }
 function museSyncHashMap(m){ var o = {}; Object.keys(m || {}).sort().forEach(function(k){ o[k] = museSyncH(m[k]); }); return o; }
 function museSyncSnapOf(pack){
   var snap = {days:{}, weight:''};
@@ -25156,7 +24944,7 @@ function museSyncMergeEntries(localEs, remoteEs, snapEntries){
     }
     if(e.remote && !e.local){
       if(!inSnap){ merged.push(e.remote); return; }
-      var tb = {}; try{ tb = tombLoad(); }catch(x){fault(x,'44-muse-sync:473')}
+      var tb = {}; try{ tb = tombLoad(); }catch(x){fault(x,'44-muse-sync:481')}
       if(!tb[id]){ merged.push(e.remote); museSyncRestored = (museSyncRestored || 0) + 1; }
       return;
     }
@@ -25191,7 +24979,7 @@ function museSyncMerge(local, remote, snap, lastStore){
     }
     if(r && !l){
       if(!s){ days[ds] = r; return; }                                     // added over there
-      var tb2 = {}; try{ tb2 = tombLoad(); }catch(x){fault(x,'44-muse-sync:512')}
+      var tb2 = {}; try{ tb2 = tombLoad(); }catch(x){fault(x,'44-muse-sync:520')}
       var add = (r.entries || []).filter(function(e){ return e && e.id && (!(s.entries || {})[e.id] || !tb2[e.id]); });
       var rest = {};
       if(add.length) rest.entries = add;
@@ -25274,50 +25062,50 @@ function museSyncApply(pack){
     var mergedDates = Object.keys(pack.days || {});
     localDates.forEach(function(ds){
       if(mergedDates.indexOf(ds) < 0){
-        try{ var gone0 = JSON.parse(CS.getItem(dkey(parseYMD(ds))) || '[]') || []; ledgerNote(ds, [], gone0.map(function(e){ return e && e.id; }).filter(Boolean)); }catch(e){fault(e,'44-muse-sync:605')}
-        try{ CS.removeItem(dkey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:606')}
-        try{ CS.removeItem(waterKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:607')}
-        try{ CS.removeItem(COMPLETE_PREFIX + ds); }catch(e){fault(e,'44-muse-sync:608')}
-        try{ CS.removeItem(trainKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:609')}
+        try{ var gone0 = JSON.parse(CS.getItem(dkey(parseYMD(ds))) || '[]') || []; ledgerNote(ds, [], gone0.map(function(e){ return e && e.id; }).filter(Boolean)); }catch(e){fault(e,'44-muse-sync:613')}
+        try{ CS.removeItem(dkey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:614')}
+        try{ CS.removeItem(waterKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:615')}
+        try{ CS.removeItem(COMPLETE_PREFIX + ds); }catch(e){fault(e,'44-muse-sync:616')}
+        try{ CS.removeItem(trainKey(parseYMD(ds))); }catch(e){fault(e,'44-muse-sync:617')}
       }
     });
-    var mine = {}; try{ mine = museSyncPackLocal(true).days || {}; }catch(e){fault(e,'44-muse-sync:613')}
+    var mine = {}; try{ mine = museSyncPackLocal(true).days || {}; }catch(e){fault(e,'44-muse-sync:621')}
     mergedDates.forEach(function(ds){
       var day = pack.days[ds] || {}, d = parseYMD(ds);
       if(mine[ds] && museSyncH(mine[ds]) === museSyncH(day)) return;
       var es = Array.isArray(day.entries) ? day.entries : [];
-      try{ saveEntries(d, es); }catch(e){fault(e,'44-muse-sync:618')}
+      try{ saveEntries(d, es); }catch(e){fault(e,'44-muse-sync:626')}
       try{
         if(day.waterMl > 0) saveWaterMl(d, day.waterMl);
         else CS.removeItem(waterKey(d));
-      }catch(e){fault(e,'44-muse-sync:622')}
-      try{ setDayComplete(ds, !!day.complete); }catch(e){fault(e,'44-muse-sync:623')}
-      try{ setTrainingDay(d, !!day.training); }catch(e){fault(e,'44-muse-sync:624')}
+      }catch(e){fault(e,'44-muse-sync:630')}
+      try{ setDayComplete(ds, !!day.complete); }catch(e){fault(e,'44-muse-sync:631')}
+      try{ setTrainingDay(d, !!day.training); }catch(e){fault(e,'44-muse-sync:632')}
     });
-    try{ lsSet(WEIGHTLOG_KEY, JSON.stringify(pack.weight || [])); }catch(e){fault(e,'44-muse-sync:626')}
+    try{ lsSet(WEIGHTLOG_KEY, JSON.stringify(pack.weight || [])); }catch(e){fault(e,'44-muse-sync:634')}
     var store = pack.store || {}, haveStore = museSyncStoreLocal();
     Object.keys(store).forEach(function(k){
       if(!museSyncStoreKey(k)) return;                       // never a secret or a cache
       var raw = museSyncStoreRaw(store[k]);
-      if(CS.getItem(k) !== raw){ try{ lsSet(k, raw); }catch(e){fault(e,'44-muse-sync:632')} }
+      if(CS.getItem(k) !== raw){ try{ lsSet(k, raw); }catch(e){fault(e,'44-muse-sync:640')} }
     });
-    if(pack.store) Object.keys(haveStore).forEach(function(k){ if(!(k in store)){ try{ CS.removeItem(k); }catch(e){fault(e,'44-muse-sync:634')} } });
+    if(pack.store) Object.keys(haveStore).forEach(function(k){ if(!(k in store)){ try{ CS.removeItem(k); }catch(e){fault(e,'44-muse-sync:642')} } });
     if(pack.workouts){
       var ws = pack.workouts, have = museSyncWorkoutsLocal();
-      Object.keys(have).forEach(function(id){ if(!ws[id]){ try{ CS.removeItem('coachtrain:w:' + id); }catch(e){fault(e,'44-muse-sync:638')} } });
+      Object.keys(have).forEach(function(id){ if(!ws[id]){ try{ CS.removeItem('coachtrain:w:' + id); }catch(e){fault(e,'44-muse-sync:646')} } });
       var idx = [];
       Object.keys(ws).forEach(function(id){
         var w = ws[id]; if(!w || !w.id || !w.d || !Array.isArray(w.ex)) return;
         var raw = JSON.stringify(w);
-        if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){fault(e,'44-muse-sync:643')} }
+        if(CS.getItem('coachtrain:w:' + id) !== raw){ try{ lsSet('coachtrain:w:' + id, raw); }catch(e){fault(e,'44-muse-sync:651')} }
         idx.push(trIdxRow(w));
       });
       idx.sort(function(a, b){ return a.s - b.s; });
       var idxRaw = JSON.stringify(idx);
-      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){fault(e,'44-muse-sync:648')} }
-      try{ trUsageCache = null; TR_LIB = null; }catch(e){fault(e,'44-muse-sync:649')}
+      if(CS.getItem('coachtrain:idx') !== idxRaw){ try{ lsSet('coachtrain:idx', idxRaw); }catch(e){fault(e,'44-muse-sync:656')} }
+      try{ trUsageCache = null; TR_LIB = null; }catch(e){fault(e,'44-muse-sync:657')}
     }
-    try{ loadTargets(); }catch(e){fault(e,'44-muse-sync:651')}   // v248: the target may have been changed on the other device
+    try{ loadTargets(); }catch(e){fault(e,'44-muse-sync:659')}   // v248: the target may have been changed on the other device
   }finally{ museSyncApplying = false; }
 }
 var MUSE_SYNC_BASE = 'https://api.github.com/repos/' + MUSE_SYNC_OWNER + '/' + MUSE_SYNC_REPO;
@@ -25338,6 +25126,14 @@ async function museSyncGH(token, method, path, body){
 }
 function museSyncB64(text){ return btoa(unescape(encodeURIComponent(text))); }
 function museSyncUnB64(b){ return decodeURIComponent(escape(atob(String(b || '').replace(/\n/g, '')))); }
+function museSyncTidy(pack){
+  Object.keys((pack && pack.days) || {}).forEach(function(ds){
+    var es = (pack.days[ds] || {}).entries; if(!Array.isArray(es)) return; var n = {};
+    es.forEach(function(e){ if(!e || typeof e !== 'object') return;
+      if(!e.id){ var h = 'm' + museSyncH([ds, e]); n[h] = (n[h] || 0) + 1; e.id = h + (n[h] > 1 ? '-' + n[h] : ''); }
+      if(!e.supp && MEALS.indexOf(e.meal) < 0 && e.meal !== 'Supplement') e.meal = ptMeal(e.meal, e.eat || e.at); });
+  });
+}
 async function museSyncBlobSha(text){
   var bytes = new TextEncoder().encode(text);
   var head = new TextEncoder().encode('blob ' + bytes.length + '\0');
@@ -25391,7 +25187,7 @@ function museSyncJoin(files){
   return pack;
 }
 function museSyncCache(){ try{ return JSON.parse(CS.getItem(MUSE_SYNC_CACHE_KEY)) || {}; }catch(e){ return {}; } }
-function museSyncSaveCache(c){ try{ CS.setItem(MUSE_SYNC_CACHE_KEY, JSON.stringify(c)); }catch(e){fault(e,'44-muse-sync:749')} }
+function museSyncSaveCache(c){ try{ CS.setItem(MUSE_SYNC_CACHE_KEY, JSON.stringify(c)); }catch(e){fault(e,'44-muse-sync:767')} }
 async function museSyncRead(token, st){
   var branch = st.branch;
   if(!branch){
@@ -25403,6 +25199,7 @@ async function museSyncRead(token, st){
   if(ref.status === 404 || ref.status === 409) return {pack: null, empty: true, branch: branch, tree: {}, files: {}};
   if(ref.status !== 200) throw museSyncErr('http', 'http ' + ref.status);
   var head = ref.json.object.sha;
+  if(museSyncOld(head)) throw museSyncErr('stale', 'GitHub is catching up');
   var cm = await museSyncGH(token, 'GET', '/git/commits/' + head);
   if(cm.status !== 200) throw museSyncErr('http', 'http ' + cm.status);
   var tr = await museSyncGH(token, 'GET', '/git/trees/' + cm.json.tree.sha + '?recursive=1');
@@ -25432,6 +25229,7 @@ async function museSyncRead(token, st){
   }
   Object.keys(cache).forEach(function(p){ if(!(p in tree)) delete cache[p]; });
   museSyncSaveCache(cache);
+  museSyncTidy(pack);
   return {pack: pack, empty: false, branch: branch, head: head, treeSha: cm.json.tree.sha, tree: tree, files: files, legacy: legacy};
 }
 async function museSyncWrite(token, read, pack){
@@ -25461,6 +25259,7 @@ async function museSyncWriteAll(token, read, pack){
   var u = await museSyncGH(token, 'PATCH', '/git/refs/heads/' + read.branch, {sha: c.json.sha, force: false});
   if(u.status === 422 || u.status === 409) throw museSyncErr('conflict');
   if(u.status !== 200) throw museSyncErr('http', 'http ' + u.status);
+  museSyncPassed(read.head, c.json.sha);
   read.head = c.json.sha;
   var fresh = {};
   Object.keys(files).forEach(function(p){ fresh[p] = {sha: shas[p], text: files[p]}; });
@@ -25499,7 +25298,7 @@ function museSyncSay(msg, tone){
     if(el){ el.className = 'sy-st ' + (tone || 'ok'); el.innerHTML = '<i></i>' + esc(msg); }
     var b = document.getElementById('musesync-now');
     if(b && tone === 'ok'){ b.classList.add('done'); b.textContent = 'Synced'; setTimeout(function(){ if(b.isConnected){ b.classList.remove('done'); b.textContent = 'Sync now'; } }, 1800); }
-  }catch(e){fault(e,'44-muse-sync:868')}
+  }catch(e){fault(e,'44-muse-sync:889')}
 }
 function museSyncRenderRow(){
   var box = document.getElementById('musesync-box');
@@ -25510,7 +25309,7 @@ function museSyncRenderRow(){
   var tone = !on ? 'off' : !tok ? 'warn' : st.lastError ? 'bad' : st.lastSync ? 'ok' : 'warn';
   var conflicts = (st.conflicts || []).map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('');
   var days = 0, wos = 0;
-  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:879')}
+  try{ days = museSyncDayDates().length; wos = (typeof trIdx === 'function' ? trIdx().length : 0); }catch(e){fault(e,'44-muse-sync:900')}
   var head =
     '<div class="sy-head"><div class="sy-ic ' + tone + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></div>' +
       '<div class="sy-tt"><b>Sync</b><span id="musesync-state" class="sy-st ' + tone + '"><i></i>' + esc(museSyncStatusText()) + '</span></div>' +
@@ -25531,11 +25330,11 @@ function museSyncRenderRow(){
   }
   if(document.activeElement && document.activeElement.id === 'musesync-token' && on && !tok) return;
   box.innerHTML = '<div class="sy">' + head + body + '</div>';
-  try{ linkPaint(); }catch(e){fault(e,'44-muse-sync:901')}
+  try{ linkPaint(); }catch(e){fault(e,'44-muse-sync:922')}
   var tog = document.getElementById('musesync-toggle');
   if(tog) tog.onchange = function(e){
     museSyncSetEnabled(e.target.checked);
-    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:905')}
+    try{ if(typeof buzz === 'function') buzz('tap'); }catch(err){fault(err,'44-muse-sync:926')}
     museSyncRenderRow();
     if(e.target.checked && museSyncToken()) museSyncNow({auto:true, quiet:true});
   };
@@ -25556,7 +25355,7 @@ function museSyncRenderRow(){
   };
 }
 async function museSyncNow(opts){
-  var locks = null; try{ locks = navigator.locks; }catch(e){fault(e,'44-muse-sync:929')}
+  var locks = null; try{ locks = navigator.locks; }catch(e){fault(e,'44-muse-sync:950')}
   if(!locks || !locks.request || !museSyncEnabled() || !museSyncToken()) return museSyncRun(opts);
   var ran = false;
   try{ return await locks.request('coach-sync', {ifAvailable: true}, function(l){ if(!l) return {ok:false, reason:'busy'}; ran = true; return museSyncRun(opts); }); }
@@ -25580,6 +25379,7 @@ async function museSyncRun(opts){
     var fetched;
     try{ fetched = await museSyncRead(token, st); }
     catch(e){
+      if(e.code === 'stale'){ clearTimeout(museSyncSoonTimer); museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || 3000); if(!opts.quiet) museSyncSay('Up to date', 'ok'); return {ok:false, reason:'stale'}; }
       st.lastError = e.code === 'auth' ? 'GitHub did not accept the token — check it, or make a new one'
         : e.code === 'offline' ? 'No connection — try again when you are back online'
         : e.code === 'later' ? e.message
@@ -25599,7 +25399,7 @@ async function museSyncRun(opts){
       if(!fetched.pack){
         var ns0 = {enabled:true, branch:fetched.branch, version:local.version, sha:null, snapshot:museSyncSnapOf(local), head:fetched.head, lastSync:new Date().toISOString(), lastError:null, conflicts:[]};
         museSyncSaveLast(local.store); museSyncSaveState(ns0); museSyncRenderRow();
-        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:973')}
+        try{ renderDay(); renderStreak(); }catch(e){fault(e,'44-muse-sync:995')}
         if(!opts.quiet) museSyncSay('Synced · ' + Object.keys(local.days).length + ' days and ' + Object.keys(local.workouts || {}).length + ' workouts', 'ok');
         return {ok:true, pushed:Object.keys(local.days).length, pulled:0, conflicts:[]};
       }
@@ -25620,7 +25420,7 @@ async function museSyncRun(opts){
     }
     museSyncRestored = 0;
     if(CS.getItem('coachtomb:seeded') === null && st.snapshot && st.snapshot.days){
-      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:1002')} var nowT = Date.now();
+      var seed = {}; try{ seed = JSON.parse(CS.getItem('coachtomb')) || {}; }catch(x){fault(x,'44-muse-sync:1024')} var nowT = Date.now();
       Object.keys(st.snapshot.days).forEach(function(ds){ var se = (st.snapshot.days[ds] || {}).entries || {}, ld = local.days[ds] || {}, have = {};
         (ld.entries || []).forEach(function(e){ if(e && e.id) have[e.id] = 1; });
         Object.keys(se).forEach(function(id){ if(!have[id]) seed[id] = nowT; }); });
@@ -25654,23 +25454,24 @@ async function museSyncRun(opts){
     if(changedHere) museSyncApply(toApply);
     else if(local.store.coachdevices) linkKeep(local.store.coachdevices);
     museSyncSaveLast(merged.pack.store);
-    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:1041')}
+    try{ ledgerCheck('sync'); }catch(e){fault(e,'44-muse-sync:1063')}
     var ns = {enabled:true, branch:fetched.branch, version:merged.pack.version, sha:sha, snapshot:museSyncSnapOf(merged.pack), head:fetched.head,
       lastSync:new Date().toISOString(), lastError:null, conflicts:merged.conflicts};
     museSyncSaveState(ns); museSyncRenderRow();
-    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1045')} museSyncRestored = 0; }
-    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1046')}
+    if(museSyncRestored){ try{ coachDiag('sync-restored', {n: museSyncRestored}); }catch(e){fault(e,'44-muse-sync:1067')} museSyncRestored = 0; }
+    try{ renderBackupNag(); }catch(e){fault(e,'44-muse-sync:1068')}
     if(later) museSyncSoon();
-    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1048')} try{ lnSynced(); }catch(e){fault(e,'44-muse-sync:1048')} }
+    if(changedHere){ try{ renderDay(); renderStreak(); var ae = document.activeElement; if(typeof trRefresh === 'function' && !(ae && ae.matches && ae.matches('input, textarea'))) trRefresh(); linkRedraw(); }catch(e){fault(e,'44-muse-sync:1070')} try{ lnSynced(); }catch(e){fault(e,'44-muse-sync:1070')} }
     var pulled = Object.keys(merged.pack.days).length - beforeDays;
     if(!opts.quiet){
-      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1051')}
+      try{ if(typeof buzz === 'function') buzz('big'); }catch(e){fault(e,'44-muse-sync:1073')}
       museSyncSay(merged.conflicts.length ? 'Synced \u2014 kept the newer copy of ' + merged.conflicts.length + ' thing' + (merged.conflicts.length > 1 ? 's' : '') + ' changed in both places (see Settings)'
         : pulled > 0 ? 'Synced \u2014 ' + pulled + ' day' + (pulled > 1 ? 's' : '') + ' came in from elsewhere'
         : 'Synced', 'ok');
     }
     return {ok:true, pushed:localChanged ? 1 : 0, pulled:pulled, conflicts:merged.conflicts, changed:changedHere, joined:blank};
   }catch(e){
+    if(e.code === 'stale'){ setTimeout(museSyncSoon, 0); if(!opts.quiet) museSyncRenderRow(); return {ok:false, reason:'stale'}; }
     var st2 = museSyncState();
     st2.lastError = e.code === 'auth' ? 'GitHub did not accept the token \u2014 check it, or make a new one'
       : e.code === 'offline' ? 'No connection \u2014 try again when you are back online'
@@ -25687,12 +25488,12 @@ function museSyncSoon(){
     if(!museSyncEnabled() || !museSyncToken()) return;
     clearTimeout(museSyncSoonTimer);
     museSyncSoonTimer = setTimeout(function(){ museSyncNow({auto:true, quiet:true}); }, window.__MUSE_SOON_MS || linkSoonMs());
-  }catch(e){fault(e,'44-muse-sync:1075')}
+  }catch(e){fault(e,'44-muse-sync:1098')}
 }
-try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1079')}
-setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1080')} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
+try{ museSyncRenderRow(); }catch(e){fault(e,'44-muse-sync:1102')}
+setTimeout(function(){ try{ museSyncNow({auto:true, quiet:true}); }catch(e){fault(e,'44-muse-sync:1103')} }, linkReady() && linkOthers().length ? 400 : 2000);   // v250: a linked device catches up straight away
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1083')} }
+  if(document.visibilityState === 'hidden'){ try{ Promise.race([CS.whenSaved ? CS.whenSaved() : 0, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ museSyncNow({auto:true, quiet:true}); }); }catch(e){fault(e,'44-muse-sync:1106')} }
 });
 
 function trJSON(k, dflt){ try{ const v = JSON.parse(CS.getItem(k)); return v == null ? dflt : v; }catch(e){ return dflt; } }
@@ -28980,16 +28781,16 @@ async function ptRegister(){
 }
 async function ptRefresh(){
   const me = ptJ(PT_ME, null); if(!me || !me.code || (PT.busy && Date.now() - PT.busyT < 90000)) return null;
-  PT.busy = true; PT.busyT = Date.now();
+  const run = PT.run = (PT.run || 0) + 1; PT.busy = true; PT.busyT = PT.lastT = Date.now();
   try{
     const st = await ptPost('/client/state', {code: me.code, key: me.key, tz: ptTz()});
     PT.state = st; PT.err = '';
     lsSet(PT_STATE, JSON.stringify({trainer: st.trainer, pending: st.pending, edit: !!st.edit, at: Date.now()}));
-    if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); await ptSendSnap(true); } }
+    if(st.trainer && st.edit && (st.queue || []).length){ const done = ptApply(st.queue); if(done.length){ PT.busyT = Date.now(); await ptPost('/client/applied', {code: me.code, key: me.key, ids: done}); PT.snapHash = ''; ptSoon(400); } }
     const notes = st.notes || []; if(JSON.stringify(notes) !== CS.getItem(PT_NOTES)) lsSet(PT_NOTES, JSON.stringify(notes));
-    if(st.trainer) await ptSendSnap(false);
-  }catch(e){ PT.err = e.message; }
-  PT.busy = false;
+    if(st.trainer && Date.now() - (PT.snapT || 0) > 170000) ptSoon(PT.snapT ? 4000 : 400);
+  }catch(e){ if(run === PT.run) PT.err = e.message; }
+  if(run === PT.run) PT.busy = false;
   ptRenderHome(); ptRenderSettings();
   return PT.state;
 }
@@ -29006,10 +28807,10 @@ function ptMeal(m, at){
   const s = String(m || '').trim().toLowerCase();
   const hit = (typeof MEALS !== 'undefined' ? MEALS : ['Breakfast', 'Lunch', 'Snack', 'Dinner']).find(x => x.toLowerCase() === s);
   if(hit) return hit;
-  if(/break|morning|brekk/.test(s)) return 'Breakfast';
+  if(/break|morning|brekk|brunch/.test(s)) return 'Breakfast';
   if(/lunch|midday|noon/.test(s)) return 'Lunch';
-  if(/dinner|tea\b|supper|evening/.test(s)) return 'Dinner';
-  if(/snack|drink|coffee|shake|supp/.test(s)) return 'Snack';
+  if(/dinner|\btea\b|supper|evening|\bmain/.test(s)) return 'Dinner';
+  if(/snack|drink|coffee|shake|supp|dessert|treat/.test(s)) return 'Snack';
   if(!at) return 'Snack';
   const h = new Date(at).getHours();
   return h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 17 ? 'Snack' : 'Dinner';
@@ -29036,6 +28837,9 @@ function ptApply(queue){
       } else if(c.op === 'amt'){
         const i = es.findIndex(e => e.id === c.id2), g = Number(c.g);
         if(i >= 0 && g > 0 && g < 5000){ es[i] = Object.assign(ptScale(es[i], g), {by: who}); saveEntries(d, es); log.push({t: 'amt', n: es[i].name, g, d: c.d, by: who, at: c.at}); }
+      } else if(c.op === 'meal'){      // v255: move a food to another meal
+        const i = es.findIndex(e => e.id === c.id2), m = ptMeal(c.meal, c.at);
+        if(i >= 0 && es[i].meal !== m){ es[i] = Object.assign({}, es[i], {meal: m}); delete es[i].mealWas; saveEntries(d, es); log.push({t: 'meal', n: es[i].name, m, d: c.d, by: who, at: c.at}); }
       } else if(c.op === 'water'){
         const ml = Math.round(Number(c.ml) || 0); if(ml && Math.abs(ml) <= 3000){ saveWaterMl(d, loadWater(d) + ml); log.push({t: 'water', ml, d: c.d, by: who, at: c.at}); }
       } else if(c.op === 'weight'){
@@ -29047,8 +28851,13 @@ function ptApply(queue){
     }
     done.push(c.id); seen.push(c.id); if(c.cid) seen.push(c.cid); changed = true;
   });
-  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){fault(e,'48-pt:131')} }
+  if(changed){ lsSet(PT_APPLIED, JSON.stringify(seen.slice(-400))); lsSet(PT_CH, JSON.stringify(log.slice(-30))); try{ histCache = null; renderDay(); renderStreak(); }catch(e){fault(e,'48-pt:136')} try{ ptRenderHome(); ptTell(log); }catch(e){fault(e,'48-pt:136')} }
   return done;
+}
+function ptTell(log){
+  const L = log.filter(x => !x.seen), x = L[L.length - 1]; if(!x || document.hidden) return;
+  const onDay = typeof trMode !== 'undefined' && trMode !== 'train' && currentView === 'day' && window.scrollY < 200; if(onDay) return;
+  ptToast(x.by + (x.t === 'add' ? ' added ' + x.n + (x.m ? ' to ' + x.m : '') : ' made ' + (L.length > 1 ? L.length + ' changes' : 'a change')));
 }
 function ptFixMeals(){
   if(CS.getItem('coachpt:mealfix') === '1') return;
@@ -29062,12 +28871,12 @@ function ptFixMeals(){
     }
   }catch(e){ return; }
   lsSet('coachpt:mealfix', '1');
-  if(n){ try{ histCache = null; renderDay(); }catch(e){fault(e,'48-pt:148')} }
+  if(n){ try{ histCache = null; renderDay(); }catch(e){fault(e,'48-pt:159')} }
 }
 function ptChangesHTML(){
   const L = ptJ(PT_CH, []).filter(x => !x.seen); if(!L.length) return '';
   const day = ds => ds === ymd(new Date()) ? '' : ' (' + asDate(ds).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'}) + ')';
-  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : x.t === 'plan' ? 'Training plan: ' + esc(x.txt || '') : x.t === 'macros' ? 'Targets: fat ' + x.fat + ' g, carbs ' + x.carbs + ' g' : 'Weigh-in ' + x.kg + ' kg';
+  const line = x => x.t === 'add' ? '<b>+</b> ' + esc(x.n) + (x.m ? ' · ' + esc(x.m) : '') : x.t === 'del' ? '<b>−</b> ' + esc(x.n) + ' removed' : x.t === 'amt' ? esc(x.n) + ' → ' + x.g + ' g' : x.t === 'meal' ? esc(x.n) + ' → ' + esc(x.m) : x.t === 'water' ? '<b>+</b> ' + (Math.abs(x.ml) >= 1000 ? (x.ml / 1000).toFixed(1) + ' L' : x.ml + ' ml') + ' water' : x.t === 'plan' ? 'Training plan: ' + esc(x.txt || '') : x.t === 'macros' ? 'Targets: fat ' + x.fat + ' g, carbs ' + x.carbs + ' g' : 'Weigh-in ' + x.kg + ' kg';
   return '<div class="pt-chg"><div class="pt-chg-h"><b>' + esc(L[L.length - 1].by) + ' made ' + L.length + ' change' + (L.length > 1 ? 's' : '') + '</b><button data-pt="chok">Got it</button></div>' + L.slice(-6).reverse().map(x => '<div>' + line(x) + day(x.d) + '</div>').join('') + '</div>';
 }
 function ptSnapshot(){
@@ -29075,18 +28884,18 @@ function ptSnapshot(){
   const R = n => n == null || isNaN(n) ? null : Math.round(n);
   for(let i = 89; i >= 0; i--){
     const d = addDays(today, -i), ds = ymd(d), es = loadEntries(d);
-    let wml = 0; try{ wml = waterMl(d) || 0; }catch(e){fault(e,'48-pt:169')}
+    let wml = 0; try{ wml = waterMl(d) || 0; }catch(e){fault(e,'48-pt:180')}
     if(!es.length && !wml && i > 0) continue;
-    let v = null, sp = null; try{ v = dayVerdict(ds); }catch(e){fault(e,'48-pt:171')} try{ sp = dayScoreParts(d); }catch(e){fault(e,'48-pt:171')}
+    let v = null, sp = null; try{ v = dayVerdict(ds); }catch(e){fault(e,'48-pt:182')} try{ sp = dayScoreParts(d); }catch(e){fault(e,'48-pt:182')}
     const food = es.filter(e => !e.supp);
     const sum = k => Math.round(food.reduce((n, e) => n + (Number(e[k]) || 0), 0));
-    let done = false, train = false, skip = false; try{ done = isDayComplete(ds); }catch(e){fault(e,'48-pt:174')} try{ train = isTrainingDay(d); }catch(e){fault(e,'48-pt:174')} try{ skip = isDaySkipped(ds); }catch(e){fault(e,'48-pt:174')}
-    let wg = 0; try{ wg = waterGoalMl(d) || 0; }catch(e){fault(e,'48-pt:175')}
+    let done = false, train = false, skip = false; try{ done = isDayComplete(ds); }catch(e){fault(e,'48-pt:185')} try{ train = isTrainingDay(d); }catch(e){fault(e,'48-pt:185')} try{ skip = isDaySkipped(ds); }catch(e){fault(e,'48-pt:185')}
+    let wg = 0; try{ wg = waterGoalMl(d) || 0; }catch(e){fault(e,'48-pt:186')}
     days.push({d: ds, kcal: sum('kcal'), p: sum('protein'), c: sum('carbs'), f: sum('fat'),
       score: sp ? sp.score : null, tone: v ? v.tone : 'none', done, train, skip, water: wml, wgoal: wg,
       t: v && v.targets ? {kcal: R(v.targets.kcal), protein: R(v.targets.protein), carbs: R(v.targets.carbs), fat: R(v.targets.fat)} : null,
       parts: sp && sp.parts ? sp.parts.map(x => ({l: x.label, pct: x.pct == null ? null : R(x.pct)})) : [],
-      foods: es.map(e => { let q = null; if(!e.supp){ try{ const m = mealScore([e]); q = m ? m.score : null; }catch(err){fault(err,'48-pt:180')} }
+      foods: es.map(e => { let q = null; if(!e.supp){ try{ const m = mealScore([e]); q = m ? m.score : null; }catch(err){fault(err,'48-pt:191')} }
         return {n: String(e.name || '').slice(0, 70), b: e.brand ? String(e.brand).slice(0, 30) : '', g: e.grams ? R(e.grams) : null,
           k: R(e.kcal || 0), p: R(e.protein), c: R(e.carbs), f: R(e.fat), m: e.meal || '', s: e.supp ? 1 : 0, q, id: e.id || null, by: e.by || null}; })});
   }
@@ -29095,7 +28904,7 @@ function ptSnapshot(){
     const from = ymd(addDays(today, -120));
     wos = trIdx().filter(x => !x.d || x.d >= from).map(x => {
       const w = trLoadW(x.id); if(!w) return null;
-      let sc = null; try{ sc = trSessionScore(w, trCompare(w).cmp).score; }catch(e){fault(e,'48-pt:189')}
+      let sc = null; try{ sc = trSessionScore(w, trCompare(w).cmp).score; }catch(e){fault(e,'48-pt:200')}
       return {id: x.id, d: w.d, name: w.name, start: w.start || null, end: w.end || null, mins: Math.max(0, Math.round(trTrainedMs(w) / 60000)),
         energy: w.energy || null, gut: trParts(w) ? w.parts.map(p => p.gut || null) : w.gut || null, score: sc, note: w.note ? String(w.note).slice(0, 400) : '', gym: w.gym || '',
         missed: w.missed || null,
@@ -29105,17 +28914,17 @@ function ptSnapshot(){
         fuel: w.fuel ? {items: (w.fuel.items || []).map(i => i.name), ago: w.fuel.ago, none: !!w.fuel.none} : null,
         gauge: (function(){ try{ return fwWorkoutScore(w); }catch(e){ return null; } })()};
     }).filter(Boolean).sort((a, b) => (a.start || 0) - (b.start || 0));
-  }catch(e){fault(e,'48-pt:199')}
-  let routines = []; try{ routines = trJSON(TR_RT, []).map(r => ({name: r.name, ex: (r.ex || []).map(e => ({n: e.n, sets: e.sets || 0, rest: e.rest || null, ss: e.ss || ''}))})); }catch(e){fault(e,'48-pt:200')}
+  }catch(e){fault(e,'48-pt:210')}
+  let routines = []; try{ routines = trJSON(TR_RT, []).map(r => ({name: r.name, ex: (r.ex || []).map(e => ({n: e.n, sets: e.sets || 0, rest: e.rest || null, ss: e.ss || ''}))})); }catch(e){fault(e,'48-pt:211')}
   let systems = [];
   try{
     const te = loadEntries(today);
     systems = SYSTEMS.map(sys => {
-      let st = null, tr = null; try{ st = systemState(sys, te); }catch(e){fault(e,'48-pt:205')} try{ tr = sysTrend(sys.k); }catch(e){fault(e,'48-pt:205')}
+      let st = null, tr = null; try{ st = systemState(sys, te); }catch(e){fault(e,'48-pt:216')} try{ tr = sysTrend(sys.k); }catch(e){fault(e,'48-pt:216')}
       return {k: sys.k, n: sys.n, today: st && st.coverage >= SYSTEM_COVERAGE_OK ? st.pct : null,
         days: tr ? tr.days : 0, good: tr ? tr.good.map(x => ({t: x.t, v: x.v})) : [], bad: tr ? tr.bad.map(x => ({t: x.t, v: x.v})) : []};
     });
-  }catch(e){fault(e,'48-pt:209')}
+  }catch(e){fault(e,'48-pt:220')}
   return {v: 2, at: Date.now(), tz: ptTz(), today: ymd(today), name: p.name || 'Your client', goal: p.goal || null,
     profile: {sex: p.sex || null, age: p.age || null, height: p.height || null, activity: p.activity || null, bodyFat: p.bodyfat || null, goalWeight: p.targetWeight || null, pace: p.pace || null},
     targets: {kcal: targets.kcal, protein: targets.protein, carbs: targets.carbs, fat: targets.fat},
@@ -29128,9 +28937,10 @@ async function ptSendSnap(force){
   await ptPost('/client/snapshot', {code: me.code, key: me.key, tz: ptTz(), data: JSON.stringify(snap)});
   PT.snapHash = body; PT.snapT = Date.now();
 }
-function ptSoon(){
+function ptSoon(ms){
   const st = ptJ(PT_STATE, {}); if(!st.trainer || ptJ(PT_ROLE, '') === 'trainer') return;
-  clearTimeout(PT.timer); PT.timer = setTimeout(() => { ptSendSnap(false).catch(() => {}); }, 20000);
+  clearTimeout(PT.timer); const at = Date.now() + (ms || 20000); if(ms) PT.soonAt = at; else if(PT.soonAt > Date.now()) ms = PT.soonAt - Date.now();
+  PT.timer = setTimeout(() => { ptSendSnap(false).catch(() => {}); }, ms || 20000);
 }
 function ptNotesUnread(){ return ptJ(PT_NOTES, []).filter(n => n.from === 'trainer' && !n.read && !(ptJ('coachpt:seen', []).includes(n.id))); }
 function ptRenderHome(){
@@ -29140,7 +28950,7 @@ function ptRenderHome(){
     if(!ch){ if(cb) cb.remove(); }
     else { if(!cb){ cb = document.createElement('div'); cb.id = 'pt-chg-card'; const wk = document.getElementById('c2-week'); day.insertBefore(cb, wk ? wk.nextSibling : day.firstChild); }
       cb.innerHTML = ch; const ok = cb.querySelector('[data-pt=chok]');
-      if(ok) ok.onclick = () => { try{ tick(); }catch(e){fault(e,'48-pt:236')} lsSet(PT_CH, JSON.stringify(ptJ(PT_CH, []).map(x => Object.assign(x, {seen: 1})))); cb.remove(); }; }
+      if(ok) ok.onclick = () => { try{ tick(); }catch(e){fault(e,'48-pt:248')} lsSet(PT_CH, JSON.stringify(ptJ(PT_CH, []).map(x => Object.assign(x, {seen: 1})))); cb.remove(); }; }
   }
   let box = document.getElementById('pt-card');
   const st = PT.state || ptJ(PT_STATE, {}), unread = ptNotesUnread();
@@ -29158,8 +28968,8 @@ function ptRenderHome(){
       '<p>' + esc(n.text) + '</p><div class="pt-nb"><button data-pt="reply">Reply</button><button class="p" data-pt="got">Got it</button></div>';
   }
   box.querySelectorAll('[data-pt]').forEach(b => b.onclick = async () => {
-    const a = b.dataset.pt, me = ptJ(PT_ME, null); try{ tick(); }catch(e){fault(e,'48-pt:254')}
-    if(a === 'yes' || a === 'no'){ b.textContent = '…'; try{ await ptPost('/client/answer', {code: me.code, key: me.key, allow: a === 'yes'}); if(a === 'yes'){ try{ sfx('protein'); }catch(e){fault(e,'48-pt:255')} } }catch(e){ b.textContent = 'Try again'; return; } return ptRefresh(); }
+    const a = b.dataset.pt, me = ptJ(PT_ME, null); try{ tick(); }catch(e){fault(e,'48-pt:266')}
+    if(a === 'yes' || a === 'no'){ b.textContent = '…'; try{ await ptPost('/client/answer', {code: me.code, key: me.key, allow: a === 'yes'}); if(a === 'yes'){ try{ sfx('protein'); }catch(e){fault(e,'48-pt:267')} } }catch(e){ b.textContent = 'Try again'; return; } return ptRefresh(); }
     if(a === 'got'){ const ids = unread.map(x => x.id); lsSet('coachpt:seen', JSON.stringify(ptJ('coachpt:seen', []).concat(ids).slice(-300)));
       box.style.transition = 'opacity .3s, transform .45s cubic-bezier(.2,.9,.25,1.05)'; box.style.opacity = '0'; box.style.transform = 'scale(.96)';
       setTimeout(ptRenderHome, 320); ptPost('/client/read', {code: me.code, key: me.key, ids}).then(ptRefresh).catch(() => {}); return; }
@@ -29175,7 +28985,7 @@ function ptReply(){
   r.querySelector('[data-r=x]').onclick = () => ptRenderHome();
   r.querySelector('[data-r=send]').onclick = async () => {
     const t = ta.value.trim(); if(!t) return; const me = ptJ(PT_ME, null), b = r.querySelector('[data-r=send]'); b.textContent = 'Sending…';
-    try{ await ptPost('/client/note', {code: me.code, key: me.key, text: t}); try{ sfx('food'); }catch(e){fault(e,'48-pt:272')} b.textContent = 'Sent ✓'; setTimeout(ptRefresh, 600); }
+    try{ await ptPost('/client/note', {code: me.code, key: me.key, text: t}); try{ sfx('food'); }catch(e){fault(e,'48-pt:284')} b.textContent = 'Sent ✓'; setTimeout(ptRefresh, 600); }
     catch(e){ b.textContent = 'Try again'; }
   };
 }
@@ -29202,7 +29012,7 @@ function ptRenderSettings(){
   const ed = box.querySelector('#pt-edit');
   if(ed) ed.onchange = async () => { const m = ptJ(PT_ME, null); try{ await ptPost('/client/edit', {code: m.code, key: m.key, allow: ed.checked}); PT.err = ''; }catch(e){ PT.err = e.message; ed.checked = !ed.checked; } ptRefresh(); };
   box.querySelectorAll('[data-pts]').forEach(b => b.onclick = async () => {
-    const a = b.dataset.pts; try{ tick(); }catch(e){fault(e,'48-pt:300')}
+    const a = b.dataset.pts; try{ tick(); }catch(e){fault(e,'48-pt:312')}
     try{
       if(a === 'start' || a === 'stop') PT.msg = null;
       if(a === 'start'){ const nm = (document.getElementById('pt-myname') || {}).value; if(nm && nm.trim()){ const pf = loadProfile(); pf.name = nm.trim().slice(0, 30); saveProfile(pf); }
@@ -29216,7 +29026,7 @@ function ptRenderSettings(){
         else if(st2 && st2.trainer) PT.msg = {kind: 'ok', t: esc(st2.trainer.name) + ' is already connected.'};
         else PT.msg = {kind: 'none', t: 'No request yet (checked ' + at + '). Make sure your trainer tapped <b>I\'m a personal trainer</b> and typed <b>' + esc(String(m2.code || '').slice(0, 3) + ' ' + String(m2.code || '').slice(3)) + '</b>. COACH also checks by itself every few minutes.'};
         ptRenderSettings();
-        if(st2 && st2.pending){ try{ sfx('protein'); buzz(); }catch(e){fault(e,'48-pt:315')} const q = document.querySelector('#pt-box .pt-req'); if(q){ q.classList.add('pt-flash'); q.scrollIntoView({behavior: 'smooth', block: 'center'}); } }
+        if(st2 && st2.pending){ try{ sfx('protein'); buzz(); }catch(e){fault(e,'48-pt:327')} const q = document.querySelector('#pt-box .pt-req'); if(q){ q.classList.add('pt-flash'); q.scrollIntoView({behavior: 'smooth', block: 'center'}); } }
         return;
       }
       if(a === 'send'){ await ptSendSnap(true); }
@@ -29224,7 +29034,7 @@ function ptRenderSettings(){
       if(a === 'yes' || a === 'no'){ const m = ptJ(PT_ME, null); await ptPost('/client/answer', {code: m.code, key: m.key, allow: a === 'yes'}); }
       if(a === 'stop'){ if(!confirm('Stop sharing? Your trainer loses access and the copy and notes are deleted.')) return;
         const m = ptJ(PT_ME, null); await ptPost('/client/stop', {code: m.code, key: m.key}); CS.removeItem(PT_ME); lsSet(PT_STATE, '{}'); PT.state = null; PT.snapHash = ''; }
-      if(a === 'trainer'){ try{ closeSheet('target-backdrop'); }catch(e){fault(e,'48-pt:323')} document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){fault(e,'48-pt:323')} }); return ptTrainerStart(); }
+      if(a === 'trainer'){ try{ closeSheet('target-backdrop'); }catch(e){fault(e,'48-pt:335')} document.querySelectorAll('.sheet-backdrop.open').forEach(x => { try{ closeSheet(x.id); }catch(e){fault(e,'48-pt:335')} }); return ptTrainerStart(); }
     }catch(e){ PT.err = e.message; }
     ptRefresh(); ptRenderSettings();
   });
@@ -29234,7 +29044,7 @@ function ptRoot(){
   let el = document.getElementById('pt-root');
   if(!el){ el = document.createElement('div'); el.id = 'pt-root'; document.body.appendChild(el); }
   el.style.display = ''; document.documentElement.classList.add('pt-lock');
-  try{ const l = document.getElementById('launch'); if(l){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } }catch(e){fault(e,'48-pt:335')}
+  try{ const l = document.getElementById('launch'); if(l){ l.style.display = 'none'; document.documentElement.classList.remove('ln-lock'); window.COACH_LAUNCH_ON = false; } }catch(e){fault(e,'48-pt:347')}
   return el;
 }
 function ptTrainerStart(){
@@ -29258,7 +29068,7 @@ function ptTrainerStart(){
   ptWireX(el);
 }
 function ptWireX(el){ el.querySelectorAll('[data-ptx]').forEach(b => b.onclick = () => { const a = b.dataset.ptx;
-  if(a === 'self'){ if(!confirm('Leave the trainer view? You can come back from Settings → Your trainer.')) return; CS.removeItem(PT_ROLE); ptClose(); try{ if(typeof obNeeded === 'function' && obNeeded()) obOpen(0); }catch(e){fault(e,'48-pt:359')} }
+  if(a === 'self'){ if(!confirm('Leave the trainer view? You can come back from Settings → Your trainer.')) return; CS.removeItem(PT_ROLE); ptClose(); try{ if(typeof obNeeded === 'function' && obNeeded()) obOpen(0); }catch(e){fault(e,'48-pt:371')} }
   if(a === 'refresh') ptTrainerOpen(true);
   if(a === 'again'){ const t = ptJ(PT_TR, null); if(!t) return ptTrainerStart(); b.textContent = '…';
     ptPost('/trainer/request', {code: t.code, key: t.key, name: t.name || 'Your trainer'})
@@ -29282,7 +29092,7 @@ async function ptTrainerOpen(manual){
     if(r.status === 'pending') PT.poll = setTimeout(() => { if(document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 15000);
     return;
   }
-  let s = null; try{ s = r.data ? JSON.parse(r.data) : null; }catch(e){fault(e,'48-pt:384')}
+  let s = null; try{ s = r.data ? JSON.parse(r.data) : null; }catch(e){fault(e,'48-pt:396')}
   PT.view = {s, at: r.at, notes: r.notes || [], edit: !!r.edit, queue: r.queue || [], seen: r.seen || null, client: r.client || null};
   ptDash(el, t);
   PT.poll = setTimeout(() => { if(!document.hidden && document.getElementById('pt-root').style.display !== 'none') ptTrainerOpen(true); }, 120000);
@@ -29311,7 +29121,7 @@ function ptDash(el, t){
   el.innerHTML = h;
   const sc2 = el.querySelector('.pt-sc'); sc2.scrollTop = keep;
   const nav = el.querySelector('#pt-nav'); sc2.addEventListener('scroll', () => nav.classList.toggle('on', sc2.scrollTop > 60), {passive: true});
-  el.querySelectorAll('[data-ptt]').forEach(b => b.onclick = () => { PTV.tab = b.dataset.ptt; try{ buzz('tap'); }catch(e){fault(e,'48-pt:415')} ptDash(el, t); const tb = el.querySelector('.pt-tabs'); if(tb && sc2.scrollTop > tb.offsetTop) sc2.scrollTop = tb.offsetTop - 50; });
+  el.querySelectorAll('[data-ptt]').forEach(b => b.onclick = () => { PTV.tab = b.dataset.ptt; try{ buzz('tap'); }catch(e){fault(e,'48-pt:427')} ptDash(el, t); const tb = el.querySelector('.pt-tabs'); if(tb && sc2.scrollTop > tb.offsetTop) sc2.scrollTop = tb.offsetTop - 50; });
   el.querySelectorAll('[data-ptd]').forEach(b => b.onclick = () => { PTV.day = b.dataset.ptd; PTV.tab = 'food'; ptDash(el, t); });
   el.querySelectorAll('[data-ptgo]').forEach(b => b.onclick = () => { PTV.tab = b.dataset.ptgo; ptDash(el, t); });
   const sel = el.querySelector('.pt-days .on'); if(sel){ const st = sel.parentNode; st.scrollLeft = Math.max(0, sel.offsetLeft - st.clientWidth / 2 + sel.offsetWidth / 2); }
@@ -29319,7 +29129,7 @@ function ptDash(el, t){
   if(send) send.onclick = async () => {
     const ta = el.querySelector('#pt-txt'), txt = ta.value.trim(), cs = el.querySelector('#pt-cs'); if(!txt) return;
     cs.textContent = 'Sending…';
-    try{ await ptPost('/trainer/note', {code: t.code, key: t.key, text: txt}); ta.value = ''; try{ sfx('food'); }catch(e){fault(e,'48-pt:423')} ptTrainerOpen(true); }
+    try{ await ptPost('/trainer/note', {code: t.code, key: t.key, text: txt}); ta.value = ''; try{ sfx('food'); }catch(e){fault(e,'48-pt:435')} ptTrainerOpen(true); }
     catch(e){ cs.textContent = 'Not sent: ' + e.message; }
   };
   if(V.edit) ptWireEdit(el, t);
@@ -29336,8 +29146,8 @@ function ptToast(msg){ let x = document.getElementById('pt-toast'); if(!x){ x = 
 function ptQueueAdd(entry){
   const f = PT.addFor; PT.addFor = null;
   const t = ptJ(PT_TR, null), e = Object.assign({}, entry, {meal: f.meal}); delete e.id; delete e.upd; delete e.at;
-  try{ buzz(); sfx('food'); }catch(err){fault(err,'48-pt:443')}
-  try{ closeSheet('add-backdrop'); closeSheet('scan-backdrop'); closeSheet('portion-backdrop'); }catch(err){fault(err,'48-pt:444')}
+  try{ buzz(); sfx('food'); }catch(err){fault(err,'48-pt:455')}
+  try{ closeSheet('add-backdrop'); closeSheet('scan-backdrop'); closeSheet('portion-backdrop'); }catch(err){fault(err,'48-pt:456')}
   ptAddDone();
   ptChange(t, {op: 'add', d: f.d, entry: e}).then(() => { ptToast('Sent: ' + e.name); ptDash(ptRoot(), t); }).catch(err => ptToast('Not sent: ' + err.message));
 }
@@ -29350,7 +29160,7 @@ function ptTrainerAdd(d, meal){
   const s = PT.view && PT.view.s;
   PT.addFor = {d, meal};
   const el = document.getElementById('pt-root'); el.style.display = 'none'; document.documentElement.classList.remove('pt-lock');
-  try{ selectMeal(meal); disarmBarcode(); }catch(e){fault(e,'48-pt:457')}
+  try{ selectMeal(meal); disarmBarcode(); }catch(e){fault(e,'48-pt:469')}
   openSheet('add-backdrop');
   const sh = document.querySelector('#add-backdrop .sheet');
   if(sh && !document.getElementById('pt-add-banner')){ const b = document.createElement('div'); b.id = 'pt-add-banner'; b.className = 'fuel-banner pt-add-banner';
@@ -29359,7 +29169,7 @@ function ptTrainerAdd(d, meal){
 }
 function ptWireEdit(el, t){
   el.querySelectorAll('[data-pta]').forEach(b => b.onclick = async ev => {
-    ev.stopPropagation(); const a = b.dataset.pta, d = PTV.day; try{ tick(); }catch(e){fault(e,'48-pt:466')}
+    ev.stopPropagation(); const a = b.dataset.pta, d = PTV.day; try{ tick(); }catch(e){fault(e,'48-pt:478')}
     try{
       if(a === 'add') return ptTrainerAdd(d, b.dataset.m || 'Snack');
       if(a === 'water'){ await ptChange(t, {op: 'water', d, ml: 250}); ptToast('Sent: +250 ml water'); }
@@ -29501,14 +29311,15 @@ function ptNotesHTML(s, V){
 }
 (function ptInit(){
   if(ptTrainerOn()){ setTimeout(() => ptTrainerOpen(), 0); return; }
-  try{ ptRenderSettings(); ptRenderHome(); }catch(e){fault(e,'48-pt:611')}
+  try{ ptRenderSettings(); ptRenderHome(); }catch(e){fault(e,'48-pt:623')}
   if(ptJ(PT_ME, null)){
-    setTimeout(() => { try{ ptFixMeals(); }catch(e){fault(e,'48-pt:613')} ptRefresh(); }, 2500);
-    setInterval(() => { const st = ptJ(PT_STATE, {}); if(!document.hidden && (st.edit || Date.now() - (PT.lastT || 0) > 170000)){ PT.lastT = Date.now(); ptRefresh(); } }, 60000);
-    document.addEventListener('visibilitychange', () => { if(!document.hidden) ptRefresh(); });
-    ['online', 'pageshow'].forEach(k => window.addEventListener(k, () => ptRefresh()));   // v254: back on signal, or reopened
+    setTimeout(ptRefresh, 600); setTimeout(() => { try{ ptFixMeals(); }catch(e){fault(e,'48-pt:625')} }, 2500);
+    setInterval(() => { const st = ptJ(PT_STATE, {}); const gap = !(st.trainer && st.edit) ? 170000 : Date.now() - linkTouched < 180000 ? 11000 : 58000; if(!document.hidden && Date.now() - (PT.lastT || 0) > gap) ptRefresh(); }, window.__PT_MS || 12000);
+    const back = () => { if(document.hidden) return; if(PT.busy && Date.now() - PT.busyT > 6000) PT.busy = false; ptRefresh(); };
+    document.addEventListener('visibilitychange', back);
+    ['online', 'pageshow'].forEach(k => window.addEventListener(k, back));   // v254: back on signal, or reopened
   }
-  const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); try{ ptSoon(); ptRenderHome(); }catch(e){fault(e,'48-pt:620')} return r; };
+  const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); try{ ptSoon(); ptRenderHome(); }catch(e){fault(e,'48-pt:635')} return r; };
 })();
 
 const EX = {kind: 'week', off: 0, model: null};
@@ -32448,8 +32259,9 @@ function libTile(k, size){
     (sub ? '<s>' + sub + '</s>' : '') + '<b>' + esc(main) + '</b></span>';
 }
 function libSys(k){ return SYSTEMS.filter(s=>s.k === k)[0] || null; }
+let libArtN = 0;
 function libArt(key, pct){
-  let s = '';
+  let s = ''; const uid = 'lib' + (++libArtN) + 'sac-';   // v256: its own id each time (one shared with a hidden copy lost its shape)
   try{ s = sysArt(key, pct == null ? 72 : pct, 'var(--accent)'); }catch(e){ s = ''; }
   if(!s) return '';
   const y = (120 - 120 * (pct == null ? 72 : pct) / 100).toFixed(1);
@@ -32457,14 +32269,14 @@ function libArt(key, pct){
           .replace('width="168" height="168"', '')
           .replace('class="sysart"', 'class="sysart lib-art"')
           .replace('style="transform:translateY(120px)"', 'style="transform:translateY(' + y + 'px)"')
-          .replace(/id="sac-/g, 'id="libsac-').replace(/url\(#sac-/g, 'url(#libsac-');
+          .replace(/id="sac-/g, 'id="' + uid).replace(/url\(#sac-/g, 'url(#' + uid);
 }
 function libSysTone(key){ try{ return (ORGAN3[key] && ORGAN3[key].tone) || 'var(--accent)'; }catch(e){ return 'var(--accent)'; } }
 let libMineAt = 0, libMineSet = null;
 function libMine(){
   if(libMineSet && Date.now() - libMineAt < 60000) return libMineSet;
   const s = {};
-  try{ eatenHistory().forEach(r=>{ s[String(r.name).toLowerCase().trim()] = r.n; }); }catch(e){fault(e,'57-food-library:544')}
+  try{ eatenHistory().forEach(r=>{ s[String(r.name).toLowerCase().trim()] = r.n; }); }catch(e){fault(e,'57-food-library:545')}
   libMineSet = s; libMineAt = Date.now();
   return s;
 }
@@ -32477,7 +32289,7 @@ function openLibrary(){
   const sh = document.querySelector('#lib-backdrop .sheet');
   if(sh) sh.scrollTop = 0;
   openSheet('lib-backdrop');
-  setTimeout(()=>{ try{ libPool(); libRenderCount(); }catch(e){fault(e,'57-food-library:561')} }, 380);
+  setTimeout(()=>{ try{ libPool(); libRenderCount(); }catch(e){fault(e,'57-food-library:562')} }, 380);
 }
 function libRenderCount(){
   const el = document.getElementById('lib-count');
@@ -32569,7 +32381,7 @@ function libClean(n){
 }
 function libName(f){
   let n = f.name;
-  try{ n = shownName(f.name, f) || f.name; }catch(e){fault(e,'57-food-library:657')}
+  try{ n = shownName(f.name, f) || f.name; }catch(e){fault(e,'57-food-library:658')}
   return libClean(n);
 }
 function libWire(root){
@@ -32866,7 +32678,7 @@ function libRenderFood(){
     const list = (typeof systemStrength === 'function') ? systemStrength(f, 4) : [];
     if(list.length) sysHTML = '<div class="lib-h">Good for</div><div class="lib-good">' + list.map(x=>
       '<button data-libsys="' + esc(x.k) + '" style="--tone:' + libSysTone(x.k) + '"><span class="lib-ico">' + x.ico + '</span><span><b>' + esc(x.band) + '</b> for ' + esc(x.n.toLowerCase()) + '</span></button>').join('') + '</div>';
-  }catch(err){fault(err,'57-food-library:968')}
+  }catch(err){fault(err,'57-food-library:969')}
   let h = '<div class="lib-fhero">' + libPhotoHTML(f.name, 'hero', e.cat) +
     '<div class="lib-fhero-t"><div class="lib-kick">' + esc(e.cat.n) + ' \u00b7 ' + esc(LIB_SRC_N[e.src] || e.src) + '</div>' +
     '<h2>' + esc(libName(f)) + '</h2>' + (mine[e.low] ? '<span class="lib-mine">\u2605 You eat this \u00b7 ' + mine[e.low] + ' time' + (mine[e.low] === 1 ? '' : 's') + ' lately</span>' : '') + '</div></div>';
@@ -32924,7 +32736,7 @@ function libRenderFood(){
     const food = Object.assign({}, f);
     const gg = libGramsFor(f);
     if(gg > 0 && gg <= 5000) food.startAmount = Math.round(gg * 10) / 10;
-    try{ openPortion(food); }catch(err){fault(err,'57-food-library:1026')}
+    try{ openPortion(food); }catch(err){fault(err,'57-food-library:1027')}
   };
 }
 function libInit(){
@@ -32933,7 +32745,7 @@ function libInit(){
     wirePage('libsys-backdrop', ()=>closeSheet('libsys-backdrop'));
     wirePage('libnut-backdrop', ()=>closeSheet('libnut-backdrop'));
     wirePage('libfood-backdrop', ()=>closeSheet('libfood-backdrop'));
-  }catch(e){fault(e,'57-food-library:1037')}
+  }catch(e){fault(e,'57-food-library:1038')}
   const inp = document.getElementById('lib-q');
   if(inp){
     let t = null;
@@ -32965,8 +32777,8 @@ function libEntryPaint(){
 }
 function libSpotPick(){
   const ds = ymd(currentDate), today = todayYMD();
-  let entries = []; try{ entries = loadEntries(currentDate); }catch(e){fault(e,'57-food-library:1074')}
-  let by = {}; try{ by = systemSpecs(entries); }catch(e){fault(e,'57-food-library:1075')}
+  let entries = []; try{ entries = loadEntries(currentDate); }catch(e){fault(e,'57-food-library:1075')}
+  let by = {}; try{ by = systemSpecs(entries); }catch(e){fault(e,'57-food-library:1076')}
   const keys = [];
   SYSTEMS.forEach(sy => sy.all.forEach(k => { if(keys.indexOf(k) < 0) keys.push(k); }));
   let best = null;
@@ -33046,12 +32858,12 @@ function libHomeInit(){
   if(bp && !document.getElementById('lib-spot')){
     const c = document.createElement('div'); c.id = 'lib-spot'; c.className = 'lib-spot';
     bp.parentNode.insertBefore(c, bp.nextSibling);
-    const go = () => { try{ libSpotRender(); }catch(e){fault(e,'57-food-library:1158')} };
+    const go = () => { try{ libSpotRender(); }catch(e){fault(e,'57-food-library:1159')} };
     if('IntersectionObserver' in window){
       const io = new IntersectionObserver(xs => { if(xs.some(x => x.isIntersecting)){ io.disconnect(); setTimeout(go, 30); } }, {rootMargin: '500px'});
       io.observe(c);
     } else setTimeout(go, 4000);
-    try{ const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); if(libPoolCache) go(); return r; }; }catch(e){fault(e,'57-food-library:1164')}
+    try{ const _rd = renderDay; renderDay = function(){ const r = _rd.apply(this, arguments); if(libPoolCache) go(); return r; }; }catch(e){fault(e,'57-food-library:1165')}
   }
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { libInit(); libHomeInit(); });
@@ -35431,6 +35243,288 @@ function wkVsHTML(mon){
     return o; };
   setTimeout(() => { try{ if(wkKeep()) renderDay(); }catch(e){fault(e,'75-week-plan:184')} }, 1500);
 })();
+
+const SYS_EFFECT = {
+ bones: {
+  calcium: ['Your blood calcium has to stay level, so your body takes it out of your skeleton. Over years that leaves bone thinner and easier to break.', 'More doesn’t build more bone. Long-term intakes above 2,500 mg, nearly always from tablets, are linked to kidney stones and constipation.'],
+  phosphorus: ['Bone mineral is half phosphate, so a real shortage softens bone. It’s rare: most protein foods are full of it.', 'A lot of phosphate with little calcium raises the hormone that pulls calcium out of bone. Cola and processed meat are the usual way to get there.'],
+  magnesium: ['Bone crystals form badly, and vitamin D and the hormone that manages calcium stop working properly. Low intakes go with lower bone density.', 'From food, no known harm to bone. Your kidneys pass the extra.'],
+  manganese: ['The enzymes that build cartilage and the bone framework need it. True shortage is very rare.', 'Food won’t get you to a harmful level. Very high intakes harm nerves long before bone.'],
+  zinc: ['Bone-building cells slow down, and healing after a break is slower.', 'Above about 40 mg a day, usually tablets, it blocks copper, which bone needs to cross-link its collagen.'],
+  protein: ['About half of bone’s volume is protein. Too little gives the minerals less to hold on to, and less muscle pulling on the bone to keep it strong.', 'The old worry that protein strips calcium from bone hasn’t held up. With enough calcium, higher protein goes with stronger bone.'],
+  'vitamin-d': ['You absorb far less of the calcium you eat, so bone goes soft and aches. In children it causes rickets. It’s common in a UK winter.', 'Only possible with supplements. Far too much pushes blood calcium up by pulling it out of bone. Stay under 100 µg a day.'],
+  'vitamin-k': ['The protein that locks calcium into bone isn’t switched on. Low intakes go with more hip fractures.', 'No harm known from food. If you take warfarin, keep your intake steady from week to week.']
+ },
+ muscle: {
+  protein: ['Repair falls behind training. You recover slower and, when dieting, lose muscle along with the fat.', 'Past about 2.2 g per kg of body weight the extra adds little muscle. It’s safe for healthy kidneys, but it can crowd out the carbs you train on.'],
+  leucine: ['Without enough in a meal, the signal to start building muscle stays weak, even if the total protein looks fine.', 'Above what a good protein meal gives (about 3 g), it does nothing more.'],
+  lysine: ['Muscle can only be built as fast as its scarcest amino acid allows. Lysine is the one that’s short in bread and rice.', 'Not a worry from food.'],
+  methionine: ['New muscle protein can’t be started without it. It’s the scarce one in beans and lentils, which grains make up for.', 'Not a worry from food.'],
+  calcium: ['Cramps and twitches come with very low blood calcium. That’s rare, because your bones are drained first to protect your muscles.', 'Doesn’t make contractions stronger. High-dose tablets can get in the way of iron and zinc from the same meal.'],
+  magnesium: ['Muscle has trouble letting go after it contracts: cramps, twitching, weakness and quicker tiring.', 'Not from food. Large supplement doses cause diarrhoea, and the fluid you lose hurts your training.'],
+  potassium: ['Muscles fire weakly. Early signs are heaviness, weakness and cramp, more so after heavy sweating.', 'Healthy kidneys clear what food gives you. It’s only a risk with kidney disease or high-dose tablets.'],
+  'vitamin-d': ['Weakness and aching, mostly in the thighs and hips, and slower recovery.', 'No extra strength past enough. Very high supplement doses raise blood calcium, which itself weakens muscle.']
+ },
+ blood: {
+  iron: ['You make fewer, smaller red cells that carry less oxygen. You feel it as tiredness, breathlessness on stairs and a drop in endurance.', 'Your body has no way to get rid of extra iron, so it’s stored in the liver and heart. From food it’s only a concern with a condition called haemochromatosis.'],
+  copper: ['Iron gets stuck in storage and can’t reach new red cells, so you can be anaemic with plenty of iron on board.', 'Past 5 mg a day over time, the liver struggles to clear it. Food rarely gets there, other than a lot of liver.'],
+  'vitamin-b12': ['Red cells grow large and too few, and tiredness builds slowly. Your stores hide it for years, which matters most on a vegan diet.', 'No harmful level is known. You simply absorb less of it.'],
+  'vitamin-b9': ['New red cells can’t divide, so they come out large and poor at their job.', 'Not from food. Folic acid tablets above 1,000 µg can hide a B12 shortage while it goes on harming nerves.'],
+  'vitamin-b2': ['Iron is harder to release from storage, so your blood count can drop even when you eat enough iron.', 'Not harmful. The extra leaves in your urine and turns it bright yellow.'],
+  'vitamin-b6': ['Your body can’t build the part of haemoglobin that holds iron, so red cells come out small and pale.', 'Doesn’t help your blood. Long-term high-dose tablets damage nerves, so stay under 12 mg a day.'],
+  'vitamin-c': ['You take in much less iron from plants, and blood vessel walls weaken: easy bruising and bleeding gums.', 'Harmless to blood for most people. If you have haemochromatosis, high doses push iron absorption up.'],
+  'vitamin-k': ['Blood takes longer to clot, so you bruise and bleed more easily.', 'Food doesn’t make blood clot too much. It does work against warfarin, so keep it steady if you take that.']
+ },
+ brain: {
+  iron: ['Less oxygen and less dopamine: poor focus, low mood, feeling flat, sometimes restless legs at night.', 'Extra doesn’t sharpen you up. High-dose tablets mostly upset your stomach.'],
+  magnesium: ['Nerves fire too easily. That can feel like being on edge, poor sleep or twitching eyelids.', 'Not from food. Very large doses are sedating, and only dangerous with weak kidneys.'],
+  potassium: ['Nerves can’t reset between signals: weakness, tingling and foggy tiredness.', 'Healthy kidneys keep it in range. Only a risk with kidney disease or tablets.'],
+  zinc: ['Attention and memory suffer, and taste and smell can fade.', 'Months above 40 mg a day can cause a copper shortage, which damages nerves: numb feet, unsteady walking.'],
+  copper: ['The coating around nerves breaks down, giving numbness and poor balance. Rare, and usually caused by too much zinc.', 'Not a worry at food levels, unless you have Wilson’s disease.'],
+  omega3: ['Brain cell walls are made with it. Low intakes go with poorer mood and memory, though the size of the effect is debated.', 'No harm to the brain from food.'],
+  iodine: ['Thyroid hormone falls, and thinking slows with it. It matters most in pregnancy, when it shapes the baby’s brain.', 'It acts through the thyroid: too much can swing it either way, leaving you jittery or sluggish.'],
+  choline: ['Less raw material for the messenger used in memory and attention. Most people eat less than the target.', 'Far above food levels (3,500 mg) it causes sweating, a fishy smell and low blood pressure.'],
+  'vitamin-b1': ['The brain runs on glucose and can’t burn it without B1: irritability, poor memory and, in severe cases, lasting damage. Heavy drinking is the usual cause.', 'No harmful level is known from food or tablets.'],
+  'vitamin-b2': ['Nerve cells make energy less well. Low levels are linked to migraine.', 'Not harmful. The extra leaves in your urine.'],
+  'vitamin-pp': ['Low mood, poor memory and headaches. Severe shortage causes confusion, but it’s very rare here.', 'Not from food. High-dose tablets cause hot, itchy flushing, dizziness and headaches.'],
+  'vitamin-b5': ['Tiredness, irritability and burning feet. Nearly unheard of, because it’s in almost everything.', 'No harmful level is known.'],
+  'vitamin-b6': ['Less serotonin and GABA can be made: low mood, irritability and poor sleep.', 'The one B vitamin that harms nerves in excess. Months of high-dose tablets cause tingling, numb hands and feet. Stay under 12 mg.'],
+  'vitamin-b7': ['Low mood, tiredness and tingling. Very rare, unless you eat raw egg white often.', 'No harm known, but high-dose tablets give false blood test results. Tell your doctor if you take them.'],
+  'vitamin-b9': ['Linked to low mood and poor focus. In early pregnancy it’s critical for the baby’s spine and brain.', 'Not from food. High-dose folic acid can hide a B12 shortage while nerves are being damaged.'],
+  'vitamin-b12': ['The coating around nerves wears away: pins and needles, poor balance, memory trouble. Left too long, some of it is permanent.', 'No harmful level is known.'],
+  'vitamin-c': ['The brain uses it to make noradrenaline. Tiredness and low mood come before any other sign.', 'No extra benefit. Past 2,000 mg it’s your stomach that complains.']
+ },
+ immune: {
+  zinc: ['White cells can’t multiply quickly, so infections come more often and last longer, and cuts heal slowly.', 'It turns on you. Months above 40 mg a day use up your copper and weaken the same white cells you were trying to help.'],
+  selenium: ['White cells are less able to protect themselves while they attack, and viruses can hit harder.', 'No added defence above enough. Past 255 µg a day it becomes toxic: brittle nails, hair loss, garlic breath. A few Brazil nuts a day can do it.'],
+  copper: ['The number of white cells called neutrophils drops, so bacteria are harder to fight off.', 'No immune benefit past enough, and the liver has to deal with the extra.'],
+  iron: ['Fewer immune cells, and weaker ones.', 'Bacteria feed on iron too. That’s why your body locks it away when you’re ill, and why high-dose iron during an infection isn’t a good idea.'],
+  'vitamin-a': ['The linings of your nose, lungs and gut dry out and crack, which lets germs in.', 'The animal form builds up in the liver. Regularly over 3,000 µg, mostly from liver or tablets, does harm and no extra good. Carrots can’t do this.'],
+  'vitamin-c': ['White cells carry less of it and work less well, so colds tend to last longer.', 'Large doses don’t stop you catching colds. Past 2,000 mg a day expect an upset stomach and a higher chance of kidney stones.'],
+  'vitamin-d': ['More chest infections. The benefit of topping up is clearest in people who start out low.', 'More isn’t stronger. Above 100 µg a day from supplements, blood calcium climbs.'],
+  'vitamin-b6': ['Fewer white cells and antibodies are made.', 'No extra defence, and long-term high-dose tablets damage nerves.'],
+  'vitamin-b9': ['Immune cells divide fast and need it to copy their DNA. Short supply means a slower response.', 'Not a worry from food.'],
+  'vitamin-b12': ['Fewer new white cells, including the ones that hunt viruses.', 'No harmful level is known.']
+ },
+ heart: {
+  potassium: ['Salt hits your blood pressure harder, because potassium is what helps you clear it. A severe drop upsets heart rhythm.', 'From food, healthy kidneys handle it. With kidney disease, or with some blood pressure tablets, high levels can disturb the heartbeat.'],
+  omega3: ['Triglycerides, a type of blood fat, tend to run higher, and you lose some protection against heart disease.', 'From food, no problem. High-dose capsules slightly raise the chance of an irregular heartbeat.'],
+  epadha: ['Higher blood fats, and more heart disease deaths in people who never eat fish.', 'Fish is fine. Several grams a day from capsules is linked to an irregular heartbeat, so that’s one to ask a doctor about.'],
+  omega6: ['Cholesterol tends to run higher when this is replaced by saturated fat.', 'Not harmful in itself: the idea that it causes inflammation hasn’t held up in people. It’s often eaten as fried food, which is the real problem.'],
+  monofat: ['Not a problem alone. It matters because of what replaces it: if that’s saturated fat, LDL cholesterol rises.', 'Good for your heart, but still 9 kcal a gram, so a heavy hand with oil adds up.'],
+  polyfat: ['LDL cholesterol tends to be higher. Swapping some saturated fat for this is one of the best-proven food changes for the heart.', 'No known harm to the heart. It’s the calories to watch.'],
+  fiber: ['Less cholesterol is carried out of your body, so more stays in your blood. Low intakes go with more heart disease and strokes.', 'Nothing bad for the heart. Your gut sets the limit, not your arteries.'],
+  sodium: ['Hard to manage on normal food. After hours of heavy sweating, too little leaves you dizzy and crampy.', 'You hold on to water, so there’s more fluid pushing on artery walls. Blood pressure goes up, and over years that means more strokes and heart attacks.'],
+  satfat: ['No minimum. Your body makes all it needs.', 'Your liver clears less LDL cholesterol from the blood. More of it ends up in artery walls, which narrows them over the years.'],
+  transfat: ['Zero is ideal. Nothing in you needs it.', 'It raises LDL, the harmful cholesterol, and lowers HDL, the helpful one. Gram for gram it’s the worst fat for your heart.'],
+  cholesterol: ['No minimum. Your liver makes what you need.', 'For most people it moves blood cholesterol only a little. Some respond more strongly, and it often comes along with saturated fat.'],
+  'vitamin-b1': ['The heart never rests and needs B1 for its energy. Severe shortage can cause heart failure, though it’s rare here outside heavy drinking.', 'No harmful level is known.']
+ },
+ gut: {
+  fiber: ['Slow, hard stools, and hungry gut bacteria. They make less butyrate, the fuel your gut lining lives on. Low intakes go with more bowel cancer.', 'Too much too fast gives you gas, bloating and cramps. Build up by about 5 g a week and drink more with it.'],
+  freesugar: ['No minimum. Your gut has no need for it.', 'A big load pulls water into the gut, and what isn’t absorbed gets fermented: gas, bloating, loose stools. It also pushes out the fibre your good bacteria live on. Early research suggests it thins their variety.'],
+  sugar: ['No minimum. Starchy foods and fruit cover it.', 'It depends on the source. Whole fruit brings fibre and is absorbed slowly. Juice, sweets and large amounts of fructose can outrun what your gut absorbs, which means bloating and loose stools.'],
+  'vitamin-pp': ['The gut lining renews itself every few days and needs it. Severe shortage causes a sore mouth and diarrhoea.', 'Not from food. High-dose tablets can cause sickness and stomach pain.']
+ },
+ energy: {
+  iron: ['Muscles get less oxygen, so the same session feels harder and you tire sooner. This can start before you’re anaemic.', 'Doesn’t give you extra energy if you’re not short. Tablets you don’t need mostly upset your stomach.'],
+  magnesium: ['Your cells’ energy molecule only works when it’s paired with magnesium. Running low makes exercise cost more effort.', 'No extra energy above enough. Large supplement doses mean diarrhoea.'],
+  copper: ['The last step that turns oxygen into energy slows, which shows as tiredness and weakness.', 'Doesn’t speed anything up. The extra is just more work for the liver.'],
+  manganese: ['Carbs and fats are processed less well. Almost never seen in people who eat normally.', 'No extra energy. Food won’t take you to a harmful level.'],
+  phosphorus: ['Energy is stored in phosphate bonds, so a true shortage means deep weakness. It’s rare outside illness.', 'No extra energy from more.'],
+  iodine: ['Thyroid hormone drops and everything slows: tiredness, feeling cold, weight creeping up.', 'It can overexcite the thyroid or shut it down, so your energy swings instead of rising.'],
+  chromium: ['Insulin may work less well, though the evidence is thin enough that Europe doesn’t set a target.', 'Not a worry from food. Supplements haven’t been shown to help with energy or fat loss.'],
+  'vitamin-b1': ['Carbs can’t be turned into energy properly. The more carbs you eat, the more you need, so tiredness comes first.', 'No extra energy above enough, and no known harm.'],
+  'vitamin-b2': ['The energy chain in your cells loses one of its carriers, so you tire more easily.', 'Not harmful. You pass it out.'],
+  'vitamin-pp': ['Hundreds of energy reactions depend on it. Weakness and tiredness are the early signs.', 'High-dose tablets can work against you: they hold back fat burning during exercise and can raise blood sugar.'],
+  'vitamin-b5': ['It’s part of the molecule that carries carbs and fat into the energy cycle. Shortage is extremely rare.', 'No known harm, and no boost.'],
+  'vitamin-b6': ['It’s harder to release stored glycogen from muscle and to use protein for fuel.', 'No extra energy. Long-term high-dose tablets harm nerves.'],
+  'vitamin-b7': ['Making glucose between meals gets harder. Shortage is very rare.', 'No known harm, and no boost.'],
+  'vitamin-b12': ['Fewer healthy red cells and a jammed step in burning fat, so you feel worn out.', 'Extra doesn’t give you energy unless you were short to begin with.'],
+  'vitamin-c': ['It’s needed to make carnitine, which carries fat in to be burned. Tiredness is the first sign, weeks before anything else.', 'No extra energy. Very large daily doses may even blunt some of the gains from endurance training.']
+ },
+ thyroid: {
+  iodine: ['Your thyroid can’t make its hormone, so it swells trying (a goitre) and your metabolism slows: cold, tired, gaining weight.', 'A sudden excess can switch the thyroid off or push it too fast. Kelp and seaweed tablets are the usual culprit. Europe’s safe limit is 600 µg a day.'],
+  selenium: ['Thyroid hormone stays in its inactive form, and the gland loses its protection from the by-products of making it.', 'No faster metabolism. Past 255 µg a day you risk selenium poisoning: hair loss and brittle nails.'],
+  zinc: ['Testosterone falls when you’re truly short, and thyroid hormone works less well.', 'Going above enough doesn’t raise testosterone. Months over 40 mg cause a copper shortage.'],
+  'vitamin-d': ['Low levels go with lower testosterone and poorer blood sugar control, though low vitamin D may be a sign of these as much as the cause.', 'Topping up past enough doesn’t lift hormones. Too much raises blood calcium.'],
+  chromium: ['It may make insulin’s job harder. The evidence is weak, and shortage hasn’t been seen in people who eat normally.', 'Not a worry from food.']
+ },
+ skin: {
+  zinc: ['Slow-healing cuts, rashes round the mouth and hands, thinning hair.', 'It causes a copper shortage, which can thin and lighten your hair: the opposite of what people take it for.'],
+  selenium: ['Pale nail beds and thinner hair. Uncommon here, but UK soils are low in it.', 'Hair and nails show it first: brittle, ridged nails and hair falling out. The limit is 255 µg a day, about three to four Brazil nuts.'],
+  copper: ['Skin and hair lose colour, and hair can turn wiry, because pigment and strong collagen both need it.', 'No better skin past enough.'],
+  protein: ['Hair and nails are almost pure protein, and your body feeds muscles and organs first. Shedding shows up two to three months later.', 'No thicker hair from more. Whey may bring on spots in some people.'],
+  'vitamin-a': ['Dry, rough, bumpy skin and dry eyes.', 'The animal form in excess dries and cracks skin and lips and makes hair fall out. Too many carrots only tint you orange, which is harmless.'],
+  'vitamin-c': ['Collagen can’t be made properly: slow healing, easy bruising, bleeding gums, small corkscrew hairs.', 'Doesn’t make more collagen than you need.'],
+  'vitamin-b2': ['Cracked corners of the mouth, sore lips, and flaky, greasy skin by the nose.', 'Not harmful.'],
+  'vitamin-pp': ['Severe shortage gives a rough, dark rash where the sun hits. Very rare here.', 'High-dose tablets make skin flush red, hot and itchy. Food can’t.'],
+  'vitamin-b7': ['Thinning hair and a scaly red rash. Very rare.', 'Hair supplements are full of it, but it only helps people who are short. High doses also upset blood tests.'],
+  iodine: ['An underactive thyroid makes skin dry and hair coarse and thin.', 'Large amounts can trigger spots in some people.'],
+  'vitamin-e': ['Skin’s oils have less protection from sun and pollution. True shortage is rare.', 'Not from food. High-dose tablets can thin the blood, so you bruise more easily.']
+ },
+ cells: {
+  selenium: ['One of your main antioxidant enzymes is built around it. Short supply leaves cell walls open to damage.', 'It flips: in excess it causes the very damage it normally prevents.'],
+  zinc: ['DNA repair slows and cell walls are less stable.', 'High doses push copper down, and that weakens an enzyme that needs both.'],
+  copper: ['The enzyme that disarms the most common reactive by-product needs copper, so more of it gets through.', 'Loose copper creates reactive by-products of its own. Your liver normally stops that at food levels.'],
+  manganese: ['It protects the parts of your cells that make energy. Shortage is very rare.', 'Food won’t get you there. Very high exposure, mostly at work, builds up in the brain.'],
+  'vitamin-c': ['Less protection in the watery parts of your cells, and vitamin E can’t be recharged after use.', 'High-dose tablets around training may dampen the signals that make you fitter. Food doesn’t.'],
+  'vitamin-e': ['Fats in cell walls go off more easily, and red blood cells break sooner. Rare, unless you have trouble absorbing fat.', 'More tablets don’t mean more protection: large trials found no benefit, and high doses raise the risk of bleeding.'],
+  'vitamin-b2': ['The system that recycles your main antioxidant, glutathione, runs slower.', 'Not harmful.']
+ },
+ liver: {
+  choline: ['The liver can’t ship fat out, so it builds up inside. This is one of the few shortages that directly causes a fatty liver.', 'Not at food levels. Gut bacteria turn the extra into TMAO, which is linked to heart disease, though whether it’s a cause is still debated.'],
+  molybdenum: ['Sulphur from protein can’t be cleared. Practically never seen on a normal diet.', 'Not from food. Very high intakes can raise uric acid, which is what causes gout.'],
+  'vitamin-b9': ['Homocysteine, a by-product of using protein, builds up in the blood. High levels go with heart disease.', 'Not from food. Large folic acid doses can overload what the liver converts, with no proven benefit.'],
+  'vitamin-b12': ['Homocysteine builds up, and folate gets stuck in a form you can’t use.', 'No harmful level is known. The liver stores years’ worth.'],
+  'vitamin-b6': ['Amino acids from your protein are handled less well, and homocysteine rises. The more protein you eat, the more you need.', 'No extra help for the liver, and long-term high-dose tablets damage nerves.'],
+  'vitamin-b2': ['Iron is released and used less well, and B6 and folate can’t be switched on.', 'Not harmful. You pass it out.'],
+  chromium: ['Blood sugar may be handled a little less well. The evidence is weak.', 'Not a worry from food. There are a few reports of liver harm from high-dose supplements.']
+ }
+};
+const EFF_DAYS = 14;
+function effSystems(k){ return SYSTEMS.filter(s => s.does && s.does[k] && SYS_EFFECT[s.k] && SYS_EFFECT[s.k][k]); }
+function effWhere(spec, o){
+  const T = Number(spec.target != null ? spec.target : (spec.rda && spec.rda.m)) || 0, ul = Number(spec.ul) || 0;
+  let avg = null, n = 0;
+  if(o.days > 1){ avg = o.any ? o.total : null; n = o.days; }
+  else { try{ const t = ymd(currentDate), h = nutrientHistory(spec, EFF_DAYS + 1).filter(x => x.date !== t && x.date !== todayYMD()); if(h.length >= 4){ avg = h.reduce((a, x) => a + x.y, 0) / h.length; n = h.length; } }catch(e){fault(e,'76-too-little-too-much:159')} }
+  const day = o.days > 1 || !o.any ? null : o.total, main = avg != null ? avg : day, W = o.days > 1 ? 'over these ' + n + ' days' : avg != null ? 'over your last ' + n + ' days' : 'today';
+  const z = {T, ul, avg, day, n, on: null, tone: 'none', say: 'Nothing you’ve logged has a figure for this yet, so COACH can’t place you.'};
+  if(!(T > 0) || main == null) return z;
+  const p = main / T;
+  if(spec.limit){
+    if(p > 1){ z.on = 'high'; z.tone = 'bad'; z.say = 'Over the limit ' + W + '. This is the side to work on.'; }
+    else if(day != null && day > T){ z.on = 'high'; z.tone = 'low'; z.say = 'Over the limit today. Your usual is within it, and that counts for more.'; }
+    else { z.tone = 'ok'; z.say = 'Within the limit ' + W + '. Nothing to change.'; }
+  }
+  else if(ul && main > ul){ z.on = 'high'; z.tone = 'bad'; z.say = 'Above the safe upper level ' + W + '. Worth easing off.'; }
+  else if(p < .55){ z.on = 'low'; z.tone = 'bad'; z.say = 'Well short ' + W + ': ' + Math.round(p * 100) + '% of your target.'; }
+  else if(p < .85){ z.on = 'low'; z.tone = 'low'; z.say = 'A bit short ' + W + ': ' + Math.round(p * 100) + '% of your target.'; }
+  else { z.tone = 'ok'; z.say = 'You get enough ' + W + '. Neither side applies to you.'; }
+  if(avg == null && z.on === 'low') z.say = z.say.replace('today', 'so far today');
+  return z;
+}
+function effAt(spec, z, v){
+  if(spec.limit) return v <= z.T ? v / z.T * 58 : Math.min(97, 58 + (v / z.T - 1) * 26);
+  if(v <= z.T) return Math.max(2, v / z.T * 40);
+  return z.ul ? (v <= z.ul ? 40 + (v - z.T) / Math.max(1e-9, z.ul - z.T) * 40 : Math.min(97, 80 + (v / z.ul - 1) * 20)) : Math.min(97, 40 + (v / z.T - 1) * 25);
+}
+const EFF_I = {
+  low: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  high: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'
+};
+function effHTML(spec, o){
+  const S = effSystems(spec.k); if(!S.length) return '';
+  const sys = S.filter(s => s.k === o.sys)[0] || S[0], E = SYS_EFFECT[sys.k][spec.k], z = effWhere(spec, o), unit = spec.u === 'ug' ? 'µg' : spec.u;
+  const num = v => bdFmt(spec, v) + ' ' + unit, usual = z.avg != null, main = usual ? z.avg : z.day;
+  let scale = '';
+  if(z.T > 0){
+    const zones = spec.limit ? [['ok', 58, 'Within the limit'], ['hi', 42, 'Too much']] : z.ul ? [['lo', 40, 'Too little'], ['ok', 40, 'Enough'], ['hi', 20, 'Too much']] : [['lo', 40, 'Too little'], ['ok', 60, 'Enough']];
+    const at = main == null ? null : effAt(spec, z, main), d = usual && z.day != null ? effAt(spec, z, z.day) : null;
+    scale = '<div class="eff-sc t-' + z.tone + '"><div class="eff-tr">' + zones.map(q => '<i class="' + q[0] + '" style="flex:' + q[1] + '"></i>').join('') +
+      (d != null ? '<s style="left:' + d.toFixed(1) + '%"></s>' : '') + (at != null ? '<b style="left:' + at.toFixed(1) + '%"></b>' : '') + '</div>' +
+      '<div class="eff-zn">' + zones.map(q => '<span style="flex:' + q[1] + '">' + q[2] + '</span>').join('') + '</div>' +
+      (main != null ? '<div class="eff-key"><span><b></b>' + (o.days > 1 ? 'Daily average ' : usual ? 'Your usual ' : 'Today ') + '<em>' + num(main) + '</em></span>' + (d != null ? '<span><s></s>' + (ymd(currentDate) === todayYMD() ? 'Today' : 'That day') + ' <em>' + num(z.day) + '</em></span>' : '') + (z.ul && !spec.limit ? '<span>Upper level <em>' + num(z.ul) + '</em></span>' : '') + '</div>' : '') + '</div>';
+  }
+  const side = w => '<div class="eff-s ' + w + (z.on === w ? ' on t-' + z.tone : '') + '"><i>' + EFF_I[w] + '</i><div><b>' + (w === 'low' ? 'Too little' : 'Too much') + (z.on === w ? '<u>You</u>' : '') + '</b><p>' + esc(E[w === 'low' ? 0 : 1]) + '</p></div></div>';
+  const order = z.on === 'high' || (spec.limit && !z.on) ? ['high', 'low'] : ['low', 'high'];
+  return '<section class="eff" data-effk="' + esc(spec.k) + '" style="--sy:' + libSysTone(sys.k) + '">' +
+    '<div class="eff-h"><span class="eff-art">' + libArt(sys.k, 100) + '</span><div><h4>' + esc(spec.n) + ' and your ' + esc(effName(sys)) + '</h4><p>' + esc(sys.does[spec.k]) + '</p></div></div>' +
+    (S.length > 1 ? '<div class="eff-ch" role="tablist">' + S.map(s => '<button role="tab" data-effsys="' + s.k + '"' + (s === sys ? ' class="on" aria-selected="true"' : '') + '>' + esc(effShort(s)) + '</button>').join('') + '</div>' : '') +
+    scale + '<p class="eff-say t-' + z.tone + '">' + esc(z.say) + '</p>' + order.map(side).join('') +
+    (o.sys === sys.k && !o.moved ? '' : '<button class="eff-go" data-nisys="' + esc(sys.k) + '">Open ' + esc(sys.n) + '<span>›</span></button>') + '</section>';
+}
+const EFF_NAME = {bones: ['bones and teeth', 'Bones'], muscle: ['muscles', 'Muscle'], blood: ['blood', 'Blood'], brain: ['brain and nerves', 'Brain'], immune: ['immune system', 'Immune'], heart: ['heart and circulation', 'Heart'],
+  gut: ['gut and digestion', 'Gut'], energy: ['energy', 'Energy'], thyroid: ['thyroid and hormones', 'Hormones'], skin: ['skin, hair and nails', 'Skin'], cells: ['cells', 'Cells'], liver: ['liver', 'Liver']};
+function effName(s){ return (EFF_NAME[s.k] || [s.n.toLowerCase()])[0]; }
+function effShort(s){ return (EFF_NAME[s.k] || [0, s.n])[1]; }
+function effWire(root){
+  const el = root && root.querySelector('.eff'); if(!el) return;
+  const on = el.querySelector('.eff-ch .on'); if(on) on.parentNode.scrollLeft = Math.max(0, on.offsetLeft - 60);
+  el.querySelectorAll('[data-effsys]').forEach(b => b.onclick = () => {
+    if(!bdState || b.classList.contains('on')) return; try{ tick(); }catch(e){fault(e,'76-too-little-too-much:216')}
+    const o = bdState.opts, days = o.days || (o.weekly ? 7 : 1), c = contributorsFor(bdState.entries, bdState.spec), keep = el.querySelector('.eff-ch').scrollLeft;
+    el.outerHTML = effHTML(bdState.spec, {sys: b.dataset.effsys, moved: true, total: c.total / days, days: days, any: !!c.rows.length});
+    const n = root.querySelector('.eff'); n.classList.add('sw'); effWire(root); n.querySelector('.eff-ch').scrollLeft = keep;
+    n.querySelectorAll('[data-nisys]').forEach(q => q.onclick = () => { closeSheet('breakdown-backdrop'); setTimeout(() => { try{ openSystem(q.dataset.nisys, loadEntries(currentDate)); }catch(e){fault(e,'76-too-little-too-much:220')} }, HANDOFF); });
+  });
+}
+
+const EN_TONE = {red: 'bad', yellow: 'low', green: 'ok', grey: 'none'};
+function enSpec(k, w){ return specForNutrient(k, w.entries || []); }
+function enNames(a, max){ const x = a.slice(0, max).map(m => nutShort(m)); return a.length > max ? x.join(', ') + ' and ' + (a.length - max) + ' more' : andList(x); }
+function nutShort(m){ return String(m.n).replace(/^(Thiamin|Riboflavin|Niacin|Biotin|Folate) \(.*\)$/, '$1').replace(/^Vitamin /, 'vitamin ').replace(/^(?!EPA)[A-Z](?=[a-z])/, c => c.toLowerCase()); }
+function enPlan(w, label){
+  const r = reviewPlan(w, 4);
+  if(!r.gaps.length) return '<div class="en-sec"><h4>Eat next</h4><p class="en-sub">Nothing measured came up short ' + esc(label) + '. Keep going as you are.</p></div>';
+  if(!r.foods.length) return '';
+  return '<div class="en-sec"><h4>Eat next</h4><p class="en-sub">' + r.gaps.length + ' nutrient' + (r.gaps.length === 1 ? ' is' : 's are') + ' short. These cover the most, best first.</p><ol class="en-plan">' +
+    r.foods.map((f, i) => { const full = f.helps.filter(x => x.closes >= 1), part = f.helps.filter(x => x.closes < 1);
+      return '<li style="--i:' + i + '"><i>' + (i + 1) + '</i><div><b>' + esc(f.name) + '</b><span class="en-am">' + f.portion + ' g · ' + f.kcal + ' kcal</span>' +
+        '<p>' + (full.length ? 'Covers <em>' + esc(enNames(full, 4)) + '</em>' : '') + (part.length ? (full.length ? '. Helps with ' : 'Helps with ') + esc(enNames(part, full.length ? 3 : 4)) : '') + '.</p></div></li>'; }).join('') + '</ol></div>';
+}
+function enBody(w){
+  const st = systemStandings(w), sev = {red: 0, yellow: 1, green: 2, grey: 3};
+  st.sort((a, b) => sev[a.tone] - sev[b.tone] || (a.pct || 0) - (b.pct || 0));
+  const work = st.filter(x => x.tone === 'red' || x.tone === 'yellow'), good = st.filter(x => x.tone === 'green'), dark = st.filter(x => x.tone === 'grey');
+  const row = (x, i, fix) => {
+    const over = x.s.all.map(k => w.specMap[k]).filter(m => m && m.limit && !m.info && nutrientState(m, w.vals[m.k]).s === 'bad');
+    const why = x.tone === 'grey' ? 'Too little of it was measured to say' : [x.short.length ? 'Short on ' + enNames(x.short.map(s => s.m), 3) : '', over.length ? (x.short.length ? 'over on ' : 'Over on ') + enNames(over, 2) : ''].filter(Boolean).join(', ') || 'Has what it needs';
+    let own = []; if(fix && x.short.length) try{ own = reviewPlan(w, 2, {only: x.short.map(s => s.k)}).foods; }catch(e){fault(e,'77-every-nutrient:31')}
+    return '<button class="en-sys t-' + EN_TONE[x.tone] + '" data-nrevsys="' + esc(x.s.k) + '" style="--i:' + i + '"><span class="en-art">' + libArt(x.s.k, x.tone === 'grey' ? 0 : x.pct) + '</span>' +
+      '<span class="en-tx"><b>' + esc(x.s.n) + '</b><small>' + esc(why) + '</small>' + (own.length ? '<small class="en-fx">Start with <em>' + own.map(f => esc(f.name)).join('</em> or <em>') + '</em></small>' : '') + '</span>' +
+      '<span class="en-pc">' + (x.tone === 'grey' ? '–' : x.pct + '<s>%</s>') + '</span></button>'; };
+  const grp = (t, a, fix) => a.length ? '<h5>' + t + '<span>' + a.length + '</span></h5>' + a.map((x, i) => row(x, i, fix && i < 3)).join('') : '';
+  return '<div class="en-sec"><h4>Your body</h4><p class="en-sub">Each part fills with how well you fed it. Tap one for what it needs and why.</p>' +
+    grp('Needs work', work, true) + grp('Well fed', good) + grp('Can’t tell yet', dark) + '</div>';
+}
+function enNut(m, w, opt){
+  opt = opt || {}; const v = w.vals[m.k], x = nutrientState(m, v), none = x.s === 'none', t = nrevTarget(m), best = opt.food && !m.limit && x.s !== 'ok' ? foodsRichIn(m.k, 1)[0] : null;
+  return '<button class="en-nut t-' + x.s + '" data-nrevnut="' + esc(m.k) + '"><span class="en-nn">' + esc(m.n) + '</span>' +
+    '<span class="en-nv">' + (none ? ((typeof isSourceless === 'function') && isSourceless(m.k) ? 'no source yet' : 'not measured') : '<b>' + nrevNum(v) + '</b> / ' + (m.limit ? 'max ' : '') + nrevNum(t) + ' ' + esc(nrevUnit(m.u))) + '</span>' +
+    '<span class="en-br"><i style="width:' + (none ? 0 : Math.min(100, x.pct).toFixed(0)) + '%"></i></span>' + (opt.note ? '<small>' + opt.note + '</small>' : '') +
+    (best ? '<small>Best source: <em>' + esc(best.name) + '</em>, ' + best.portion + ' g</small>' : '') + '</button>';
+}
+function enOver(w, label){
+  const L = Object.keys(w.specMap).map(k => w.specMap[k]).filter(m => m.limit && !m.info && !m.unranged && nutrientState(m, w.vals[m.k]).s === 'bad'); if(!L.length) return '';
+  const why = {freesugar: 'gut', sodium: 'heart', satfat: 'heart', transfat: 'heart'};
+  return '<div class="en-sec"><h4>Over the limit</h4><p class="en-sub">Worth bringing down. Tap for why, and which foods it came from.</p>' +
+    L.map(m => { const S = effSystems(m.k), k = why[m.k] || (S[0] && S[0].k), e = k && SYS_EFFECT[k][m.k]; return enNut(m, w, {note: e ? esc(e[1].split('. ')[0].replace(/\.$/, '') + '.') : ''}); }).join('') + '</div>';
+}
+function enGroups(w, label){
+  const all = Object.keys(w.specMap).map(k => w.specMap[k]).filter(m => !m.unranged), ORD = {bad: 0, low: 1, ok: 2, none: 3}, SEG = {ok: 0, low: 1, bad: 2, none: 3};
+  let h = '<div class="en-sec"><h4>Every nutrient</h4><p class="en-sub">' + (label === 'today' ? 'Today' : 'Your daily average') + ', against your targets. Tap a group to open it.</p>';
+  NREV_GROUPS.forEach(g => { const st = all.filter(m => nutrientGroupOf(m.k) === g).map(m => { const s = nutrientState(m, w.vals[m.k]); return {m, s: s.s, pct: s.pct}; }); if(!st.length) return;
+    const n = q => st.filter(y => y.s === q).length, open = !!nrevOpen[g], bits = [n('ok') && n('ok') + ' in range', n('low') + n('bad') && (n('low') + n('bad')) + ' to work on', n('none') && n('none') + ' not measured'].filter(Boolean);
+    h += '<div class="en-g' + (open ? ' open' : '') + '"><button class="en-gh" data-nrevg="' + esc(g) + '" aria-expanded="' + open + '"><b>' + esc(g) + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '<span class="en-seg">' + st.slice().sort((a, b) => SEG[a.s] - SEG[b.s]).map(x => '<i class="t-' + x.s + '"></i>').join('') + '</span><small>' + bits.join(' · ') + '</small></button>' +
+      (open ? '<div class="en-gb">' + st.sort((a, b) => ORD[a.s] - ORD[b.s] || a.pct - b.pct).map(x => enNut(x.m, w, {food: true})).join('') + '</div>' : '') + '</div>'; });
+  return h + '<div class="en-leg"><span class="t-ok"><i></i>In range</span><span class="t-low"><i></i>A bit off</span><span class="t-bad"><i></i>Well off</span><span class="t-none"><i></i>Not measured</span></div></div>';
+}
+function nutrientReviewHTML(w, label){ return '<div class="en">' + enPlan(w, label) + enBody(w) + enOver(w, label) + enGroups(w, label) + '</div>'; }
+function nutrientSystemHTML(key, w, label){
+  const x = systemStandings(w).filter(q => q.s.k === key)[0]; if(!x) return '';
+  const ORD = {bad: 0, low: 1, none: 3, ok: 2}, s = x.s, st = s.all.map(k => w.specMap[k]).filter(Boolean).map(m => Object.assign({m}, nutrientState(m, w.vals[m.k]))).sort((a, b) => ORD[a.s] - ORD[b.s] || a.pct - b.pct), gone = st.filter(q => q.s === 'none').length;
+  return '<div class="en en-one t-' + EN_TONE[x.tone] + '"><button class="en-back" id="nrev-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Every nutrient</button>' +
+    '<div class="en-hero"><span class="en-art">' + libArt(key, x.tone === 'grey' ? 0 : x.pct) + '</span><div><h4>' + esc(s.n) + '</h4><strong>' + (x.tone === 'grey' ? '–' : x.pct + '%') + '</strong><small>' + (x.tone === 'grey' ? 'too little measured to say' : 'fed ' + esc(label)) + '</small></div></div>' +
+    '<p class="en-why">' + esc((SYS_PAGE[key] || {}).why || s.blurb) + '</p>' +
+    '<div class="en-sec"><h4>What it runs on</h4><p class="en-sub">Tap one to see what too little or too much does here.</p>' + st.map(q => enNut(q.m, w, {food: true, note: esc(s.does[q.m.k] || '')})).join('') +
+    (gone ? '<p class="en-sub en-end">' + gone + ' had no figure in anything you logged. That’s missing data, not a shortfall.</p>' : '') + '</div>' + superFoodsHTML(key) + '</div>';
+}
+function wireNutrientReview(root, w, label, redraw){
+  if(!root) return;
+  const nuts = sys => root.querySelectorAll('[data-nrevnut]').forEach(r => r.onclick = () => { const spec = enSpec(r.dataset.nrevnut, w); if(!spec) return;
+    openBreakdown(spec, w.entries || [], {sys: sys, days: Math.max(1, w.days || 1), label: label === 'today' ? 'Today' : 'Last ' + (w.days || 1) + ' days', noEdit: label !== 'today' || !!window.COACH_LAUNCH_ON}); });
+  nuts();
+  root.querySelectorAll('[data-nrevg]').forEach(el => el.onclick = () => { const g = el.dataset.nrevg, y = el.getBoundingClientRect().top; try{ tick(); }catch(e){fault(e,'77-every-nutrient:82')} nrevOpen[g] = !nrevOpen[g]; redraw();
+    const n = root.querySelector('[data-nrevg="' + g + '"]'), sc = n && n.closest('.ln-scroll, .sheet'); if(sc) sc.scrollTop += n.getBoundingClientRect().top - y; });
+  root.querySelectorAll('[data-nrevsys]').forEach(el => el.onclick = () => { const k = el.dataset.nrevsys, sc = el.closest('.ln-scroll, .sheet'), at = sc ? sc.scrollTop : 0; try{ tick(); }catch(e){fault(e,'77-every-nutrient:84')}
+    root.innerHTML = nutrientSystemHTML(k, w, label); root.scrollIntoView({block: 'start'});
+    const wire = () => { nuts(k); const b = root.querySelector('[data-shufsys]'); if(b) b.onclick = () => { const id = 'sys:' + k; shuffleAt[id] = (shuffleAt[id] || 0) + 4; root.innerHTML = nutrientSystemHTML(k, w, label); wire(); };
+      root.querySelector('#nrev-back').onclick = () => { redraw(); if(sc) sc.scrollTop = at; }; };
+    wire(); });
+}
 
 STARTING = false;
 try{ if(currentView === 'day') renderDay(); csMemo.t = 0; }catch(e){fault(e,'98-first-draw:4')}   // csMemo: the start-up count isn't reused

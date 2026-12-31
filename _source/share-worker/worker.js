@@ -24,8 +24,29 @@ import { DurableObject } from 'cloudflare:workers';
 const ORIGINS = ['https://baileywalsh-maker.github.io'];
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000, MAX_DONE = 600;
-const OPS = ['add', 'del', 'amt', 'water', 'weight', 'plan', 'macros'];
-const VERSION = 'do-2';
+const OPS = ['add', 'del', 'amt', 'water', 'weight', 'plan', 'macros', 'meal'];
+const VERSION = 'do-3';
+// v255: which meal a food goes in. Any usual word works, anywhere a trainer (or Muse) might put it; the answer says which was used.
+const MEALS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+function mealOf(v){
+  const s = String(v == null ? '' : v).trim().toLowerCase(); if(!s) return null;
+  if(/break|morning|brekk|brunch/.test(s)) return 'Breakfast';
+  if(/lunch|midday|noon/.test(s)) return 'Lunch';
+  if(/dinner|\btea\b|supper|evening|\bmain/.test(s)) return 'Dinner';
+  if(/snack|drink|coffee|shake|supp|dessert|treat/.test(s)) return 'Snack';
+  return null;
+}
+const MEAL_KEYS = ['meal', 'category', 'mealType', 'meal_type', 'mealName', 'section', 'slot'];
+function mealIn(o){ for(const k of MEAL_KEYS) if(o && o[k] != null && o[k] !== '') return {k, v: o[k], m: mealOf(o[k])}; return null; }
+function byTime(hm){ const h = Number(String(hm).slice(0, 2)); return h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 17 ? 'Snack' : 'Dinner'; }
+const GUIDE = {
+  meals: MEALS,
+  add: {op: 'add', d: 'today', entry: {name: 'Porridge', grams: 250, kcal: 230, protein: 8, carbs: 38, fat: 5, meal: 'Breakfast', time: '08:15'}, cid: 'any-unique-id'},
+  move: {op: 'meal', d: 'today', id2: '<the food\'s id>', meal: 'Dinner'},
+  remove: {op: 'del', d: 'today', id2: '<the food\'s id>'},
+  amount: {op: 'amt', d: 'today', id2: '<the food\'s id>', g: 180},
+  water: {op: 'water', d: 'today', ml: 250}
+};
 
 // v254: the client's own day. A client in Australia and a trainer in the UK are on different dates for half of
 // every day, so the phone sends its time zone and every answer to a trainer says what day and time it is there.
@@ -149,7 +170,7 @@ export class Room extends DurableObject {
         let ch = false;
         R.n.forEach(n => { if(n.from === 'client' && !n.read){ n.read = Date.now(); ch = true; } });
         if(ch) await st.put('n', R.n);
-        return {status: 'ok', at: R.s ? R.s.at : null, data: R.s ? R.s.data : null, notes: R.n.slice(-60), edit: !!c.edit, queue: c.edit ? R.q : [], seen: c.seen || null, client: about(c, c.edit ? R.q.length : 0), v: VERSION};
+        return {status: 'ok', at: R.s ? R.s.at : null, data: R.s ? R.s.data : null, notes: R.n.slice(-60), edit: !!c.edit, queue: c.edit ? R.q : [], seen: c.seen || null, client: about(c, c.edit ? R.q.length : 0), guide: GUIDE, v: VERSION};
       }
       if(path === '/trainer/change'){
         if(!c.edit) return {error: 'your client hasn\'t switched on changes', status: 403};
@@ -162,6 +183,19 @@ export class Room extends DurableObject {
         }
         if(OPS.indexOf(ch.op) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(String(ch.d || ''))) return {error: 'bad change', status: 400};
         if(k && ch.op !== 'plan' && ch.op !== 'macros' && ch.d > k.today) return {error: 'it\'s still ' + k.today + ' for your client', status: 400, client: about(c, R.q.length)};
+        if(['del', 'amt', 'meal'].indexOf(ch.op) >= 0 && !ch.id2) ch.id2 = ch.foodId || ch.id;
+        if(ch.op === 'add'){
+          if(!ch.entry || typeof ch.entry !== 'object' || !ch.entry.name) return {error: 'a food needs an entry with a name', status: 400, example: GUIDE.add};
+          const e = ch.entry = Object.assign({}, ch.entry), got = mealIn(e) || mealIn(ch);
+          if(got && !got.m) return {error: '"' + String(got.v).slice(0, 40) + '" isn\'t a meal in COACH: use Breakfast, Lunch, Snack or Dinner', status: 400, meals: MEALS};
+          const tm = /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(e.time || '')) ? String(e.time).padStart(5, '0') : null;
+          MEAL_KEYS.forEach(x => { delete e[x]; delete ch[x]; });
+          const m = got ? got.m : tm ? byTime(tm) : k ? byTime(k.time) : null; if(m) e.meal = m;
+        }
+        if(ch.op === 'meal'){
+          const got = mealIn(ch); if(!ch.id2 || !got || !got.m) return {error: 'to move a food send its id as id2 and a meal: Breakfast, Lunch, Snack or Dinner', status: 400, meals: MEALS, example: GUIDE.move};
+          MEAL_KEYS.forEach(x => { delete ch[x]; }); ch.meal = got.m;
+        }
         const txt = JSON.stringify(ch); if(txt.length > MAX_OP) return {error: 'too big', status: 413};
         // A resend of the same change (same cid) is the same change: never a second copy.
         const cid = typeof ch.cid === 'string' && /^[\w-]{1,64}$/.test(ch.cid) ? ch.cid : null;
@@ -174,7 +208,7 @@ export class Room extends DurableObject {
         const item = Object.assign(JSON.parse(txt), {id: nid(), at: Date.now(), by: c.trainer.name});
         R.q.push(item); await st.put('q', R.q);
         const cl = about(c, R.q.length);
-        return Object.assign({ok: true, change: item, client: cl, delivered: cl.open ? 'within a minute' : 'when they next open COACH'}, k && ch.d === dayBefore(k.today) ? {check: 'filed under ' + ch.d + ', which is yesterday for your client (today is ' + k.today + ')'} : {});
+        return Object.assign({ok: true, change: item, meal: item.meal || (item.entry && item.entry.meal) || undefined, client: cl, delivered: cl.open ? 'within a minute' : 'when they next open COACH'}, k && ch.d === dayBefore(k.today) ? {check: 'filed under ' + ch.d + ', which is yesterday for your client (today is ' + k.today + ')'} : {});
       }
       if(path === '/trainer/note') return this.note(R, 'trainer', b.text);
       if(path === '/trainer/leave'){ c.trainer = null; c.edit = false; await st.put({c, q: []}); return {ok: true}; }
@@ -202,7 +236,7 @@ export async function handle(req, env){
   const send = r => { const s = r && r.status && typeof r.status === 'number' ? r.status : 200; if(r && typeof r.status === 'number') delete r.status; return out(r, s); };
   if(req.method === 'OPTIONS') return new Response(null, {headers: H});
   const path = new URL(req.url).pathname;
-  if(req.method === 'GET' && path === '/') return out({ok: true, app: 'coach-share', v: VERSION});
+  if(req.method === 'GET' && path === '/') return out({ok: true, app: 'coach-share', v: VERSION, guide: GUIDE});
   if(req.method !== 'POST') return out({error: 'method'}, 405);
   let b = {}; try{ b = await req.json(); }catch(e){ return out({error: 'bad json'}, 400); }
   const C = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');

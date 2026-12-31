@@ -71,7 +71,7 @@ const SYSTEMS = [
  {k:'gut', ico:'\u{1F331}', n:'Gut and digestion',
   blurb:'Fibre is food for the bacteria in your colon as much as it is bulk. They are the ones making the compounds that keep the gut wall healthy.',
   does:{fiber:'Feeds gut bacteria and keeps things moving.',
-        freesugar:'Feeds the wrong end of that population.',
+        freesugar:'Added sugar, honey and juice. A lot of it upsets digestion.',
         sugar:'Total sugars, including what comes wrapped in fruit.',
         'vitamin-pp':'Normal function of the mucous membranes lining the gut.'}},
  {k:'energy', ico:'⚡', n:'Energy release',

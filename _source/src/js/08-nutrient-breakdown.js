@@ -173,7 +173,7 @@ function renderBreakdown(){
 
   // What it is for, before where it came from. A figure with no idea what it
   // does is just a number.
-  let body = estimatedNote(spec) + nutrientInfoHTML(spec.k);
+  let body = estimatedNote(spec) + effHTML(spec, {sys: opts.sys, total: total / days, days: days, any: !!c.rows.length, now: opts.now !== false});
   if(days === 1 && (spec.trainBumped || spec.pufaSet)){
     body += '<div class="bd-foot" style="margin-top:10px; padding-top:0;">'+
       (spec.trainBumped
@@ -304,6 +304,7 @@ function renderBreakdown(){
       renderBreakdown();
     };
   });
+  effWire(document.getElementById('bd-body'));
   // A chip walks through to the part of the body that needs this nutrient.
   // The breakdown closes first so the pages do not stack up on each other.
   document.getElementById('bd-body').querySelectorAll('[data-nisys]').forEach(b=>{
