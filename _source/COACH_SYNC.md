@@ -544,3 +544,6 @@ New synced key `coachpt:changes`: the last 30 changes a trainer made through COA
 
 ## v258: widget.json
 `widget.json` (repo root, not inside `coach/`) is a read-only summary for the iPhone widgets, rewritten by the app after a sync. Muse should not edit it.
+
+## New address (31 Dec 2026)
+- COACH is also served at https://coach.bailey-walsh.workers.dev (Cloudflare Worker `coach`, passes through GitHub Pages, no data kept). Same app, same sync files. Needed so iPhone links open the right app.

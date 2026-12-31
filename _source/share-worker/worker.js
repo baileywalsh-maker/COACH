@@ -21,7 +21,7 @@
 // On first use a code's old KV records are copied in once, then deleted from KV.
 import { DurableObject } from 'cloudflare:workers';
 
-const ORIGINS = ['https://baileywalsh-maker.github.io'];
+const ORIGINS = ['https://baileywalsh-maker.github.io', 'https://coach.bailey-walsh.workers.dev'];
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_SNAP = 1500000, MAX_NOTE = 2000, MAX_NOTES = 300, MAX_Q = 200, MAX_OP = 20000, MAX_DONE = 600;
 const OPS = ['add', 'del', 'amt', 'water', 'weight', 'plan', 'macros', 'meal'];
